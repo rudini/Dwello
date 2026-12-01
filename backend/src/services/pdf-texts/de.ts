@@ -68,6 +68,7 @@ export const de: Record<string, string> = {
 	keyColumn: 'Verteilschlüssel',
 	apartmentShareColumn: 'Wohnungsanteil',
 	timeShareColumn: 'Zeitanteil',
+	timeShareProfile: 'nach Heizprofil', // #1487
 	days: '{days}/{total} Tage',
 	partNoPeriod: '{name} ohne Leistungszeitraum, gilt für die ganze Abrechnungsperiode{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen',
 	partDelivery: '{name}, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen', // #1470, Fachreview 1470-1 V-3

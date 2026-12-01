@@ -21,13 +21,20 @@ const feeBasis = (data: StatementPDFData, t: Record<string, string>) =>
 // that (a contract over the whole period bears every day), else the percentage; the heating profile's share as one
 function timeShare(item: LineItem, data: StatementPDFData, t: Record<string, string>) {
 	if (item.periodShare == null) return '–';
-	if (item.segments) return formatShare(item.periodShare); // the parts below show their days (#1284)
+	// #1487: the heating profile named below the percent where it shared the position, not where its invoices or parts
+	// were all shared by days (Fachreview 1487-1 V-1, #137)
+	const share = byHeatingProfile(item) ? `${formatShare(item.periodShare)}\n${t.timeShareProfile}` : formatShare(item.periodShare);
+	if (item.segments) return share; // the parts below show their days (#1284)
 	if (!item.byProfile && item.shareDays) return fill(t.days, item.shareDays);
 	// the invoices under it give the share (#226, C-5); summing to zero they have none (#237)
-	if (item.invoiceParts) return item.totalAmount === 0 ? '–' : formatShare(item.periodShare);
+	if (item.invoiceParts) return item.totalAmount === 0 ? '–' : share;
 	const byDays = !item.byProfile && Math.abs(item.periodShare - data.rentalDays / data.periodDays) < 0.00005;
-	return byDays ? fill(t.days, { days: data.rentalDays, total: data.periodDays }) : formatShare(item.periodShare);
+	return byDays ? fill(t.days, { days: data.rentalDays, total: data.periodDays }) : share;
 }
+
+const byHeatingProfile = (item: LineItem) =>
+	!!item.byProfile &&
+	(item.segments ? item.segments.some((segment) => segment.profileShare != null) : !item.invoiceParts || item.invoiceParts.some((part) => part.profile));
 
 function tableHeader({ doc, t }: Page, y: number) {
 	doc.font(FONT.bold).fontSize(7.5).fillColor(COLORS.muted);

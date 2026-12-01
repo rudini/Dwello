@@ -67,6 +67,7 @@ export const en: Record<string, string> = {
 	keyColumn: 'Distribution key',
 	apartmentShareColumn: 'Apartment share',
 	timeShareColumn: 'Time share',
+	timeShareProfile: 'under the heating profile', // #1487
 	days: '{days}/{total} days',
 	partNoPeriod: '{name} without a service period, applies to the whole billing period{colon}CHF {amount}; your\u00a0days\u00a0rented: {days} of {total} days',
 	partDelivery: '{name}, delivery into the tank, applies to the whole billing period{colon}CHF {amount}; your\u00a0days\u00a0rented: {days} of {total} days', // #1470, Fachreview 1470-1 V-3

@@ -175,6 +175,53 @@ describe('Heizkosten nach Mietstagen im PDF (#137)', () => {
 	});
 });
 
+// #1487 (PO 01.12.2026): the Zeitanteil of a position shared by the Heizprofil says so in the position itself, below
+// the percentage; «–» and a Zeitanteil in days get no addition
+describe('Zeitanteil nach Heizprofil in der Kostenübersicht des PDF', () => {
+	const heating = { category: 'Heizung', key: 'Pro Fläche (m²)', totalAmount: 1000, apartmentShare: 500, periodShare: 0.43, byProfile: true, heating: true, tenantShare: 215 };
+	const byProfile: StatementPDFData = { ...refund, lineItems: [heating], heating: { profile: 'Winter', percent: 43, months: [] } };
+	const pdfIn = async (data: StatementPDFData, language: 'de' | 'fr' | 'it' | 'en') => readPdf(Buffer.from(await generateStatementPDFBase64(data, config, language), 'base64'));
+
+	it.each([
+		['de', 'nach Heizprofil'],
+		['fr', 'selon le profil de chauffage'],
+		['it', 'secondo il profilo di riscaldamento'],
+		['en', 'under the heating profile']
+	] as const)('nennt auf %s unter dem Prozentwert das Heizprofil, ohne ein Wort zu trennen', async (language, addition) => {
+		const { text, flowing } = await pdfIn(byProfile, language);
+		expect(flowing).toContain(`43.00 % ${addition} 215.00`);
+		const lines = text.split('\n');
+		for (const word of addition.split(' ')) expect(lines.some((line) => line.split(' ').includes(word))).toBe(true);
+	});
+
+	it('nennt das Heizprofil auch bei einer Position mit Rechnungen darunter und einer je Zeitraum', async () => {
+		const part = { start: '2025-01-01', end: '2025-12-31', amount: 1000, days: 365, total: 365, profile: { percent: 43, months: [{ month: 1, percentage: 43 }], periodMonths: [{ month: 1, percentage: 100 }] } };
+		const segment = { start: '2025-01-01', end: '2025-12-31', count: 2, keyShare: '70.00 / 140.00 m²', costs: 1000, apartment: 500, periodShare: 0.43, profileShare: 100, share: 215 };
+		for (const item of [{ ...heating, invoiceParts: [part] }, { ...heating, segments: [segment] }])
+			expect((await textOf({ ...byProfile, lineItems: [item] })).flowing).toContain('43.00 % nach Heizprofil 215.00');
+	});
+
+	it('lässt den Zeitanteil ohne Heizprofil, ohne Anteil und in Tagen ohne Zusatz', async () => {
+		const others = [
+			{ ...heating, category: 'Hauswart', byProfile: false, heating: false },
+			{ ...heating, category: 'Wasser', periodShare: null },
+			{ ...heating, category: 'Lift', periodShare: 1, byProfile: false, heating: false, shareDays: { days: 365, total: 365 } }
+		];
+		const { flowing } = await textOf({ ...byProfile, lineItems: [heating, ...others] });
+		expect(flowing).toContain('Hauswart Pro Fläche (m²) 1\'000.00 500.00 43.00 % 215.00');
+		expect(flowing).toContain('Wasser Pro Fläche (m²) 1\'000.00 500.00 – 215.00');
+		expect(flowing).toContain('Lift Pro Fläche (m²) 1\'000.00 500.00 365/365 Tage 215.00');
+	});
+
+	// Fachreview 1487-1 V-1: an invoice in months with 0 % in the profile is shared by days (#137), also in a run with a profile
+	it('lässt den Zusatz weg, wenn die Rechnungen der Heizposition nach Mietstagen geteilt sind', async () => {
+		const byDays = { start: '2025-06-01', end: '2025-08-31', amount: 1000, days: 31, total: 92 };
+		const segment = { start: '2025-01-01', end: '2025-12-31', count: 2, keyShare: '70.00 / 140.00 m²', costs: 1000, apartment: 500, periodShare: 0.337, share: 168.5 };
+		for (const item of [{ ...heating, periodShare: 0.337, invoiceParts: [byDays] }, { ...heating, periodShare: 0.337, segments: [segment] }])
+			expect((await textOf({ ...byProfile, lineItems: [item] })).flowing).toContain('33.70 % 215.00');
+	});
+});
+
 const due: StatementPDFData = { ...refund, totalAdvancePayments: 600, balance: 184.15, paymentDeadline: '2026-03-17' };
 
 // Der Saldo ist auf 5 Rappen gerundet; die Zeile «Rundung» lässt die Rechnung aufgehen

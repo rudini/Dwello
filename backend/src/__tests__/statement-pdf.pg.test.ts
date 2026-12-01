@@ -379,7 +379,7 @@ describe('Heizanteil, mit dem die Abrechnung erstellt wurde', () => {
 	});
 
 	it('druckt den Anteil und die Monate, mit denen die Abrechnung gerechnet ist', () => {
-		expect(text).toContain('Heizung Pro Fläche (m²) 70.00 / 70.00 m² 1\'000.00 1\'000.00 50.00 % 500.00');
+		expect(text).toContain('Heizung Pro Fläche (m²) 70.00 / 70.00 m² 1\'000.00 1\'000.00 50.00 % nach Heizprofil 500.00');
 		expect(text).toContain('50.00 % des Wohnungsanteils an den Heizkosten');
 		expect(text).toContain('Okt 10.00 %, Nov 20.00 %, Dez 20.00 %');
 	});
@@ -528,7 +528,7 @@ describe('Heizanteil, mit dem die Abrechnung erstellt wurde', () => {
 		const older = readPdf(Buffer.from((await getStatementPdf(statement.id)).pdfBlob!, 'base64')).flowing;
 		await deleteStatement(statement.id);
 
-		expect(older).toContain("Heizung Pro Fläche (m²) 70.00 / 70.00 m² 1'000.00 1'000.00 40.00 % 400.00");
+		expect(older).toContain("Heizung Pro Fläche (m²) 70.00 / 70.00 m² 1'000.00 1'000.00 40.00 % nach Heizprofil 400.00");
 		expect(older).not.toContain('Heizkosten nach Heizprofil');
 		// the position's percent is still the profile's, not the days rented: the explanation says so (Fachprüfung M-5)
 		expect(older).toContain('Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten).');
