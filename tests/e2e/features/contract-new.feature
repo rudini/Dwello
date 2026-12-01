@@ -12,16 +12,16 @@ Funktionalität: Neuen Mietvertrag erfassen
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
 
   Szenario: Unbefristeten Mietvertrag erfassen
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken vermietet
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken vermietet
     Dann ist der Liegenschaftsverwalter auf der Mietvertragsliste
     Und sieht der Liegenschaftsverwalter die Bestätigung, dass der Mietvertrag von "Anna Keller" gespeichert ist
     Und der Mietvertrag von "Anna Keller" ist in der Liste auffindbar
 
   Szenario: Vor dem Speichern alle Angaben prüfen
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Mieter" mit "Anna Keller"
     Und zeigt die Prüfung "Wohnung" mit "2.01"
-    Und zeigt die Prüfung "Vertragsbeginn" mit "Freitag, 1. Januar 2027"
+    Und zeigt die Prüfung "Vertragsbeginn" mit "Monatserster in 2 Monaten"
     Und zeigt die Prüfung "Vertragsende" mit "Unbefristet"
     Und zeigt die Prüfung "Akonto" mit "CHF 180.00"
     Und zeigt die Prüfung "Monatlich total" mit "CHF 1’130.00"
@@ -68,7 +68,7 @@ Funktionalität: Neuen Mietvertrag erfassen
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Bitte wählen Sie einen Mieter aus."
 
   Szenario: Nettomiete fehlt
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" ohne Nettomiete vermieten will
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" ohne Nettomiete vermieten will
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Nettomiete ist erforderlich."
 
   Szenario: Zurück verliert keine Angaben
@@ -140,7 +140,7 @@ Funktionalität: Neuen Mietvertrag erfassen
   Szenario: Die Prüfung nennt die nicht geladenen Mietverträge
     Angenommen die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
     Dann sieht der Liegenschaftsverwalter in der Prüfung den Hinweis "Dwello prüft beim Speichern, ob die Wohnung frei ist"
 
   # #665 (Persona Sven B-13): wer mit der Tastatur zum Feld kommt, hört den Hinweis mit dem Feld
@@ -272,7 +272,7 @@ Funktionalität: Neuen Mietvertrag erfassen
     Angenommen die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
     Wenn der Liegenschaftsverwalter den Mieter "Anna Keller" und die Wohnung "2.01" wählt
-    Und der Liegenschaftsverwalter den Vertragsbeginn "2027-01-01" einträgt
+    Und der Liegenschaftsverwalter den Vertragsbeginn "Monatserster in 2 Monaten" einträgt
     Und die Mietverträge der Wohnung "2.01" sich wieder laden lassen
     Und der Liegenschaftsverwalter die Mietverträge der Wohnung erneut lädt
     Dann bestätigt Dwello das Laden mit "Die anderen Mietverträge dieser Wohnung sind geladen. Der Zeitraum überschneidet sich mit keinem davon."
@@ -280,10 +280,10 @@ Funktionalität: Neuen Mietvertrag erfassen
   # #1295 (Personas Helga P-2, Sven P-1 in 1288): jeder Link zum anderen Mietvertrag nennt Mieter und Wohnung
   Szenario: Der Link zum Mietvertrag, mit dem sich der Zeitraum überschneidet, nennt Mieter und Wohnung
     Angenommen der Mieter "Bruno Meier" existiert
-    Und "Bruno Meier" mietete die Wohnung "2.01" von "2024-04-01" bis "2027-03-31" für "900" Franken
+    Und "Bruno Meier" mietete die Wohnung "2.01" von "2024-04-01" bis "Monatsletzter in 4 Monaten" für "900" Franken
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
     Wenn der Liegenschaftsverwalter den Mieter "Anna Keller" und die Wohnung "2.01" wählt
-    Und der Liegenschaftsverwalter den Vertragsbeginn "2027-01-01" einträgt
+    Und der Liegenschaftsverwalter den Vertragsbeginn "Monatserster in 2 Monaten" einträgt
     Dann bietet Dwello beim Vertragsbeginn den Link "Zum Mietvertrag von Bruno Meier für Wohnung 2.01 · Ahornhof"
 
   # #669 (Persona Helga H-1, fach-reviewer V-7): in der Prüfung bleibt der Kasten zur Überschneidung stehen, wenn die Meldung geht
@@ -292,7 +292,7 @@ Funktionalität: Neuen Mietvertrag erfassen
     Und "Bruno Meier" mietet die Wohnung "2.01" seit "2024-04-01" für "900" Franken
     Und die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
     Und die Mietverträge der Wohnung "2.01" sich wieder laden lassen
     Und der Liegenschaftsverwalter die Mietverträge der Wohnung erneut lädt
     Dann warnt Dwello nach dem Laden mit "Die anderen Mietverträge dieser Wohnung sind geladen. Der Zeitraum überschneidet sich mit einem davon. Welcher es ist, steht im Hinweis «Zeitraum überschneidet sich»."
@@ -313,7 +313,7 @@ Funktionalität: Neuen Mietvertrag erfassen
 
   # #668 (Persona Helga H15-9)
   Szenario: Die Prüfung schreibt die Wohnung wie die Seite des Mietvertrags
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Wohnung" mit "Wohnung 2.01 · Ahornhof"
 
   # Ohne ihre Mietverträge sieht die Wohnung nicht wie eine freie aus (#151, Dr. Weber W-01)
@@ -344,25 +344,25 @@ Funktionalität: Neuen Mietvertrag erfassen
     Und "Bruno Meier" mietet die Wohnung "2.01" seit "2024-04-01" für "900" Franken
     Und die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken vermietet
-    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (seit 01.04.2024, unbefristet). Endet der andere Mietvertrag vor dem 01.01.2027, weil er gekündigt oder ein Vertragsende vereinbart ist, tragen Sie das Vertragsende zuerst auf seiner Seite mit «Enddatum erfassen» ein. Sonst wählen Sie eine andere Wohnung."
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken vermietet
+    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (seit 01.04.2024, unbefristet). Endet der andere Mietvertrag vor dem Monatserster in 2 Monaten, weil er gekündigt oder ein Vertragsende vereinbart ist, tragen Sie das Vertragsende zuerst auf seiner Seite mit «Enddatum erfassen» ein. Sonst wählen Sie eine andere Wohnung."
     Und sieht der Liegenschaftsverwalter in der Prüfung keinen Hinweis mehr
 
   Szenario: Die Ablehnung rät zu einem Vertragsbeginn nach dem früheren Mietvertrag
     Angenommen der Mieter "Bruno Meier" existiert
-    Und "Bruno Meier" mietet die Wohnung "2.01" befristet von "2024-04-01" bis "2027-03-31" für "900" Franken mit "100" Franken Akonto
+    Und "Bruno Meier" mietet die Wohnung "2.01" befristet von "2024-04-01" bis "Monatsletzter in 4 Monaten" für "900" Franken mit "100" Franken Akonto
     Und die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken vermietet
-    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (01.04.2024 – 31.03.2027, befristet). Der Vertragsbeginn muss nach dem 31.03.2027 liegen. Prüfen Sie ihn im unterschriebenen Mietvertrag. Stimmt er, prüfen Sie das Vertragsende des anderen Mietvertrags."
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken vermietet
+    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (01.04.2024 – Monatsletzter in 4 Monaten, befristet). Der Vertragsbeginn muss nach dem Monatsletzter in 4 Monaten liegen. Prüfen Sie ihn im unterschriebenen Mietvertrag. Stimmt er, prüfen Sie das Vertragsende des anderen Mietvertrags."
 
   Szenario: Die Ablehnung rät zu einem Vertragsende vor dem späteren Mietvertrag
     Angenommen der Mieter "Bruno Meier" existiert
-    Und "Bruno Meier" mietet die Wohnung "2.01" seit "2027-04-01" für "900" Franken
+    Und "Bruno Meier" mietet die Wohnung "2.01" seit "Monatserster in 5 Monaten" für "900" Franken
     Und die Mietverträge der Wohnung "2.01" lassen sich nicht laden
     Und der Liegenschaftsverwalter ist auf der Seite "Neuer Mietvertrag"
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken vermietet
-    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (ab 01.04.2027, unbefristet). Ist im unterschriebenen Mietvertrag ein Vertragsende vor dem 01.04.2027 vereinbart, wählen Sie «Befristet» mit diesem Vertragsende. Sonst prüfen Sie den Vertragsbeginn des anderen Mietvertrags."
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken vermietet
+    Dann sieht der Liegenschaftsverwalter die Ablehnung "Der Zeitraum überschneidet sich mit dem Mietvertrag von Bruno Meier (ab Monatserster in 5 Monaten, unbefristet). Ist im unterschriebenen Mietvertrag ein Vertragsende vor dem Monatserster in 5 Monaten vereinbart, wählen Sie «Befristet» mit diesem Vertragsende. Sonst prüfen Sie den Vertragsbeginn des anderen Mietvertrags."
 
   # #667 (Dr. Weber W-08): die Warnung steht einmal im Kasten; das Feld sagt nur, was zu tun ist
   Szenario: Die Warnung zum Vertragsbeginn in der Vergangenheit steht nur einmal
@@ -429,7 +429,7 @@ Funktionalität: Neuen Mietvertrag erfassen
     Angenommen der Mieter "Bruno Meier" existiert
     Und "Bruno Meier" mietete die Wohnung "2.01" von "2024-01-01" bis "2025-12-31" für "900" Franken mit "150" Franken Akonto
     Und der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann schlägt der Schritt "Miete" die Nettomiete "900.00" und das Akonto "150.00" aus dem letzten Mietvertrag der Wohnung vor
 
   Szenario: Erfassung abbrechen
@@ -439,56 +439,56 @@ Funktionalität: Neuen Mietvertrag erfassen
   # #89: ob im Mietvertrag eine Verwaltungspauschale vereinbart ist, wählt der Liegenschaftsverwalter bei jedem neuen
   # Mietvertrag selbst; Dwello schlägt nichts vor
   Szenario: Ohne Angabe zur Verwaltungspauschale geht es nicht weiter
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken ohne Angabe zur Verwaltungspauschale vermieten will
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken ohne Angabe zur Verwaltungspauschale vermieten will
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Bitte wählen Sie, ob im Mietvertrag eine Verwaltungspauschale vereinbart ist."
 
   Szenario: Verwaltungspauschale mit eigenem Satz prüfen
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit einer Verwaltungspauschale von "4" % bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit einer Verwaltungspauschale von "4" % bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Verwaltungspauschale" mit "Vereinbart, 4 %"
 
   # #447 (Entscheid in #402, Punkt 2): ein eigener Satz von 0 % heisst dasselbe wie «Nein»; damit der Mietvertrag als
   # Mietvertrag ohne vereinbarte Verwaltungspauschale erscheint, nimmt Dwello den Satz 0 % nicht an
   Szenario: Eigener Satz von 0 % wird abgelehnt
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit einer Verwaltungspauschale von "0" % bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit einer Verwaltungspauschale von "0" % bis zur Prüfung erfasst
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Ein eigener Satz von 0 % heisst: keine Verwaltungspauschale. Wählen Sie dann «Nein»."
 
   # #77: eine neue Verwaltungspauschale während der Mietdauer ist eine einseitige Vertragsänderung (Art. 269d Abs. 1
   # und 3 OR): Formular, Begründung, mindestens zehn Tage vor Beginn der Kündigungsfrist, nächstmöglicher Kündigungstermin
   Szenario: Hilfe zu einer neuen Verwaltungspauschale während der Mietdauer
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann erfährt der Liegenschaftsverwalter, dass er eine neue Verwaltungspauschale mindestens zehn Tage vor Beginn der Kündigungsfrist begründet mitteilt
 
   # #91: ein neuer Mietvertrag beginnt mit allen umlagefähigen Kategorien; nur vereinbarte Nebenkosten darf der
   # Liegenschaftsverwalter abrechnen (Art. 257a Abs. 2 OR)
   Szenario: Ein neuer Mietvertrag vereinbart alle umlagefähigen Nebenkosten
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "180" Franken Akonto bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Vereinbarte Nebenkosten" mit "Heizung"
     Und zeigt die Prüfung "Vereinbarte Nebenkosten" mit "Lift"
     Aber zeigt die Prüfung "Vereinbarte Nebenkosten" ohne "Verwaltung"
 
   Szenario: Nicht vereinbarte Nebenkosten beim neuen Mietvertrag weglassen
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken ohne die Nebenkosten "Lift" bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken ohne die Nebenkosten "Lift" bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Vereinbarte Nebenkosten" mit "Heizung"
     Aber zeigt die Prüfung "Vereinbarte Nebenkosten" ohne "Lift"
 
   # #66: nur im Mietvertrag vereinbarte Nebenkosten darf der Liegenschaftsverwalter abrechnen (Art. 257a Abs. 2 OR)
   Szenario: Die Hilfe zum Akonto nennt die vereinbarten Nebenkosten
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann erfährt der Liegenschaftsverwalter, dass das Akonto ein Vorschuss für die im Mietvertrag vereinbarten Nebenkosten ist
 
   # #66: ohne Akonto bezahlt der Mieter meist eine Nebenkostenpauschale, oder es sind keine Nebenkosten vereinbart
   Szenario: Ohne Akonto erfährt der Liegenschaftsverwalter, was für Nebenkostenpauschale und vereinbarte Nebenkosten gilt
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann erfährt der Liegenschaftsverwalter, dass der Mieter ohne Akonto meist eine Nebenkostenpauschale bezahlt
     Und erfährt der Liegenschaftsverwalter, dass er sonst alle Häkchen bei «Vereinbarte Nebenkosten» entfernt
     Und erfährt der Liegenschaftsverwalter, dass vereinbarte Nebenkosten ohne Akonto ganz mit der Nebenkostenabrechnung bezahlt werden
 
   # #429: die Nebenkostenpauschale zählt im Monatlich total und wird nie abgerechnet
   Szenario: Mietvertrag mit Nebenkostenpauschale prüfen
-    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "2027-01-01" für "950" Franken mit "120" Franken Nebenkostenpauschale bis zur Prüfung erfasst
+    Wenn der Liegenschaftsverwalter "Anna Keller" die Wohnung "2.01" ab "Monatserster in 2 Monaten" für "950" Franken mit "120" Franken Nebenkostenpauschale bis zur Prüfung erfasst
     Dann zeigt die Prüfung "Nebenkostenpauschale" mit "CHF 120.00"
     Und zeigt die Prüfung "Monatlich total" mit "CHF 1’070.00"
 
@@ -498,14 +498,14 @@ Funktionalität: Neuen Mietvertrag erfassen
     Und "Bruno Meier" mietete die Wohnung "2.01" von "2024-01-01" bis "2025-12-31" für "900" Franken mit "0" Franken Akonto
     Und der Mietvertrag von "Bruno Meier" hat "80" Franken Nebenkostenpauschale
     Und der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann schlägt der Schritt "Miete" die Nebenkostenpauschale "80.00" aus dem letzten Mietvertrag der Wohnung vor
 
   # #429: ohne Akonto sagt der Hinweis, wo die Nebenkostenpauschale steht; mit Pauschale und Häkchen warnt das Formular,
   # dass Dwello die angekreuzten Nebenkosten trotzdem abrechnet
   Szenario: Mit Nebenkostenpauschale warnt das Formular vor angekreuzten Nebenkosten
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann erfährt der Liegenschaftsverwalter, wo er eine Nebenkostenpauschale einträgt
     Wenn der Liegenschaftsverwalter eine Nebenkostenpauschale von "120" Franken einträgt
     Dann warnt das Formular, dass Dwello die angekreuzten Nebenkosten trotzdem abrechnet
@@ -513,7 +513,7 @@ Funktionalität: Neuen Mietvertrag erfassen
   # #432 (Dr. Weber 429 P-1): auch mit Akonto rechnet Dwello alle angekreuzten Nebenkosten ab, auch die der Pauschale
   Szenario: Mit Akonto und Nebenkostenpauschale warnt das Formular vor angekreuzten Nebenkosten
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Und der Liegenschaftsverwalter ein Akonto von "200" Franken einträgt
     Und der Liegenschaftsverwalter eine Nebenkostenpauschale von "50" Franken einträgt
     Dann warnt das Formular zur Nebenkostenpauschale "Lassen Sie nur die Nebenkosten angekreuzt, für die der Mieter Akonto bezahlt."
@@ -521,7 +521,7 @@ Funktionalität: Neuen Mietvertrag erfassen
   # #432 (Helga 432 P-1): mit Akonto sind einige Häkchen richtig; die Warnung gilt nur, solange alle angekreuzt sind
   Szenario: Mit Akonto verschwindet die Warnung zur Nebenkostenpauschale, sobald eine Nebenkosten abgewählt ist
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Und der Liegenschaftsverwalter ein Akonto von "200" Franken einträgt
     Und der Liegenschaftsverwalter eine Nebenkostenpauschale von "50" Franken einträgt
     Dann warnt das Formular zur Nebenkostenpauschale "Lassen Sie nur die Nebenkosten angekreuzt, für die der Mieter Akonto bezahlt."
@@ -531,7 +531,7 @@ Funktionalität: Neuen Mietvertrag erfassen
   # #444 (Helga 432 P-2): mit Akonto und ohne Häkchen rechnet Dwello dem Mieter keine Nebenkosten ab
   Szenario: Mit Akonto und ohne angekreuzte Nebenkosten warnt das Formular
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Und der Liegenschaftsverwalter ein Akonto von "150" Franken einträgt
     Und der Liegenschaftsverwalter eine Nebenkostenpauschale von "40" Franken einträgt
     Und der Liegenschaftsverwalter alle Nebenkosten abwählt
@@ -541,7 +541,7 @@ Funktionalität: Neuen Mietvertrag erfassen
   # persona Helga 429 P-1: deckt die Pauschale alle Nebenkosten, sind keine Häkchen richtig und kein Grund für eine Warnung
   Szenario: Mit Nebenkostenpauschale und ohne angekreuzte Nebenkosten warnt das Formular nicht
     Angenommen der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Und der Liegenschaftsverwalter eine Nebenkostenpauschale von "120" Franken einträgt
     Und der Liegenschaftsverwalter alle Nebenkosten abwählt
     Dann weist das Formular ohne Warnung darauf hin, dass keine Nebenkosten vereinbart sind
@@ -550,5 +550,5 @@ Funktionalität: Neuen Mietvertrag erfassen
   Szenario: Die Hilfe zum Akonto erklärt den Begriff wie die Hilfe
     Angenommen der Liegenschaftsverwalter hat in der Hilfe gelesen, was "Akonto" heisst
     Und der Liegenschaftsverwalter erfasst einen Mietvertrag für die Wohnung "2.01"
-    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "2027-01-01" bis zur Miete weitergeht
+    Wenn der Liegenschaftsverwalter für "Anna Keller" ab "Monatserster in 2 Monaten" bis zur Miete weitergeht
     Dann beginnt die Hilfe zu "dem Akonto" mit der Erklärung aus der Hilfe

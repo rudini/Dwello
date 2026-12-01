@@ -4,6 +4,7 @@ import { chooseInMainNav, goBackInBrowser } from '../tasks/app-frame';
 import { chooseSignOut } from '../tasks/authentication';
 import { errorMessage, errorMessageShown } from '../questions/form';
 import { test } from '../fixtures/test';
+import { day, longDay, withDays } from '../fixtures/dates';
 import {
 	apartmentChoiceLabel,
 	apartmentChoices,
@@ -118,7 +119,7 @@ When(
 When(
 	'der Liegenschaftsverwalter die Wohnung {string} ab {string} für {string} Franken vermietet',
 	async ({ verwalter, seed }, apartment: string, startDate: string, baseRent: string) => {
-		await verwalter.attemptsTo(rentApartment({ apartmentId: seed.idOf(apartment)!, startDate, baseRent }));
+		await verwalter.attemptsTo(rentApartment({ apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent }));
 	}
 );
 
@@ -126,7 +127,7 @@ When(
 	'der Liegenschaftsverwalter {string} die Wohnung {string} ab {string} für {string} Franken vermietet',
 	async ({ verwalter, seed }, tenant: string, apartment: string, startDate: string, baseRent: string) => {
 		await verwalter.attemptsTo(
-			registerContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate, baseRent })
+			registerContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent })
 		);
 	}
 );
@@ -135,7 +136,7 @@ When(
 	'der Liegenschaftsverwalter {string} die Wohnung {string} ab {string} für {string} Franken mit {string} Franken Akonto bis zur Prüfung erfasst',
 	async ({ verwalter, seed }, tenant: string, apartment: string, startDate: string, baseRent: string, advancePayment: string) => {
 		await verwalter.attemptsTo(
-			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate, baseRent, advancePayment })
+			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent, advancePayment })
 		);
 	}
 );
@@ -153,7 +154,7 @@ When(
 	'der Liegenschaftsverwalter {string} die Wohnung {string} ab {string} ohne Nettomiete vermieten will',
 	async ({ verwalter, seed }, tenant: string, apartment: string, startDate: string) => {
 		await verwalter.attemptsTo(
-			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate, baseRent: '' })
+			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent: '' })
 		);
 	}
 );
@@ -204,7 +205,8 @@ Then(
 );
 
 Then('zeigt die Prüfung {string} mit {string}', async ({ verwalter, names }, label: string, value: string) => {
-	await verwalter.sees(reviewed(label)).toContain(names.get(value) ?? value);
+	const date = day(value);
+	await verwalter.sees(reviewed(label)).toContain(date === value ? (names.get(value) ?? value) : longDay(date));
 });
 
 Then('ist im Mietvertrag der Mieter {string} gewählt', async ({ verwalter, names }, tenant: string) => {
@@ -405,7 +407,7 @@ When(
 	'der Liegenschaftsverwalter {string} die Wohnung {string} ab {string} für {string} Franken ohne Angabe zur Verwaltungspauschale vermieten will',
 	async ({ verwalter, seed }, tenant: string, apartment: string, startDate: string, baseRent: string) => {
 		await verwalter.attemptsTo(
-			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate, baseRent, managementFee: null })
+			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent, managementFee: null })
 		);
 	}
 );
@@ -414,7 +416,7 @@ When(
 	'der Liegenschaftsverwalter {string} die Wohnung {string} ab {string} für {string} Franken mit einer Verwaltungspauschale von {string} % bis zur Prüfung erfasst',
 	async ({ verwalter, seed }, tenant: string, apartment: string, startDate: string, baseRent: string, fee: string) => {
 		await verwalter.attemptsTo(
-			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate, baseRent, managementFee: fee })
+			reviewContract({ tenantId: seed.idOf(tenant)!, apartmentId: seed.idOf(apartment)!, startDate: day(startDate), baseRent, managementFee: fee })
 		);
 	}
 );
@@ -507,7 +509,7 @@ Given(
 When(
 	'der Liegenschaftsverwalter für {string} ab {string} bis zur Miete weitergeht',
 	async ({ verwalter, seed }, tenant: string, startDate: string) => {
-		await verwalter.attemptsTo(goToRentWith(seed.idOf(tenant)!, startDate));
+		await verwalter.attemptsTo(goToRentWith(seed.idOf(tenant)!, day(startDate)));
 	}
 );
 
@@ -602,7 +604,7 @@ When(
 			reviewContract({
 				tenantId: seed.idOf(tenant)!,
 				apartmentId: seed.idOf(apartment)!,
-				startDate,
+				startDate: day(startDate),
 				baseRent,
 				flatRateUtilityCharge: flatRate
 			})
@@ -668,7 +670,7 @@ Then(
 
 // #453 (#328, #337): «Abgerechnet bis» in the wizard «Neuer Mietvertrag»
 When('der Liegenschaftsverwalter den Vertragsbeginn {string} einträgt', async ({ verwalter }, date: string) => {
-	await verwalter.attemptsTo(enterStartDate(date));
+	await verwalter.attemptsTo(enterStartDate(day(date)));
 });
 
 Then('sieht der Liegenschaftsverwalter beim Vertragsbeginn die Warnung {string}', async ({ verwalter }, text: string) => {
@@ -732,7 +734,7 @@ Then('rät die Fehlermeldung nicht zum Berichtigen', async ({ verwalter }) => {
 
 // #667 (Dr. Weber W-04, W-07): the refusal names the other contract's tenant by the name the scenario gave
 Then('sieht der Liegenschaftsverwalter die Ablehnung {string}', async ({ verwalter, names }, text: string) => {
-	const named = [...names].reduce((shown, [given, seeded]) => shown.replaceAll(given, seeded), text);
+	const named = [...names].reduce((shown, [given, seeded]) => shown.replaceAll(given, seeded), withDays(text));
 	await verwalter.sees(errorMessage).toContain(named);
 });
 

@@ -1,5 +1,6 @@
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
+import { day } from '../fixtures/dates';
 import { agreedCostsOfContract } from '../questions/contract-detail';
 import { noAgreedCostsTone, noAgreedCostsWarning, reviewed } from '../questions/contract-form';
 import { agreementQuestionsOf, agreementQuestionsShown, agreementsFailure, agreementsWaiting, notAgreedCostsOf } from '../questions/statement-generate';
@@ -112,7 +113,7 @@ When(
 			reviewContract({
 				tenantId: seed.idOf(tenant)!,
 				apartmentId: seed.idOf(apartment)!,
-				startDate,
+				startDate: day(startDate),
 				baseRent,
 				notAgreed: [await categoryId(seed, category)]
 			})

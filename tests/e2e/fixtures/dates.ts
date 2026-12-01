@@ -10,3 +10,23 @@ export const swissDate = (iso: string) => iso.split('-').reverse().join('.');
 
 /** The year of the invoices and statements «des laufenden Jahres» (dated today) */
 export const thisYear = () => Number(inDays(0).slice(0, 4));
+
+/** #1489: a day named relative to today, so a scenario does not turn red when a fixed date passes:
+ * «Monatserster in 2 Monaten» (the 1st of the month after next), «Monatsletzter in 4 Monaten» */
+const relativeDay = /(Monatserster|Monatsletzter) in (\d+) Monaten/g;
+const dayNamed = (kind: string, months: string) => {
+	const [year, month] = inDays(0).split('-').map(Number);
+	const last = kind === 'Monatsletzter';
+	return new Date(Date.UTC(year, month - 1 + Number(months) + Number(last), Number(!last))).toISOString().slice(0, 10);
+};
+
+/** A date as the scenario gives it, YYYY-MM-DD; a relative name becomes its day */
+export const day = (date: string) => date.replace(relativeDay, (_, kind: string, months: string) => dayNamed(kind, months));
+
+/** A text the app shows, its relative days as DD.MM.YYYY */
+export const withDays = (text: string) =>
+	text.replace(relativeDay, (_, kind: string, months: string) => swissDate(dayNamed(kind, months)));
+
+/** A YYYY-MM-DD date as the app writes it out: «Freitag, 1. Januar 2027» */
+export const longDay = (date: string) =>
+	new Date(date).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
