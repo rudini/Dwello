@@ -668,6 +668,19 @@ Funktionalität: Abrechnungsdetail
     Dann steht im PDF "Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten)."
     Und steht im PDF "Anteile der Monate Ihres Mietverhältnisses im Heizprofil, das die Heizkosten eines Jahres auf die zwölf Monate verteilt: Jan 18.00 %, Feb 14.00 %, Mär 11.00 %"
 
+  # #1487 (PO 01.12.2026): der Zeitanteil der Heizkosten nennt in der Position selbst das Heizprofil; die Position
+  # «Hauswart» teilt nach den Mietstagen und zeigt ihren Zeitanteil wie bisher: 600.00 × 91/366 = 149.18
+  @wip
+  Szenario: Das PDF nennt beim Zeitanteil der Heizkosten das Heizprofil
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Hauswart" über "600" Franken vom "2024-06-30"
+    Und für "Eva Frei" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2024 mit dem Heizprofil "Winter"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "43.00 % nach Heizprofil 430.00"
+    Und steht im PDF "600.00 600.00 91/366 Tage 149.18"
+
   # #685: der Anteil steht wie im PDF immer mit zwei Stellen; Lea Graf trägt die Hälfte der Heizkosten
   Szenario: Die Abrechnung nennt den Anteil einer Position mit zwei Stellen
     Angenommen im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
