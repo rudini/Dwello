@@ -15,8 +15,9 @@ export const thisYear = () => Number(inDays(0).slice(0, 4));
  * «1. des übernächsten Monats», «letzter Tag des viertnächsten Monats» (über-, dritt-, viert-, fünftnächsten) */
 const relativeDay = /(1\.|letzte[nr]? Tag) des (über|dritt|viert|fünft)nächsten Monats/g;
 const ahead: Record<string, number> = { über: 2, dritt: 3, viert: 4, fünft: 5 };
+// read once, so a date entered and the text checked later agree across midnight (Copilot review of #1491)
+const [year, month] = inDays(0).split('-').map(Number);
 const dayNamed = (which: string, next: string) => {
-	const [year, month] = inDays(0).split('-').map(Number);
 	const last = which !== '1.';
 	return new Date(Date.UTC(year, month - 1 + ahead[next] + Number(last), Number(!last))).toISOString().slice(0, 10);
 };
