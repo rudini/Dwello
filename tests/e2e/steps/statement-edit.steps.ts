@@ -13,7 +13,7 @@ import {
 	paymentDeadlineProblem
 } from '../questions/statement-edit';
 import { statementPath } from '../questions/statements';
-import { clearPaymentDeadline, extendPaymentDeadline, keepNote, openStatementEdit } from '../tasks/statement-edit';
+import { clearPaymentDeadline, extendPaymentDeadline, extendPaymentDeadlineBy, keepNote, openStatementEdit } from '../tasks/statement-edit';
 import { escapeRegExp } from '../questions/pattern';
 
 const { Given, When, Then } = createBdd(test);
@@ -31,6 +31,10 @@ When(
 		await verwalter.attemptsTo(extendPaymentDeadline(deadline, note));
 	}
 );
+
+When('der Liegenschaftsverwalter die Zahlungsfrist um {int} Tage verlängert', async ({ verwalter }, days: number) => {
+	await verwalter.attemptsTo(extendPaymentDeadlineBy(days));
+});
 
 // #966: an earlier day than the one the tenant was told, without a remark
 When('der Liegenschaftsverwalter die Zahlungsfrist auf {string} vorverlegt', async ({ verwalter }, deadline: string) => {

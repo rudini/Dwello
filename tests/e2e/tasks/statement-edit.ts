@@ -1,5 +1,6 @@
 import type { Activity } from '../screenplay/actor';
 import { Click, Enter, EnterDate, Navigate, Wait } from '../screenplay/interactions';
+import { Value } from '../screenplay/questions';
 import { statementStatus } from '../targets/statement-detail';
 import { notesInput, paymentDeadlineInput, saveStatementButton } from '../targets/statement-edit';
 
@@ -11,6 +12,13 @@ export const extendPaymentDeadline = (deadline: string, note: string): Activity 
 		Enter.theValue(note).into(notesInput),
 		Click.on(saveStatementButton)
 	);
+
+// #1486: later than the deadline the page shows, so the change does not hang on today's date
+export const extendPaymentDeadlineBy = (days: number): Activity => async (actor) => {
+	const [day, month, year] = ((await actor.answer(Value.of(paymentDeadlineInput))) ?? '').split('.').map(Number);
+	const deadline = new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+	await actor.attemptsTo(extendPaymentDeadline(deadline, ''));
+};
 
 export const clearPaymentDeadline: Activity = (actor) =>
 	actor.attemptsTo(Enter.theValue('').into(paymentDeadlineInput), Click.on(saveStatementButton));
