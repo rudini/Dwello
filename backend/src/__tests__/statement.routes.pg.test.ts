@@ -8,6 +8,7 @@ import { db } from '../db/connection';
 import { utilityStatements } from '../db/schema';
 import { deleteConfig, getConfig, setConfig } from '../services/config.service';
 import { deleteStatement } from '../services/statement.service';
+import { daysAfter, swissToday } from '../services/today';
 import { updateTenant } from '../services/tenant.service';
 import { callApi } from './helpers/auth';
 import { createRental } from './helpers/rental';
@@ -253,7 +254,7 @@ describe('PUT /api/v1/statements/:id nach dem Versand', () => {
 		await call(`/${statementId}/status`, json('PUT', { status: 'sent' }));
 		const notes = (await call(`/${statementId}`, json('PUT', { notes: 'Ratenzahlung vereinbart' }))) as { pdfChange: string | null };
 		const same = (await call(`/${statementId}`, json('PUT', { notes: 'Ratenzahlung vereinbart' }))) as { pdfChange: string | null };
-		const refundBy = (await call(`/${statementId}`, json('PUT', { paymentDeadline: '2026-12-31', notes: 'Ratenzahlung vereinbart' }))) as {
+		const refundBy = (await call(`/${statementId}`, json('PUT', { paymentDeadline: daysAfter(swissToday(), 60), notes: 'Ratenzahlung vereinbart' }))) as {
 			pdfChange: string | null;
 			balance: string;
 		};
