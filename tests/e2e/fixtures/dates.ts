@@ -12,20 +12,21 @@ export const swissDate = (iso: string) => iso.split('-').reverse().join('.');
 export const thisYear = () => Number(inDays(0).slice(0, 4));
 
 /** #1489: a day named relative to today, so a scenario does not turn red when a fixed date passes:
- * «Monatserster in 2 Monaten» (the 1st of the month after next), «Monatsletzter in 4 Monaten» */
-const relativeDay = /(Monatserster|Monatsletzter) in (\d+) Monaten/g;
-const dayNamed = (kind: string, months: string) => {
+ * «1. des übernächsten Monats», «letzter Tag des viertnächsten Monats» (über-, dritt-, viert-, fünftnächsten) */
+const relativeDay = /(1\.|letzte[nr]? Tag) des (über|dritt|viert|fünft)nächsten Monats/g;
+const ahead: Record<string, number> = { über: 2, dritt: 3, viert: 4, fünft: 5 };
+const dayNamed = (which: string, next: string) => {
 	const [year, month] = inDays(0).split('-').map(Number);
-	const last = kind === 'Monatsletzter';
-	return new Date(Date.UTC(year, month - 1 + Number(months) + Number(last), Number(!last))).toISOString().slice(0, 10);
+	const last = which !== '1.';
+	return new Date(Date.UTC(year, month - 1 + ahead[next] + Number(last), Number(!last))).toISOString().slice(0, 10);
 };
 
 /** A date as the scenario gives it, YYYY-MM-DD; a relative name becomes its day */
-export const day = (date: string) => date.replace(relativeDay, (_, kind: string, months: string) => dayNamed(kind, months));
+export const day = (date: string) => date.replace(relativeDay, (_, which: string, next: string) => dayNamed(which, next));
 
 /** A text the app shows, its relative days as DD.MM.YYYY */
 export const withDays = (text: string) =>
-	text.replace(relativeDay, (_, kind: string, months: string) => swissDate(dayNamed(kind, months)));
+	text.replace(relativeDay, (_, which: string, next: string) => swissDate(dayNamed(which, next)));
 
 /** A YYYY-MM-DD date as the app writes it out: «Freitag, 1. Januar 2027» */
 export const longDay = (date: string) =>
