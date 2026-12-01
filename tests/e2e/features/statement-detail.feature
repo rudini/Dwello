@@ -1871,7 +1871,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter die Abrechnung versendet
     Und hat die Abrechnung den Status "Versendet"
     Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite der Abrechnung 2024 von "Eva Frei"
-    Wenn der Liegenschaftsverwalter die Zahlungsfrist auf "2026-12-31" verlängert mit der Bemerkung ""
+    Wenn der Liegenschaftsverwalter die Zahlungsfrist um 30 Tage verlängert
     Dann rät die Abrechnung "Im versendeten PDF steht die bisherige Zahlungsfrist. Damit der Mieter die neue kennt, senden Sie ihm das neue PDF. Das versendete PDF finden Sie im Verlauf."
 
   # #524: ohne Änderung nach dem Versand gilt das versendete PDF; der Verlauf bietet es an
