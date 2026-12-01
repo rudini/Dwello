@@ -212,6 +212,14 @@ describe('Zeitanteil nach Heizprofil in der Kostenübersicht des PDF', () => {
 		expect(flowing).toContain('Wasser Pro Fläche (m²) 1\'000.00 500.00 – 215.00');
 		expect(flowing).toContain('Lift Pro Fläche (m²) 1\'000.00 500.00 365/365 Tage 215.00');
 	});
+
+	// Fachreview 1487-1 V-1: an invoice in months with 0 % in the profile is shared by days (#137), also in a run with a profile
+	it('lässt den Zusatz weg, wenn die Rechnungen der Heizposition nach Mietstagen geteilt sind', async () => {
+		const byDays = { start: '2025-06-01', end: '2025-08-31', amount: 1000, days: 31, total: 92 };
+		const segment = { start: '2025-01-01', end: '2025-12-31', count: 2, keyShare: '70.00 / 140.00 m²', costs: 1000, apartment: 500, periodShare: 0.337, share: 168.5 };
+		for (const item of [{ ...heating, periodShare: 0.337, invoiceParts: [byDays] }, { ...heating, periodShare: 0.337, segments: [segment] }])
+			expect((await textOf({ ...byProfile, lineItems: [item] })).flowing).toContain('33.70 % 215.00');
+	});
 });
 
 const due: StatementPDFData = { ...refund, totalAdvancePayments: 600, balance: 184.15, paymentDeadline: '2026-03-17' };

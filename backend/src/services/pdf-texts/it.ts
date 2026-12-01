@@ -67,6 +67,7 @@ export const it: Record<string, string> = {
 	keyColumn: 'Chiave di riparto',
 	apartmentShareColumn: 'Quota appartamento',
 	timeShareColumn: 'Quota temporale',
+	timeShareProfile: 'secondo il profilo di riscaldamento', // #1487
 	days: '{days}/{total} giorni',
 	partNoPeriod: '{name} senza periodo di prestazione, vale per l’intero periodo di conteggio{colon}CHF {amount}, {days}\u00a0giorni\u00a0di\u00a0locazione su {total} giorni',
 	partDelivery: '{name}, fornitura nel serbatoio, vale per l’intero periodo di conteggio{colon}CHF {amount}, {days}\u00a0giorni\u00a0di\u00a0locazione su {total} giorni', // #1470, Fachreview 1470-1 V-3

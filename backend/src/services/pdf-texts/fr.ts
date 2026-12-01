@@ -67,6 +67,7 @@ export const fr: Record<string, string> = {
 	keyColumn: 'Clé de répartition',
 	apartmentShareColumn: 'Part du logement',
 	timeShareColumn: 'Part temporelle',
+	timeShareProfile: 'selon le profil de chauffage', // #1487
 	days: '{days}/{total} jours',
 	partNoPeriod: '{name} sans période de prestation, valable pour toute la période de décompte{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total} jours',
 	partDelivery: '{name}, livraison dans la citerne, valable pour toute la période de décompte{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total} jours', // #1470, Fachreview 1470-1 V-3

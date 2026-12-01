@@ -655,7 +655,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
     Dann steht im PDF "43.00 % des Wohnungsanteils an den Heizkosten"
     Und steht im PDF "Jan 18.00 %, Feb 14.00 %, Mär 11.00 %"
-    Und steht im PDF "43.00 % 430.00"
+    Und steht im PDF "43.00 % nach Heizprofil 430.00"
 
   # #685 (Persona Dr. Weber P-1, P-3): der Satz zu den Heizkosten verweist auf den Abschnitt «Heiz- und
   # Warmwasserkosten», und die Monate von Eva Frei (Januar bis März) stehen als Anteile im Heizprofil
@@ -670,7 +670,6 @@ Funktionalität: Abrechnungsdetail
 
   # #1487 (PO 01.12.2026): der Zeitanteil der Heizkosten nennt in der Position selbst das Heizprofil; die Position
   # «Hauswart» teilt nach den Mietstagen und zeigt ihren Zeitanteil wie bisher: 600.00 × 91/366 = 149.18
-  @wip
   Szenario: Das PDF nennt beim Zeitanteil der Heizkosten das Heizprofil
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
     Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Hauswart" über "600" Franken vom "2024-06-30"
@@ -816,7 +815,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
     Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
-    Dann steht im PDF "900.00 450.00 50.00 % 225.00"
+    Dann steht im PDF "900.00 450.00 50.00 % nach Heizprofil 225.00"
 
   # #1474 (PO 25.11.2026, dritte Runde; Fachreview 1474-2 V-5): ohne jeden Tankbestand zählt eine Rechnung der
   # Brennstoff-Kategorie mit eintägigem Leistungszeitraum als Lieferung über die ganze Periode ihres Liefertags, nicht nur
@@ -913,7 +912,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
     Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
-    Dann steht im PDF "900.00 450.00 50.00 % 225.00"
+    Dann steht im PDF "900.00 450.00 50.00 % nach Heizprofil 225.00"
 
   # #1470 (Fachreview 1470-1 V-3): unter der Position nennt die Zeile der Lieferung ihre Rechnung, keinen
   # Leistungszeitraum, den kein Beleg zeigt; 1'084.00 / 2 = 542.00; 900.00 × 139/365 + 184.00 × 139/184 = 342.74 +
