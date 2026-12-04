@@ -57,7 +57,8 @@ const agreedFrom = t.Optional(t.Record(t.String({ format: 'uuid' }), t.String({ 
 const rentBasis = {
 	referenceRate: t.Optional(t.Nullable(t.String())),
 	cpi: t.Optional(t.Nullable(t.String())),
-	cpiMonth: t.Optional(t.Nullable(t.String({ format: 'date' }))),
+	cpiMonth: t.Optional(t.Nullable(t.String())), // a month as its first day, checked by checkRentBasis
+	cpiBase: t.Optional(t.Nullable(t.String({ format: 'date' }))),
 	rentFixedOn: t.Optional(t.Nullable(t.String({ format: 'date' })))
 };
 

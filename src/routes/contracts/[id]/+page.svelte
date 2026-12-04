@@ -26,6 +26,7 @@
 	import DeleteContract from './DeleteContract.svelte';
 	import FixedTermCheck from './FixedTermCheck.svelte';
 	import ContractTerms from './ContractTerms.svelte';
+	import RentBasis from '$lib/contract-form/RentBasis.svelte';
 	import MissingStatement from './MissingStatement.svelte';
 	import MoveOut from './MoveOut.svelte';
 	import NextSteps from './NextSteps.svelte';
@@ -206,6 +207,7 @@
 				? { validFrom: String(form.validFrom), error: form.advanceDeleteError }
 				: null}
 		/>
+		<RentBasis shown={data.rentBasis} />
 	</div>
 
 	<Panel title={m.contracts_related()}>

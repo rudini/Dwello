@@ -17,7 +17,7 @@ import { checkAgreedFrom, setAgreedCategories, setAgreedFrom } from './agreed-ca
 import { apartmentStatus, checkDiscontinued } from './apartment.service';
 import { CodedError, refusal, type Refusal } from './coded-error';
 import { oldAddress } from './old-address';
-import { rentBasisFields } from './rent-basis';
+import { checkRentBasis, rentBasisFields } from './rent-basis';
 import { laterContract } from './later-contract';
 import { daysAfter, sqlToday, swissToday } from './today';
 import { countingInSql, replacedInSql } from './counting-statements';
@@ -358,6 +358,7 @@ export async function createContract({ agreedCategoryIds, agreedFrom, ...data }:
 	checkNotice(data.terminated, data.endDate);
 	checkAgreedFrom({ startDate: data.startDate, endDate: data.endDate ?? null }, Object.values(agreedFrom ?? {}));
 	checkBilledUntil(data.startDate, data.billedUntil, true);
+	checkRentBasis(swissToday(), data);
 	await checkContractOverlap(data.apartmentId, data.startDate, data.endDate || null);
 
 	// a new contract agrees every umlagefähige category unless the form names the agreed ones (#91)
@@ -528,6 +529,7 @@ export async function updateContract(
 	if (endDate) checkEnd(startDate, endDate, data.endDate !== undefined && endDate !== current.endDate && !confirmPastEnd);
 	checkAgreedFrom({ startDate, endDate: data.endDate === undefined ? current.endDate : data.endDate }, Object.values(agreedFrom ?? {}));
 	checkBilledUntil(startDate, billedUntil, data.billedUntil !== undefined || !!data.startDate);
+	checkRentBasis(swissToday(), data, current);
 	// the draft delete and the change in one transaction: a refused change keeps the draft (#141)
 	const [contract] = await db.transaction(async (tx) => {
 		await checkNewDates(current, data, tx, deleteDraft);

@@ -1,0 +1,80 @@
+<script lang="ts">
+	import { m } from '$lib/paraglide/messages';
+	import { baseOf, CPI_BASES, monthDay, monthName, type RentBasisValues } from './rent-basis';
+	import DateInput from '$lib/ui/DateInput.svelte';
+	import Panel from '$lib/ui/Panel.svelte';
+	import Select from '$lib/ui/Select.svelte';
+	import TextInput from '$lib/ui/TextInput.svelte';
+
+	// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524): every value optional, checked by rentBasisErrors
+	let {
+		values = $bindable(),
+		errors
+	}: { values: RentBasisValues; errors: Record<string, string> } = $props();
+
+	const bases = CPI_BASES.map((base) => ({
+		value: base,
+		label: m.contracts_rent_basis_cpi_base_option({ month: monthName(base) })
+	}));
+
+	// a new month preselects the base in force then (#1532); the landlord changes it when the contract names another
+	function monthLeft() {
+		const base = baseOf(monthDay(values.cpiMonth));
+		if (base) values.cpiBase = base;
+	}
+</script>
+
+<Panel title={m.contracts_rent_basis_title()}>
+	<p class="text-ink-muted" data-testid="rent-basis-help">{m.contracts_rent_basis_help()}</p>
+	<TextInput
+		id="referenceRate"
+		label={m.contracts_rent_basis_rate_label()}
+		help={m.contracts_rent_basis_rate_help()}
+		bind:value={values.referenceRate}
+		inputmode="decimal"
+		optional
+		error={errors.referenceRate}
+		testid="rent-basis-rate-input"
+	/>
+	<TextInput
+		id="cpi"
+		label={m.contracts_rent_basis_cpi_label()}
+		help={m.contracts_rent_basis_cpi_help()}
+		bind:value={values.cpi}
+		inputmode="decimal"
+		optional
+		error={errors.cpi}
+		testid="rent-basis-cpi-input"
+	/>
+	<TextInput
+		id="cpiMonth"
+		label={m.contracts_rent_basis_cpi_month_label()}
+		help={m.contracts_rent_basis_cpi_month_help()}
+		bind:value={values.cpiMonth}
+		inputmode="decimal"
+		optional
+		onblur={monthLeft}
+		error={errors.cpiMonth}
+		testid="rent-basis-cpi-month-input"
+	/>
+	<Select
+		id="cpiBase"
+		label={m.contracts_rent_basis_cpi_base_label()}
+		help={m.contracts_rent_basis_cpi_base_help()}
+		options={bases}
+		bind:value={values.cpiBase}
+		placeholder={m.contracts_rent_basis_cpi_base_choose()}
+		optional
+		error={errors.cpiBase}
+		testid="rent-basis-cpi-base-select"
+	/>
+	<DateInput
+		id="rentFixedOn"
+		label={m.contracts_rent_basis_fixed_on_label()}
+		help={m.contracts_rent_basis_fixed_on_help()}
+		bind:value={values.rentFixedOn}
+		optional
+		error={errors.rentFixedOn}
+		testid="rent-basis-fixed-on-input"
+	/>
+</Panel>

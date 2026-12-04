@@ -11,7 +11,7 @@ import type { BuildingAddress } from './building';
 export type ContractStatus = 'active' | 'ended' | 'future';
 
 /** «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524) */
-export type RentBasis = Pick<RentalContract, 'referenceRate' | 'cpi' | 'cpiMonth' | 'rentFixedOn'>;
+export type RentBasis = Pick<RentalContract, 'referenceRate' | 'cpi' | 'cpiMonth' | 'cpiBase' | 'rentFixedOn'>;
 
 /** A contract with the names of its tenant, apartment and building */
 export interface ContractWithDetails extends RentalContract {

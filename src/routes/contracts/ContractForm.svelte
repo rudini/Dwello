@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { backendMessage } from '$lib/backend-error';
+	import { backendMessage, refusedFields } from '$lib/backend-error';
 	import { periodName } from '$lib/accounting-period';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -42,6 +42,8 @@
 	import AdvancePeriods from './[id]/AdvancePeriods.svelte';
 	import PastEndConfirm from './PastEndConfirm.svelte';
 	import RefusedStatements from './RefusedStatements.svelte';
+	import RentBasisFields from '$lib/contract-form/RentBasisFields.svelte';
+	import { rentBasisValues } from '$lib/contract-form/rent-basis';
 	import NoticeHint from './NoticeHint.svelte';
 	import LeaveConfirm from './LeaveConfirm.svelte';
 
@@ -59,7 +61,12 @@
 		categories: { id: string; name: string }[]; // the umlagefähige ones it can agree (#91)
 	} = $props();
 
-	let values = $state(untrack(() => initialContractValues(contract, $page.url.searchParams)));
+	let values = $state(
+		untrack(() => ({
+			...initialContractValues(contract, $page.url.searchParams),
+			rentBasis: rentBasisValues(contract)
+		}))
+	);
 	let errors = $state<Record<string, string>>({});
 	let saving = $state(false);
 	let refused = $state<RefusedStatement[]>([]); // statements that refused the last save
@@ -214,7 +221,13 @@
 		if (response.error) {
 			saving = false; // saved, it stays busy until the next page: LeaveConfirm lets that navigation pass
 			const atField = billedByDwello(response.error);
-			errors = atField ? { billedUntil: atField } : { form: saveError(response.error) };
+			// a refused rent basis at its fields (#1524)
+			const causes = response.error.details?.causes;
+			if (atField) errors = { billedUntil: atField };
+			else
+				errors = Array.isArray(causes)
+					? refusedFields({ causes })
+					: { form: saveError(response.error) };
 			const statements = response.error.details?.statements;
 			refused = Array.isArray(statements) ? (statements as RefusedStatement[]) : [];
 			return focusFirstError(form);
@@ -364,6 +377,8 @@
 			readonly
 		/>
 	</Panel>
+
+	<RentBasisFields bind:values={values.rentBasis} {errors} />
 
 	{#if errors.form}
 		<Alert tone="critical" title={m.contracts_not_saved()} testid="form-error">

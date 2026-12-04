@@ -525,55 +525,85 @@ Funktionalität: Mietvertrag bearbeiten
     Wenn der Liegenschaftsverwalter im Browser zurückgeht
     Dann ist der Liegenschaftsverwalter auf der Mietvertragsliste
 
-  # #1524 (#1514): die Mietzinsgrundlage der letzten Mietzinsfestsetzung ist die Grundlage einer Mietzinsanpassung
-  @wip
+  # #1524 (#1514, #1532): die Mietzinsgrundlage der letzten Mietzinsfestsetzung ist die Grundlage einer Mietzinsanpassung
   Szenario: Mietzinsgrundlage erfassen
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
-      | Referenzzinssatz           | 1.75       |
-      | Landesindex                | 106.9      |
-      | Monat des Landesindex      | 03.2024    |
-      | Letzte Mietzinsfestsetzung | 01.04.2024 |
+      | Referenzzinssatz                  | 1.75       |
+      | Landesindex der Konsumentenpreise | 106.9      |
+      | Monat des Landesindex             | 2024-03    |
+      | Basis des Landesindex             | 2020-12    |
+      | Letzte Mietzinsfestsetzung        | 2024-04-01 |
     Dann ist der Liegenschaftsverwalter auf der Detailseite des Mietvertrags von "Anna Keller"
     Und zeigt der Mietvertrag die Mietzinsgrundlage:
-      | Referenzzinssatz           | 1.75 %                    |
-      | Landesindex                | 106.9 Punkte (März 2024) |
-      | Letzte Mietzinsfestsetzung | 01.04.2024                |
+      | Referenzzinssatz                  | 1.75 %                                                |
+      | Landesindex der Konsumentenpreise | 106.9 Punkte (März 2024, Basis Dezember 2020 = 100) |
+      | Letzte Mietzinsfestsetzung        | 01.04.2024                                            |
 
-  @wip
   Szenario: Mietzinsgrundlage ändern
     Angenommen im Mietvertrag von "Anna Keller" ist die Mietzinsgrundlage erfasst:
-      | Referenzzinssatz           | 1.75       |
-      | Landesindex                | 106.9      |
-      | Monat des Landesindex      | 2024-03-01 |
-      | Letzte Mietzinsfestsetzung | 2024-04-01 |
+      | Referenzzinssatz                  | 1.75       |
+      | Landesindex der Konsumentenpreise | 106.9      |
+      | Monat des Landesindex             | 2024-03-01 |
+      | Basis des Landesindex             | 2020-12-01 |
+      | Letzte Mietzinsfestsetzung        | 2024-04-01 |
     Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite des Mietvertrags von "Anna Keller"
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
-      | Referenzzinssatz           | 1.5        |
-      | Landesindex                | 107.1      |
-      | Monat des Landesindex      | 09.2025    |
-      | Letzte Mietzinsfestsetzung | 01.10.2025 |
+      | Referenzzinssatz                  | 1.5        |
+      | Landesindex der Konsumentenpreise | 107.1      |
+      | Monat des Landesindex             | 2025-09    |
+      | Basis des Landesindex             | 2020-12    |
+      | Letzte Mietzinsfestsetzung        | 2025-10-01 |
     Dann zeigt der Mietvertrag die Mietzinsgrundlage:
-      | Referenzzinssatz           | 1.50 %                        |
-      | Landesindex                | 107.1 Punkte (September 2025) |
-      | Letzte Mietzinsfestsetzung | 01.10.2025                    |
+      | Referenzzinssatz                  | 1.50 %                                                    |
+      | Landesindex der Konsumentenpreise | 107.1 Punkte (September 2025, Basis Dezember 2020 = 100) |
+      | Letzte Mietzinsfestsetzung        | 01.10.2025                                                |
 
-  @wip
+  # Fachreview 1524-1 V-6: viele Mietverträge nennen nur den Referenzzinssatz
+  Szenario: Nur den Referenzzinssatz erfassen
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | 1.75       |
+      | Letzte Mietzinsfestsetzung | 2024-04-01 |
+    Dann zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Referenzzinssatz                  | 1.75 %       |
+      | Landesindex der Konsumentenpreise | Nicht erfasst |
+      | Letzte Mietzinsfestsetzung        | 01.04.2024   |
+
+  # Fachreview 1524-1 V-2: vor dem Referenzzinssatz in Viertelprozenten galten kantonale Hypothekarzinssätze
+  Szenario: Ein Hypothekarzinssatz vor 2010 darf Achtelprozente haben
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | 3.125      |
+      | Letzte Mietzinsfestsetzung | 2008-04-01 |
+    Dann zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Referenzzinssatz           | 3.125 %    |
+      | Letzte Mietzinsfestsetzung | 01.04.2008 |
+
+  # #1532: die Basis ist mit der Basis vorbelegt, die im Monat des Landesindex galt
+  Szenario: Die Basis des Landesindex ist nach dem Monat vorbelegt
+    Wenn der Liegenschaftsverwalter beim Landesindex den Monat "2015-06" einträgt
+    Dann ist als Basis des Landesindex "Dezember 2010 = 100" gewählt
+
+  # Fachreview 1524-1 M-1: auch eine Senkung zählt, und das Formular zum Anfangsmietzins nennt die Werte des Vormieters
   Szenario: Die Mietzinsgrundlage sagt, wo die Werte stehen
-    Dann erfährt der Liegenschaftsverwalter bei der Mietzinsgrundlage, dass die Werte im Mietvertrag oder im amtlichen Formular der letzten Mietzinserhöhung stehen
+    Dann erfährt der Liegenschaftsverwalter bei der Mietzinsgrundlage, dass die Werte im Mietvertrag oder in der Mitteilung der letzten Mietzinsanpassung stehen
 
-  @wip
   Szenariogrundriss: Ungültige Mietzinsgrundlage wird abgelehnt
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
-      | Referenzzinssatz           | <Referenzzinssatz> |
-      | Landesindex                | <Landesindex>      |
-      | Monat des Landesindex      | <Monat>            |
-      | Letzte Mietzinsfestsetzung | <Festsetzung>      |
+      | Referenzzinssatz                  | <Referenzzinssatz> |
+      | Landesindex der Konsumentenpreise | <Landesindex>      |
+      | Monat des Landesindex             | <Monat>            |
+      | Basis des Landesindex             | <Basis>            |
+      | Letzte Mietzinsfestsetzung        | <Festsetzung>      |
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "<Meldung>"
 
     Beispiele:
-      | Referenzzinssatz | Landesindex | Monat   | Festsetzung | Meldung        |
-      | 1.8              |             |         |             | TODO fach-reviewer |
-      |                  | 106.9       |         |             | TODO fach-reviewer |
-      |                  |             | 03.2024 |             | TODO fach-reviewer |
-      |                  | 106.9       | 13.2024 |             | TODO fach-reviewer |
-      |                  |             |         | 01.01.2099  | TODO fach-reviewer |
+      | Referenzzinssatz | Landesindex | Monat   | Basis   | Festsetzung | Meldung |
+      | 1.8              |             |         |         | 2024-04-01  | Seit 2008 gibt es den Referenzzinssatz nur in Viertelprozenten, zum Beispiel 1,5 oder 1,75. Prüfen Sie den Wert im Mietvertrag oder in der Mitteilung der letzten Mietzinsanpassung. |
+      | 12               |             |         |         | 2024-04-01  | Bitte geben Sie den Referenzzinssatz in Prozent von 0,01 bis 10 ein, zum Beispiel 1,75. |
+      |                  | 106.9       |         | 2020-12 | 2024-04-01  | Zum Landesindex fehlt der Monat. Tragen Sie den Monat ein, zu dem der Stand gehört, zum Beispiel 03.2024, oder leeren Sie den Landesindex. |
+      |                  |             | 2024-03 |         | 2024-04-01  | Zum Monat fehlt der Stand des Landesindex. Tragen Sie die Punkte ein, zum Beispiel 106,9, oder leeren Sie den Monat. |
+      |                  | 106.9       | 2024-13 | 2020-12 | 2024-04-01  | Bitte geben Sie den Monat als MM.JJJJ ein, zum Beispiel 03.2024 für März 2024. |
+      |                  | 106.9       | 2024-05 | 2020-12 | 2024-04-01  | Der Monat des Landesindex liegt nach der letzten Mietzinsfestsetzung. Die Mietzinsgrundlage nennt einen früheren Stand: Prüfen Sie Monat und Datum. |
+      |                  | 0           | 2024-03 | 2020-12 | 2024-04-01  | Bitte geben Sie den Landesindex in Punkten ein, grösser als 0 und unter 1000, zum Beispiel 106,9. |
+      |                  | 106.9       | 2024-03 | keine   | 2024-04-01  | Zum Landesindex fehlt die Basis. Wählen Sie die Basis, die beim Landesindex steht, zum Beispiel Dezember 2020 = 100. |
+      | 1.75             |             |         |         |             | Zur Mietzinsgrundlage fehlt das Datum der letzten Mietzinsfestsetzung. Tragen Sie den Vertragsbeginn ein oder den Tag, ab dem die letzte Anpassung gilt. |
+      |                  |             |         |         | 2099-01-01  | Die letzte Mietzinsfestsetzung liegt in der Zukunft. Tragen Sie eine Mietzinsanpassung erst ein, wenn sie gilt. |

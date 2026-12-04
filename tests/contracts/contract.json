@@ -23,6 +23,7 @@
 	"referenceRate": "1.7500",
 	"cpi": "106.90",
 	"cpiMonth": "2024-03-01",
+	"cpiBase": "2020-12-01",
 	"rentFixedOn": "2024-04-01",
 	"agreedCategoryIds": ["5f0c2a7e-3b1d-4c8e-9a6f-2d4e8b1c7a90"],
 	"agreedFrom": {},

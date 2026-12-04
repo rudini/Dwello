@@ -238,6 +238,11 @@ export function testData(api: CallTheApi) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { monthlyAdvancePayment, advancePaymentFrom });
 		},
 
+		// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524), as the contract API takes it
+		async rentBasis(tenantTitle: string, basis: Record<string, string>) {
+			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, basis);
+		},
+
 		// «Nebenkostenpauschale»: counts in «Monatlich total», never billed (#429)
 		async flatRateUtilityCharge(tenantTitle: string, flatRateUtilityCharge: string) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { flatRateUtilityCharge });

@@ -2,6 +2,7 @@ import { m } from '$lib/paraglide/messages';
 import type { RentalContract } from './types';
 import { formatDate, isFeeRate, parsePercent } from './utils/format';
 import { contractPeriod } from './contract-status';
+import { rentBasisBody, type RentBasisValues } from './contract-form/rent-basis';
 import {
 	checkDateRangeOverlap,
 	type AvailabilityInfo,
@@ -29,6 +30,7 @@ export interface ContractFormValues {
 	managementFeeRate: string; // the own rate as typed, comma or point
 	agreedCategoryIds?: string[]; // #91: the agreed Nebenkosten; absent on a new contract: every umlagefähige category
 	agreedFrom?: Record<string, string>; // #368: «Vereinbart ab» per category, '' for none
+	rentBasis?: RentBasisValues; // «Mietzinsgrundlage» (#1524), only when editing
 }
 
 /** «Verwaltungspauschale» of a contract in words: not agreed, at the run's rate or its own rate (#89) */
@@ -185,6 +187,7 @@ export const contractBody = (values: ContractFormValues, shown: { id: string }[]
 	managementFeePercent:
 		values.managementFee === 'own' ? String(parsePercent(values.managementFeeRate)) : null,
 	...(values.billedUntil !== undefined && { billedUntil: values.billedUntil || null }),
+	...(values.rentBasis && rentBasisBody(values.rentBasis)),
 	// the ticked boxes, also without a click: a category the form does not list is neither agreed nor kept (#522)
 	agreedCategoryIds: ticked(values.agreedCategoryIds, shown).map((category) => category.id),
 	// #368: the day of a ticked category only

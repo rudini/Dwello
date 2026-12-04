@@ -143,6 +143,7 @@ management_fee_percent  DECIMAL(5,2)            -- own rate 0–10 %, before the
 reference_rate          DECIMAL(6,4)            -- Referenzzinssatz der letzten Mietzinsfestsetzung in % (#1524)
 rent_basis_cpi          DECIMAL(7,2)            -- Landesindex der Konsumentenpreise der letzten Mietzinsfestsetzung
 rent_basis_cpi_month    DATE                    -- Monat dieses Landesindex (erster Tag)
+rent_basis_cpi_base     DATE                    -- Basis dieses Landesindex, z. B. 2020-12-01 für «Dezember 2020 = 100» (#1532)
 rent_fixed_on           DATE                    -- Tag der letzten Mietzinsfestsetzung
 contract_pdf            TEXT
 notes                   TEXT

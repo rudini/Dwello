@@ -51,7 +51,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Akontobeiträge (#477, bis dahin «Geleistete Akontobeiträge») | acomptes | acconti | advance payments |
 | Gültig ab (Akonto) (#477) | valable dès le | valido dal | valid from |
 | Vereinbarte Nebenkosten / Nicht vereinbart | frais accessoires convenus / non convenue | spese accessorie pattuite / non pattuita | agreed utility costs / not agreed |
-| Referenzindex | taux de référence | tasso di riferimento | reference rate |
+| Referenzzinssatz (#1524, früher «Referenzindex») | taux hypothécaire de référence | tasso d’interesse di riferimento | reference interest rate |
+| Landesindex der Konsumentenpreise (#1524) | indice suisse des prix à la consommation (IPC) | indice nazionale dei prezzi al consumo (IPC) | Swiss consumer price index (CPI) |
+| Mietzinsgrundlage (#1524) | bases de calcul du loyer | basi di calcolo della pigione | rent basis |
+| Letzte Mietzinsfestsetzung (#1532) | dernière fixation du loyer | ultima fissazione della pigione | rent last set on |
 | Rechnung | facture | fattura | invoice |
 | Beleg (hochgeladene Datei einer Rechnung, #217) | pièce justificative | giustificativo | supporting document |
 | Aufbewahrungsfrist (Rechnung, #1410) | délai de conservation | termine di conservazione | retention period |

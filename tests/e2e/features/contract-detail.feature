@@ -640,7 +640,6 @@ Funktionalität: Mietvertragsdetail
       | Löschen: Mietvertrag von Anna Keller              |
 
   # #1524 (#1514): ohne Mietzinsgrundlage kann Dwello später keine Mietzinsanpassung berechnen
-  @wip
   Szenario: Der Mietvertrag ohne Mietzinsgrundlage sagt, was fehlt
     Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
     Dann zeigt der Mietvertrag, dass die Mietzinsgrundlage nicht erfasst ist

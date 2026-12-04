@@ -6,6 +6,7 @@ import { agreedCategoryIds } from './agreed-category.service';
 import { recordedPayments } from './payment-entry';
 import { getStatement } from './statement-query.service';
 import { swissToday } from './today';
+import { rentBasisOf } from './rent-basis';
 
 // Folder and file names in the tenant's language: the tenant receives the ZIP, and its PDFs are in that language
 export const NAMES = {
@@ -77,10 +78,7 @@ export async function exportTenant(id: string) {
 			flatRateUtilityCharge: contract.flatRateUtilityCharge,
 			managementFeeAgreed: contract.managementFeeAgreed,
 			managementFeePercent: contract.managementFeePercent,
-			referenceRate: contract.referenceRate, // «Mietzinsgrundlage» (#1524)
-			cpi: contract.cpi,
-			cpiMonth: contract.cpiMonth,
-			rentFixedOn: contract.rentFixedOn,
+			...rentBasisOf(contract), // «Mietzinsgrundlage» (#1524)
 			agreedCategories: await categoryNames(await agreedCategoryIds(contract.id)),
 			notes: contract.notes,
 			// the signed contract, if one was stored (domain review F-18)
