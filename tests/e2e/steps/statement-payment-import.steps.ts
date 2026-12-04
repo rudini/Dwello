@@ -8,6 +8,7 @@ import {
 	proposedPaymentOf,
 	unassignedCreditsText
 } from '../questions/statement-payment-import';
+import { history } from '../questions/statement-detail';
 import {
 	noteCredit,
 	openPaymentImport,
@@ -104,4 +105,9 @@ Then('bestätigt Dwello die Übernahme mit {string}', async ({ verwalter }, text
 
 Then('nennt der Vorschlag für {string} {string}', async ({ verwalter, names }, tenant: string, text: string) => {
 	await verwalter.sees(proposedPaymentOf(names.get(tenant) ?? tenant)).toContain(text);
+});
+
+// the payment taken over is dated on its booking day
+Then('nennt der Verlauf {string} von vor {int} Tagen', async ({ verwalter }, label: string, days: number) => {
+	await verwalter.sees(history).toMatch(new RegExp(`${label}\\s*${swissDate(inDays(-days)).replaceAll('.', '\\.')}`));
 });

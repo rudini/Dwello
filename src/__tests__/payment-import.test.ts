@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { zipSync } from 'fflate';
+import { actions } from '../routes/statements/payment-import/+page.server';
+import review from '../../tests/contracts/payment-import.json';
+import refused from '../../tests/contracts/payment-import-refused.json';
+import de from '../../messages/de.json';
+
+const API = 'http://localhost:3001/api/v1/statements/payment-import';
+const xml = '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08"/>';
+
+// #1516: the action of «Bankauszug hochladen» with the file as the browser sends it, against a backend that answers
+function run(action: unknown, file: File | null, status = 200, answer: unknown = review) {
+	const form = new FormData();
+	if (file) form.append('file', file);
+	const calls: { url: string; body: unknown }[] = [];
+	const fetch = async (url: string, init?: RequestInit) => {
+		calls.push({ url, body: JSON.parse(String(init?.body)) });
+		return Response.json(answer, { status });
+	};
+	const request = new Request('http://localhost:3000', { method: 'POST', body: form });
+	return {
+		calls,
+		result: (action as (event: never) => Promise<unknown>)({ fetch, request } as never)
+	};
+}
+
+describe('Bankauszug hochladen', () => {
+	it('schickt den Inhalt der XML-Datei zum Lesen und zeigt die vorgeschlagenen Zahlungen', async () => {
+		const { calls, result } = run(
+			actions.read,
+			new File([xml], 'camt054.xml', { type: 'application/xml' })
+		);
+		expect(await result).toEqual({ review });
+		expect(calls).toEqual([{ url: API, body: { files: [xml], confirm: false } }]);
+	});
+
+	it('schickt aus einer ZIP-Datei jede XML-Datei darin, andere Dateien nicht', async () => {
+		const zip = zipSync({
+			'a.xml': new TextEncoder().encode(xml),
+			'b.XML': new TextEncoder().encode('<b/>'),
+			'readme.txt': new TextEncoder().encode('x')
+		});
+		const { calls, result } = run(
+			actions.read,
+			new File([zip], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [xml, '<b/>'], confirm: false } }]);
+	});
+
+	it('schickt aus einer ZIP-Datei, die sich nicht öffnen lässt, keine Datei, damit das Backend sie ablehnt', async () => {
+		const { calls, result } = run(
+			actions.read,
+			new File(['PK\x03\x04kaputt'], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false } }]);
+	});
+
+	it('hält die Zahlungen mit der Bestätigung fest und sagt, wie viele', async () => {
+		const { calls, result } = run(actions.confirm, new File([xml], 'camt054.xml'));
+		expect(await result).toEqual({ recorded: 1, part: true });
+		expect(calls[0].body).toEqual({ files: [xml], confirm: true });
+	});
+
+	it('zeigt die Ablehnung des Backends in der Sprache der Oberfläche', async () => {
+		const { result } = run(actions.read, new File(['%PDF-1.7'], 'auszug.pdf'), 400, refused);
+		expect(await result).toMatchObject({
+			status: 400,
+			data: { error: de.backend_bank_statement_not_camt }
+		});
+	});
+
+	it('verlangt eine Datei, bevor es etwas schickt', async () => {
+		const { calls, result } = run(actions.read, null);
+		expect(await result).toMatchObject({
+			status: 400,
+			data: { error: de.statements_import_file_missing }
+		});
+		expect(calls).toEqual([]);
+	});
+});

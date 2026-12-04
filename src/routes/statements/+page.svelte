@@ -184,6 +184,10 @@
 <div class="@container flex flex-col gap-8" data-testid="statements-page">
 	<PageHeader title={m.nav_statements()} purpose={m.statements_purpose()}>
 		{#snippet action()}
+			<!-- #1516: the payments of a bank statement; a second action, «Abrechnungen erstellen» stays the primary one -->
+			<Button href="/statements/payment-import" icon="document" testid="statements-import-button"
+				>{m.statements_import_title()}</Button
+			>
 			<Button
 				href="/statements/generate"
 				variant="primary"

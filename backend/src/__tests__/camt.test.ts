@@ -10,17 +10,17 @@ const sample = (name: string) => readFileSync(`${import.meta.dir}/fixtures/camt/
 describe('Buchungen eines Bankauszugs', () => {
 	it('liest aus der Sammelbuchung von PostFinance (camt.054) jede Gutschrift mit QR-Referenz einzeln und die Belastung', () => {
 		expect(bookingsOf(sample('postfinance-camt054.xml'))).toEqual([
-			{ id: '350100000000000001-1', credit: true, currency: 'CHF', amount: '442.90', bookingDate: '2025-03-10', reference: '210000000003139471430009017' },
-			{ id: '350100000000000001-2', credit: true, currency: 'CHF', amount: '100.00', bookingDate: '2025-03-10', reference: '110001234560000000033000095' },
-			{ id: '350100000000000002', credit: false, currency: 'CHF', amount: '35.00', bookingDate: '2025-03-10', reference: null }
+			{ id: '350100000000000001-1', credit: true, currency: 'CHF', amount: '442.90', bookingDate: '2025-03-10', reference: '210000000003139471430009017', batch: false },
+			{ id: '350100000000000001-2', credit: true, currency: 'CHF', amount: '100.00', bookingDate: '2025-03-10', reference: '110001234560000000033000095', batch: false },
+			{ id: '350100000000000002', credit: false, currency: 'CHF', amount: '35.00', bookingDate: '2025-03-10', reference: null, batch: false }
 		]);
 	});
 
 	it('liest den Kontoauszug der UBS (camt.053) mit Namensraum-Präfix, Betrag nur in den Betragsdetails und Buchungszeitpunkt', () => {
 		expect(bookingsOf(sample('ubs-camt053.xml'))).toEqual([
-			{ id: 'UBS20250331-77', credit: true, currency: 'CHF', amount: '1000.00', bookingDate: '2025-03-31', reference: '000000000000000000000000016' },
-			{ id: 'UBS20250330-12', credit: true, currency: 'EUR', amount: '50.00', bookingDate: '2025-03-30', reference: null },
-			{ id: 'UBS20250329-03', credit: true, currency: 'CHF', amount: '80.00', bookingDate: '2025-03-29', reference: null }
+			{ id: 'UBS20250331-77', credit: true, currency: 'CHF', amount: '1000.00', bookingDate: '2025-03-31', reference: '000000000000000000000000016', batch: false },
+			{ id: 'UBS20250330-12', credit: true, currency: 'EUR', amount: '50.00', bookingDate: '2025-03-30', reference: null, batch: false },
+			{ id: 'UBS20250329-03', credit: true, currency: 'CHF', amount: '80.00', bookingDate: '2025-03-29', reference: null, batch: false }
 		]);
 	});
 
@@ -32,6 +32,32 @@ describe('Buchungen eines Bankauszugs', () => {
 		expect(bookingsOf(xml).map((booking) => [booking.id, booking.amount])).toEqual([
 			['B-9#1', '10.00'],
 			['B-9#2', '20.00']
+		]);
+	});
+
+	// fach-review 1516-1 R1, R6, V-3
+	const camt = (entries: string) =>
+		`<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08"><BkToCstmrDbtCdtNtfctn><Ntfctn>${entries}</Ntfctn></BkToCstmrDbtCdtNtfctn></Document>`;
+	const entry = (inner: string) => `<Ntry><Amt Ccy="CHF">40.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2025-01-05</Dt></BookgDt>${inner}</Ntry>`;
+
+	it('übergeht vorgemerkte und stornierte Buchungen', () => {
+		const xml = camt(
+			entry('<Sts><Cd>PDNG</Cd></Sts><AcctSvcrRef>P-1</AcctSvcrRef>') +
+				entry('<RvslInd>true</RvslInd><Sts><Cd>BOOK</Cd></Sts><AcctSvcrRef>R-1</AcctSvcrRef>') +
+				entry('<Sts>BOOK</Sts><AcctSvcrRef>B-1</AcctSvcrRef>')
+		);
+		expect(bookingsOf(xml).map((booking) => booking.id)).toEqual(['B-1']);
+	});
+
+	it('nimmt die NtryRef nicht als Bankreferenz', () => {
+		expect(bookingsOf(camt(entry('<NtryRef>CH4431999123000889012</NtryRef>')))[0].id).toBeNull();
+	});
+
+	it('erkennt eine Sammelgutschrift ohne Einzelbuchungen', () => {
+		const xml = camt(entry('<AcctSvcrRef>S-1</AcctSvcrRef><NtryDtls><Btch><NbOfTxs>3</NbOfTxs></Btch></NtryDtls>') + entry('<AcctSvcrRef>E-1</AcctSvcrRef>'));
+		expect(bookingsOf(xml).map((booking) => [booking.id, booking.batch])).toEqual([
+			['S-1', true],
+			['E-1', false]
 		]);
 	});
 

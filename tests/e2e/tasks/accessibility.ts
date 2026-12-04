@@ -119,6 +119,8 @@ import { changeAdvancePaymentFrom, tickAllCategories, untickAllCategories } from
 import { discontinueApartment } from './apartment-form';
 import { advancePaymentFromInput, advancePaymentInput, agreedCategoryBoxes, flatRateInput } from '../targets/contract-form';
 import { chooseFile, pdfFile, uploadDocument, uploadsWait, wordFile } from './tenant-documents';
+import { noteCredit, uploadBankStatement, uploadPdfAsBankStatement } from './statement-payment-import';
+import { paymentProposals, unassignedCredits } from '../targets/statement-payment-import';
 import { deleteDocumentButton, duplicateFileNote, uploadDocumentStatus } from '../targets/documents';
 import { anonymiseTenantButton } from '../targets/tenant-detail';
 import { chooseRegisterAddress, registerUnreachable, searchRegister } from './building-register';
@@ -462,6 +464,20 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	// a file Dwello does not take: the refusal at the file field; its name shows beside the button (#489), so no German word
 	'upload-refused': () => (actor) =>
 		actor.attemptsTo(uploadDocument(wordFile('notes.docx'), ''), Wait.until(on.formProblem)),
+	// #1516: a PDF is no bank statement
+	'bank-statement-refused': () => (actor) => actor.attemptsTo(uploadPdfAsBankStatement, Wait.until(on.formProblem)),
+	// the payment taken over (fixtures/screens.ts) read again, with a part payment for the statement booked the day before it
+	// was sent and a credit without a QR reference; nothing is taken over, so each look shows the same
+	'bank-statement-review': ({ imported }) => (actor) =>
+		actor.attemptsTo(
+			noteCredit(imported!.credit.amount, imported!.credit.bookingDate, imported!.statement, imported!.credit.id),
+			noteCredit('50.00', inDays(-1), imported!.statement),
+			noteCredit('80.00', inDays(-1), null),
+			uploadBankStatement(),
+			Wait.until(paymentProposals)
+		),
+	'bank-statement-nothing': () => (actor) =>
+		actor.attemptsTo(noteCredit('80.00', inDays(-1), null), uploadBankStatement(), Wait.until(unassignedCredits)),
 	// the file of the tenant's uploaded document (fixtures/screens.ts) chosen again: the hint names it (#677)
 	'upload-duplicate': () => (actor) =>
 		actor.attemptsTo(chooseFile(pdfFile(`${UPLOADED}.pdf`)), Wait.until(duplicateFileNote)),
