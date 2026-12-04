@@ -20,7 +20,11 @@ const basis = ({ referenceRate, cpi, cpiMonth, rentFixedOn }: Record<string, unk
 });
 
 beforeAll(async () => {
-	rental = await createRental(token, { startDate: '2020-01-01', monthlyAdvancePayment: '0' });
+	rental = await createRental(token, {
+		startDate: '2020-01-01',
+		endDate: '2020-12-31',
+		monthlyAdvancePayment: '0'
+	});
 });
 
 afterAll(async () => {
@@ -47,5 +51,29 @@ describe('Mietzinsgrundlage', () => {
 		const response = await sendJson('PUT', `/api/v1/contracts/${rental.contract}`, sent);
 		expect(response.status).toBe(200);
 		expect(basis(await contract())).toEqual({ ...sent, referenceRate: '1.7500', cpi: '106.90' });
+	});
+
+	it('steht auch beim Erfassen eines neuen Mietvertrags', async () => {
+		const sent = {
+			referenceRate: '1.25',
+			cpi: '101.3',
+			cpiMonth: '2020-11-01',
+			rentFixedOn: '2020-12-01'
+		};
+		const created = await sendJson('POST', '/api/v1/contracts', {
+			apartmentId: rental.apartment,
+			tenantId: rental.tenant,
+			startDate: '2021-01-01',
+			baseRent: '950',
+			monthlyAdvancePayment: '0',
+			...sent
+		});
+		expect(created.status).toBe(201);
+		const { id } = (await created.json()) as { id: string };
+		const stored = (await (await callApi(`/api/v1/contracts/${id}`)).json()) as Record<
+			string,
+			unknown
+		>;
+		expect(basis(stored)).toEqual({ ...sent, referenceRate: '1.2500', cpi: '101.30' });
 	});
 });
