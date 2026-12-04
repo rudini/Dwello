@@ -524,3 +524,56 @@ Funktionalität: Mietvertrag bearbeiten
     Dann ist der Liegenschaftsverwalter auf der Detailseite des Mietvertrags von "Anna Keller"
     Wenn der Liegenschaftsverwalter im Browser zurückgeht
     Dann ist der Liegenschaftsverwalter auf der Mietvertragsliste
+
+  # #1524 (#1514): die Mietzinsgrundlage der letzten Mietzinsfestsetzung ist die Grundlage einer Mietzinsanpassung
+  @wip
+  Szenario: Mietzinsgrundlage erfassen
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | 1.75       |
+      | Landesindex                | 106.9      |
+      | Monat des Landesindex      | 03.2024    |
+      | Letzte Mietzinsfestsetzung | 01.04.2024 |
+    Dann ist der Liegenschaftsverwalter auf der Detailseite des Mietvertrags von "Anna Keller"
+    Und zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Referenzzinssatz           | 1.75 %                    |
+      | Landesindex                | 106.9 Punkte (März 2024) |
+      | Letzte Mietzinsfestsetzung | 01.04.2024                |
+
+  @wip
+  Szenario: Mietzinsgrundlage ändern
+    Angenommen im Mietvertrag von "Anna Keller" ist die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | 1.75       |
+      | Landesindex                | 106.9      |
+      | Monat des Landesindex      | 2024-03-01 |
+      | Letzte Mietzinsfestsetzung | 2024-04-01 |
+    Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | 1.5        |
+      | Landesindex                | 107.1      |
+      | Monat des Landesindex      | 09.2025    |
+      | Letzte Mietzinsfestsetzung | 01.10.2025 |
+    Dann zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Referenzzinssatz           | 1.50 %                        |
+      | Landesindex                | 107.1 Punkte (September 2025) |
+      | Letzte Mietzinsfestsetzung | 01.10.2025                    |
+
+  @wip
+  Szenario: Die Mietzinsgrundlage sagt, wo die Werte stehen
+    Dann erfährt der Liegenschaftsverwalter bei der Mietzinsgrundlage, dass die Werte im Mietvertrag oder im amtlichen Formular der letzten Mietzinserhöhung stehen
+
+  @wip
+  Szenariogrundriss: Ungültige Mietzinsgrundlage wird abgelehnt
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz           | <Referenzzinssatz> |
+      | Landesindex                | <Landesindex>      |
+      | Monat des Landesindex      | <Monat>            |
+      | Letzte Mietzinsfestsetzung | <Festsetzung>      |
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "<Meldung>"
+
+    Beispiele:
+      | Referenzzinssatz | Landesindex | Monat   | Festsetzung | Meldung        |
+      | 1.8              |             |         |             | TODO fach-reviewer |
+      |                  | 106.9       |         |             | TODO fach-reviewer |
+      |                  |             | 03.2024 |             | TODO fach-reviewer |
+      |                  | 106.9       | 13.2024 |             | TODO fach-reviewer |
+      |                  |             |         | 01.01.2099  | TODO fach-reviewer |
