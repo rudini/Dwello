@@ -1,7 +1,4 @@
-/**
- * Contract Service
- * Business logic for rental contract operations
- */
+/** Business logic of rental contracts */
 
 import { eq, and, or, sql, desc, gte, lte, isNull, ilike, inArray } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -20,6 +17,7 @@ import { checkAgreedFrom, setAgreedCategories, setAgreedFrom } from './agreed-ca
 import { apartmentStatus, checkDiscontinued } from './apartment.service';
 import { CodedError, refusal, type Refusal } from './coded-error';
 import { oldAddress } from './old-address';
+import { rentBasisFields } from './rent-basis';
 import { laterContract } from './later-contract';
 import { daysAfter, sqlToday, swissToday } from './today';
 import { countingInSql, replacedInSql } from './counting-statements';
@@ -51,7 +49,7 @@ const contractFields = {
 	flatRateUtilityCharge: rentalContracts.flatRateUtilityCharge,
 	managementFeeAgreed: rentalContracts.managementFeeAgreed,
 	managementFeePercent: rentalContracts.managementFeePercent,
-	referenceIndex: rentalContracts.referenceIndex,
+	...rentBasisFields, // «Mietzinsgrundlage» (#1524)
 	contractPdf: rentalContracts.contractPdf,
 	notes: rentalContracts.notes,
 	createdAt: rentalContracts.createdAt,

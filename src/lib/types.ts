@@ -7,7 +7,8 @@ import type {
 } from '../../backend/src/api/invoice';
 import type {
 	ContractResponse,
-	ContractWithDetails as ContractRow
+	ContractWithDetails as ContractRow,
+	RentBasis
 } from '../../backend/src/api/contract';
 import type {
 	ApartmentStatus,
@@ -121,7 +122,7 @@ export type Tenant = Pick<ApiTenant, 'id' | 'firstName' | 'lastName' | 'language
 
 // The contract as GET /contracts/:id answers it, derived from the backend (AP1, ADR 0005); a page may hold only part of it
 type ApiContract = Json<ContractResponse>;
-export type RentalContract = Pick<
+export type RentalContract = Partial<RentBasis> & Pick<
 	ApiContract,
 	'id' | 'apartmentId' | 'tenantId' | 'startDate' | 'status' | 'baseRent' | 'monthlyAdvancePayment'
 > &
@@ -141,7 +142,6 @@ export type RentalContract = Pick<
 			| 'managementFeePercent'
 			| 'agreedCategoryIds' // #91
 			| 'agreedFrom' // #368
-			| 'referenceIndex'
 			| 'contractPdf'
 			| 'notes'
 			| 'createdAt'
