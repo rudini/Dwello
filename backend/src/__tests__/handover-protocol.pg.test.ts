@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { callApi, sendJson } from './helpers/auth';
 import { createRental } from './helpers/rental';
+import { readPdf } from './helpers/pdf-text';
 
 const token = crypto.randomUUID();
 let rental: Awaited<ReturnType<typeof createRental>>;
@@ -25,7 +26,7 @@ afterAll(async () => {
 
 describe('Übergabeprotokoll', () => {
 	it('liegt als PDF beim Mieter, mit Mietvertrag und Art der Übergabe', async () => {
-		const response = await handover({ kind: 'move_in', handoverDate: '2025-04-01', present: 'Anna Keller', defects: [] });
+		const response = await handover({ kind: 'move_in', handoverDate: '2025-04-01', present: 'Anna Keller', entries: [] });
 		expect(response.status).toBe(201);
 		const { id } = (await response.json()) as { id: string };
 
@@ -37,7 +38,60 @@ describe('Übergabeprotokoll', () => {
 	});
 
 	it('gibt es für einen unbekannten Mietvertrag nicht', async () => {
-		const response = await handover({ kind: 'move_in', handoverDate: '2025-04-01', present: '', defects: [] }, crypto.randomUUID());
+		const response = await handover({ kind: 'move_in', handoverDate: '2025-04-01', present: '', entries: [] }, crypto.randomUUID());
 		expect(response.status).toBe(404);
+	});
+
+	it('schlägt beim Einzug den Vertragsbeginn, beim Auszug das Vertragsende vor, mit dem Mieter als anwesend', async () => {
+		const moveIn = (await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_in`)).json()) as Record<string, unknown>;
+		expect(moveIn).toMatchObject({ kind: 'move_in', handoverDate: '2025-04-01', tenantId: rental.tenant });
+		// the landlord too, by the Firmenadresse of the settings (Fachreview 1521-1 V-5)
+		expect(moveIn.present).toBe([`Anna Keller ${token}`, moveIn.landlord].filter(Boolean).join(', '));
+		const moveOut = (await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_out`)).json()) as Record<string, unknown>;
+		expect(moveOut).toMatchObject({ kind: 'move_out', handoverDate: '2026-03-31' });
+	});
+
+	// Fachreview 1521-1 V-3: the Zimmeranzahl of the Übergabetag, not today's
+	it('zählt die Zimmer der Wohnung am Übergabetag', async () => {
+		await sendJson('PUT', `/api/v1/apartments/${rental.apartment}`, { rooms: '4.5', sizeFrom: '2026-01-01' });
+		const rooms = async (kind: string) =>
+			((await (await callApi(`/api/v1/contracts/${rental.contract}/handover/${kind}`)).json()) as { rooms: { id: string }[] }).rooms.map((room) => room.id);
+		expect(await rooms('move_in')).not.toContain('room-4');
+		expect(await rooms('move_out')).toContain('room-4');
+	});
+
+	it('gibt es zum Auszug erst mit einem Vertragsende', async () => {
+		const open = await createRental(`${token}-open`, { startDate: '2025-04-01', monthlyAdvancePayment: '150' });
+		try {
+			expect((await callApi(`/api/v1/contracts/${open.contract}/handover/move_out`)).status).toBe(404);
+			expect((await handover({ kind: 'move_out', handoverDate: '2026-03-31', present: '', entries: [] }, open.contract)).status).toBe(404);
+		} finally {
+			await open.remove();
+		}
+	});
+
+	it('druckt die erfassten Mängel, Zähler und Schlüssel in der Sprache des Mieters', async () => {
+		const response = await handover({
+			kind: 'move_out',
+			handoverDate: '2026-03-31',
+			present: 'Anna Keller',
+			entries: [{ room: 'kitchen', item: 'floor', condition: 'defect', note: 'Brandfleck', liability: 'tenant' }],
+			meters: { electricity: '4711', water: '', heating: '' },
+			keys: 4,
+			remarks: ''
+		});
+		const { id, title } = (await response.json()) as { id: string; title: string };
+		expect(title).toBe('Übergabeprotokoll Auszug');
+		const text = readPdf(Buffer.from(await (await callApi(`/api/v1/documents/${id}/pdf`)).arrayBuffer())).flowing;
+		for (const expected of ['Brandfleck', 'Mieter haftet', '4711', 'Übergebene Schlüssel: 4', 'Wohnung 2.01, Testweg 1, 8400 Winterthur']) expect(text).toContain(expected);
+	});
+
+	// Fachreview 1521-1 M-1: a defect without a description, at Auszug without the liability, is no notice
+	it('nimmt einen Mangel nur mit Beschreibung an, beim Auszug nur mit Haftung', async () => {
+		const refused = (entry: object, kind = 'move_out') =>
+			handover({ kind, handoverDate: '2026-03-31', present: '', entries: [{ room: 'kitchen', item: 'floor', condition: 'defect', ...entry }] });
+		expect((await refused({ note: '  ', liability: 'wear' })).status).toBe(400);
+		expect((await refused({ note: 'Kratzer' })).status).toBe(400);
+		expect((await refused({ note: 'Kratzer' }, 'move_in')).status).toBe(201);
 	});
 });
