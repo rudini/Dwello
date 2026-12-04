@@ -47,7 +47,7 @@ jobs:
       # when the CI run that started this one finished; empty for other triggers, which take the report as it is
       CI_DONE: ${{ github.event.workflow_run.updated_at }}
       MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
-      MODEL: MiniMax-M3.1-Flash
+      MODEL: MiniMax-M4
       # unset, it thought through all 32000 tokens of a 47 kB diff without an answer; medium answered in a minute but
       # with mostly false findings (#1024, #1031, #1033), high dropped them in about two minutes
       REASONING_EFFORT: high
