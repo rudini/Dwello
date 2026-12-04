@@ -1,7 +1,7 @@
 import { Count, Text } from '../screenplay/questions';
+import { successToast } from '../targets/form';
 import {
 	importedPaymentOf,
-	paymentImportResult,
 	paymentProposalOf,
 	paymentProposals,
 	unassignedCredits
@@ -11,4 +11,5 @@ export const proposedPaymentOf = (tenant: string) => Text.of(paymentProposalOf(t
 export const proposedPaymentCount = Count.of(paymentProposals);
 export const alreadyImportedPaymentOf = (tenant: string) => Text.of(importedPaymentOf(tenant));
 export const unassignedCreditsText = Text.of(unassignedCredits);
-export const paymentImportResultText = Text.of(paymentImportResult);
+// after taking over, the statements list confirms it (fach-review 1516-1 V-7)
+export const paymentImportResultText = Text.of(successToast);

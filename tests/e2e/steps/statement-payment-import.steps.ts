@@ -101,3 +101,7 @@ Then('sagt Dwello zum Bankauszug {string}', async ({ verwalter }, text: string) 
 Then('bestätigt Dwello die Übernahme mit {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(paymentImportResultText).toContain(text);
 });
+
+Then('nennt der Vorschlag für {string} {string}', async ({ verwalter, names }, tenant: string, text: string) => {
+	await verwalter.sees(proposedPaymentOf(names.get(tenant) ?? tenant)).toContain(text);
+});

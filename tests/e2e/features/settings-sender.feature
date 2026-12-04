@@ -174,7 +174,7 @@ Funktionalität: Absender und Konto
   # #1516 (Entscheid des Product Owners): mit einer QR-IBAN ordnet Dwello die Zahlungen aus dem Bankauszug selbst zu
   @wip
   Szenario: Die Einstellungen sagen, wozu eine QR-IBAN dient
-    Dann erklären die Einstellungen bei der IBAN "TODO(fach-reviewer)"
+    Dann erklären die Einstellungen bei der IBAN "Mit einer QR-IBAN, die Sie bei Ihrer Bank erhalten, tragen die QR-Rechnungen eine QR-Referenz; Zahlungen darauf ordnet Dwello aus dem Bankauszug selbst den Abrechnungen zu."
 
   # #1088: die Abrechnungsperiode steht beim Gebäude; die Einstellungen haben keine mehr
   Szenario: Die Einstellungen bieten keine Abrechnungsperiode an

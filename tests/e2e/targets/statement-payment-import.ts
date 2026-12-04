@@ -10,4 +10,3 @@ export const paymentProposalOf = (tenant: string) =>
 export const importedPaymentOf = (tenant: string) =>
 	target(`bereits übernommene Zahlung von ${tenant}`, (page) => page.getByTestId('payment-import-imported').filter({ hasText: tenant }));
 export const unassignedCredits = target('nicht zugeordnete Gutschriften', (page) => page.getByTestId('payment-import-unassigned'));
-export const paymentImportResult = target('Ergebnis der Übernahme', (page) => page.getByTestId('payment-import-result'));

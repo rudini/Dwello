@@ -42,7 +42,8 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
     Wenn der Liegenschaftsverwalter die Zahlungen übernimmt
     Dann bestätigt Dwello die Übernahme mit "1 Zahlung übernommen."
-    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Und ist der Liegenschaftsverwalter auf der Seite "Nebenkostenabrechnungen"
+    Wenn der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
     Und hat die Abrechnung den Status "Bezahlt"
     Und nennt das Panel Zahlung "Bezahlt: CHF 442.90"
 
@@ -59,6 +60,7 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "100.00" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann schlägt Dwello für "Eva Frei" die Teilzahlung über "CHF 100.00" von vor 5 Tagen vor
+    Und nennt der Vorschlag für "Eva Frei" "offen bleiben CHF 342.90"
     Wenn der Liegenschaftsverwalter die Zahlungen übernimmt
     Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
     Dann hat die Abrechnung den Status "Versendet"
@@ -88,4 +90,17 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
   @wip
   Szenario: Eine Datei, die kein Bankauszug ist, weist Dwello zurück
     Wenn der Liegenschaftsverwalter eine PDF-Datei als Bankauszug hochlädt
-    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "TODO(fach-reviewer)"
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Diese Datei ist kein Bankauszug im Format camt.053 oder camt.054. Laden Sie im E-Banking die Gutschriften als camt-Datei (XML) herunter und wählen Sie diese aus."
+
+  @wip
+  Szenario: Eine Gutschrift über mehr als den offenen Betrag zählt Dwello als nicht zugeordnet
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann sagt Dwello zum Bankauszug "1 Gutschrift nicht zugeordnet"
+    Und schlägt Dwello keine Zahlung vor
+
+  @wip
+  Szenario: Eine Gutschrift vor dem Abrechnungsdatum nennt Dwello vor dem Übernehmen
+    Angenommen im Bankauszug ist vor 25 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann nennt der Vorschlag für "Eva Frei" "Gebucht vor dem Abrechnungsdatum"
