@@ -39,3 +39,16 @@ export const recordDepositStatus =
 
 // one recorded by mistake, removed after the confirmation (Fachreview 1518-1 V-5)
 export const removeDeposit: Activity = (actor) => actor.attemptsTo(Click.on(removeDepositButton), Click.on(confirmRemoveDepositButton));
+
+// the dialog opened and another Stand chosen, not saved
+export const chooseDepositStatus =
+	(status: string): Activity =>
+	(actor) =>
+		actor.attemptsTo(Click.on(depositButton), Click.on(depositStatusChoice(status)));
+
+// the dialog sent without an amount, or with a Stand but no day: the dialog's own checks
+export const saveDepositWithoutAmount: Activity = (actor) => actor.attemptsTo(Click.on(depositButton), Click.on(confirmDepositButton));
+export const saveDepositStatusWithoutDay =
+	(status: string): Activity =>
+	(actor) =>
+		actor.attemptsTo(Click.on(depositButton), Click.on(depositStatusChoice(status)), Click.on(confirmDepositButton));

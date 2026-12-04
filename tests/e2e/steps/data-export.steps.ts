@@ -5,6 +5,7 @@ import { countedAuditEntries } from '../questions/audit-log';
 import {
 	downloadedFileName,
 	exportedApartmentCell,
+	exportedContractCell,
 	exportedApartments,
 	exportedColumn,
 	exportedFileStart,
@@ -129,5 +130,12 @@ Then(
 	async ({ verwalter, names }, folder: string, supplier: string) => {
 		await verwalter.sees(filesInExportFolder(folder, names.get('Hauswart Meier')!, 'meier-q1.pdf')).toEqual(['meier-q1.pdf %PDF-']);
 		await verwalter.sees(filesInExportFolder(folder, names.get(supplier)!, '')).toEqual([]);
+	}
+);
+
+Then(
+	'führt die Tabelle {string} des Exports den Mietvertrag von {string} mit {string} in der Spalte {string}',
+	async ({ verwalter, names }, table: string, tenant: string, value: string, column: string) => {
+		await verwalter.sees(exportedContractCell(table, names.get(tenant)!, column)).toBe(value);
 	}
 );

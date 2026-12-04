@@ -67,7 +67,9 @@
 	let account = $state('');
 	let paidOn = $state('');
 	let status = $state('held');
-	let statusOn = $state('');
+	// the day of each Stand on its own: another Stand does not take the stored one's day (personas Marco P-2, Dr. Weber P-5)
+	let days = $state({ release_requested: '', released: '' });
+	const statusOn = $derived(status === 'held' ? '' : days[status as keyof typeof days]);
 	let amountError = $state('');
 	let statusOnError = $state('');
 
@@ -82,7 +84,11 @@
 		account = deposit?.account ?? '';
 		paidOn = deposit?.paidOn ?? '';
 		status = deposit?.status ?? 'held';
-		statusOn = deposit?.statusOn ?? '';
+		days = {
+			release_requested: '',
+			released: '',
+			...(deposit?.statusOn && { [deposit.status]: deposit.statusOn })
+		};
 		amountError = statusOnError = '';
 		editing = true;
 	}
@@ -98,8 +104,11 @@
 				status === 'released'
 					? m.contracts_deposit_error_released_on()
 					: m.contracts_deposit_error_requested_on();
-		if (amountError || statusOnError) focusFirstError(document.querySelector('[role="dialog"]'));
-		return !amountError && !statusOnError;
+		// a date field's own error (a day that does not exist) holds the dialog too (persona Dr. Weber P-1)
+		const dialog = document.querySelector('[role="dialog"]');
+		const ok = !amountError && !statusOnError && !dialog?.querySelector('[aria-invalid="true"]');
+		if (!ok) focusFirstError(dialog);
+		return ok;
 	}
 </script>
 
@@ -123,6 +132,14 @@
 					<dt class="text-ink-muted">{m.contracts_deposit_account()}</dt>
 					<dd class="font-semibold text-ink" data-testid="contract-deposit-account">
 						{deposit.account}
+					</dd>
+				</div>
+			{/if}
+			{#if deposit.paidOn}
+				<div>
+					<dt class="text-ink-muted">{m.contracts_deposit_paid_on()}</dt>
+					<dd class="font-semibold text-ink" data-testid="contract-deposit-paid-on">
+						{formatDate(deposit.paidOn)}
 					</dd>
 				</div>
 			{/if}
@@ -166,7 +183,7 @@
 	confirmLabel={m.contracts_deposit_save()}
 	confirmTestid="contract-deposit-confirm"
 	{error}
-	fields={{ amount, bank, account, paidOn, status, statusOn: status === 'held' ? '' : statusOn }}
+	fields={{ amount, bank, account, paidOn, status, statusOn }}
 	{check}
 	onsuccess={() => addToast('success', m.contracts_deposit_saved({ name }))}
 >
@@ -222,7 +239,7 @@
 				? m.contracts_deposit_released_on()
 				: m.contracts_deposit_requested_on()}
 			error={statusOnError}
-			bind:value={statusOn}
+			bind:value={days[status as keyof typeof days]}
 			testid="contract-deposit-status-on-input"
 		/>
 	{/if}

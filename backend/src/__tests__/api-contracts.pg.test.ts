@@ -658,8 +658,15 @@ describe('API-Verträge des Frontends', () => {
 	});
 
 	it('GET /contracts/:id liefert die Felder von contract.json', async () => {
-		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
-		expect(drift(await sample('contract'), actual)).toEqual([]);
+		// with a Mietzinsdepot: drift passes over null (Code-Review 1518-1 C-3)
+		const deposit = { amount: '2850.00', bank: 'UBS', account: '1', paidOn: '2024-03-15', status: 'released', statusOn: '2025-04-30' };
+		expect((await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit)).status).toBe(200);
+		try {
+			const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
+			expect(drift(await sample('contract'), actual)).toEqual([]);
+		} finally {
+			await sendJson('DELETE', `/api/v1/contracts/${rental.contract}/deposit`);
+		}
 	});
 
 	// H-28 (#717): a draft named that the change does not touch

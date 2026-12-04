@@ -688,3 +688,40 @@ Funktionalität: Mietvertragsdetail
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
     Wenn der Liegenschaftsverwalter das Mietzinsdepot entfernt
     Dann sagt das Mietzinsdepot "Für diesen Mietvertrag ist kein Mietzinsdepot erfasst."
+
+  # #1518 (Persona Marco 1518 P-1): der Tag der Einzahlung bleibt sichtbar, auch wenn das Mietzinsdepot freigegeben ist
+  Szenario: Ein freigegebenes Mietzinsdepot nennt den Tag der Einzahlung
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken, einbezahlt am "2024-03-15"
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "Freigegeben" am "2025-04-30" festhält
+    Dann zeigt das Mietzinsdepot den Stand "Freigegeben am 30.04.2025"
+    Und zeigt das Mietzinsdepot einbezahlt am "15.03.2024"
+
+  # #1518 (Persona Marco 1518 P-2): ein anderer Stand übernimmt nicht den Tag des gespeicherten
+  Szenario: Ein anderer Stand des Mietzinsdepots beginnt ohne Datum
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Und der Liegenschaftsverwalter hat beim Mietzinsdepot den Stand "Freigegeben" am "2025-04-30" festgehalten
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "Freigabe beantragt" wählt
+    Dann ist beim Mietzinsdepot kein Datum des Stands eingetragen
+
+  # #1518 (Code-Review 1518-1 C-1): was fehlt, sagt der Dialog am Feld, das den Fokus erhält
+  Szenario: Mietzinsdepot ohne Betrag
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter ein Mietzinsdepot ohne Betrag speichern will
+    Dann meldet das Mietzinsdepot "Geben Sie den Betrag des Mietzinsdepots ein, zum Beispiel 2850."
+    Und steht der Fokus bei "Betrag" des Dialogs
+
+  Szenario: Freigabe des Mietzinsdepots ohne Datum
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "Freigegeben" ohne Datum festhalten will
+    Dann meldet das Mietzinsdepot "Geben Sie das Datum ein, an dem die Bank das Mietzinsdepot herausgegeben hat."
+    Und steht der Fokus bei "Freigegeben am" des Dialogs
+
+  # #1518 (Persona Dr. Weber 1518 P-1): ein Tag, den es nicht gibt, wird nicht still verworfen
+  Szenario: Mietzinsdepot mit einem Tag der Einzahlung, den es nicht gibt
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "2850" Franken einbezahlt am "2022-02-31" speichern will
+    Dann meldet das Mietzinsdepot "Dieses Datum gibt es nicht."
+    Und steht der Fokus bei "Einbezahlt am (optional)" des Dialogs

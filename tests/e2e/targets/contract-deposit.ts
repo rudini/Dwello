@@ -21,3 +21,4 @@ export const removeDepositButton = target('Mietzinsdepot entfernen', (page) => p
 export const confirmRemoveDepositButton = target('Entfernen bestätigen', (page) => page.getByTestId('contract-deposit-remove-confirm'));
 // in any language, for the axe and language checks
 export const depositReleasedOption = target('Stand «Freigegeben»', (page) => page.getByTestId('contract-deposit-status-released'));
+export const depositPaidOn = target('Einbezahlt am des Mietzinsdepots', (page) => page.getByTestId('contract-deposit-paid-on'));
