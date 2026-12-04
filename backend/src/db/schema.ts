@@ -101,6 +101,9 @@ export type StoredStatementStatus = 'draft' | 'sent' | 'paid' | 'settled' | 'rep
 /** A stored document: a reminder, an e-mailed statement (#86) or a file the landlord uploaded; its file type (#837) */
 // statement: a sending of the statement (#86, #449; again by letter, #534); new_pdf: its PDF after a change (#968)
 export type DocumentType = 'reminder' | 'statement' | 'new_pdf' | 'pdf_before_change' | 'upload'; // pdf_before_change: #969
+/** Übergabe of an apartment at the contract's start (Einzug) or end (Auszug), #1521 */
+export const HANDOVERS = ['move_in', 'move_out'] as const;
+export type Handover = (typeof HANDOVERS)[number];
 export type DocumentMimeType = 'application/pdf' | 'image/jpeg' | 'image/png';
 /** A letter's Versandstatus; an upload has none */
 export type DocumentStatus = 'sent' | 'to_send';
@@ -401,14 +404,9 @@ export const invoicesRelations = relations(invoices, ({ one }) => ({
 // Utility Statements Table
 // ============================================================================
 // the parts of a statement's positions, in a file of their own (#1284)
-import type { Delivery, InvoicePart, KeyValues, LineSegment, MonthShare } from './statement-parts';
-export type { Delivery, InvoicePart, KeyValues, LineSegment, MonthShare, SizeChange } from './statement-parts';
+import type { AdvanceLine, Delivery, InvoicePart, KeyValues, LineSegment, MonthShare, Payment, PaymentReset } from './statement-parts';
+export type { AdvanceLine, Delivery, InvoicePart, KeyValues, LineSegment, MonthShare, Payment, PaymentReset, SizeChange } from './statement-parts';
 
-/** One line of the Akonto on a statement (#464): whole months of one amount, or the days of a split month */
-export type AdvanceLine = { from: string; to: string; amount: number; total: number } & (
-	| { months: number }
-	| { days: number; daysInMonth: number }
-);
 // An invoice a position billed (#96): its amount in the period and the days it bills there, its Rechnungsdatum and
 // Rechnungsnummer that name it in the PDF (#451; absent on statements created before); the change of the Tankbestand is
 // billed like one (#239) under the id fuel-stock-<period end>
@@ -417,10 +415,6 @@ export type BilledInvoice = { id: string; description: string; invoiceDate?: str
 // The heating costs as the statement shares them (#209): by days, or by the profile with its names at the time
 type HeatingProfileNames = { name: string; nameDE: string | null; nameFR: string | null; nameIT: string | null; nameEN: string | null };
 export type HeatingSources = { de: string; fr: string | null; it: string | null; en: string | null };
-/** A payment taken back (#92): the day of the reset and what it cleared */
-export type PaymentReset = { resetOn: string; paidDate: string | null; paidAmount: string | null; part?: boolean }; // part: a part payment (#999), absent before
-/** A payment recorded on a statement, a part payment too (#959): the amount with the sign of the Saldo */
-export type Payment = { date: string; amount: string; recordedAt?: string }; // recordedAt: when it was entered (#999), absent before
 
 export type HeatingShare =
 	// the chosen profile and why it was not applied (#247); both absent on statements created before
@@ -600,12 +594,16 @@ export const documents = pgTable(
 		deliveryError: text('delivery_error'),
 		recipient: varchar('recipient', { length: 255 }), // the e-mail address it went to (#449); null for a letter or an upload
 		paymentDeadline: date('payment_deadline'), // the Zahlungsfrist a reminder prints; null for an upload
+		// an Übergabeprotokoll (#1521): its contract and whether Einzug or Auszug; null for any other document
+		contractId: uuid('contract_id').references(() => rentalContracts.id, { onDelete: 'set null' }),
+		handover: varchar('handover', { length: 10 }).$type<Handover>(),
 		createdAt: timestamp('created_at').defaultNow().notNull()
 	},
 	(table) => [
 		index('documents_tenant_id_idx').on(table.tenantId),
 		index('documents_statement_id_idx').on(table.statementId),
-		index('documents_status_idx').on(table.status)
+		index('documents_status_idx').on(table.status),
+		index('documents_contract_id_idx').on(table.contractId)
 	]
 );
 
