@@ -26,6 +26,7 @@
 	"fixedTermCheck": false,
 	"proposedAdvanceFrom": "2025-01-01",
 	"endsToday": false,
+	"deposit": { "amount": "2850.00", "bank": "Zürcher Kantonalbank", "account": "1100-1234.567", "paidOn": "2024-03-15", "status": "released", "statusOn": "2025-04-30" },
 	"moveOut": { "endDate": "2024-03-31", "tenantName": "Anna Keller", "period": { "start": "2024-01-01", "end": "2024-12-31" }, "due": true, "outside": false },
 	"tenant": { "id": "t1", "firstName": "Anna", "lastName": "Keller" },
 	"apartment": { "id": "a1", "number": "2.01" },

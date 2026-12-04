@@ -1,5 +1,6 @@
 import { asc, eq, getTableColumns, inArray, isNotNull, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
+import { depositOf } from './deposit.service';
 import { apartments, buildings, categories, documents, rentalContracts, tenants, utilityStatements } from '../db/schema';
 import { advancesOf } from './advance-payment.service';
 import { agreedCategoryIds } from './agreed-category.service';
@@ -78,6 +79,7 @@ export async function exportTenant(id: string) {
 			managementFeeAgreed: contract.managementFeeAgreed,
 			managementFeePercent: contract.managementFeePercent,
 			referenceIndex: contract.referenceIndex,
+			deposit: await depositOf(contract.id), // the Mietzinsdepot on the tenant's name (#1518)
 			agreedCategories: await categoryNames(await agreedCategoryIds(contract.id)),
 			notes: contract.notes,
 			// the signed contract, if one was stored (domain review F-18)

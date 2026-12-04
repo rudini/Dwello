@@ -640,25 +640,30 @@ Funktionalität: Mietvertragsdetail
       | Löschen: Mietvertrag von Anna Keller              |
 
   # #1518: Dwello hält fest, wo die Sicherheit des Mieters liegt (Art. 257e OR)
-  @wip
   Szenario: Mietzinsdepot erfassen
     Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
     Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "2850" Franken bei der "Zürcher Kantonalbank" mit der Nummer "1100-1234.567" erfasst, einbezahlt am "2024-03-15"
-    Dann zeigt das Mietzinsdepot den Betrag "CHF 2'850.00"
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 2’850.00"
     Und zeigt das Mietzinsdepot die Bank "Zürcher Kantonalbank" und die Nummer "1100-1234.567"
     Und zeigt das Mietzinsdepot den Stand "Hinterlegt seit 15.03.2024"
     Und warnt das Mietzinsdepot nicht vor dem Höchstbetrag
 
   # #1518: bei Wohnräumen höchstens drei Monatszinse (Art. 257e Abs. 2 OR); Dwello warnt und speichert trotzdem
-  @wip
   Szenario: Mietzinsdepot über drei Monatszinsen
     Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
     Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "3000" Franken bei der "Zürcher Kantonalbank" mit der Nummer "1100-1234.567" erfasst, einbezahlt am "2024-03-15"
-    Dann zeigt das Mietzinsdepot den Betrag "CHF 3'000.00"
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 3’000.00"
     Und warnt das Mietzinsdepot "höchstens drei Monatszinse"
 
+  # #1518, Fachreview 1518-1 V-3: drei Monatszinse sind dreimal das Monatlich total, das Akonto zählt mit
+  Szenario: Die Grenze des Mietzinsdepots zählt das Akonto mit
+    Angenommen der Mietvertrag von "Anna Keller" hat "100" Franken Akonto
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "3000" Franken bei der "Zürcher Kantonalbank" mit der Nummer "1100-1234.567" erfasst, einbezahlt am "2024-03-15"
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 3’000.00"
+    Und warnt das Mietzinsdepot nicht vor dem Höchstbetrag
+
   # #1518: der Stand des Mietzinsdepots mit seinem Datum
-  @wip
   Szenariogrundriss: Freigabe des Mietzinsdepots festhalten
     Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
@@ -669,3 +674,17 @@ Funktionalität: Mietvertragsdetail
       | Stand              | Anzeige                          |
       | Freigabe beantragt | Freigabe beantragt am 30.04.2025 |
       | Freigegeben        | Freigegeben am 30.04.2025        |
+
+  # #1518, Fachreview 1518-1 V-4: freigegeben wird erst, was einbezahlt ist
+  Szenario: Freigabe vor der Einzahlung
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken, einbezahlt am "2024-03-15"
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "Freigegeben" am "2024-01-31" festhält
+    Dann meldet das Mietzinsdepot "Dieses Datum liegt vor dem Tag der Einzahlung."
+
+  # #1518, Fachreview 1518-1 V-5: ein irrtümlich erfasstes Mietzinsdepot
+  Szenario: Mietzinsdepot entfernen
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter das Mietzinsdepot entfernt
+    Dann sagt das Mietzinsdepot "Für diesen Mietvertrag ist kein Mietzinsdepot erfasst."

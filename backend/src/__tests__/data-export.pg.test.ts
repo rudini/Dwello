@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { apartments, auditLog, categories, configuration, distributionKeys, documents, heatingProfiles, invoiceDocuments, invoices, rentalContracts, utilityStatements } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
 import { createRental } from './helpers/rental';
 import { callApi, sendJson } from './helpers/auth';
 import { firstPredefined, idOf, insertInvoice } from './helpers/records';
@@ -21,7 +22,7 @@ type Export = {
 		tenants: { id: string; lastName: string }[];
 		buildings: {
 			name: string;
-			apartments: { number: string; status: string; rentalStatus: string; contracts: { tenantId: string; file: string | null }[] }[];
+			apartments: { number: string; status: string; rentalStatus: string; contracts: { id: string; tenantId: string; file: string | null; deposit: unknown }[] }[];
 			invoices: { billingEntityName: string; documents: { fileName: string; file: string }[] }[];
 		}[];
 		auditLog: { id: string; action: string }[];
@@ -336,6 +337,29 @@ describe('Alle Daten exportieren', () => {
 			expect(row).toMatchObject({ Gekündigt: 'nein', Aufhebungsvereinbarung: 'ja' });
 		} finally {
 			await db.update(rentalContracts).set({ endDate: null, terminated: false, byAgreement: false }).where(eq(rentalContracts.id, rental.contract));
+		}
+	});
+
+	// #1518, Fachreview 1518-1: das Mietzinsdepot mit Stand und Tag, in Daten und Tabelle
+	it('gibt das Mietzinsdepot des Mietvertrags heraus', async () => {
+		const deposit = { amount: '2850.00', bank: 'Zürcher Kantonalbank', account: '1100-1234.567', paidOn: '2024-03-15', status: 'released' as const, statusOn: '2025-04-30' };
+		await db.insert(contractDeposits).values({ contractId: rental.contract, ...deposit });
+		try {
+			const exported = await exportIn();
+			const contracts = exported.data.buildings.flatMap((b) => b.apartments.flatMap((a) => a.contracts));
+			expect(contracts.find((c) => c.id === rental.contract)?.deposit).toEqual(deposit);
+			expect(rowsOf(exported, 'tabellen/mietverträge.csv').find((r) => r.ID === rental.contract)).toMatchObject({
+				Mietzinsdepot: '2850.00',
+				'Bank des Mietzinsdepots': 'Zürcher Kantonalbank',
+				'Konto- oder Depotnummer': '1100-1234.567',
+				'Mietzinsdepot einbezahlt am': '2024-03-15',
+				'Stand des Mietzinsdepots': 'Freigegeben',
+				'Freigabe beantragt oder freigegeben am': '2025-04-30'
+			});
+			const row = rowsOf(await exportIn('fr'), 'tableaux/contrats-de-bail.csv').find((r) => r.ID === rental.contract);
+			expect(row).toMatchObject({ 'Garantie de loyer': '2850.00', 'État de la garantie de loyer': 'Libérée' });
+		} finally {
+			await db.delete(contractDeposits).where(eq(contractDeposits.contractId, rental.contract));
 		}
 	});
 

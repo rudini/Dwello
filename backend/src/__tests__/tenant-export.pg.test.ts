@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { documents, invoices, rentalContracts, tenants, utilityStatements } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
 import { callApi, sendJson } from './helpers/auth';
 import { idOf, insertInvoice } from './helpers/records';
 import { createRental } from './helpers/rental';
@@ -18,7 +19,7 @@ type Export = {
 	fileName: string;
 	data: {
 		tenant: { firstName: string; lastName: string };
-		contracts: { apartment: { number: string; building: { name: string } }; file?: string | null; advancePayments: { validFrom: string; amount: string }[] }[];
+		contracts: { apartment: { number: string; building: { name: string } }; file?: string | null; advancePayments: { validFrom: string; amount: string }[]; deposit: unknown }[];
 		statements: {
 			number: string;
 			status: string;
@@ -368,6 +369,19 @@ describe('Daten eines Mieters exportieren', () => {
 			expect(data.contracts[0]).toMatchObject({ terminated: false, byAgreement: true });
 		} finally {
 			await db.update(rentalContracts).set({ endDate: null, terminated: false, byAgreement: false }).where(contract);
+		}
+	});
+
+	// #1518: das Mietzinsdepot liegt auf den Namen des Mieters
+	it('gibt das Mietzinsdepot des Mietvertrags heraus', async () => {
+		const deposit = { amount: '2850.00', bank: 'Zürcher Kantonalbank', account: '1100-1234.567', paidOn: '2024-03-15', status: 'released' as const, statusOn: '2025-04-30' };
+		await db.insert(contractDeposits).values({ contractId: rental.contract, ...deposit });
+		try {
+			const { data } = await exportOf(rental.tenant);
+
+			expect(data.contracts[0].deposit).toEqual(deposit);
+		} finally {
+			await db.delete(contractDeposits).where(eq(contractDeposits.contractId, rental.contract));
 		}
 	});
 });

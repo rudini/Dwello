@@ -4,9 +4,10 @@
  * removes name, contact data and all documents, the statement PDFs included; the amounts stay (Art. 6 Abs. 4 DSG;
  * product owner 2026-10-22, Fachreview 459-B)
  */
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { documents, rentalContracts, tenants, utilityStatements } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
 import { CodedError } from './coded-error';
 import { sqlToday, swissToday } from './today';
 
@@ -42,5 +43,8 @@ export async function anonymiseTenant(id: string, name: { firstName: string; las
 		// a later download creates the PDF anew, with the replacement name and without the address
 		await tx.update(utilityStatements).set({ pdfBlob: null, pdfGeneratedAt: null, notes: null }).where(eq(utilityStatements.tenantId, id));
 		await tx.update(rentalContracts).set({ contractPdf: null, notes: null }).where(eq(rentalContracts.tenantId, id));
+		// the deposit account is on the tenant's name; the amount stays (Fachreview 1518-1 R-1)
+		const contracts = tx.select({ id: rentalContracts.id }).from(rentalContracts).where(eq(rentalContracts.tenantId, id));
+		await tx.update(contractDeposits).set({ bank: null, account: null }).where(inArray(contractDeposits.contractId, contracts));
 	});
 }

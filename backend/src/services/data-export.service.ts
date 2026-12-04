@@ -26,6 +26,8 @@ import {
 	utilityStatementLineItems,
 	utilityStatements
 } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
+import { COLUMNS, WORDS, type Column } from './export-labels';
 import { auditLogWithExpiries } from './access-key.service';
 import { apartmentStatus, nextContractStart } from './apartment.service';
 import { getAllConfig } from './config.service';
@@ -37,209 +39,6 @@ import { swissToday } from './today';
 export type Language = keyof typeof NAMES;
 type Cell = string | number | boolean | Date | null | undefined;
 const INDEX = { de: 0, fr: 1, it: 2, en: 3 } as const;
-
-// Column names in the UI language, with the words of the UI (domain review V-4, F-5)
-const COLUMNS = {
-	id: ['ID', 'ID', 'ID', 'ID'],
-	name: ['Name', 'Nom', 'Nome', 'Name'],
-	nameDE: ['Name de', 'Nom de', 'Nome de', 'Name de'],
-	nameFR: ['Name fr', 'Nom fr', 'Nome fr', 'Name fr'],
-	nameIT: ['Name it', 'Nom it', 'Nome it', 'Name it'],
-	nameEN: ['Name en', 'Nom en', 'Nome en', 'Name en'],
-	address: ['Adresse', 'Adresse', 'Indirizzo', 'Address'],
-	postalCode: ['PLZ', 'NPA', 'NPA', 'Postcode'],
-	city: ['Ort', 'Localité', 'Località', 'Town'],
-	canton: ['Kanton', 'Canton', 'Cantone', 'Canton'],
-	country: ['Land', 'Pays', 'Paese', 'Country'],
-	latitude: ['Breitengrad', 'Latitude', 'Latitudine', 'Latitude'],
-	longitude: ['Längengrad', 'Longitude', 'Longitudine', 'Longitude'],
-	buildingType: ['Gebäudetyp', 'Type d’immeuble', 'Tipo di immobile', 'Building type'],
-	yearBuilt: ['Baujahr', 'Année de construction', 'Anno di costruzione', 'Year built'],
-	noTank: ['Kein Tank', 'Pas de citerne', 'Nessun serbatoio', 'No tank'],
-	accountingPeriod: ['Abrechnungsperiode', 'Période de décompte', 'Periodo di conteggio', 'Billing period'],
-	createdAt: ['Erfasst am', 'Saisi le', 'Registrato il', 'Entered on'],
-	updatedAt: ['Geändert am', 'Modifié le', 'Modificato il', 'Changed on'],
-	buildingId: ['Gebäude-ID', 'ID de l’immeuble', 'ID dell’immobile', 'Building ID'],
-	building: ['Gebäude', 'Immeuble', 'Immobile', 'Building'],
-	number: ['Nummer', 'Numéro', 'Numero', 'Number'],
-	floor: ['Stockwerk', 'Étage', 'Piano', 'Floor'],
-	area: ['Fläche (m²)', 'Surface (m²)', 'Superficie (m²)', 'Area (m²)'],
-	rooms: ['Zimmer', 'Pièces', 'Locali', 'Rooms'],
-	status: ['Status', 'Statut', 'Stato', 'Status'],
-	rentalStatus: ['Mietstatus', 'Statut de location', 'Stato di locazione', 'Rental status'],
-	firstName: ['Vorname', 'Prénom', 'Nome', 'First name'],
-	lastName: ['Nachname', 'Nom', 'Cognome', 'Last name'],
-	email: ['E-Mail', 'E-mail', 'E-mail', 'Email'],
-	phone: ['Telefon', 'Téléphone', 'Telefono', 'Phone'],
-	language: ['Sprache', 'Langue', 'Lingua', 'Language'],
-	correspondenceAddress: ['Korrespondenzadresse', 'Adresse de correspondance', 'Indirizzo di corrispondenza', 'Correspondence address'],
-	correspondencePostalCode: ['Korrespondenzadresse PLZ', 'Adresse de correspondance NPA', 'Indirizzo di corrispondenza NPA', 'Correspondence address postcode'],
-	correspondenceCity: ['Korrespondenzadresse Ort', 'Adresse de correspondance localité', 'Indirizzo di corrispondenza località', 'Correspondence address town'],
-	correspondenceCountry: ['Korrespondenzadresse Land', 'Adresse de correspondance pays', 'Indirizzo di corrispondenza paese', 'Correspondence address country'],
-	correspondenceChannel: ['Korrespondenzkanal', 'Canal de correspondance', 'Canale di corrispondenza', 'Correspondence channel'],
-	anonymisedOn: ['Anonymisiert am', 'Anonymisé le', 'Anonimizzato il', 'Anonymised on'],
-	apartmentId: ['Wohnung-ID', 'ID de l’appartement', 'ID dell’appartamento', 'Apartment ID'],
-	apartment: ['Wohnung', 'Appartement', 'Appartamento', 'Apartment'],
-	tenantId: ['Mieter-ID', 'ID du locataire', 'ID dell’inquilino', 'Tenant ID'],
-	tenant: ['Mieter', 'Locataire', 'Inquilino', 'Tenant'],
-	startDate: ['Vertragsbeginn', 'Début du contrat', 'Inizio del contratto', 'Contract start'],
-	endDate: ['Vertragsende', 'Fin du contrat', 'Fine del contratto', 'Contract end'],
-	terminated: ['Gekündigt', 'Résilié', 'Disdetto', 'Terminated by notice'],
-	byAgreement: ['Aufhebungsvereinbarung', 'Convention de fin de bail', 'Accordo di scioglimento', 'Termination by agreement'],
-	noticeReceivedOn: ['Kündigung erhalten am', 'Résiliation reçue le', 'Disdetta ricevuta il', 'Notice received on'],
-	billedUntil: ['Abgerechnet bis', 'Décompté jusqu’au', 'Conteggiato fino al', 'Billed until'],
-	movedOut: ['Auszug bestätigt', 'Déménagement confirmé', 'Trasloco confermato', 'Move-out confirmed'],
-	documentsCheckedOn: ['Dokumente geprüft am', 'Documents vérifiés le', 'Documenti verificati il', 'Documents checked on'],
-	baseRent: ['Nettomiete', 'Loyer net', 'Pigione netta', 'Net rent'],
-	additionalRent: ['Zusatzmiete', 'Loyer supplémentaire', 'Pigione supplementare', 'Additional rent'],
-	monthlyAdvancePayment: ['Akonto', 'Acompte', 'Acconto', 'Advance payment'],
-	flatRateUtilityCharge: ['Nebenkostenpauschale', 'Forfait de frais accessoires', 'Forfait per le spese accessorie', 'Flat-rate utility charge'],
-	managementFeeAgreed: ['Vereinbarte Verwaltungspauschale', 'Frais d’administration convenus', 'Spese amministrative pattuite', 'Agreed management fee'],
-	ownRate: ['Eigener Satz (%)', 'Taux propre (%)', 'Aliquota propria (%)', 'Own rate (%)'],
-	contractFile: ['Mietvertrag im Export', 'Contrat de bail dans l’exportation', 'Contratto di locazione nell’esportazione', 'Rental contract in the export'],
-	notes: ['Bemerkungen', 'Remarques', 'Osservazioni', 'Notes'],
-	contractId: ['Mietvertrag-ID', 'ID du contrat de bail', 'ID del contratto di locazione', 'Rental contract ID'],
-	validFrom: ['Gültig ab', 'Valable dès le', 'Valido dal', 'Valid from'],
-	amount: ['Betrag', 'Montant', 'Importo', 'Amount'],
-	categoryId: ['Kategorie-ID', 'ID de la catégorie', 'ID della categoria', 'Category ID'],
-	category: ['Kategorie', 'Catégorie', 'Categoria', 'Category'],
-	agreed: ['Vereinbart', 'Convenu', 'Pattuito', 'Agreed'],
-	agreedFrom: ['Vereinbart ab', 'Convenu dès le', 'Pattuito dal', 'Agreed from'],
-	invoiceNumber: ['Rechnungsnummer', 'Numéro de facture', 'Numero di fattura', 'Invoice number'],
-	supplier: ['Rechnungssteller', 'Émetteur de la facture', 'Emittente della fattura', 'Invoice issuer'],
-	supplierAddress: ['Adresse Rechnungssteller', 'Adresse de l’émetteur de la facture', 'Indirizzo dell’emittente della fattura', 'Invoice issuer address'],
-	description: ['Beschreibung', 'Description', 'Descrizione', 'Description'],
-	distributionKeyId: ['Verteilschlüssel-ID', 'ID de la clé de répartition', 'ID della chiave di riparto', 'Distribution key ID'],
-	distributionKey: ['Verteilschlüssel', 'Clé de répartition', 'Chiave di riparto', 'Distribution key'],
-	allocable: ['Umlagefähig', 'Répercutable', 'Addebitabile', 'Allocable'],
-	invoiceDate: ['Rechnungsdatum', 'Date de facture', 'Data della fattura', 'Invoice date'],
-	servicePeriodStart: ['Leistung von', 'Prestation du', 'Prestazione dal', 'Service from'],
-	servicePeriodEnd: ['Leistung bis', 'Prestation au', 'Prestazione al', 'Service to'],
-	dueDate: ['Fällig am', 'Échéance le', 'Scadenza il', 'Due on'],
-	paidDate: ['Bezahlt am', 'Payé le', 'Pagato il', 'Paid on'],
-	llmCategory: ['KI-Kategorie', 'Catégorie proposée par l’IA', 'Categoria proposta dall’IA', 'AI category'],
-	llmConfidence: ['Konfidenz (%)', 'Degré de confiance (%)', 'Grado di certezza (%)', 'Confidence (%)'],
-	overridden: ['Von Hand geändert', 'Modifié à la main', 'Modificato a mano', 'Changed by hand'],
-	overrideReason: ['Grund der Änderung', 'Motif de la modification', 'Motivo della modifica', 'Reason for the change'],
-	invoiceId: ['Rechnung-ID', 'ID de la facture', 'ID della fattura', 'Invoice ID'],
-	fileName: ['Dateiname', 'Nom du fichier', 'Nome del file', 'File name'],
-	file: ['Datei im Export', 'Fichier dans l’exportation', 'File nell’esportazione', 'File in the export'],
-	deductedAmount: ['Abgezogener Betrag', 'Montant déduit', 'Importo dedotto', 'Deducted amount'],
-	nonAllocableItems: ['Nicht umlagefähige Positionen', 'Postes non répercutables', 'Voci non addebitabili', 'Non-allocable items'],
-	uploadedAt: ['Hochgeladen am', 'Téléversé le', 'Caricato il', 'Uploaded on'],
-	readingDate: ['Ablesedatum', 'Date du relevé', 'Data della lettura', 'Reading date'],
-	statementId: ['Abrechnung-ID', 'ID du décompte', 'ID del conteggio', 'Statement ID'],
-	statementNumber: ['Abrechnungsnummer', 'Numéro du décompte', 'Numero del conteggio', 'Statement number'],
-	periodStart: ['Periode von', 'Période du', 'Periodo dal', 'Period from'],
-	periodEnd: ['Periode bis', 'Période au', 'Periodo al', 'Period to'],
-	statementDate: ['Abrechnungsdatum', 'Date du décompte', 'Data del conteggio', 'Statement date'],
-	rentalDays: ['Mietstage', 'Jours de location', 'Giorni di locazione', 'Days rented'],
-	rentalStart: ['Mietbeginn', 'Début de la location', 'Inizio della locazione', 'Rental start'],
-	rentalEnd: ['Mietende', 'Fin de la location', 'Fine della locazione', 'Rental end'],
-	costShare: ['Kostenanteil (mit Verwaltungspauschale)', 'Part des coûts (avec frais d’administration)', 'Quota dei costi (con spese amministrative)', 'Cost share (with management fee)'],
-	advancePayments: ['Akontobeiträge', 'Acomptes', 'Acconti', 'Advance payments'],
-	managementFeePercent: ['Verwaltungspauschale (%)', 'Frais d’administration (%)', 'Spese amministrative (%)', 'Management fee (%)'],
-	managementFee: ['Verwaltungspauschale', 'Frais d’administration', 'Spese amministrative', 'Management fee'],
-	heatingProfile: ['Heizprofil', 'Profil de chauffage', 'Profilo di riscaldamento', 'Heating profile'],
-	carryOver: ['Übertrag', 'Report', 'Riporto', 'Carried over'],
-	carriedFrom: ['Übertrag aus Abrechnung', 'Report du décompte', 'Riporto dal conteggio', 'Carried over from statement'],
-	carrySettledOn: ['Von Hand ausgeglichen am', 'Soldé manuellement le', 'Saldato manualmente il', 'Settled by hand on'],
-	priorPayments: ['Bereits bezahlt', 'Déjà payé', 'Già pagato', 'Already paid'],
-	balance: ['Saldo', 'Solde', 'Saldo', 'Balance'],
-	paidAmount: ['Bezahlter Betrag', 'Montant payé', 'Importo pagato', 'Amount paid'],
-	openAmount: ['Offener Betrag', 'Montant dû', 'Importo dovuto', 'Amount outstanding'],
-	paymentDeadline: ['Zahlungsfrist', 'Délai de paiement', 'Termine di pagamento', 'Payment deadline'],
-	reminderSentDate: ['Erinnert am', 'Rappel envoyé le', 'Promemoria inviato il', 'Reminded on'],
-	replaces: ['Ersetzt Abrechnung', 'Remplace le décompte', 'Sostituisce il conteggio', 'Replaces statement'],
-	correctionDeclined: ['Nicht berichtigt am', 'Non rectifié le', 'Non rettificato il', 'Not corrected on'],
-	qrBillReference: ['QR-Referenz', 'Référence QR', 'Riferimento QR', 'QR reference'],
-	pdf: ['PDF im Export', 'PDF dans l’exportation', 'PDF nell’esportazione', 'PDF in the export'],
-	date: ['Datum', 'Date', 'Data', 'Date'],
-	buildingCosts: ['Kosten des Gebäudes', 'Coûts de l’immeuble', 'Costi dell’immobile', 'Building costs'],
-	apartmentShare: ['Wohnungsanteil', 'Part du logement', 'Quota appartamento', 'Apartment share'],
-	sharePercentage: ['Anteil (%)', 'Part (%)', 'Quota (%)', 'Share (%)'],
-	periodShare: ['Zeitanteil', 'Part temporelle', 'Quota temporale', 'Time share'],
-	positionRentalDays: ['Mietstage der Position', 'Jours de location du poste', 'Giorni di locazione della voce', 'Days rented of the item'],
-	billedDays: ['Abgerechnete Tage', 'Jours décomptés', 'Giorni conteggiati', 'Billed days'],
-	tenantShare: ['Mieteranteil', 'Part du locataire', 'Quota dell’inquilino', 'Tenant share'],
-	statement: ['Abrechnung', 'Décompte', 'Conteggio', 'Statement'],
-	type: ['Art', 'Type', 'Tipo', 'Type'],
-	reminderLevel: ['Mahnstufe', 'Niveau de rappel', 'Livello di sollecito', 'Reminder level'],
-	title: ['Titel', 'Titre', 'Titolo', 'Title'],
-	channel: ['Kanal', 'Canal', 'Canale', 'Channel'],
-	sentAt: ['Versendet am', 'Envoyé le', 'Inviato il', 'Sent on'],
-	recipient: ['Empfänger', 'Destinataire', 'Destinatario', 'Recipient'],
-	deliveryError: ['Zustellfehler', 'Erreur de distribution', 'Errore di recapito', 'Delivery error'],
-	isHeatingCost: ['Heizkosten', 'Frais de chauffage', 'Spese di riscaldamento', 'Heating costs'],
-	isFuel: ['Brennstoff', 'Combustible', 'Combustibile', 'Fuel'],
-	sortOrder: ['Reihenfolge', 'Ordre', 'Ordine', 'Order'],
-	formula: ['Formel', 'Formule', 'Formula', 'Formula'],
-	sourceDE: ['Quelle de', 'Source de', 'Fonte de', 'Source de'],
-	sourceFR: ['Quelle fr', 'Source fr', 'Fonte fr', 'Source fr'],
-	sourceIT: ['Quelle it', 'Source it', 'Fonte it', 'Source it'],
-	sourceEN: ['Quelle en', 'Source en', 'Fonte en', 'Source en'],
-	occurredAt: ['Datum und Uhrzeit', 'Date et heure', 'Data e ora', 'Date and time'],
-	entry: ['Eintrag', 'Entrée', 'Voce', 'Entry'],
-	details: ['Angaben (JSON)', 'Indications (JSON)', 'Indicazioni (JSON)', 'Details (JSON)'],
-	setting: ['Einstellung', 'Paramètre', 'Impostazione', 'Setting'],
-	value: ['Wert', 'Valeur', 'Valore', 'Value'],
-	januaryPct: ['Januar (%)', 'janvier (%)', 'gennaio (%)', 'January (%)'],
-	februaryPct: ['Februar (%)', 'février (%)', 'febbraio (%)', 'February (%)'],
-	marchPct: ['März (%)', 'mars (%)', 'marzo (%)', 'March (%)'],
-	aprilPct: ['April (%)', 'avril (%)', 'aprile (%)', 'April (%)'],
-	mayPct: ['Mai (%)', 'mai (%)', 'maggio (%)', 'May (%)'],
-	junePct: ['Juni (%)', 'juin (%)', 'giugno (%)', 'June (%)'],
-	julyPct: ['Juli (%)', 'juillet (%)', 'luglio (%)', 'July (%)'],
-	augustPct: ['August (%)', 'août (%)', 'agosto (%)', 'August (%)'],
-	septemberPct: ['September (%)', 'septembre (%)', 'settembre (%)', 'September (%)'],
-	octoberPct: ['Oktober (%)', 'octobre (%)', 'ottobre (%)', 'October (%)'],
-	novemberPct: ['November (%)', 'novembre (%)', 'novembre (%)', 'November (%)'],
-	decemberPct: ['Dezember (%)', 'décembre (%)', 'dicembre (%)', 'December (%)']
-} as const;
-type Column = keyof typeof COLUMNS;
-
-// Values the UI shows as words (F-5): Ja/Nein, the status of a statement, Von Dwello/Eigene
-const WORDS = {
-	yes: ['ja', 'oui', 'sì', 'yes'],
-	no: ['nein', 'non', 'no', 'no'],
-	draft: ['Entwurf', 'Brouillon', 'Bozza', 'Draft'],
-	sent: ['Versendet', 'Envoyé', 'Inviato', 'Sent'],
-	overdue: ['Überfällig', 'En retard', 'Scaduto', 'Overdue'],
-	paid: ['Bezahlt', 'Payé', 'Pagato', 'Paid'],
-	settled: ['Erledigt', 'Clôturé', 'Chiuso', 'Closed'],
-	replaced: ['Ersetzt', 'Remplacé', 'Sostituito', 'Replaced'],
-	predefined: ['Von Dwello', 'De Dwello', 'Da Dwello', 'From Dwello'],
-	keyPredefined: ['Vordefiniert', 'Prédéfinie', 'Preimpostata', 'Predefined'],
-	profilePredefined: ['Vordefiniert', 'Prédéfini', 'Preimpostato', 'Predefined'],
-	custom: ['Eigene', 'Personnalisée', 'Personalizzata', 'Custom'],
-	keyCustom: ['Eigener Verteilschlüssel', 'Clé de répartition personnalisée', 'Chiave di riparto personalizzata', 'Custom distribution key'],
-	profileCustom: ['Eigenes Heizprofil', 'Profil de chauffage personnalisé', 'Profilo di riscaldamento personalizzato', 'Custom heating profile'],
-	occupied: ['Vermietet', 'Loué', 'Locato', 'Let'],
-	relet: ['Vermietet ab {date}', 'Loué dès le {date}', 'Locato dal {date}', 'Let from {date}'],
-	vacant: ['Leer', 'Vacant', 'Sfitto', 'Vacant'],
-	reserved: ['Gesperrt', 'Bloqué', 'Bloccato', 'Blocked'],
-	discontinued: ['Aufgehoben seit {date}', 'N’existe plus depuis le {date}', 'Non esiste più dal {date}', 'No longer exists since {date}'],
-	feeRun: ['Ja, zum Satz des Abrechnungslaufs', 'Oui, au taux de l’établissement des décomptes', 'Sì, all’aliquota dell’allestimento dei conteggi', 'Yes, at the rate of the statement run'],
-	feeOwn: ['Ja, mit eigenem Satz', 'Oui, avec un taux propre', 'Sì, con un’aliquota propria', 'Yes, with its own rate'],
-	feeNone: ['Nein', 'Non', 'No', 'No'],
-	de: ['Deutsch', 'Allemand', 'Tedesco', 'German'],
-	fr: ['Französisch', 'Français', 'Francese', 'French'],
-	it: ['Italienisch', 'Italien', 'Italiano', 'Italian'],
-	en: ['Englisch', 'Anglais', 'Inglese', 'English'],
-	letter: ['Per Brief', 'Par lettre', 'Per lettera', 'By letter'],
-	email: ['Per E-Mail', 'Par e-mail', 'Per e-mail', 'By email'],
-	to_send: ['Zu versenden', 'À envoyer', 'Da inviare', 'To send'],
-	// the kind of a Dokument, as UBIQUITOUS_LANGUAGE.md names it (Fachreview 496-3 V-16)
-	reminder: ['Mahnung', 'Rappel', 'Sollecito', 'Reminder'],
-	statement: ['Versendetes PDF', 'PDF envoyé', 'PDF inviato', 'PDF sent'],
-	new_pdf: ['Neues PDF', 'Nouveau PDF', 'Nuovo PDF', 'New PDF'],
-	pdf_before_change: ['PDF vor der Änderung', 'PDF avant la modification', 'PDF prima della modifica', 'PDF before the change'],
-	upload: ['Hochgeladenes Dokument', 'Document téléversé', 'Documento caricato', 'Uploaded document'],
-	calendar: ['Kalenderjahr (Januar – Dezember)', 'Année civile (janvier – décembre)', 'Anno civile (gennaio – dicembre)', 'Calendar year (January – December)'],
-	'july-june': ['Juli – Juni', 'Juillet – juin', 'Luglio – giugno', 'July – June'],
-	'november-october': ['November – Oktober', 'Novembre – octobre', 'Novembre – ottobre', 'November – October']
-} as const;
-
 
 // Folder and table names in the UI language (draft docs/reviews/496-entwurf.md, F-6); the rest as the tenant's export
 const FILES = {
@@ -284,7 +83,7 @@ export async function exportAllData(language: Language) {
 
 	// one snapshot: a record deleted while the export reads stays out of every table, not only some (a Beleg without
 	// its invoice)
-	const [[allTenants, allBuildings, allApartments, allContracts, advances, agreements, allCategories, keys, profiles], [allInvoices, belege, stocks, statements, lineItems, allDocuments]] = await db.transaction(
+	const [[allTenants, allBuildings, allApartments, allContracts, advances, agreements, allCategories, keys, profiles, deposits], [allInvoices, belege, stocks, statements, lineItems, allDocuments]] = await db.transaction(
 		async (tx) => [
 			await Promise.all([
 				tx.select().from(tenants).orderBy(asc(tenants.lastName), asc(tenants.firstName), asc(tenants.createdAt)),
@@ -299,7 +98,8 @@ export async function exportAllData(language: Language) {
 				tx.select().from(contractCategories),
 				tx.select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.name)),
 				tx.select().from(distributionKeys).orderBy(asc(distributionKeys.name)),
-				tx.select().from(heatingProfiles).orderBy(asc(heatingProfiles.name))
+				tx.select().from(heatingProfiles).orderBy(asc(heatingProfiles.name)),
+				tx.select().from(contractDeposits)
 			]),
 			await Promise.all([
 				tx.select().from(invoices).orderBy(asc(invoices.invoiceDate), asc(invoices.createdAt)),
@@ -347,12 +147,15 @@ export async function exportAllData(language: Language) {
 		folderOf.set(tenant.id, folder);
 	}
 
+	// the Mietzinsdepot of a contract, without its key (#1518)
+	const depositOf = new Map(deposits.map(({ contractId, ...deposit }) => [contractId, deposit]));
 	const contractRows = allContracts.map(({ contractPdf, ...contract }) => {
 		const apartment = apartmentOf.get(contract.apartmentId);
 		const fileName = `${contract.startDate} ${names.contract} ${apartment?.number}`;
 		return {
 			...contract,
 			file: contractPdf ? file(folderOf.get(contract.tenantId)!, fileName, contractPdf) : null,
+			deposit: depositOf.get(contract.id) ?? null,
 			advancePayments: advances.filter((advance) => advance.contractId === contract.id).map(({ validFrom, amount }) => ({ validFrom, amount })),
 			agreedCategories: agreements
 				.filter((agreement) => agreement.contractId === contract.id)
@@ -438,8 +241,8 @@ export async function exportAllData(language: Language) {
 	);
 	table(
 		'contracts',
-		['id', 'apartmentId', 'building', 'apartment', 'tenantId', 'tenant', 'startDate', 'endDate', 'terminated', 'byAgreement', 'noticeReceivedOn', 'billedUntil', 'movedOut', 'documentsCheckedOn', 'baseRent', 'additionalRent', 'monthlyAdvancePayment', 'flatRateUtilityCharge', 'managementFeeAgreed', 'ownRate', 'contractFile', 'notes', 'createdAt', 'updatedAt'],
-		contractRows.map((contract) => {
+		['id', 'apartmentId', 'building', 'apartment', 'tenantId', 'tenant', 'startDate', 'endDate', 'terminated', 'byAgreement', 'noticeReceivedOn', 'billedUntil', 'movedOut', 'documentsCheckedOn', 'baseRent', 'additionalRent', 'monthlyAdvancePayment', 'flatRateUtilityCharge', 'managementFeeAgreed', 'ownRate', 'depositAmount', 'depositBank', 'depositAccount', 'depositPaidOn', 'depositStatus', 'depositStatusOn', 'contractFile', 'notes', 'createdAt', 'updatedAt'],
+		contractRows.map(({ deposit, ...contract }) => {
 			const apartment = apartmentOf.get(contract.apartmentId);
 			return {
 				...contract,
@@ -451,6 +254,12 @@ export async function exportAllData(language: Language) {
 				// the choice of the contract form (V-4)
 				managementFeeAgreed: word(contract.managementFeeAgreed ? (contract.managementFeePercent ? 'feeOwn' : 'feeRun') : 'feeNone'),
 				ownRate: contract.managementFeePercent,
+				depositAmount: deposit?.amount,
+				depositBank: deposit?.bank,
+				depositAccount: deposit?.account,
+				depositPaidOn: deposit?.paidOn,
+				depositStatus: deposit && word(deposit.status),
+				depositStatusOn: deposit?.statusOn,
 				contractFile: contract.file
 			};
 		})
