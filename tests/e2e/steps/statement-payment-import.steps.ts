@@ -1,0 +1,103 @@
+import { createBdd } from 'playwright-bdd';
+import { inDays, swissDate } from '../fixtures/dates';
+import { test } from '../fixtures/test';
+import {
+	alreadyImportedPaymentOf,
+	paymentImportResultText,
+	proposedPaymentCount,
+	proposedPaymentOf,
+	unassignedCreditsText
+} from '../questions/statement-payment-import';
+import {
+	noteCredit,
+	openPaymentImport,
+	takeOverPayments,
+	uploadBankStatement,
+	uploadPdfAsBankStatement
+} from '../tasks/statement-payment-import';
+
+const { Given, When, Then } = createBdd(test);
+
+// #1516: Zahlungen aus dem Bankauszug übernehmen
+Given(
+	'im Bankauszug ist vor {int} Tagen eine Gutschrift über {string} Franken mit der QR-Referenz der Abrechnung {int} von {string} gebucht',
+	async ({ verwalter, seed }, days: number, amount: string, year: number, tenant: string) => {
+		await verwalter.attemptsTo(noteCredit(amount, inDays(-days), seed.idOf(`Abrechnung ${tenant} ${year}`)!));
+	}
+);
+
+Given(
+	'im Bankauszug ist vor {int} Tagen eine Gutschrift über {string} Franken ohne QR-Referenz gebucht',
+	async ({ verwalter }, days: number, amount: string) => {
+		await verwalter.attemptsTo(noteCredit(amount, inDays(-days), null));
+	}
+);
+
+Given('der Liegenschaftsverwalter hat den Bankauszug hochgeladen', async ({ verwalter }) => {
+	await verwalter.attemptsTo(uploadBankStatement());
+});
+
+Given('der Liegenschaftsverwalter hat die Zahlungen aus dem Bankauszug übernommen', async ({ verwalter }) => {
+	await verwalter.attemptsTo(uploadBankStatement(), takeOverPayments);
+	await verwalter.sees(paymentImportResultText).toContain('übernommen');
+});
+
+When('der Liegenschaftsverwalter den Bankauszug hochladen will', async ({ verwalter }) => {
+	await verwalter.attemptsTo(openPaymentImport);
+});
+
+When('der Liegenschaftsverwalter den Bankauszug hochlädt', async ({ verwalter }) => {
+	await verwalter.attemptsTo(uploadBankStatement());
+});
+
+When('der Liegenschaftsverwalter den Bankauszug als ZIP-Datei hochlädt', async ({ verwalter }) => {
+	await verwalter.attemptsTo(uploadBankStatement(true));
+});
+
+When('der Liegenschaftsverwalter eine PDF-Datei als Bankauszug hochlädt', async ({ verwalter }) => {
+	await verwalter.attemptsTo(uploadPdfAsBankStatement);
+});
+
+When('der Liegenschaftsverwalter die Zahlungen übernimmt', async ({ verwalter }) => {
+	await verwalter.attemptsTo(takeOverPayments);
+});
+
+Then(
+	'schlägt Dwello für {string} die Zahlung über {string} von vor {int} Tagen vor',
+	async ({ verwalter, names }, tenant: string, amount: string, days: number) => {
+		const proposal = proposedPaymentOf(names.get(tenant) ?? tenant);
+		await verwalter.sees(proposal).toContain(`${amount}`);
+		await verwalter.sees(proposal).toContain(swissDate(inDays(-days)));
+		await verwalter.sees(proposal).not.toContain('Teilzahlung');
+	}
+);
+
+Then(
+	'schlägt Dwello für {string} die Teilzahlung über {string} von vor {int} Tagen vor',
+	async ({ verwalter, names }, tenant: string, amount: string, days: number) => {
+		const proposal = proposedPaymentOf(names.get(tenant) ?? tenant);
+		await verwalter.sees(proposal).toContain('Teilzahlung');
+		await verwalter.sees(proposal).toContain(`${amount}`);
+		await verwalter.sees(proposal).toContain(swissDate(inDays(-days)));
+	}
+);
+
+// a negative check: the step before it names what the page shows instead
+Then('schlägt Dwello keine Zahlung vor', async ({ verwalter }) => {
+	await verwalter.sees(proposedPaymentCount).toBe(0);
+});
+
+Then(
+	'nennt Dwello die Gutschrift über {string} für {string} als bereits übernommen',
+	async ({ verwalter, names }, amount: string, tenant: string) => {
+		await verwalter.sees(alreadyImportedPaymentOf(names.get(tenant) ?? tenant)).toContain(amount);
+	}
+);
+
+Then('sagt Dwello zum Bankauszug {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(unassignedCreditsText).toContain(text);
+});
+
+Then('bestätigt Dwello die Übernahme mit {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(paymentImportResultText).toContain(text);
+});

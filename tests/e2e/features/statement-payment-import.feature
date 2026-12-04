@@ -50,7 +50,7 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
   Szenario: Vor der Bestätigung hält Dwello keine Zahlung fest
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
-    Wenn der Liegenschaftsverwalter die Detailseite der Abrechnung 2024 von "Eva Frei" öffnet
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
     Dann hat die Abrechnung den Status "Versendet"
     Und nennt das Panel Zahlung keine Teilzahlung
 
