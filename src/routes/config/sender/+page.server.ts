@@ -3,10 +3,12 @@ import { toHeatingProfile } from '$lib/server/heating-profile';
 import { atFields, saveSettings, toSettings } from '$lib/server/settings';
 import type { DistributionKeyRow } from '$lib/server/distribution-key';
 import type { Actions, PageServerLoad } from './$types';
+import { requireAdministrator } from '$lib/server/role';
 
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1`;
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async ({ fetch, locals }) => {
+	requireAdministrator(locals); // #1527
 	const get = (path: string) => fetch(`${API}/${path}`).then((response) => response.json());
 	const [config, heatingProfiles, distributionKeys] = await Promise.all([
 		get('config'),

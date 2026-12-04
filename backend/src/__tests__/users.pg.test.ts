@@ -1,0 +1,260 @@
+/**
+ * #1527: users and their roles (Administrator, Verwalter) through the API, against the real database
+ */
+
+import { afterAll, afterEach, describe, expect, it } from 'bun:test';
+import { and, eq, gte, inArray, ne } from 'drizzle-orm';
+import { db } from '../db/connection';
+import { app } from '../app';
+import { auditLog, localAccounts, users } from '../db/schema';
+import { callApiAs } from './helpers/auth';
+
+const created: string[] = [];
+const address = (name: string) => {
+	const email = `${name}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+	created.push(email);
+	return email;
+};
+const me = async (email: string) => (await callApiAs(email, '/api/v1/users/me')).json();
+
+afterEach(() => {
+	delete process.env.ALLOWED_EMAILS;
+});
+afterAll(async () => {
+	await db.delete(users).where(inArray(users.email, created));
+});
+
+describe('Rolle bei der ersten Anmeldung', () => {
+	it('macht eine Adresse aus ALLOWED_EMAILS zum Administrator', async () => {
+		const email = address('liste');
+		process.env.ALLOWED_EMAILS = `andere@example.com, ${email}`;
+		expect(await me(email)).toEqual({ email, role: 'administrator' });
+	});
+
+	it('macht in der Entwicklung ohne ALLOWED_EMAILS jede Adresse zum Administrator', async () => {
+		const email = address('entwicklung');
+		expect(await me(email)).toEqual({ email, role: 'administrator' });
+	});
+
+	it('macht Besucher der öffentlichen Demo (ALLOWED_EMAILS=*) zu Verwaltern', async () => {
+		const email = address('demo');
+		process.env.ALLOWED_EMAILS = '*';
+		expect(await me(email)).toEqual({ email, role: 'verwalter' });
+	});
+});
+
+const withUser = async (name: string, role: 'administrator' | 'verwalter', active = true) => {
+	const email = address(name);
+	await db.insert(users).values({ email, role, active });
+	return email;
+};
+
+describe('Zugang je Rolle und Zustand', () => {
+	it('beendet die Sitzung eines deaktivierten Benutzers bei seiner nächsten Anfrage', async () => {
+		const email = await withUser('deaktiviert', 'verwalter', false);
+		const response = await callApiAs(email, '/api/v1/buildings');
+		expect(response.status).toBe(401);
+		expect(((await response.json()) as { code: string }).code).toBe('USER_DEACTIVATED');
+	});
+
+	it('verweigert einem Verwalter die Benutzer', async () => {
+		const email = await withUser('verwalter', 'verwalter');
+		const response = await callApiAs(email, '/api/v1/users');
+		expect(response.status).toBe(403);
+		expect(((await response.json()) as { code: string }).code).toBe('ADMINISTRATOR_ONLY');
+	});
+
+	it('lässt einen Verwalter mit den Daten arbeiten', async () => {
+		const email = await withUser('arbeit', 'verwalter');
+		expect((await callApiAs(email, '/api/v1/buildings')).status).toBe(200);
+		expect((await callApiAs(email, '/api/v1/config')).status).toBe(200);
+		expect((await callApiAs(email, '/api/v1/tenants')).status).toBe(200);
+	});
+
+	it('zeigt dem Administrator die Benutzer mit Rolle und Zustand', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const inactive = await withUser('inaktiv', 'verwalter', false);
+		const { data } = (await (await callApiAs(admin, '/api/v1/users')).json()) as { data: unknown[] };
+		expect(data).toContainEqual(expect.objectContaining({ email: inactive, role: 'verwalter', active: false }));
+		expect(data).toContainEqual(expect.objectContaining({ email: admin, role: 'administrator', active: true }));
+	});
+});
+
+const send = async (as: string, method: string, path: string, body?: object | null) => {
+	const response = await callApiAs(as, path, { method, body: body && JSON.stringify(body) });
+	const text = await response.text();
+	return { status: response.status, body: (text ? JSON.parse(text) : {}) as { code: string; id: string; invitation: string; data: { update_check: string } } };
+};
+
+describe('Benutzer verwalten', () => {
+	it('fügt einen Verwalter hinzu und gibt seinen Einladungslink', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const email = address('neu');
+		const { status, body } = await send(admin, 'POST', '/api/v1/users', { email: email.toUpperCase(), role: 'verwalter' });
+		expect(status).toBe(201);
+		expect(body as object).toEqual({ id: expect.any(String), email, role: 'verwalter', active: true, invitation: expect.stringMatching(/^[\w-]{40,}$/) });
+	});
+
+	it('lehnt eine Adresse ab, die schon in der Liste steht', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const { status, body } = await send(admin, 'POST', '/api/v1/users', { email: admin, role: 'verwalter' });
+		expect(status).toBe(409);
+		expect(body.code).toBe('USER_EXISTS');
+	});
+
+	it('lehnt eine Adresse ab, mit der sich niemand anmelden kann', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const { status, body } = await send(admin, 'POST', '/api/v1/users', { email: 'keine-adresse', role: 'verwalter' });
+		expect(status).toBe(400);
+		expect(body.code).toBe('EMAIL_UNUSABLE');
+	});
+
+	it('ändert die Rolle und deaktiviert und aktiviert einen Benutzer', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const email = await withUser('wechsel', 'verwalter');
+		const [{ id }] = await db.select({ id: users.id }).from(users).where(inArray(users.email, [email]));
+		expect((await send(admin, 'PATCH', `/api/v1/users/${id}`, { role: 'administrator' })).body).toMatchObject({ role: 'administrator', active: true });
+		expect((await send(admin, 'PATCH', `/api/v1/users/${id}`, { active: false })).body).toMatchObject({ role: 'administrator', active: false });
+		expect((await send(admin, 'PATCH', `/api/v1/users/${id}`, { active: true })).body).toMatchObject({ active: true });
+	});
+
+	// bun runs the test files one after the other: for this test, the other Administrators are deactivated
+	it('verweigert dem letzten aktiven Administrator, die Rolle abzugeben oder sich zu deaktivieren', async () => {
+		const admin = await withUser('letzter', 'administrator');
+		const [{ id }] = await db.select({ id: users.id }).from(users).where(eq(users.email, admin));
+		const others = await db
+			.update(users)
+			.set({ active: false })
+			.where(and(eq(users.role, 'administrator'), eq(users.active, true), ne(users.id, id)))
+			.returning({ id: users.id });
+		try {
+			for (const change of [{ role: 'verwalter' }, { active: false }]) {
+				const { status, body } = await send(admin, 'PATCH', `/api/v1/users/${id}`, change);
+				expect(status).toBe(409);
+				expect(body.code).toBe('LAST_ADMINISTRATOR');
+			}
+		} finally {
+			if (others.length) await db.update(users).set({ active: true }).where(inArray(users.id, others.map((other) => other.id)));
+		}
+	});
+
+	it('kennt keinen Benutzer, den es nicht gibt', async () => {
+		const admin = await withUser('admin', 'administrator');
+		expect((await send(admin, 'PATCH', `/api/v1/users/${crypto.randomUUID()}`, { active: false })).status).toBe(404);
+	});
+});
+
+const publicCall = async (method: string, path: string, body?: object) => {
+	const response = await app.handle(
+		new Request(`http://localhost${path}`, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) })
+	);
+	return { status: response.status, body: await response.json() };
+};
+
+describe('Einladungslink', () => {
+	const invited = async (role: 'administrator' | 'verwalter' = 'verwalter') => {
+		const admin = await withUser('admin', 'administrator');
+		const email = address('eingeladen');
+		const { body } = await send(admin, 'POST', '/api/v1/users', { email, role });
+		created.push(email);
+		return { email, id: body.id as string, token: body.invitation as string };
+	};
+	afterAll(async () => {
+		await db.delete(localAccounts).where(inArray(localAccounts.email, created));
+	});
+
+	it('nennt die Adresse, für die der Link ein Passwort festlegt', async () => {
+		const { email, token } = await invited();
+		expect(await publicCall('GET', `/api/v1/invitations/${token}`)).toEqual({ status: 200, body: { email } });
+	});
+
+	it('legt das Passwort fest, meldet an und gilt danach nicht mehr', async () => {
+		const { email, token } = await invited();
+		const { status, body } = await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'neues-passwort-1' });
+		expect(status).toBe(200);
+		expect(body).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email });
+		expect((await publicCall('POST', '/api/v1/auth/password', { email, password: 'neues-passwort-1' })).status).toBe(200);
+		const again = await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'anderes-passwort-2' });
+		expect(again).toMatchObject({ status: 404, body: { code: 'INVITATION_INVALID' } });
+	});
+
+	it('lehnt einen abgelaufenen Link ab', async () => {
+		const { id, token } = await invited();
+		await db.update(users).set({ invitationExpiresAt: new Date(Date.now() - 1000) }).where(eq(users.id, id));
+		expect(await publicCall('GET', `/api/v1/invitations/${token}`)).toMatchObject({ status: 404, body: { code: 'INVITATION_INVALID' } });
+	});
+
+	it('lehnt den Link eines deaktivierten Benutzers ab', async () => {
+		const { id, token } = await invited();
+		await db.update(users).set({ active: false }).where(eq(users.id, id));
+		expect(await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'neues-passwort-1' })).toMatchObject({
+			status: 404,
+			body: { code: 'INVITATION_INVALID' }
+		});
+	});
+
+	it('verlangt ein Passwort mit mindestens 8 Zeichen', async () => {
+		const { token } = await invited();
+		expect(await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'kurz' })).toMatchObject({
+			status: 400,
+			body: { code: 'PASSWORD_TOO_SHORT' }
+		});
+	});
+
+	it('verweigert einem deaktivierten Benutzer die Anmeldung mit Passwort', async () => {
+		const { email, id, token } = await invited();
+		await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'neues-passwort-1' });
+		await db.update(users).set({ active: false }).where(eq(users.id, id));
+		expect(await publicCall('POST', '/api/v1/auth/password', { email, password: 'neues-passwort-1' })).toMatchObject({
+			status: 403,
+			body: { code: 'USER_DEACTIVATED' }
+		});
+	});
+});
+
+// #1527: the settings decided for the Administrator: Absender und Konto, KI, Zugangsschlüssel, Sicherung, Export aller
+// Daten (and a tenant's export), Protokoll, users; the backend refuses them to a Verwalter, not only the pages
+describe('Einstellungen des Administrators', () => {
+	const ADMINISTRATOR_ONLY: [string, string, object?][] = [
+		['GET', '/api/v1/access-keys'],
+		['POST', '/api/v1/access-keys', { name: 'Schlüssel' }],
+		['DELETE', `/api/v1/access-keys/${crypto.randomUUID()}`],
+		['GET', '/api/v1/audit-log'],
+		['POST', '/api/v1/audit-log/exports'],
+		['DELETE', `/api/v1/audit-log/${crypto.randomUUID()}`],
+		['GET', '/api/v1/export'],
+		['GET', `/api/v1/tenants/${crypto.randomUUID()}/export`],
+		['GET', `/api/v1/tenants/${crypto.randomUUID()}/export/files/document/${crypto.randomUUID()}`],
+		['PUT', '/api/v1/local-accounts', { email: 'jemand@example.com', password: 'passwort-123' }],
+		['DELETE', '/api/v1/local-accounts/jemand%40example.com'],
+		['PUT', '/api/v1/ki-settings', { mode: 'none' }],
+		['POST', '/api/v1/ki-settings/check', {}],
+		['POST', '/api/v1/ki/model'],
+		['GET', '/api/v1/backup'],
+		['POST', '/api/v1/backup/new-code', {}],
+		['POST', '/api/v1/backup/confirm', { code: 'x' }],
+		['GET', '/api/v1/backup/emergency-sheet'],
+		['PUT', '/api/v1/config', { company_name: 'Fremd AG' }],
+		['PUT', '/api/v1/config/iban', { value: 'CH9300762011623852957' }],
+		['DELETE', '/api/v1/config/iban'],
+		['POST', `/api/v1/users/${crypto.randomUUID()}/invitation`],
+		['PATCH', `/api/v1/users/${crypto.randomUUID()}`, { active: false }]
+	];
+
+	// every row with a body (null: none), or bun passes `done` as the third argument and waits for it
+	it.each(ADMINISTRATOR_ONLY.map(([method, path, body]) => [method, path, body ?? null] as const))('verweigert einem Verwalter %s %s', async (method, path, body) => {
+		const verwalter = await withUser('verwalter', 'verwalter');
+		const { status, body: answer } = await send(verwalter, method, path, body);
+		expect(status).toBe(403);
+		expect(answer.code).toBe('ADMINISTRATOR_ONLY');
+	});
+
+	it('lässt einen Verwalter die Suche nach neuen Versionen umstellen und seine Anmeldung protokollieren', async () => {
+		const verwalter = await withUser('verwalter', 'verwalter');
+		const started = new Date();
+		const { body: config } = await send(verwalter, 'GET', '/api/v1/config');
+		expect((await send(verwalter, 'PUT', '/api/v1/config', { update_check: config.data.update_check })).status).toBe(200);
+		expect((await send(verwalter, 'POST', '/api/v1/audit-log/logins', { provider: 'local' })).status).toBe(201);
+		await db.delete(auditLog).where(and(eq(auditLog.action, 'login'), gte(auditLog.occurredAt, started)));
+	});
+});

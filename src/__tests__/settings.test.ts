@@ -6,6 +6,7 @@ import fieldsRefused from '../../tests/contracts/config-fields-refused.json';
 import ibanAddressMissing from '../../tests/contracts/config-iban-address-missing.json';
 import accountHolderMissing from '../../tests/contracts/config-account-holder-missing.json';
 import creditorMissing from '../../tests/contracts/config-creditor-missing.json';
+import { administrator } from './helpers/administrator';
 
 const API = 'http://localhost:3001/api/v1';
 
@@ -35,7 +36,7 @@ describe('Einstellungen laden', () => {
 				url.startsWith(`${API}/config`) ? { ...config, data: stored } : { data: [] }
 			)) as typeof globalThis.fetch;
 
-		const data = (await load({ fetch } as never)) as { settings: Record<string, string> };
+		const data = (await load({ fetch, locals: administrator } as never)) as { settings: Record<string, string> };
 
 		expect(data.settings).toEqual({
 			companyName: 'Muster Immobilien AG',
@@ -69,7 +70,7 @@ describe('Einstellungen laden', () => {
 					: { data: url.includes('distribution-keys') ? keys : [] }
 			)) as typeof globalThis.fetch;
 
-		const data = (await load({ fetch } as never)) as { distributionKeys: unknown };
+		const data = (await load({ fetch, locals: administrator } as never)) as { distributionKeys: unknown };
 
 		expect(data.distributionKeys).toEqual([
 			{ id: 'dk1', name: 'Pro Fläche (m²)' },
@@ -84,7 +85,7 @@ describe('Einstellungen laden', () => {
 				url.startsWith(`${API}/config`) ? creditorMissing : { data: [] }
 			)) as typeof globalThis.fetch;
 
-		const data = (await load({ fetch } as never)) as { errors: unknown; missing: unknown };
+		const data = (await load({ fetch, locals: administrator } as never)) as { errors: unknown; missing: unknown };
 
 		expect(data).toMatchObject({
 			errors: {

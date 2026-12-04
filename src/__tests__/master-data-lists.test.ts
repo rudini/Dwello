@@ -7,6 +7,7 @@ import { load as generateLoad } from '../routes/statements/generate/+page.server
 import keyList from '../../tests/contracts/distribution-keys.json';
 import profileList from '../../tests/contracts/heating-profiles.json';
 import { overLimit, page } from './helpers/paged-list';
+import { administrator } from './helpers/administrator';
 
 // #588, #1337: the backend sends at most as many Verteilschlüssel and Heizprofile as asked for
 const keys = overLimit((i) => ({ ...keyList.data[0], id: `r${i}`, nameDE: `Eintrag ${i}` }));
@@ -41,7 +42,7 @@ describe('Listen mit mehr als 1000 Verteilschlüsseln und Heizprofilen', () => {
 	});
 
 	it('bietet in den Einstellungen jedes Heizprofil und jeden Verteilschlüssel an', async () => {
-		const data = (await settingsLoad({ fetch } as never)) as {
+		const data = (await settingsLoad({ fetch, locals: administrator } as never)) as {
 			heatingProfiles: unknown[];
 			distributionKeys: unknown[];
 		};

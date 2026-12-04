@@ -8,7 +8,8 @@ import * as jose from 'jose';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/connection';
-import { localAccounts } from '../db/schema';
+import { localAccounts, users, type Role } from '../db/schema';
+import { refusal } from '../services/coded-error';
 
 /** A session of a Konto mit Passwort holds while the account exists and its password was not set again after it began */
 async function localSessionHolds(sub: string, issuedAt: number): Promise<boolean> {
@@ -68,6 +69,22 @@ export const accessKeyToken = (keyId: string) =>
 		.setExpirationTime('1m')
 		.sign(new TextEncoder().encode(JWT_SECRET));
 
+/** #1527: the signed-in person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the
+ * outer limit; an account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter,
+ * otherwise as Administrator, since the operator named the address (or it is development, with no list) */
+async function sessionUser(email: string) {
+	const address = email.trim().toLowerCase();
+	const role: Role = process.env.ALLOWED_EMAILS?.trim() === '*' ? 'verwalter' : 'administrator';
+	await db.insert(users).values({ email: address, role }).onConflictDoNothing();
+	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
+	return user;
+}
+
+/** #1527: an AI program with a Zugangsschlüssel only reads data, with the rights of a Verwalter; everyone else has a
+ * row in `users`, and a deactivated one's session ends at its next request */
+const personOf = async (payload: JwtPayload): Promise<{ role: Role; active: boolean }> =>
+	payload.provider === 'access-key' ? { role: 'verwalter', active: true } : sessionUser(payload.email);
+
 /**
  * Authentication middleware plugin for Elysia
  * Validates JWT from Authorization header
@@ -87,8 +104,13 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 		if (!payload || (payload.provider === 'local' && !(await localSessionHolds(payload.sub, payload.auth_time ?? payload.iat))))
 			return status(401, { message: 'Invalid or expired token' });
 
+		const person = await personOf(payload);
+		if (!person.active)
+			return status(401, refusal('USER_DEACTIVATED', 'This user is deactivated'));
+
 		return {
 			user: {
+				role: person.role,
 				id: payload.sub,
 				email: payload.email,
 				name: payload.name,
@@ -98,3 +120,12 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 			}
 		};
 	});
+
+export const onlyAdministrator = refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this');
+
+/** #1527: user management and the Administrator's settings, for the routes after it; refused before the body is checked */
+export const administratorOnly = new Elysia({ name: 'administrator-only' })
+	.use(authMiddleware)
+	.derive({ as: 'scoped' }, ({ user, status }) =>
+		user?.role === 'administrator' ? {} : status(403, onlyAdministrator)
+	);

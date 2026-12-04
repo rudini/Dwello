@@ -2,6 +2,7 @@ import { error, fail } from '@sveltejs/kit';
 import { m } from '$lib/paraglide/messages';
 import { backendMessage } from '$lib/backend-error';
 import type { Actions, PageServerLoad } from './$types';
+import { requireAdministrator } from '$lib/server/role';
 
 // Zugangsschlüssel für KI-Programme (#817): the list; a new key comes back once, from the create action
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/access-keys`;
@@ -15,7 +16,8 @@ type AccessKey = {
 	expired: boolean;
 };
 
-export const load: PageServerLoad = async ({ fetch, url }) => {
+export const load: PageServerLoad = async ({ fetch, url, locals }) => {
+	requireAdministrator(locals); // #1527
 	const response = await fetch(API);
 	if (!response.ok)
 		throw error(response.status, m.record_not_loaded({ record: m.ai_keys_title() }));

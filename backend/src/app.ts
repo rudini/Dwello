@@ -32,6 +32,7 @@ import { mailTransportName } from './mail';
 import { refusal } from './services/coded-error';
 import { backupState } from './services/backup.service';
 import { backupRoutes } from './routes/backup';
+import { invitationRoutes, userRoutes } from './routes/users';
 import { updateRoutes } from './routes/update';
 import { updateChecks } from './services/update.service';
 import { DATABASE_URL } from './db/connection';
@@ -109,11 +110,14 @@ export const app = new Elysia()
 	// Sign-in with a Konto mit Passwort (#576): the BFF asks before there is a session
 	.use(passwordSignInRoutes)
 	.use(setupRoutes)
+	// #1527: the Einladungslink of a user, before there is a session
+	.use(invitationRoutes)
 	// AI programs with a Zugangsschlüssel (#817): /mcp checks the key itself and calls the routes below in-process
 	.use(mcpRoutes)
 	// Everything below requires a valid JWT
 	.use(authMiddleware)
 	.use(localAccountRoutes)
+	.use(userRoutes)
 	.use(backupRoutes)
 	.use(updateRoutes)
 	// The KI set in the browser (#580) and the local KI's model (#577)

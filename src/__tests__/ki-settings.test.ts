@@ -6,6 +6,7 @@ import incomplete from '../../tests/contracts/ki-settings-incomplete.json';
 import checked from '../../tests/contracts/ki-settings-check.json';
 import addressInvalid from '../../tests/contracts/ki-settings-address-invalid.json';
 import loading from '../../tests/contracts/ki-model-loading.json';
+import { administrator } from './helpers/administrator';
 
 const API = 'http://localhost:3001/api/v1';
 
@@ -25,7 +26,7 @@ describe('Seite KI laden', () => {
 		const fetch = (async (url: string) =>
 			Response.json(url === `${API}/ki/model` ? loading : settings)) as typeof globalThis.fetch;
 
-		const data = await load({ fetch } as never);
+		const data = await load({ fetch, locals: administrator } as never);
 
 		expect(data).toEqual({
 			ki: {

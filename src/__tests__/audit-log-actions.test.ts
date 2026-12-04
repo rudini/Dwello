@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { actions, load } from '../routes/config/audit-log/+page.server';
 import { runAction } from './helpers/action';
 import auditLog from '../../tests/contracts/audit-log.json';
+import { administrator } from './helpers/administrator';
 
 const API = 'http://localhost:3001/api/v1/audit-log';
 
@@ -45,7 +46,7 @@ describe('Protokoll laden', () => {
 		const fetch = async () => new Response(JSON.stringify({}), { status: 404 });
 
 		await expect(
-			load({ fetch, url: new URL('http://localhost/config/audit-log') } as never)
+			load({ fetch, locals: administrator, url: new URL('http://localhost/config/audit-log') } as never)
 		).rejects.toMatchObject({
 			status: 404,
 			body: { message: 'Protokoll konnte nicht geladen werden' }
@@ -62,6 +63,7 @@ describe('Protokoll laden', () => {
 
 		const data = (await load({
 			fetch,
+			locals: administrator,
 			url: new URL('http://localhost/config/audit-log?page=2')
 		} as never)) as {
 			entries: unknown[];
@@ -79,7 +81,7 @@ describe('Protokoll laden', () => {
 		const fetch = (async () => Response.json({ ...auditLog, data: [] })) as typeof globalThis.fetch;
 
 		await expect(
-			load({ fetch, url: new URL('http://localhost/config/audit-log?page=3') } as never)
+			load({ fetch, locals: administrator, url: new URL('http://localhost/config/audit-log?page=3') } as never)
 		).rejects.toMatchObject({ status: 303, location: '/config/audit-log' });
 	});
 });

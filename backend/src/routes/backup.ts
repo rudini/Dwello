@@ -4,7 +4,7 @@
 
 import { Elysia, t } from 'elysia';
 import { LANGUAGES } from '../db/schema';
-import { authMiddleware } from '../middleware/auth';
+import { administratorOnly, authMiddleware } from '../middleware/auth';
 import { backupSetup, confirmBackupCode, emergencySheet } from '../services/backup.service';
 import { newBackupCode } from '../services/new-backup-code.service';
 import { refusedWith } from '../services/coded-error';
@@ -23,6 +23,7 @@ const refused = refusedWith({
 
 export const backupRoutes = new Elysia({ prefix: '/api/v1/backup' })
 	.use(authMiddleware)
+	.use(administratorOnly) // #1527: Sicherung
 	.get('/', () => backupSetup())
 	// «Neuer Wiederherstellungscode» (#718, part 3): the password again, or a recent sign-in with Google
 	.post(

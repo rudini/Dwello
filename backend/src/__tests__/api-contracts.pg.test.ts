@@ -11,7 +11,7 @@ import { join } from 'path';
 import { generateCode, recipientOf } from '../services/backup-crypto';
 import { llmConfig } from '../config/llm';
 import { db } from '../db/connection';
-import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, fuelStocks, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts } from '../db/schema';
+import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, fuelStocks, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts, users } from '../db/schema';
 import { createApartment, deleteApartment } from '../services/apartment.service';
 import { deleteConfig, getConfig, setConfig } from '../services/config.service';
 import { createContract, deleteContract } from '../services/contract.service';
@@ -22,7 +22,7 @@ import { recordStatementCorrection } from '../services/audit-log.service';
 import { createTenant, deleteTenant } from '../services/tenant.service';
 import { app } from '../app';
 import { daysAfter, swissToday } from '../services/today';
-import { callApi, sendJson } from './helpers/auth';
+import { callApi, callApiAs, sendJson } from './helpers/auth';
 import { openAiCompatible } from './helpers/llm';
 import { apiRecords, idOf, insertInvoice, invoicedBuilding } from './helpers/records';
 import { createRental } from './helpers/rental';
@@ -1342,6 +1342,21 @@ describe('API-Verträge der Berichtigung', () => {
 			expect(drift(await sample('auth-password-locked'), await (await post('Vertrags-Passwort')).json())).toEqual([]);
 		} finally {
 			await callApi(`/api/v1/local-accounts/${encodeURIComponent(email)}`, { method: 'DELETE' });
+		}
+	});
+
+	// #1527: the role the BFF asks for on every page, and the end of a deactivated user's session
+	it('/users/me liefert die Felder von users-me.json und user-deactivated.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		await db.insert(users).values({ email, role: 'verwalter' });
+		try {
+			expect(drift(await sample('users-me'), await (await callApiAs(email, '/api/v1/users/me')).json())).toEqual([]);
+			await db.update(users).set({ active: false }).where(eq(users.email, email));
+			const refused = await callApiAs(email, '/api/v1/users/me');
+			expect(refused.status).toBe(401);
+			expect(drift(await sample('user-deactivated'), await refused.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
 		}
 	});
 

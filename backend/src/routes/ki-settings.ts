@@ -5,6 +5,7 @@
 
 import { Elysia, t } from 'elysia';
 import { llmConfig } from '../config/llm';
+import { administratorOnly } from '../middleware/auth';
 import { CodedError, refusedWith } from '../services/coded-error';
 import { loadModel, modelStarted, modelState } from '../services/ki-model.service';
 import {
@@ -41,6 +42,10 @@ const ki = t.Object({
 
 export const kiSettingsRoutes = new Elysia({ prefix: '/api/v1' })
 	.get('/ki-settings', () => kiSettingsView())
+	// How far the local KI's model is (#577), for the overview and the page «KI»
+	.get('/ki/model', () => modelState())
+	// #1527: the KI is set by an Administrator; the invoices and the overview read it
+	.use(administratorOnly)
 	.put(
 		'/ki-settings',
 		async ({ body, set }) => {
@@ -63,8 +68,6 @@ export const kiSettingsRoutes = new Elysia({ prefix: '/api/v1' })
 		},
 		{ body: ki }
 	)
-	// How far the local KI's model is (#577), for the overview and the page «KI»
-	.get('/ki/model', () => modelState())
 	// Download it again (domain review 580 F-5); Ollama is asked only while the local KI is chosen (fach review 577 R-2)
 	.post('/ki/model', async ({ set }) => {
 		const { mode, baseUrl, model } = await currentKi();

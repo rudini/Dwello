@@ -7,6 +7,7 @@ import { isAllowed } from '$lib/server/allowed-emails';
 import { loginPage } from '$lib/server/login-flow';
 import { getConfiguredProviders } from '$lib/server/oauth';
 import { backupState } from '$lib/server/backup';
+import { sessionRole } from '$lib/server/role';
 
 const BACKEND_ORIGIN = new URL(process.env.BACKEND_URL || 'http://localhost:3001').origin;
 
@@ -44,6 +45,28 @@ const NOT_FOUND = { error: { code: 'NOT_FOUND', message: 'Not found' } };
 
 const redirectTo = (location: string) => new Response(null, { status: 303, headers: { location } });
 
+// #1527: every page of a signed-in person asks for the role; a deactivated user's session ends at the next one (the API:
+// the backend refuses it)
+const page: Handle = async ({ event, resolve }) => {
+	const { pathname, search } = event.url;
+	const session = await sessionRole(event.fetch);
+	if ('ended' in session) {
+		event.cookies.delete(cookieConfig.sessionName, { path: cookieConfig.path });
+		return redirectTo(
+			session.deactivated
+				? loginPage('deactivated')
+				: `/login?redirectTo=${encodeURIComponent(pathname + search)}`
+		);
+	}
+	event.locals.user!.role = session.role;
+	// #718 (A8): until the landlord confirmed the Wiederherstellungscode, every page of the app leads to «Sicherung
+	// einrichten»; help, the legal pages and the API stay reachable. #1527: an Administrator's task, not a Verwalter's
+	const settingUp = () => backupState(event.fetch).then(({ backup }) => backup === 'setup');
+	if (session.role === 'administrator' && !pathname.startsWith('/backup') && (await settingUp()))
+		return redirectTo('/backup');
+	return resolve(event);
+};
+
 // Every page needs a valid session; without one, pages lead to the login page and API calls get 401.
 // A session of an account no longer in ALLOWED_EMAILS counts as none, and its page says why (#51)
 const session: Handle = async ({ event, resolve }) => {
@@ -60,11 +83,8 @@ const session: Handle = async ({ event, resolve }) => {
 				decodeJwt(getJwtFromCookie(event.cookies)!).exp! - Math.floor(Date.now() / 1000)
 			);
 		if (pathname === '/login') return redirectTo('/dashboard');
-		// #718 (A8): until the landlord confirmed the Wiederherstellungscode, every page of the app leads to «Sicherung
-		// einrichten»; help, the legal pages and the API stay reachable
-		if (!isPublic(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/backup') && (await backupState(event.fetch)).backup === 'setup')
-			return redirectTo('/backup');
-		return resolve(event);
+		if (isPublic(pathname) || pathname.startsWith('/api/')) return resolve(event);
+		return page({ event, resolve });
 	}
 	if (isPublic(pathname)) return resolve(event);
 	if (pathname.startsWith('/api/'))
