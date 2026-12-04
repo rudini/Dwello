@@ -638,3 +638,34 @@ Funktionalität: Mietvertragsdetail
       | Bearbeiten: Mietvertrag von Anna Keller           |
       | Enddatum erfassen: Mietvertrag von Anna Keller    |
       | Löschen: Mietvertrag von Anna Keller              |
+
+  # #1518: Dwello hält fest, wo die Sicherheit des Mieters liegt (Art. 257e OR)
+  @wip
+  Szenario: Mietzinsdepot erfassen
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "2850" Franken bei der "Zürcher Kantonalbank" mit der Nummer "1100-1234.567" erfasst, einbezahlt am "2024-03-15"
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 2'850.00"
+    Und zeigt das Mietzinsdepot die Bank "Zürcher Kantonalbank" und die Nummer "1100-1234.567"
+    Und zeigt das Mietzinsdepot den Stand "Hinterlegt seit 15.03.2024"
+    Und warnt das Mietzinsdepot nicht vor dem Höchstbetrag
+
+  # #1518: bei Wohnräumen höchstens drei Monatszinse (Art. 257e Abs. 2 OR); Dwello warnt und speichert trotzdem
+  @wip
+  Szenario: Mietzinsdepot über drei Monatszinsen
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "3000" Franken bei der "Zürcher Kantonalbank" mit der Nummer "1100-1234.567" erfasst, einbezahlt am "2024-03-15"
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 3'000.00"
+    Und warnt das Mietzinsdepot "höchstens drei Monatszinse"
+
+  # #1518: der Stand des Mietzinsdepots mit seinem Datum
+  @wip
+  Szenariogrundriss: Freigabe des Mietzinsdepots festhalten
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2850" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "<Stand>" am "2025-04-30" festhält
+    Dann zeigt das Mietzinsdepot den Stand "<Anzeige>"
+
+    Beispiele:
+      | Stand              | Anzeige                          |
+      | Freigabe beantragt | Freigabe beantragt am 30.04.2025 |
+      | Freigegeben        | Freigegeben am 30.04.2025        |
