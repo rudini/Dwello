@@ -28,3 +28,10 @@ RIGHT (vertical):
 2. **Tracer bullet:** one test for the first behavior, red, then the least code that turns it green. It proves the path end to end.
 3. **Loop:** for each further behavior, one test, red, then only enough code to pass it; nothing for tests not yet written.
 4. **Refactor:** once all tests pass, remove duplication (in code the change only touches: skill `commit-gates`) and deepen shallow modules in the code the change touches, running the tests after each step; a problem the new code reveals in code it does not touch is asked first or becomes open work (`CLAUDE.md`, "When to ask"). Refactor only while green: with a red test, a failure no longer tells whether the refactoring or the missing code caused it.
+
+## Seen red (`CLAUDE.md`, Workflow 2)
+
+- A test must fail before the code changes. One written after the code shows its red by taking the code out again, and so does a test of what new code must refuse when the base answers the same (take the guard out). A scenario with several new behaviours is seen red at each behaviour's own step, not only at the first.
+- A test or scenario that pins behaviour the base commit already shows and the change keeps (or that an issue asks to pin), never one of a bug fix, needs no red run; the commit that adds it says so in its message (for a commit already under review, the pull request text or the next commit's message). A scenario added for a fix whose lower-layer test was seen red needs no red run of its own.
+- A test only CI can run (it needs a tool the sandbox lacks, e.g. Docker for an installer) and whose red run would cost a CI round for no gain: its commit says `Not seen red: runs only in CI (<reason>)` and the pull request lists it.
+- Every bug fix first gets a test that reproduces it, at the lowest layer that can show it (unit, DOM or `*.pg.test.ts`).

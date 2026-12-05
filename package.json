@@ -19,6 +19,7 @@
 		"prepare": "bun run i18n",
 		"type-check": "tsc --noEmit",
 		"lint": "eslint . --max-warnings 0 --cache",
+		"verify": "bash tools/verify.sh",
 		"format": "prettier --write .",
 		"deepcheck:scan": "node tools/deepcheck/src/cli.ts scan",
 		"deepcheck:audit": "node tools/deepcheck/src/cli.ts check --agent",
