@@ -79,7 +79,7 @@ Funktionalität: Einstellungen
   Szenario: Die Einstellungen zeigen drei Gruppen und kein Formular
     Dann nennen die Einstellungen in der Gruppe "Ihre Angaben" nur "Absender und Konto"
     Und nennen die Einstellungen in der Gruppe "Abrechnung" nur "Kategorien, Verteilschlüssel, Heizprofile"
-    Und nennen die Einstellungen in der Gruppe "Daten und Sicherheit" nur "KI, Zugangsschlüssel für KI-Programme, Protokoll, Updates, Alle Daten exportieren"
+    Und nennen die Einstellungen in der Gruppe "Daten und Sicherheit" nur "Benutzer, KI, Zugangsschlüssel für KI-Programme, Protokoll, Updates, Alle Daten exportieren"
     Und fragen die Einstellungen nicht nach der Zahlungsfrist
     Und lässt sich in den Einstellungen nur "Alle Daten exportieren" auslösen
 

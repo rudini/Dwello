@@ -666,6 +666,7 @@ export const kiSettings = pgTable('ki_settings', {
 
 // #718: the Sicherung, in a file of its own
 export * from './backup-schema';
+export * from './users-schema';
 
 // ============================================================================
 // Type Exports for Use in Application

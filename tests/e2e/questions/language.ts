@@ -83,7 +83,10 @@ const seedValues = [
 	'Muster Hosting AG',
 	'Muster Mail AG',
 	'Bahnhofstrasse 1, 8001 Zürich',
-	'betrieb@muster-hosting.ch'
+	'betrieb@muster-hosting.ch',
+	// the signed-in Liegenschaftsverwalter (fixtures/session.ts): «Verwalter» is a role since #1527
+	'Vera Verwalter',
+	'verwalter@example.com'
 ];
 
 // Country names come from the browser's language data (Intl), not from messages: «Wallis-et-Futuna» is French. Only a

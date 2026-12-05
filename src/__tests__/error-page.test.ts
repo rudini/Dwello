@@ -44,6 +44,14 @@ describe('Fehlerseite', () => {
 		expect(body).not.toContain('Versuchen Sie es später erneut.');
 	});
 
+	// #1527: a page of the Administrators says why it refuses and what to do, instead of «try again later»
+	it('nennt bei einer verweigerten Seite den Grund des Servers statt eines späteren Versuchs', async () => {
+		const body = await page(403, 'Diese Seite können nur Benutzer mit der Rolle «Administrator» öffnen.');
+		expect(body).toMatch(/<h1[^>]*>Sie haben keinen Zugriff auf diese Seite\.<\/h1>/);
+		expect(body).toMatch(/data-testid="error-hint"[^>]*>Diese Seite können nur Benutzer mit der Rolle «Administrator» öffnen\.</);
+		expect(body).not.toContain('Versuchen Sie es später erneut.');
+	});
+
 	it('verspricht nichts, was die Seite nicht weiss', async () => {
 		expect(await page(404)).not.toContain('nicht betroffen');
 	});

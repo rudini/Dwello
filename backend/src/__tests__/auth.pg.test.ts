@@ -70,6 +70,8 @@ describe('API-Zugriff', () => {
 		'POST /api/v1/auth/password/': 'the sign-in with a Konto mit Passwort, before there is a session',
 		'GET /api/v1/setup/': 'the setup page asks whether Dwello is set up',
 		'POST /api/v1/setup/': 'the setup with the Einrichtungscode, before there is a session',
+		'GET /api/v1/invitations/:token/': 'the page of an Einladungslink names its address, before there is a session (#1527)',
+		'POST /api/v1/invitations/:token/': 'the password set through an Einladungslink, before there is a session (#1527)',
 		'OPTIONS /': 'the CORS preflight',
 		'OPTIONS /*': 'the CORS preflight'
 	};

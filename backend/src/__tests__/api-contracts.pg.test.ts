@@ -11,7 +11,7 @@ import { join } from 'path';
 import { generateCode, recipientOf } from '../services/backup-crypto';
 import { llmConfig } from '../config/llm';
 import { db } from '../db/connection';
-import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, fuelStocks, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts } from '../db/schema';
+import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, fuelStocks, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts, users } from '../db/schema';
 import { createApartment, deleteApartment } from '../services/apartment.service';
 import { deleteConfig, getConfig, setConfig } from '../services/config.service';
 import { createContract, deleteContract } from '../services/contract.service';
@@ -22,7 +22,7 @@ import { recordStatementCorrection } from '../services/audit-log.service';
 import { createTenant, deleteTenant } from '../services/tenant.service';
 import { app } from '../app';
 import { daysAfter, swissToday } from '../services/today';
-import { callApi, sendJson } from './helpers/auth';
+import { callApi, callApiAs, sendJson } from './helpers/auth';
 import { openAiCompatible } from './helpers/llm';
 import { apiRecords, idOf, insertInvoice, invoicedBuilding } from './helpers/records';
 import { createRental } from './helpers/rental';
@@ -125,7 +125,7 @@ describe('API-Verträge des Frontends', () => {
 			expect(drift(await sample('backup-new-code'), await (await callApi('/api/v1/backup')).json())).toEqual([]);
 			const stale = await new jose.SignJWT({ email: 'verwalter@example.com', name: 'Verwalter', provider: 'google', auth_time: 0 })
 				.setProtectedHeader({ alg: 'HS256' })
-				.setSubject('verwalter')
+				.setSubject('manager')
 				.setIssuer('dwello')
 				.setAudience('dwello-app')
 				.setIssuedAt()
@@ -1383,6 +1383,59 @@ describe('API-Verträge der Berichtigung', () => {
 			expect(drift(await sample('auth-password-locked'), await (await post('Vertrags-Passwort')).json())).toEqual([]);
 		} finally {
 			await callApi(`/api/v1/local-accounts/${encodeURIComponent(email)}`, { method: 'DELETE' });
+		}
+	});
+
+	// #1527: the role the BFF asks for on every page, and the end of a deactivated user's session
+	it('/users/me liefert die Felder von users-me.json und user-deactivated.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		await db.insert(users).values({ email, role: 'manager' });
+		try {
+			expect(drift(await sample('users-me'), await (await callApiAs(email, '/api/v1/users/me')).json())).toEqual([]);
+			await db.update(users).set({ active: false }).where(eq(users.email, email));
+			const refused = await callApiAs(email, '/api/v1/users/me');
+			expect(refused.status).toBe(401);
+			expect(drift(await sample('user-deactivated'), await refused.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
+	// #1527: the users page and the page of an Einladungslink
+	it('/users und /invitations liefern die Felder von users.json, user-added.json, invitation*.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		try {
+			const added = (await (await sendJson('POST', '/api/v1/users', { email, role: 'manager' })).json()) as { invitation: string };
+			expect(drift(await sample('user-added'), added)).toEqual([]);
+			expect(drift(await sample('users'), await (await callApi('/api/v1/users')).json())).toEqual([]);
+			const patched = await sendJson('PATCH', `/api/v1/users/${(added as unknown as { id: string }).id}`, { role: 'administrator' });
+			expect(drift(await sample('user'), await patched.json())).toEqual([]);
+			const invitation = await app.handle(new Request(`http://localhost/api/v1/invitations/${added.invitation}`));
+			expect(drift(await sample('invitation'), await invitation.json())).toEqual([]);
+			const invalid = await app.handle(new Request('http://localhost/api/v1/invitations/nicht-mehr-gueltig'));
+			expect(invalid.status).toBe(404);
+			expect(drift(await sample('invitation-invalid'), await invalid.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
+	// #1527: the refusal at the last active Administrator (the others deactivated for this test, files run one by one)
+	it('PATCH /users/:id des letzten Administrators liefert die Felder von user-last-administrator.json', async () => {
+		const email = `letzter-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		const [{ id }] = await db.insert(users).values({ email, role: 'administrator' }).returning({ id: users.id });
+		const others = await db
+			.update(users)
+			.set({ active: false })
+			.where(and(eq(users.role, 'administrator'), eq(users.active, true), ne(users.id, id)))
+			.returning({ id: users.id });
+		try {
+			const refused = await callApiAs(email, `/api/v1/users/${id}`, { method: 'PATCH', body: JSON.stringify({ active: false }) });
+			expect(refused.status).toBe(409);
+			expect(drift(await sample('user-last-administrator'), await refused.json())).toEqual([]);
+		} finally {
+			if (others.length) await db.update(users).set({ active: true }).where(inArray(users.id, others.map((other) => other.id)));
+			await db.delete(users).where(eq(users.id, id));
 		}
 	});
 

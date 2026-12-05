@@ -129,6 +129,8 @@ import { registerNotice } from '../targets/building-register';
 import { advanceDeleteButton } from '../targets/contract-detail';
 import { depositAmountInput, depositButton, depositReleasedOption, removeDepositButton } from '../targets/contract-deposit';
 import { UPLOADED } from '../fixtures/screens';
+import { confirmQuestion, errorHint, invitationRefusal } from '../targets/users';
+import { createInvitation, giveRole, signedInWithPassword, startRemoving } from './users';
 
 // How the axe check and the language check bring each screen of tests/a11y/screens.json into its state
 
@@ -294,6 +296,13 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'first-use': () => async (actor) => actor.attemptsTo(Wait.until(on.text(await say(actor, 'Erstes Gebäude erfassen')))),
 	'login-error': () => Wait.until(on.loginError),
 	'login-not-allowed': () => Wait.until(on.loginError),
+	// #1527: the users page, a Verwalter's look (signed in by leaveSessionFor) and the page of an Einladungslink
+	'login-deactivated': () => Wait.until(on.loginError),
+	'users-link': (example) => (actor) => actor.attemptsTo(createInvitation(example.user!.email), Wait.until(on.shown('users-link-value'))),
+	'users-confirm': (example) => (actor) => actor.attemptsTo(giveRole(example.user!.email, 'Verwalter'), Wait.until(confirmQuestion)),
+	'users-remove': (example) => (actor) => actor.attemptsTo(startRemoving(example.user!.email), Wait.until(confirmQuestion)),
+	verwalter: (example) => (example.path === '/config/users' ? Wait.until(errorHint) : async () => {}),
+	'invite-invalid': () => Wait.until(invitationRefusal),
 	// #576: the sign-in with a Konto mit Passwort, offered, refused and locked
 	'login-password': () => Wait.until(passwordSubmitButton),
 	'login-password-error': (example) => (actor) =>
@@ -1147,6 +1156,8 @@ const leaveSessionFor =
 	(example: Example): Activity =>
 	async (actor) => {
 		if (example.public) await actor.attemptsTo(Cookies.clear);
+		// #1527: the look of a user of its own, with his session
+		if (example.user?.password) await actor.attemptsTo(Cookies.clear, signedInWithPassword(example.user.email, example.user.password));
 	};
 
 /** The language the app and its empty instance show (the cookie the language selection sets) */

@@ -154,6 +154,12 @@
 		"profile-sum-invalid": "Heating profile form whose monthly shares do not add up to 100 %.",
 		"login-error": "Login page showing a sign-in error (?error=failed).",
 		"login-not-allowed": "Login page after an account outside ALLOWED_EMAILS was refused (?error=not_allowed, #51).",
+		"login-deactivated": "Login page after the session of a user an Administrator deactivated ended (?error=deactivated, #1527).",
+		"users-link": "Users page after «Neuen Einladungslink erstellen»: the link shown once, with its copy button (#1527).",
+		"users-confirm": "Users page of a seeded Administrator who gives himself the role Verwalter: the confirmation with its consequence (#1527).",
+		"verwalter": "The screen as a seeded Verwalter sees it, signed in with his own password: fewer controls, or the refusal of an Administrator page (#1527).",
+		"invite-invalid": "The page of an Einladungslink that no longer holds (#1527).",
+		"users-remove": "Users page with a deactivated user and its dialog «Benutzer entfernen» open (#1533).",
 		"login-password": "Login page with a Konto mit Passwort: the form for e-mail address and password next to Google (#576).",
 		"login-password-error": "Login page after a wrong password: the hint that e-mail address or password are not correct (#576).",
 		"login-locked": "Login page after five failed attempts: the Sperre with the time until it ends (#576).",
@@ -222,6 +228,7 @@
 				"default",
 				"login-error",
 				"login-not-allowed",
+				"login-deactivated",
 				"login-password",
 				"login-password-error",
 				"login-locked",
@@ -449,7 +456,8 @@
 				"upload-refused",
 				"upload-duplicate",
 				"upload-busy",
-				"demo"
+				"demo",
+				"verwalter"
 			]
 		},
 		{
@@ -1096,7 +1104,32 @@
 				"default",
 				"backup-links",
 				"update-check-saved",
-				"creditor-missing"
+				"creditor-missing",
+				"verwalter"
+			]
+		},
+		{
+			"name": "config-users",
+			"path": "/config/users",
+			"states": [
+				"default",
+				"users-link",
+				"users-confirm",
+				"users-remove",
+				"verwalter"
+			]
+		},
+		{
+			"name": "invite",
+			"path": "/invite",
+			"public": true,
+			"queries": {
+				"default": "?token={invitation}",
+				"invite-invalid": "?token=nicht-mehr-gueltig"
+			},
+			"states": [
+				"default",
+				"invite-invalid"
 			]
 		},
 		{

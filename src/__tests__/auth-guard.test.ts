@@ -5,6 +5,7 @@ import { generateJwt } from '$lib/server/auth';
 import { handle } from '../hooks.server';
 import setupHealth from '../../tests/contracts/health-backup-setup.json';
 import staleHealth from '../../tests/contracts/health-backup-stale.json';
+import me from '../../tests/contracts/users-me.json';
 
 const user = {
 	sub: 'user-1',
@@ -97,7 +98,8 @@ describe('Zugang nur mit Anmeldung', () => {
 
 // #718 (A8): until the Wiederherstellungscode is confirmed, every page leads to «Sicherung einrichten»
 describe('Sicherung noch nicht eingerichtet', () => {
-	async function withBackup(path: string, health: object) {
+	// #1527: the role of the session, as the backend gives it (tests/contracts/users-me.json: an Administrator)
+	async function withBackup(path: string, health: object, role = me.role) {
 		const url = new URL(`http://localhost:3000${path}`);
 		const event = {
 			url,
@@ -108,7 +110,7 @@ describe('Sicherung noch nicht eingerichtet', () => {
 				set: () => {}
 			},
 			locals: {} as App.Locals,
-			fetch: vi.fn(async () => Response.json(health))
+			fetch: vi.fn(async (address: string) => Response.json(address.endsWith('/api/v1/users/me') ? { ...me, role } : health))
 		};
 		const session = await token();
 		const resolve = vi.fn(async () => new Response('Seite'));
@@ -120,6 +122,11 @@ describe('Sicherung noch nicht eingerichtet', () => {
 		expect(response.status).toBe(303);
 		expect(response.headers.get('location')).toBe('/backup');
 		expect(resolve).not.toHaveBeenCalled();
+	});
+
+	// #1527 (fach review 1527-1 V-1): the code belongs to an Administrator; a Verwalter keeps working
+	it('führt einen Verwalter nicht zur Sicherung', async () => {
+		expect(await (await withBackup('/dashboard', setupHealth, 'manager')).response.text()).toBe('Seite');
 	});
 
 	it('öffnet die Sicherung, ihr Notfallblatt, die Datenschutzerklärung und die API', async () => {

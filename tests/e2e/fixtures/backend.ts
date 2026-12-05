@@ -811,6 +811,54 @@ export function testData(api: CallTheApi) {
 			restores.push(async () => e2eScript('e2e-old-audit-entries', ['remove', name]));
 		},
 
+		// #1527: a user the signed-in Administrator added, with its Einladungslink; `password`: set through the link,
+		// `deactivated`: by the Administrator. Afterwards deactivated and removed with its Konto mit Passwort (#1533)
+		async user(role: 'administrator' | 'manager', { password = false, deactivated = false } = {}) {
+			// no German word in it: the language check reads the address on the page (#1527)
+			const email = `user-${randomUUID().replaceAll('-', '').slice(0, 12)}@dwello.test`;
+			const { id, invitation } = await post('users', { email, role });
+			names.set('E-Mail Benutzer', email);
+			names.set('Einladungslink Benutzer', invitation);
+			ids.set('Benutzer', id);
+			this.addedUser(email);
+			if (password) await this.userPassword();
+			if (deactivated) await this.deactivateUser();
+		},
+		/** A user the scenario added on the page, removed afterwards like a seeded one */
+		addedUser(email: string) {
+			restores.push(async () => {
+				const user = (await get('users')).data.find((one: { email: string }) => one.email === email);
+				if (!user) return; // removed on the page
+				await api.patch(`users/${user.id}`, { active: false });
+				await remove(`users/${user.id}`);
+			});
+		},
+		/** The password the user set through the Einladungslink (a Konto mit Passwort: not while a scenario needs none) */
+		async userPassword() {
+			const password = `Passwort-${randomUUID()}`;
+			names.set('Passwort Benutzer', password);
+			await withLock('local-accounts', () => post(`invitations/${names.get('Einladungslink Benutzer')}`, { password }));
+		},
+		async deactivateUser() {
+			await api.patch(`users/${ids.get('Benutzer')}`, { active: false });
+		},
+		/** #1527: the scenario sets a password on the page: no scenario without a Konto mit Passwort runs meanwhile (#657) */
+		async holdLocalAccounts() {
+			const release = await holdLock('local-accounts');
+			restores.push(async () => release());
+		},
+		/** #1527 (fresh installation): every other active Administrator deactivated, so the signed-in one is the last */
+		async onlyAdministrator(self = 'verwalter@example.com') {
+			await get('users/me'); // the signed-in Liegenschaftsverwalter's row exists from the first request on
+			const others = (await get('users')).data.filter(
+				(user: { email: string; role: string; active: boolean }) => user.role === 'administrator' && user.active && user.email !== self
+			);
+			for (const user of others) await api.patch(`users/${user.id}`, { active: false });
+			restores.push(async () => {
+				for (const user of others) await api.patch(`users/${user.id}`, { active: true });
+			});
+		},
+
 		async cleanUp() {
 			for (const restore of restores) await restore();
 			// keys created through the UI carry a scenario name as well

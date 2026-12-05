@@ -64,7 +64,10 @@
 		<div class="flex flex-col gap-6">
 			<TenantContactCard {tenant} />
 			<TenantRentalCard rental={data.rental} />
-			<TenantExportCard id={tenant.id} />
+			<!-- #1527: exports are the Administrators' -->
+			{#if data.user?.role === 'administrator'}
+				<TenantExportCard id={tenant.id} />
+			{/if}
 			{#if tenant.anonymisableFrom}
 				<TenantAnonymiseCard
 					from={tenant.anonymisableFrom}

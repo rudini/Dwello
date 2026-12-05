@@ -2168,6 +2168,18 @@ describe('Abrechnungsdetail', () => {
 			);
 		});
 
+		// #1527 (fach review 1527-1 V-2): «Absender und Konto» is the Administrators'; a Verwalter asks one
+		it('bittet einen Verwalter, die Adresse von einem Administrator ergänzen zu lassen', () => {
+			show(StatementPage, {
+				data: { statement: statement({ status: 'sent' }), reminders: [], creditorWarning: 'CREDITOR_ADDRESS_MISSING', user: { role: 'manager' } },
+				form: null
+			} as never);
+			expect(byTestId('statement-creditor-missing')!.textContent).toContain(
+				'Bitten Sie einen Administrator, die fehlende Adresse unter «Einstellungen» › «Absender und Konto» zu ergänzen.'
+			);
+			expect(byTestId('statement-creditor-missing-settings')).toBeNull();
+		});
+
 		// persona Weber 690 W-1, W-2 (product owner): the warning names whose address is incomplete
 		it('nennt den Kontoinhaber, wenn seine Adresse fehlt', () => {
 			withWarning('ACCOUNT_HOLDER_MISSING');

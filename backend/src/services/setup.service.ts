@@ -6,7 +6,7 @@
 
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
-import { localAccounts } from '../db/schema';
+import { localAccounts, users } from '../db/schema';
 import { CodedError } from './coded-error';
 import { hasLocalAccount, setLocalAccount } from './local-account.service';
 import { llmConfig } from '../config/llm';
@@ -70,6 +70,9 @@ async function createFirstAccount(code: string, email: string, password: string)
 			throw new CodedError('SETUP_CODE_INVALID', 'Der Einrichtungscode stimmt nicht.');
 		}
 		await setLocalAccount(email, password, tx);
+		// #1527: the account of the setup is the first Administrator, whatever ALLOWED_EMAILS says
+		const address = email.trim().toLowerCase();
+		await tx.insert(users).values({ email: address, role: 'administrator' }).onConflictDoUpdate({ target: users.email, set: { role: 'administrator', active: true } });
 		const [account] = await tx.select({ id: localAccounts.id, email: localAccounts.email }).from(localAccounts).where(eq(localAccounts.email, email.trim().toLowerCase()));
 		return { sub: `local:${account.id}`, email: account.email, name: account.email };
 	});

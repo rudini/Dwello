@@ -42,6 +42,15 @@ describe('Installation mit docker-compose.prod.yml', () => {
 		expect(missing).toEqual([]);
 	});
 
+	// #1527 (code review 1527-1 C-1): the backend gives a demo visitor (ALLOWED_EMAILS=*) the role Verwalter, not
+	// Administrator; it reads the list itself. compose.yaml (the published images) and the demo (on top of this file) too
+	it.each(['docker-compose.prod.yml', 'compose.yaml'])('gibt in %s ALLOWED_EMAILS auch dem Backend weiter', (file) => {
+		const text = readFileSync(join(root, file), 'utf8');
+		const after = text.slice(text.indexOf('\n  backend:') + 1);
+		const backend = after.slice(0, after.search(/\n {2}[a-z]/)); // up to the next service
+		expect(backend).toContain('- ALLOWED_EMAILS=${ALLOWED_EMAILS:-}');
+	});
+
 	it('lässt den SMTP-Port ohne Angabe auf 587, nicht auf 0', () => {
 		expect(backendService).toContain('- SMTP_PORT=${SMTP_PORT:-587}');
 	});

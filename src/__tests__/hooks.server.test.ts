@@ -1,6 +1,7 @@
+import { readFileSync } from 'fs';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { generateJwt } from '$lib/server/auth';
-import { jwtConfig } from '$lib/server/jwt-config';
+import { cookieConfig, jwtConfig } from '$lib/server/jwt-config';
 import { handle, handleFetch, init } from '../hooks.server';
 import { env as mockEnv } from '../../tests/mocks/env'; // what vitest provides as $env/dynamic/private
 
@@ -122,6 +123,68 @@ describe('XSRF-Cookie einer Sitzung (#1434)', () => {
 
 	it('ersetzt ein vorhandenes nicht', async () => {
 		expect(await load('xsrf-of-the-session')).not.toHaveBeenCalled();
+	});
+});
+
+// #1527: every page asks the backend for the signed-in person's role; a deactivated user's session ends there
+describe('Rolle und Zugang der Sitzung (#1527)', () => {
+	async function open(path: string, backend: Response) {
+		const jwt = await generateJwt({ sub: 's-1', email: 'verwalter@example.com', name: 'Vera', provider: 'local' });
+		const url = new URL(`http://localhost${path}`);
+		const locals: { user?: { role?: string } } = {};
+		const deleted: [string, object][] = [];
+		// a redirect thrown in handle: SvelteKit sends it with the cookies deleted here (a Response built by hand would not)
+		const response = await Promise.resolve(
+			handle({
+			event: {
+				url,
+				request: new Request(url),
+				cookies: {
+					get: (name: string) => (name === 'dwello_session' ? jwt : 'xsrf'),
+					set: () => {},
+					delete: (name: string, options: object) => deleted.push([name, options])
+				},
+				locals,
+				fetch: async (address: string) =>
+					address.endsWith('/health')
+						? new Response(JSON.stringify({ backup: 'ok' }))
+						: address.endsWith('/api/v1/users/me')
+							? backend.clone()
+							: new Response('{}', { status: 404 })
+			},
+			resolve: async () => new Response('page')
+		} as never)
+		).catch((thrown: { status: number; location: string }) => thrown);
+		return { response, role: locals.user?.role, deleted };
+	}
+	const sample = (name: string, status = 200) =>
+		new Response(readFileSync(`tests/contracts/${name}.json`, 'utf8'), { status });
+
+	it('gibt der Seite die Rolle des Benutzers', async () => {
+		const { response, role } = await open('/dashboard', sample('users-me'));
+		expect(await (response as Response).text()).toBe('page');
+		expect(role).toBe('administrator');
+	});
+
+	// fallback review of #1539: the update notice of an Administrator (layout.ts) needs the role on /help and /privacy too
+	it('gibt auch einer öffentlichen Seite die Rolle des angemeldeten Benutzers', async () => {
+		const { response, role } = await open('/privacy', sample('users-me'));
+		expect(await (response as Response).text()).toBe('page');
+		expect(role).toBe('administrator');
+	});
+
+	it('zeigt einem deaktivierten Benutzer eine öffentliche Seite weiter, ohne Rolle', async () => {
+		const { response, role } = await open('/privacy', sample('user-deactivated', 401));
+		expect(await (response as Response).text()).toBe('page');
+		expect(role).toBeUndefined();
+	});
+
+	it('beendet die Sitzung eines deaktivierten Benutzers und sagt es auf der Anmeldeseite', async () => {
+		const { response, deleted } = await open('/dashboard', sample('user-deactivated', 401));
+		expect(response).toMatchObject({ status: 303, location: '/login?error=deactivated' });
+		// as at the sign-out (code review 1527-1 C-3): with the cookies' own path and domain, or the browser keeps them
+		const options = { path: cookieConfig.path, domain: cookieConfig.domain };
+		expect(deleted).toEqual(expect.arrayContaining([['dwello_session', options], ['dwello_xsrf', options]]));
 	});
 });
 

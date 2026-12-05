@@ -30,7 +30,7 @@
 <div class="flex flex-col gap-10">
 	<PageHeader title={m.nav_overview()} purpose={m.dashboard_purpose()} />
 	<BackupNotice state={data.backup} confirmed={data.backupConfirmed} />
-	<KiModelNotice model={data.kiModel} />
+	<KiModelNotice model={data.kiModel} verwalter={data.user?.role === 'manager'} />
 	<TaskList tasks={data.tasks} />
 	<DeadlineList deadlines={data.deadlines} />
 

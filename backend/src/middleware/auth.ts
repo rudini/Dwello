@@ -5,18 +5,8 @@
 
 import { Elysia } from 'elysia';
 import * as jose from 'jose';
-import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '../db/connection';
-import { localAccounts } from '../db/schema';
-
-/** A session of a Konto mit Passwort holds while the account exists and its password was not set again after it began */
-async function localSessionHolds(sub: string, issuedAt: number): Promise<boolean> {
-	const id = sub.replace(/^local:/, '');
-	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
-	const [account] = await db.select({ changed: localAccounts.passwordChangedAt }).from(localAccounts).where(eq(localAccounts.id, id));
-	return !!account && Math.floor(account.changed.getTime() / 1000) <= issuedAt;
-}
+import { localSessionHolds, roleFor } from './roles';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
 
@@ -74,7 +64,7 @@ export const accessKeyToken = (keyId: string) =>
  */
 export const authMiddleware = new Elysia({ name: 'auth' })
 	// 'scoped' so the hooks protect the routes of every module that uses this plugin
-	.derive({ as: 'scoped' }, async ({ headers, status }) => {
+	.derive({ as: 'scoped' }, async ({ headers, status, request, route }) => {
 		const authHeader = headers.authorization;
 
 		// refused here, before the route checks its body or query: without a session every route answers 401 (S1, #936)
@@ -87,8 +77,13 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 		if (!payload || (payload.provider === 'local' && !(await localSessionHolds(payload.sub, payload.auth_time ?? payload.iat))))
 			return status(401, { message: 'Invalid or expired token' });
 
+		// #1527: the role, or the end of a deactivated user's session, or the refusal of an Administrator's route
+		const role = await roleFor(payload, `${request.method} ${route}`);
+		if (Array.isArray(role)) return status(role[0], role[1]);
+
 		return {
 			user: {
+				role,
 				id: payload.sub,
 				email: payload.email,
 				name: payload.name,

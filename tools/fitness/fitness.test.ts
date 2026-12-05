@@ -141,6 +141,17 @@ describe('loosened', () => {
 		]);
 	});
 
+	// #1533 (decided): only routeQueries may rise, and only with `Gate change approved: #n`; the rest still only tightens
+	it('lässt routeQueries nur mit einer Freigabe steigen, alle anderen Schwellen nie', () => {
+		const base: Ratchet = { ...ratchet, routeQueries: { '/api/v1/buildings': 3 } };
+		const raised: Ratchet = { ...base, routeQueries: { '/api/v1/buildings': 4 }, fieldSpread: { median: 7, p90: 19, max: 60 } };
+		expect(loosened(raised, base).map((f) => f.message)).toEqual([
+			expect.stringContaining('fieldSpread.median'),
+			expect.stringContaining('routeQueries./api/v1/buildings rose from 3 to 4')
+		]);
+		expect(loosened(raised, base, () => false, true).map((f) => f.message)).toEqual([expect.stringContaining('fieldSpread.median')]);
+	});
+
 	it('lets an exception change its text when the list does not grow (a renamed file, a reformatted line)', () => {
 		const base: Ratchet = {
 			...ratchet,
@@ -509,6 +520,16 @@ describe('Strukturkennzahlen pro Pull Request (#1272)', () => {
 		const head = { ...base, kpis: kpis({ xs: 4.1, health: 86.9, duplication: 9 }) };
 		const findings = structureFindings({ ...base, kpis: kpis({ xs: 4, health: 87, duplication: 1 }) }, head, { changed: [], added: [] }, ratchet);
 		expect(findings.map((f) => f.message.split(' Fix')[0])).toEqual(['Ä1: the fallow health score drops from 87 to 86.9.', 'Ä1: XS (excess of fat and tangled code, in % of code lines) rises from 4 to 4.1.']);
+	});
+
+	// #1533 (decided 2026-12-05): the coupling penalty follows the fan-in p95 of all files, which the files of main move
+	it('lässt einen Rückgang des Health-Scores durch, der nur aus der Kopplung kommt, und meldet jeden anderen', () => {
+		const penalties = { dead_exports: 0.1, coupling: 2.3, unit_size: 10 };
+		const was = { ...base, kpis: kpis({ xs: 4, health: 86.9 }), penalties };
+		const coupling = { ...base, kpis: kpis({ xs: 4, health: 86.7 }), penalties: { ...penalties, coupling: 2.5 } };
+		expect(structureFindings(was, coupling, { changed: [], added: [] }, ratchet)).toEqual([]);
+		const other = { ...base, kpis: kpis({ xs: 4, health: 86.6 }), penalties: { ...penalties, coupling: 2.5, dead_exports: 0.2 } };
+		expect(structureFindings(was, other, { changed: [], added: [] }, ratchet).map((f) => f.check)).toEqual(['structure-health']);
 	});
 
 	it('verlangt von einer neuen Datei die grüne Wartbarkeit, ausser sie steht mit Grund in der Ausnahmeliste', () => {

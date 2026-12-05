@@ -551,6 +551,24 @@ created_at, updated_at TIMESTAMPTZ NOT NULL
 Set by the setup on the first visit (`POST /api/v1/setup`, #577, only while no account exists), `bun run account` (the Betreiber) or `PUT /api/v1/local-accounts`; a new password also clears the failed
 attempts and the Sperre. Migration `0032_local_accounts.sql`.
 
+### users (Benutzer und Rollen, #1527)
+
+```sql
+id                    UUID PRIMARY KEY
+email                 VARCHAR(255) NOT NULL UNIQUE   -- trimmed, lower case; the address of the sign-in
+role                  VARCHAR(20) NOT NULL           -- 'administrator' | 'manager' (CHECK)
+active                BOOLEAN NOT NULL DEFAULT true  -- false: deactivated, every session ends at its next request
+invitation_hash       TEXT                           -- SHA-256 of the Einladungslink's token, never the token
+invitation_expires_at TIMESTAMPTZ                    -- 7 days after it was made; both cleared once it is used or ran out
+created_at, updated_at TIMESTAMPTZ NOT NULL
+```
+
+An account without a row gets one at its first request (`middleware/roles.ts`): Administrator, or Verwalter in the public
+demo (`ALLOWED_EMAILS=*`). There is always one active Administrator: a change that would leave none is refused
+(`LAST_ADMINISTRATOR`), one change at a time (advisory lock). Only a deactivated user can be removed, with his Konto mit Passwort (#1533), and not while `ALLOWED_EMAILS` lists the address. The Einladungslink sets the password of a Konto mit Passwort
+(`local_accounts`) with the same address. Migration `0051_users.sql`: every Konto mit Passwort of an existing
+installation becomes an active Administrator.
+
 ### ki_settings (KI-Einstellung, #580)
 
 ```sql

@@ -71,7 +71,8 @@ function open(
 	demo = false,
 	formerDocuments: unknown = null,
 	anonymisableFrom: string | null = null,
-	anonymisable = false // whether that day has come, the backend says (#815)
+	anonymisable = false, // whether that day has come, the backend says (#815)
+	role = 'administrator' // #1527: of the signed-in user
 ) {
 	// reactive, as SvelteKit refreshes `data` after an action
 	const props = reactiveProps({
@@ -89,7 +90,8 @@ function open(
 			contractHistory: contracts,
 			documents,
 			demo,
-			formerDocuments
+			formerDocuments,
+			user: { role }
 		},
 		form
 	});
@@ -120,6 +122,13 @@ describe('Mieterdetail', () => {
 			'Lädt alles, was Dwello über diesen Mieter speichert, als ZIP-Datei herunter: Kontaktdaten, Mietverträge, Abrechnungen, Mahnungen und Dokumente. Verlangt ein Mieter seine Daten (Art. 28 DSG), geben Sie ihm diese Datei innert 30 Tagen. Prüfen Sie vorher, ob Dokumente oder Notizen Daten anderer Personen enthalten. Geben Sie die Datei nur dem Mieter selbst.'
 		);
 		expect(button.getAttribute('aria-describedby')).toBe(byTestId('tenant-export-help')!.id);
+	});
+
+	// #1527: exports are the Administrators' (#1515); the backend refuses a Verwalter too
+	it('bietet einem Verwalter keinen Export der Daten an', () => {
+		open([], null, [document_], false, null, null, false, 'manager');
+		expect(text('tenant-channel')).toBeTruthy(); // the page is shown
+		expect(byTestId('tenant-export-button')).toBeNull();
 	});
 
 	it('zeigt Korrespondenzkanal und Sprache', () => {

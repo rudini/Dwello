@@ -49,6 +49,12 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 		const { params } = (await response.json()) as { params: { until: string } };
 		return fail(423, { email, error: m.login_error_locked({ time: swissTime(params.until) }) });
 	}
+	// #1527: an Administrator deactivated this user; said only after the right password
+	if (response?.status === 403)
+		return fail(403, {
+			email,
+			error: backendMessage((await response.json()) as BackendError, m.login_error_failed())
+		});
 	// a failing backend is neither a wrong password nor a Sperre, and the backend counted no failed attempt
 	if (!response?.ok) return fail(502, { email, error: m.login_error_failed() });
 	await startSession(await response.json(), fetch, cookies);
@@ -56,7 +62,7 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 }
 
 /** The session of a Konto mit Passwort, as after OAuth, in the Protokoll des Servers too (fach review 576 R-8, 577 R-4) */
-async function startSession(account: { sub: string; email: string; name: string }, fetch: Fetch, cookies: Cookies) {
+export async function startSession(account: { sub: string; email: string; name: string }, fetch: Fetch, cookies: Cookies) {
 	const jwt = await generateJwt({ ...account, provider: 'local' });
 	logOAuthEvent('login_complete', 'local', { userId: account.sub, email: account.email });
 	await recordLogin(jwt, 'local', fetch);

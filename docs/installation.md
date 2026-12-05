@@ -44,7 +44,7 @@ It starts the newest version. To stay on one version, write it into `.env` (sect
 
 ## 3. Optional: Google sign-in
 
-The landlord signs in with e-mail address and password, set up in the browser (section 5). Only if they want to sign in with their Google account as well, create a sign-in key at Google once:
+The landlord signs in with e-mail address and password, set up in the browser (section 5). Further people get access under «Einstellungen» › «Benutzer»: Dwello shows an Einladungslink, with which they set their own password (#1527). Only if they want to sign in with their Google account as well, create a sign-in key at Google once:
 
 1. Open the [Google Cloud Console](https://console.cloud.google.com/) with any Google account and create a project, e.g. «Dwello».
 2. **Google Auth Platform** (formerly «OAuth consent screen»): app name «Dwello», a support e-mail, audience **External**. Set the publishing status to **In production**: in «Testing» only listed test users can sign in. Dwello asks only for e-mail and profile, which needs no verification by Google.
@@ -61,7 +61,7 @@ curl -fsSL -o .env https://raw.githubusercontent.com/rudini/Dwello/main/.env.exa
 
 | Setting | Value |
 |---|---|
-| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it |
+| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it. A listed address signs in as Administrator the first time; further people are added under «Einstellungen» › «Benutzer» (#1527), and with Google their address must be in this list too |
 | `OAUTH_GOOGLE_CLIENT_ID`, `OAUTH_GOOGLE_CLIENT_SECRET` | only with Google: from section 3 |
 | `OAUTH_GOOGLE_REDIRECT_URI` | only with Google: `http://localhost:3000/auth/callback` |
 | `COOKIE_SECURE` | keep `false` on a PC, because Dwello is opened over plain `http://localhost` there |
@@ -194,7 +194,7 @@ docker compose up -d --force-recreate
 
 A new session key does not end the access of AI programs: revoke their keys under «Einstellungen» › «Zugangsschlüssel für KI-Programme» (#817).
 
-Removing an address from `ALLOWED_EMAILS` (then `docker compose up -d`, so the web app reads the new list) ends its access without this: only the web app reaches the backend, and it checks the list on every request (#747).
+Usually it is enough to deactivate the person under «Einstellungen» › «Benutzer» (an Administrator, #1527): their sessions end at their next step in Dwello, and they can no longer sign in. Removing an address from `ALLOWED_EMAILS` (then `docker compose up -d`, so the web app reads the new list) also ends its access without a new key: only the web app reaches the backend, and it checks the list on every request (#747).
 
 ### Failed sign-ins and errors
 
