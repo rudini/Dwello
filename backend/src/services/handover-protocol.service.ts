@@ -18,9 +18,9 @@ export interface HandoverInput {
 	handoverDate: string;
 	present: string;
 	entries: (HandoverEntry & { room: string; item: string })[]; // the items not «in Ordnung»
-	meters?: HandoverMeters;
-	keys?: number | null;
-	remarks?: string;
+	meters: HandoverMeters;
+	keys: number | null; // null: not counted
+	remarks: string;
 }
 
 /**
@@ -30,8 +30,8 @@ export interface HandoverInput {
  */
 export async function handoverStart(contractId: string, kind: Handover) {
 	const contract = await getContract(contractId);
-	const day = kind === 'move_in' ? contract?.startDate : contract?.endDate;
-	if (!contract || !day) return null;
+	const day = contract && { move_in: contract.startDate, move_out: contract.endDate }[kind];
+	if (!day) return null;
 	const [apartment] = await db
 		.select({ rooms: apartments.rooms, earlierSizes: apartments.earlierSizes })
 		.from(apartments)
@@ -79,9 +79,9 @@ export async function createHandoverProtocol(contractId: string, input: Handover
 			contractEnd: contract.endDate,
 			rooms,
 			entries: Object.fromEntries(input.entries.map(({ room, item, ...entry }) => [`${room}/${item}`, entry])),
-			meters: input.meters ?? { electricity: '', water: '', heating: '' },
-			keys: input.keys ?? null,
-			remarks: input.remarks ?? ''
+			meters: input.meters,
+			keys: input.keys,
+			remarks: input.remarks
 		},
 		language
 	);

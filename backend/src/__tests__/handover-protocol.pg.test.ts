@@ -11,7 +11,14 @@ import { readPdf } from './helpers/pdf-text';
 const token = crypto.randomUUID();
 let rental: Awaited<ReturnType<typeof createRental>>;
 
-const handover = (body: object, contract = rental.contract) => sendJson('POST', `/api/v1/contracts/${contract}/handover`, body);
+// a protocol with nothing counted unless the test says so
+const handover = (body: object, contract = rental.contract) =>
+	sendJson('POST', `/api/v1/contracts/${contract}/handover`, {
+		meters: { electricity: '', water: '', heating: '' },
+		keys: null,
+		remarks: '',
+		...body
+	});
 const documentsOf = async (tenant: string) =>
 	((await (await callApi(`/api/v1/documents?tenantId=${tenant}`)).json()) as { data: Record<string, unknown>[] }).data;
 

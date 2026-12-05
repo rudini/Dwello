@@ -51,9 +51,9 @@ export const handoverProtocolRoutes = new Elysia({ prefix: '/api/v1/contracts' }
 						liability: t.Optional(t.Union([t.Literal('tenant'), t.Literal('wear')]))
 					})
 				),
-				meters: t.Optional(t.Object({ electricity: text(50), water: text(50), heating: text(50) })),
-				keys: t.Optional(t.Nullable(t.Integer({ minimum: 0, maximum: 999 }))),
-				remarks: t.Optional(text(5000))
+				meters: t.Object({ electricity: text(50), water: text(50), heating: text(50) }),
+				keys: t.Nullable(t.Integer({ minimum: 0, maximum: 999 })),
+				remarks: text(5000)
 			})
 		}
 	);

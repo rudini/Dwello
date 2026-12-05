@@ -28,14 +28,13 @@ export interface HandoverProtocol {
 	contractStart: string;
 	contractEnd: string | null;
 	rooms: HandoverRoom[];
-	entries: Record<string, HandoverEntry>; // by `<room id>/<item>`; an item without one is «in Ordnung»
+	entries: Partial<Record<string, HandoverEntry>>; // by `<room id>/<item>`; an item without one is «in Ordnung»
 	meters: HandoverMeters;
 	keys: number | null;
 	remarks: string;
 }
 
-const fill = (text: string, values: Record<string, string | number>) =>
-	text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+const fill = (text: string, values: Record<string, unknown>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 
 // Item | state | note (| liability at Auszug)
 const columns = (moveOut: boolean) => {
@@ -71,7 +70,7 @@ const moveOutOf = (protocol: HandoverProtocol) => protocol.kind === 'move_out';
 
 // Parties, apartment, contract days, Übergabetag and who is present
 const facts: Section = (doc, w, protocol, y) => {
-	const end: [string, string][] = moveOutOf(protocol) && protocol.contractEnd ? [[w.contractEnd, formatSwissDate(protocol.contractEnd)]] : [];
+	const end: [string, string][] = protocol.contractEnd ? [[w.contractEnd, formatSwissDate(protocol.contractEnd)]] : [];
 	const rows: [string, string][] = [
 		[w.landlord, protocol.landlord],
 		[w.tenant, protocol.tenant],
@@ -92,14 +91,16 @@ const facts: Section = (doc, w, protocol, y) => {
 // Every item of every room, «in Ordnung» unless entered otherwise; at Auszug with the liability of a defect
 const condition: Section = (doc, w, protocol, y) => {
 	const moveOut = moveOutOf(protocol);
-	const liabilityOf = (entry: HandoverEntry) => (entry.condition === 'defect' && entry.liability ? w.liability[entry.liability] : '');
+	// the liability column only at Auszug
+	const liability = (entry: HandoverEntry) => (moveOut ? [entry.liability ? w.liability[entry.liability] : ''] : []);
+	const header = [w.colItem, w.colState, w.colNote, w.colLiability].slice(0, moveOut ? 4 : 3);
 	y = heading(doc, w.sectionCondition, y + 10);
 	for (const handoverRoom of protocol.rooms) {
-		y = heading(doc, fill(w.room[handoverRoom.kind], { n: handoverRoom.number ?? '' }), y + 4, 60);
-		y = tableRow(doc, [w.colItem, w.colState, w.colNote, ...(moveOut ? [w.colLiability] : [])], y, moveOut, true);
+		y = heading(doc, fill(w.room[handoverRoom.kind], { n: handoverRoom.number }), y + 4, 60);
+		y = tableRow(doc, header, y, moveOut, true);
 		for (const item of handoverRoom.items) {
-			const entry = protocol.entries[`${handoverRoom.id}/${item}`] ?? { condition: 'ok' };
-			y = tableRow(doc, [w.item[item], w.state[entry.condition], entry.note ?? '', ...(moveOut ? [liabilityOf(entry)] : [])], y, moveOut);
+			const entry: HandoverEntry = { condition: 'ok', note: '', ...protocol.entries[`${handoverRoom.id}/${item}`] };
+			y = tableRow(doc, [w.item[item], w.state[entry.condition], entry.note!, ...liability(entry)], y, moveOut);
 		}
 	}
 	return y;
