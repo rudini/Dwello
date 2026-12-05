@@ -34,14 +34,16 @@ type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'>;
 
 // the credited amount: the payment's own (it comes before the instructed amount and the charges), else the transaction
 // amount in its details, else the fallback (fach-review 1516-2 V-9)
-const ownAmount = (payment: string) =>
-	amountIn(payment.split(/<(?:[\w-]+:)?(?:AmtDtls|Chrgs)[\s>]/)[0]) ?? amountIn(at(payment, 'AmtDtls', 'TxAmt'));
+// a payment's own elements: those before its amount details and charges, which have amounts and signs of their own
+const own = (payment: string) => payment.split(/<(?:[\w-]+:)?(?:AmtDtls|Chrgs)[\s>]/)[0];
+const ownAmount = (payment: string) => amountIn(own(payment)) ?? amountIn(at(payment, 'AmtDtls', 'TxAmt'));
 
 // a payment's own bank reference first, else the entry's (R6); credit or debit its own, else the entry's (V-13)
 function bookingOf(payment: string, entryId: string | null, fallback: string[], shared: Shared): Booking {
 	const [, currency, amount] = ownAmount(payment) ?? fallback;
 	const reference = at(payment, 'CdtrRefInf', 'Ref').replace(/\s/g, '');
-	const credit = at(payment, 'CdtDbtInd') ? at(payment, 'CdtDbtInd') === 'CRDT' : shared.credit;
+	const sign = at(own(payment), 'CdtDbtInd'); // code review 1516-2 C-7
+	const credit = sign ? sign === 'CRDT' : shared.credit;
 	return { id: at(payment, 'Refs', 'AcctSvcrRef') || entryId, currency, amount, reference: reference || null, ...shared, credit };
 }
 

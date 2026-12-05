@@ -79,6 +79,12 @@ describe('Buchungen eines Bankauszugs', () => {
 		expect(bookingsOf(xml)[0].credit).toBe(false);
 	});
 
+	// code review 1516-2 C-7: camt.054.001.04 has no CdtDbtInd of its own in a payment, only that of its charges
+	it('nimmt das Belastungszeichen einer Gebühr nicht als das der Zahlung', () => {
+		const xml = camt(entry('<AcctSvcrRef>G-1</AcctSvcrRef><NtryDtls><TxDtls><Amt Ccy="CHF">40.00</Amt><Chrgs><Rcrd><Amt Ccy="CHF">0.50</Amt><CdtDbtInd>DBIT</CdtDbtInd></Rcrd></Chrgs></TxDtls></NtryDtls>'));
+		expect(bookingsOf(xml)[0].credit).toBe(true);
+	});
+
 	it.each([
 		['ein PDF', '%PDF-1.7 binary'],
 		['eine andere ISO-20022-Nachricht (pain.001)', '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn/></Document>'],
