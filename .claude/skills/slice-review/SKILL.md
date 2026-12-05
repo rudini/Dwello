@@ -49,6 +49,6 @@ A session without the Agent tool (a worker of a coordinator) prepares each promp
 
 ## 5. Reports in the pull request
 
-The reports of all rounds go into one collected comment on the pull request (skill `pull-request`): per report a `<details>` block with its name as summary and the report as body, and after each finding its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). Until the pull request exists they stay in the scratchpad; the checklist in the pull request description gets one item per review round naming its report.
+The reports of all rounds go into one collected comment on the pull request (skill `pull-request`): per report a `<details>` block with its name as summary and the report as body, and after each finding its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). A comment holds at most 65,536 characters: when the reports would exceed about 60,000 (`wc -m`), post one comment per reviewer instead (`## Reports: <reviewer>`), and split a reviewer's comment by round when it alone is too long. Until the pull request exists they stay in the scratchpad; the checklist in the pull request description gets one item per review round naming its report.
 
 Done when every report is in your scratchpad for that comment, every Blocker/Major is fixed, rejected with a reason or under "Blocked on me", and the worktrees of this round are removed.
