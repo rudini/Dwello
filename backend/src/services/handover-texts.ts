@@ -12,7 +12,7 @@ type Wording = {
 	apartment: string; // {number}, {address}
 	contractStart: string;
 	contractEnd: string;
-	handoverDay: string;
+	handoverDay: string; // TODO(fachlich prüfen, #1535): «Übergabetag» has no glossary row yet
 	present: string;
 	sectionCondition: string;
 	colItem: string;
@@ -125,16 +125,16 @@ export const HANDOVER_WORDING: Record<Language, Wording> = {
 		meter: { electricity: 'Électricité', water: 'Eau', heating: 'Chauffage' },
 		notRecorded: 'pas relevé',
 		sectionKeys: 'Clés',
-		keysHandedOver: 'Clés remises : {count}',
+		keysHandedOver: 'Clés remises : {count}',
 		sectionRemarks: 'Autres remarques',
 		sectionTenantRemarks: 'Remarques du locataire',
 		noteMoveIn:
 			'Le locataire signale au bailleur les défauts qui n’ont pas été constatés lors de la remise dès qu’il les remarque. Ses droits à cet égard demeurent (art. 257g et 258 CO).',
 		noteMoveOut:
-			'Par le présent procès-verbal, le bailleur avise le locataire des défauts marqués « à la charge du locataire » (art. 267a CO). S’il découvre plus tard des défauts qui ne pouvaient pas être découverts à l’aide des vérifications usuelles, il les signale immédiatement.',
+			'Par le présent procès-verbal, le bailleur avise le locataire des défauts marqués « à la charge du locataire » (art. 267a CO). S’il découvre plus tard des défauts qui ne pouvaient pas être découverts à l’aide des vérifications usuelles, il les signale immédiatement.',
 		signatureConfirm:
-			'Par leur signature, le bailleur et le locataire confirment l’état constaté et la réception d’un exemplaire chacun. Si le locataire n’est pas d’accord avec une mention, il l’indique sous « Remarques du locataire ».',
-		signatureAssessment: '« À la charge du locataire » et « usure normale » reflètent l’appréciation du bailleur.',
+			'Par leur signature, le bailleur et le locataire confirment l’état constaté et la réception d’un exemplaire chacun. Si le locataire n’est pas d’accord avec une mention, il l’indique sous « Remarques du locataire ».',
+		signatureAssessment: '« À la charge du locataire » et « usure normale » reflètent l’appréciation du bailleur.',
 		placeDate: 'Lieu, date',
 		signLandlord: 'Signature du bailleur',
 		signTenant: 'Signature du locataire',

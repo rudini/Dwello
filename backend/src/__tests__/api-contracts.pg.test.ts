@@ -906,6 +906,11 @@ describe('API-Verträge des Frontends', () => {
 		expect(drift(await sample('document-refused'), refused)).toEqual([]);
 	});
 
+	it('GET /contracts/:id/handover/:kind liefert die Felder von handover-start.json (#1521)', async () => {
+		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_in`)).json();
+		expect(drift(await sample('handover-start'), actual)).toEqual([]);
+	});
+
 	it('GET /documents liefert die Felder von documents.json, DELETE einer Mahnung die von document-not-deletable.json', async () => {
 		const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
 		const [reminder] = await db

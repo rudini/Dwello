@@ -193,7 +193,10 @@
 		"update-confirm": "The confirmation before the update (#1453): what happens and that unsaved input on the page is lost. On the fresh installation.",
 		"update-running": "The update after its confirmation (#1453): the moving sign, the three steps with the current one (the stand-in holds it at «Neu starten»). On the fresh installation.",
 		"update-failed": "An update that failed (#1453): the previous version keeps running, where the cause is written, «Schliessen». On the fresh installation, whose stand-in fails it.",
-		"update-restore": "An update that failed after the new version had changed the database (#1453): the restore by the person who looks after Dwello. On the fresh installation, whose stand-in fails it so."
+		"update-restore": "An update that failed after the new version had changed the database (#1453): the restore by the person who looks after Dwello. On the fresh installation, whose stand-in fails it so.",
+		"handover-defect": "Übergabeprotokoll (#1521): an item set to «Mangel», with the field for its description and, at Auszug, the choice «Mieter haftet» / «normale Abnützung».",
+		"handover-defect-errors": "Übergabeprotokoll at Auszug (#1521): a defect sent without description and liability: the errors at both fields.",
+		"handover-create-failed": "Übergabeprotokoll (#1521): «Protokoll erstellen» failed (the form action answers an error): the alert, the entries kept."
 	},
 	"screens": [
 		{
@@ -610,6 +613,23 @@
 				"default",
 				"moved-out-dialog",
 				"continue-refused"
+			]
+		},
+		{
+			"name": "contract-handover-move-in",
+			"path": "/handover/{contract}/move-in",
+			"states": [
+				"default",
+				"handover-defect",
+				"handover-create-failed"
+			]
+		},
+		{
+			"name": "contract-handover-move-out",
+			"path": "/handover/{endedContract}/move-out",
+			"states": [
+				"default",
+				"handover-defect-errors"
 			]
 		},
 		{

@@ -10,7 +10,6 @@ Funktionalität: Übergabeprotokoll
     Und im Gebäude "Birkenhof" gibt es die leere Wohnung "1.01"
     Und der Mieter "Nina Roth" existiert
 
-  @wip
   Szenario: Übergabeprotokoll beim Einzug auf dem Telefon
     Angenommen "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
     Und der Liegenschaftsverwalter benutzt ein Telefon
@@ -28,7 +27,6 @@ Funktionalität: Übergabeprotokoll
     Und steht im PDF "12345.6"
     Und steht im PDF "Unterschrift Mieter"
 
-  @wip
   Szenario: Übergabeprotokoll beim Auszug mit einem Mangel, für den der Mieter haftet
     Angenommen "Nina Roth" mietete die Wohnung "1.01" von "2023-04-01" bis "2026-03-31" für "1200" Franken mit "150" Franken Akonto
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
@@ -44,7 +42,6 @@ Funktionalität: Übergabeprotokoll
     Und steht im PDF "normale Abnützung"
     Und steht im PDF "Art. 267a OR"
 
-  @wip
   Szenario: Das Übergabeprotokoll liegt danach beim Mieter
     Angenommen "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
@@ -53,14 +50,12 @@ Funktionalität: Übergabeprotokoll
     Dann ist der Liegenschaftsverwalter auf der Detailseite des Mieters "Nina Roth"
     Und liegt beim Mieter das Dokument "Übergabeprotokoll Einzug", heute erstellt
 
-  @wip
   Szenario: Ohne Vertragsende gibt es noch kein Protokoll zum Auszug
     Angenommen "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
     Dann bietet der Mietvertrag das Übergabeprotokoll zum Einzug an
     Und bietet der Mietvertrag kein Übergabeprotokoll zum Auszug an
 
-  @wip
   Szenario: Das Erstellen des Übergabeprotokolls scheitert
     Angenommen "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
