@@ -141,6 +141,17 @@ describe('loosened', () => {
 		]);
 	});
 
+	// #1533 (decided): only routeQueries may rise, and only with `Gate change approved: #n`; the rest still only tightens
+	it('lässt routeQueries nur mit einer Freigabe steigen, alle anderen Schwellen nie', () => {
+		const base: Ratchet = { ...ratchet, routeQueries: { '/api/v1/buildings': 3 } };
+		const raised: Ratchet = { ...base, routeQueries: { '/api/v1/buildings': 4 }, fieldSpread: { median: 7, p90: 19, max: 60 } };
+		expect(loosened(raised, base).map((f) => f.message)).toEqual([
+			expect.stringContaining('fieldSpread.median'),
+			expect.stringContaining('routeQueries./api/v1/buildings rose from 3 to 4')
+		]);
+		expect(loosened(raised, base, () => false, true).map((f) => f.message)).toEqual([expect.stringContaining('fieldSpread.median')]);
+	});
+
 	it('lets an exception change its text when the list does not grow (a renamed file, a reformatted line)', () => {
 		const base: Ratchet = {
 			...ratchet,

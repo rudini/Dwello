@@ -4,7 +4,7 @@
  * Also whether the session of a Konto mit Passwort still holds (#576)
  */
 
-import { eq, lte } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import type { Role } from '../api/user';
 import { localAccounts, users } from '../db/schema';
@@ -38,12 +38,18 @@ const ADMINISTRATOR_ONLY = [
  * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
  * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
  * development, with no list) */
-async function sessionUser(email: string, provider: string) {
+async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean }> {
 	const address = email.trim().toLowerCase();
+	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
+	const [found] = (
+		await db.execute(
+			sql`with cleared as (update users set invitation_hash = null, invitation_expires_at = null where invitation_expires_at <= now())
+				select role, active from users where email = ${address}`
+		)
+	).rows as { role: Role; active: boolean }[];
+	if (found) return found;
 	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
 	await db.insert(users).values({ email: address, role: demoVisitor ? 'manager' : 'administrator' }).onConflictDoNothing();
-	// an Einladungslink that ran out is forgotten (privacy statement, #1533)
-	await db.update(users).set({ invitationHash: null, invitationExpiresAt: null }).where(lte(users.invitationExpiresAt, new Date()));
 	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
 	return user;
 }
