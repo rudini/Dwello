@@ -622,7 +622,7 @@ Funktionalität: Mietvertrag bearbeiten
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
       | Letzte Mietzinsfestsetzung | 2024-06-31 |
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Dieses Datum gibt es nicht. Bitte geben Sie es als TT.MM.JJJJ ein, zum Beispiel 31.12.2024."
-    Wenn der Liegenschaftsverwalter die Bearbeitung abbricht
+    Wenn der Liegenschaftsverwalter die Bearbeitung abbricht und die Änderungen verwirft
     Dann zeigt der Mietvertrag die Mietzinsgrundlage:
       | Letzte Mietzinsfestsetzung | 01.04.2024 |
 
