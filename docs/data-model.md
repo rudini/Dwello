@@ -549,7 +549,7 @@ created_at, updated_at TIMESTAMPTZ NOT NULL
 An account without a row gets one at its first request (`middleware/roles.ts`): Administrator, or Verwalter in the public
 demo (`ALLOWED_EMAILS=*`). There is always one active Administrator: a change that would leave none is refused
 (`LAST_ADMINISTRATOR`), one change at a time (advisory lock). Only a deactivated user can be removed, with his Konto mit Passwort (#1533), and not while `ALLOWED_EMAILS` lists the address. The Einladungslink sets the password of a Konto mit Passwort
-(`local_accounts`) with the same address. Migration `0048_users.sql`: every Konto mit Passwort of an existing
+(`local_accounts`) with the same address. Migration `0050_users.sql`: every Konto mit Passwort of an existing
 installation becomes an active Administrator.
 
 ### ki_settings (KI-Einstellung, #580)

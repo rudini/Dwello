@@ -377,7 +377,7 @@ describe('Migrationen anwenden', () => {
 
 	// #1527: an installation from before the roles keeps its accounts, each an active Administrator
 	it('macht die Konten mit Passwort einer bestehenden Installation zu aktiven Administratoren', async () => {
-		const name = await withoutDescriptions('0048_users.sql');
+		const name = await withoutDescriptions('0050_users.sql');
 		await query(name, "INSERT INTO local_accounts (email, password_hash) VALUES ('alt@example.com', 'hash')");
 
 		await migrate(`${server}/${name}`, migrations);
