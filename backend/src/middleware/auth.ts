@@ -75,7 +75,7 @@ export const accessKeyToken = (keyId: string) =>
  */
 export const authMiddleware = new Elysia({ name: 'auth' })
 	// 'scoped' so the hooks protect the routes of every module that uses this plugin
-	.derive({ as: 'scoped' }, async ({ headers, status, request, path }) => {
+	.derive({ as: 'scoped' }, async ({ headers, status, request }) => {
 		const authHeader = headers.authorization;
 
 		// refused here, before the route checks its body or query: without a session every route answers 401 (S1, #936)
@@ -89,7 +89,7 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 			return status(401, { message: 'Invalid or expired token' });
 
 		// #1527: the role, or the end of a deactivated user's session, or the refusal of an Administrator's route
-		const role = await roleFor(payload, `${request.method} ${path}`);
+		const role = await roleFor(payload, request);
 		if (Array.isArray(role)) return status(role[0], role[1]);
 
 		return {

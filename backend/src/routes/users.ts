@@ -7,7 +7,8 @@ import { ROLES } from '../db/schema';
 import { authMiddleware } from '../middleware/auth';
 import { refusedWith } from '../services/coded-error';
 import { acceptInvitation, invitationEmail } from '../services/invitation.service';
-import { addUser, changeUser, listUsers, newInvitation, removeUser } from '../services/user.service';
+import { changeUser } from '../services/user-change.service';
+import { addUser, listUsers, newInvitation, removeUser } from '../services/user.service';
 
 const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400, USER_ACTIVE: 409 });
 // a Union of literals: Elysia fills an optional UnionEnum with its first value (an Administrator, when only `active` came)

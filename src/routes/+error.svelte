@@ -20,8 +20,8 @@
 	);
 	const hints: Record<number, () => string> = {
 		404: m.error_hint_404,
-		// #1527: why the page is refused and what to do (a page of the Administrators); without a reason, try again
-		403: () => $page.error?.message || m.error_hint_retry(),
+		// #1527: why the page is refused and what to do (a page of the Administrators)
+		403: () => $page.error!.message,
 		413: () => m.backend_document_too_large({ megabytes: MAX_MEGABYTES })
 	};
 	const hint = $derived(hints[$page.status]?.() ?? m.error_hint_retry());

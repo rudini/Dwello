@@ -58,7 +58,7 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 }
 
 /** The session of a Konto mit Passwort, as after OAuth, in the Protokoll des Servers too (fach review 576 R-8, 577 R-4) */
-async function startSession(account: { sub: string; email: string; name: string }, fetch: Fetch, cookies: Cookies) {
+export async function startSession(account: { sub: string; email: string; name: string }, fetch: Fetch, cookies: Cookies) {
 	const jwt = await generateJwt({ ...account, provider: 'local' });
 	logOAuthEvent('login_complete', 'local', { userId: account.sub, email: account.email });
 	await recordLogin(jwt, 'local', fetch);
@@ -109,34 +109,6 @@ export async function setUpDwello(fetch: Fetch, cookies: Cookies, form: FormData
 				? m.setup_error_locked({ time: swissTime(String(refusal.params?.until)) })
 				: backendMessage(refusal, m.login_error_failed());
 		return fail(response.status, { email, error });
-	}
-	await startSession(await response.json(), fetch, cookies);
-	redirect(303, '/dashboard');
-}
-
-// #1527: the Einladungslink an Administrator handed over; the token goes to the backend only
-const INVITATIONS = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/invitations`;
-const invitationUrl = (token: string | null) => `${INVITATIONS}/${encodeURIComponent(token ?? '')}`;
-
-/** The address the link sets the password for, or why the link no longer holds */
-export async function invitationPage(fetch: Fetch, url: URL) {
-	const response = await fetch(invitationUrl(url.searchParams.get('token'))).catch(() => null);
-	if (response?.ok) return { email: ((await response.json()) as { email: string }).email, invalid: null };
-	return { email: null, invalid: backendMessage((await response?.json().catch(() => null)) as BackendError, m.login_error_failed()) };
-}
-
-/** The password set through the link; then signed in, as after the sign-in with a password */
-export async function acceptInvitation(fetch: Fetch, cookies: Cookies, url: URL, form: FormData) {
-	const [password, repeat] = ['password', 'repeat'].map((name) => String(form.get(name) ?? ''));
-	if (password !== repeat) return fail(400, { error: m.setup_error_repeat() });
-	const response = await fetch(invitationUrl(url.searchParams.get('token')), {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ password })
-	}).catch(() => null);
-	if (!response?.ok) {
-		const refusal = (await response?.json().catch(() => null)) as BackendError;
-		return fail(response?.status ?? 502, { error: backendMessage(refusal, m.login_error_failed()) });
 	}
 	await startSession(await response.json(), fetch, cookies);
 	redirect(303, '/dashboard');

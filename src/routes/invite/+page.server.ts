@@ -1,4 +1,4 @@
-import { acceptInvitation, invitationPage } from '$lib/server/password-login';
+import { acceptInvitation, invitationPage } from '$lib/server/invitation';
 import type { Actions, PageServerLoad } from './$types';
 
 // #1527: the page of an Einladungslink, reachable without a session (hooks.server.ts)

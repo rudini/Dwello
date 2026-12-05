@@ -5,7 +5,8 @@
 
 import { eq } from 'drizzle-orm';
 import { db } from '../db/connection';
-import { users, type Role } from '../db/schema';
+import type { Role } from '../api/user';
+import { users } from '../db/schema';
 import { refusal, type Refusal } from '../services/coded-error';
 
 // `METHOD /path` of every request a Verwalter may not make; api-contracts and users.pg list them route by route
@@ -35,12 +36,12 @@ async function sessionUser(email: string, provider: string) {
 	return user;
 }
 
-/** The role for the request `METHOD /path`, or its refusal: a deactivated user's session ends (401), a Verwalter is
+/** The role for the request, or its refusal: a deactivated user's session ends (401), a Verwalter is
  * refused an Administrator's route (403). An AI program with a Zugangsschlüssel only reads, with a Verwalter's rights */
-export async function roleFor(session: { email: string; provider: string }, request: string): Promise<Role | [401 | 403, Refusal]> {
+export async function roleFor(session: { email: string; provider: string }, request: Request): Promise<Role | [401 | 403, Refusal]> {
 	const person = session.provider === 'access-key' ? { role: 'manager' as const, active: true } : await sessionUser(session.email, session.provider);
 	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
-	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(request)))
+	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(`${request.method} ${new URL(request.url).pathname}`)))
 		return [403, refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this')];
 	return person.role;
 }

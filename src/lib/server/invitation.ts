@@ -1,0 +1,43 @@
+import { fail, redirect, type Cookies } from '@sveltejs/kit';
+import { m } from '$lib/paraglide/messages';
+import { backendMessage, type BackendError } from '$lib/backend-error';
+import { startSession } from './password-login';
+
+type Fetch = typeof fetch;
+
+// #1527: the Einladungslink an Administrator handed over; the token goes to the backend only
+const INVITATIONS = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/invitations`;
+const invitationUrl = (token: string | null) => `${INVITATIONS}/${encodeURIComponent(token ?? '')}`;
+
+/** The address the link sets the password for, or why the link no longer holds */
+export async function invitationPage(fetch: Fetch, url: URL) {
+	const response = await fetch(invitationUrl(url.searchParams.get('token'))).catch(() => null);
+	if (response?.ok)
+		return { email: ((await response.json()) as { email: string }).email, invalid: null };
+	return {
+		email: null,
+		invalid: backendMessage(
+			(await response?.json().catch(() => null)) as BackendError,
+			m.login_error_failed()
+		)
+	};
+}
+
+/** The password set through the link; then signed in, as after the sign-in with a password */
+export async function acceptInvitation(fetch: Fetch, cookies: Cookies, url: URL, form: FormData) {
+	const [password, repeat] = ['password', 'repeat'].map((name) => String(form.get(name) ?? ''));
+	if (password !== repeat) return fail(400, { error: m.setup_error_repeat() });
+	const response = await fetch(invitationUrl(url.searchParams.get('token')), {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ password })
+	}).catch(() => null);
+	if (!response?.ok) {
+		const refusal = (await response?.json().catch(() => null)) as BackendError;
+		return fail(response?.status ?? 502, {
+			error: backendMessage(refusal, m.login_error_failed())
+		});
+	}
+	await startSession(await response.json(), fetch, cookies);
+	redirect(303, '/dashboard');
+}
