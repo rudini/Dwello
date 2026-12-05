@@ -36,6 +36,7 @@ Eine Zählung mit `count(*)` in Drizzles `sql<number>` liefert PostgreSQL als St
 | `setup.json` | `POST /api/v1/setup` mit dem Einrichtungscode (201, das erste Konto mit Passwort) |
 | `setup-code-invalid.json` | `POST /api/v1/setup` mit falschem Einrichtungscode (403) |
 | `setup-locked.json` | `POST /api/v1/setup` nach 5 falschen Einrichtungscodes (423) |
+| `handover-start.json` | `GET /api/v1/contracts/:id/handover/:kind` (womit das Formular des Übergabeprotokolls beginnt, #1521) |
 | `setup-done.json` | `POST /api/v1/setup`, wenn es schon ein Konto mit Passwort gibt (409) |
 | `ki-settings.json` | `GET /api/v1/ki-settings` (die KI der Einstellungen, ohne den API-Schlüssel, #580) |
 | `ki-settings-incomplete.json` | `PUT /api/v1/ki-settings` mit einem Anbieter ohne Namen und Bestätigung (422) |

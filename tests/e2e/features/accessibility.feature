@@ -178,6 +178,11 @@ Funktionalität: Barrierefreiheit
       | contract-detail-expired | default            |
       | contract-detail-expired | moved-out-dialog   |
       | contract-detail-expired | continue-refused   |
+      | contract-handover-move-in | default          |
+      | contract-handover-move-in | handover-defect  |
+      | contract-handover-move-in | handover-create-failed |
+      | contract-handover-move-out | default         |
+      | contract-handover-move-out | handover-defect-errors |
       | contract-edit-earlier  | default             |
       | contract-edit-earlier  | overlap-refused     |
       | contract-edit-agreement | default            |

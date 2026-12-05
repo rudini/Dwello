@@ -14,16 +14,22 @@
 	const heading = (d: StatementDocument) =>
 		[d.title, d.statementNumber].filter(Boolean).join(' · ');
 	// a PDF kept before a change (#969) has no way and no Versandstatus: only when it was made (Fachreview 969-1 V-1)
+	// an Übergabeprotokoll Dwello made (#1521): created, not uploaded (Fachreview 1521-1 V-4)
 	const details = (d: StatementDocument) =>
-		d.type === 'upload'
-			? m.documents_uploaded({
+		d.handover
+			? m.documents_handover_created({
 					date: formatDate(d.createdAt),
-					time: formatTime(new Date(d.createdAt)),
-					file: d.fileName
+					time: formatTime(new Date(d.createdAt))
 				})
-			: !d.status
-				? m.documents_pdf_before_change_made({ date: formatDate(d.createdAt) })
-				: `${formatDate(d.createdAt)} · ${d.channel === 'email' ? m.tenants_document_by_email() : m.tenants_document_by_letter()}`;
+			: d.type === 'upload'
+				? m.documents_uploaded({
+						date: formatDate(d.createdAt),
+						time: formatTime(new Date(d.createdAt)),
+						file: d.fileName
+					})
+				: !d.status
+					? m.documents_pdf_before_change_made({ date: formatDate(d.createdAt) })
+					: `${formatDate(d.createdAt)} · ${d.channel === 'email' ? m.tenants_document_by_email() : m.tenants_document_by_letter()}`;
 </script>
 
 <li class="flex flex-wrap items-center justify-between gap-4 py-4" data-testid="document-row">

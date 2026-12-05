@@ -46,10 +46,12 @@
 		},
 		"contracts": {
 			"paths": [
-				"^src/routes/contracts/"
+				"^src/routes/contracts/",
+				"^src/routes/handover/"
 			],
 			"features": [
-				"features/contract"
+				"features/contract",
+				"features/handover-protocol.feature"
 			]
 		},
 		"invoices": {

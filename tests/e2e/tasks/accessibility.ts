@@ -48,6 +48,7 @@ import { deleteButton, fuelCheckbox, heatingCheckbox, nameInput, proposal, propo
 import { deleteButton as keyDeleteButton } from '../targets/distribution-keys';
 import type { Target } from '../screenplay/target';
 import * as on from '../targets/accessibility';
+import { createHandover, recordDefect } from './handover-protocol';
 import { runningYearNote } from '../targets/annual-report';
 import { kiModelLoading, setupError } from '../targets/einrichtung';
 import { FRESH_ACCOUNT, FRESH_APP, FRESH_KI_STUB, freshLocalAccount, resetFreshBackup } from '../fixtures/fresh-installation';
@@ -532,6 +533,18 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'dialog-open': () => (actor) => actor.attemptsTo(Press.theKey('Enter').on(on.galleryDialogButton), Wait.until(on.dialog)),
 	'busy-dialog-open': () => (actor) =>
 		actor.attemptsTo(Press.theKey('Enter').on(on.galleryBusyDialogButton), Wait.until(on.labelledDialog)),
+	// #1521: a defect in the kitchen floor: its description and, at Auszug, the liability
+	'handover-defect': () => recordDefect('Küche', 'Boden', 'Kratzer vor dem Herd'),
+	// #1521: a defect without its description and liability, sent: the errors at both
+	'handover-defect-errors': () => (actor) =>
+		actor.attemptsTo(recordDefect('Küche', 'Boden', ''), createHandover, Wait.until(on.formProblem)),
+	// #1521: the form action that makes the protocol answers with an error: the alert, the entries kept
+	'handover-create-failed': () => async (actor) =>
+		actor.attemptsTo(
+			FailRequests.to(new URL(await actor.answer(pageAddress)).pathname, { '/create': '' }),
+			createHandover,
+			Wait.until(on.shown('form-error'))
+		),
 	'end-dialog': () => openDialog(endContractButton),
 	// a started contract without statements: the mistake not confirmed (#116)
 	'delete-unconfirmed': () => (actor) =>

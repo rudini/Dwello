@@ -210,6 +210,32 @@
 		<RentBasis shown={data.rentBasis} />
 	</div>
 
+	<!-- the Übergabeprotokoll of the Einzug, and of the Auszug once there is a Vertragsende (#1521) -->
+	<Panel title={m.handover_panel_title()} testid="contract-handover">
+		<div class="flex flex-col gap-4">
+			<p class="text-ink">{m.handover_panel_help()}</p>
+			<div class="flex flex-wrap gap-4">
+				<Button
+					href="/handover/{contract.id}/move-in"
+					icon="edit"
+					testid="contract-handover-move-in">{m.handover_move_in_button()}</Button
+				>
+				{#if contract.endDate}
+					<Button
+						href="/handover/{contract.id}/move-out"
+						icon="edit"
+						testid="contract-handover-move-out">{m.handover_move_out_button()}</Button
+					>
+				{/if}
+			</div>
+			{#if !contract.endDate}
+				<p class="text-ink-muted" data-testid="contract-handover-move-out-unavailable">
+					{m.handover_move_out_unavailable()}
+				</p>
+			{/if}
+		</div>
+	</Panel>
+
 	<Panel title={m.contracts_related()}>
 		<div class="flex flex-wrap gap-4">
 			<Button
