@@ -11,7 +11,7 @@ declare global {
 				name: string;
 				provider: string;
 				signedInAt: number; // seconds; a new Wiederherstellungscode needs a recent sign-in (#718)
-				role?: import('$lib/server/role').Role; // #1527: on pages, from the backend (hooks.server.ts)
+				role?: import('$lib/server/users').Role; // #1527: on pages, from the backend (hooks.server.ts)
 			};
 		}
 		// interface PageData {}

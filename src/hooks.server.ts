@@ -7,7 +7,7 @@ import { isAllowed } from '$lib/server/allowed-emails';
 import { loginPage } from '$lib/server/login-flow';
 import { getConfiguredProviders } from '$lib/server/oauth';
 import { backupState } from '$lib/server/backup';
-import { sessionRole } from '$lib/server/role';
+import { sessionRole } from '$lib/server/users';
 
 const BACKEND_ORIGIN = new URL(process.env.BACKEND_URL || 'http://localhost:3001').origin;
 

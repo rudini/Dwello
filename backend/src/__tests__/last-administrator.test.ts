@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'bun:test';
-import { leavesNoAdministrator } from '../services/user-change.service';
+import { leavesNoAdministrator } from '../services/user.service';
 
 describe('Letzter Administrator', () => {
 	it('verweigert dem einzigen aktiven Administrator die Rolle Verwalter', () => {

@@ -1,4 +1,4 @@
-import { requireAdministrator } from '$lib/server/role';
+import { requireAdministrator } from '$lib/server/users';
 import type { LayoutServerLoad } from './$types';
 
 // #1527, #1533: the settings pages of the Administrators; a Verwalter gets the refusal page (the backend refuses him

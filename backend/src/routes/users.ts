@@ -7,9 +7,7 @@ import { ROLES } from '../db/schema';
 import { authMiddleware } from '../middleware/auth';
 import { refusedWith } from '../services/coded-error';
 import { acceptInvitation, invitationEmail } from '../services/invitation.service';
-import { changeUser } from '../services/user-change.service';
-import { removeUser } from '../services/user-removal.service';
-import { addUser, listUsers, newInvitation } from '../services/user.service';
+import { addUser, changeUser, listUsers, newInvitation, removeUser } from '../services/user.service';
 
 const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400, USER_ACTIVE: 409,
 	USER_LISTED: 409 });
