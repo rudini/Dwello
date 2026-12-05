@@ -29,6 +29,12 @@ describe('API-Zugriff', () => {
 		expect(await status('/health')).toBe(200);
 	});
 
+	// #1518: the Mietzinsdepot routes live in their own module, mounted under the contracts
+	it.each(['PUT', 'DELETE'])('verweigert %s des Mietzinsdepots ohne Token', async (method) => {
+		const request = new Request(`http://localhost/api/v1/contracts/${crypto.randomUUID()}/deposit`, { method });
+		expect((await app.handle(request)).status).toBe(401);
+	});
+
 	it.each(endpoints)('verweigert %s ohne Token', async (path) => {
 		expect(await status(path)).toBe(401);
 	});

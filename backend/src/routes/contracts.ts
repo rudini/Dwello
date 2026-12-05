@@ -27,8 +27,8 @@ import { apartmentExists, getApartment } from '../services/apartment.service';
 import { tenantExists } from '../services/tenant.service';
 import { isRealDate } from '../services/real-date';
 import { swissToday } from '../services/today';
-import { depositOf, removeDeposit, setDeposit } from '../services/deposit.service';
-import { DEPOSIT_STATUSES } from '../db/deposit-schema';
+import { depositOf } from '../services/deposit.service';
+import { depositRoutes } from './contract-deposits';
 
 // Validation schemas
 const contractQuerySchema = t.Object({
@@ -112,16 +112,6 @@ const contractUpdateSchema = t.Partial(
 	})
 );
 
-// Mietzinsdepot (#1518): the amount in CHF; bank, number and the day paid in optional
-const depositSchema = t.Object({
-	amount: t.String({ pattern: '^(?!0+(\\.0{1,2})?$)\\d{1,8}(\\.\\d{1,2})?$' }), // above 0 (fallback review PR #1540)
-	bank: t.Nullable(t.String({ maxLength: 200 })),
-	account: t.Nullable(t.String({ maxLength: 200 })),
-	paidOn: t.Nullable(t.String({ format: 'date' })),
-	status: t.UnionEnum(DEPOSIT_STATUSES),
-	statusOn: t.Nullable(t.String({ format: 'date' }))
-});
-
 const periodQuerySchema = t.Object({
 	periodStart: t.String({ format: 'date' }),
 	periodEnd: t.String({ format: 'date' })
@@ -129,6 +119,7 @@ const periodQuerySchema = t.Object({
 
 export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 	.use(authMiddleware)
+	.use(depositRoutes) // #1518: the Mietzinsdepot
 	// List contracts with pagination and filters
 	.get(
 		'/',
@@ -181,28 +172,6 @@ export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 			endsToday: contract.endDate === swissToday(), // the page says «endet heute» (#815)
 			deposit: await depositOf(params.id) // #1518
 		} satisfies ContractResponse;
-	})
-	// #1518: record or change the Mietzinsdepot, or remove one recorded by mistake
-	.put(
-		'/:id/deposit',
-		async ({ params, body, set }) => {
-			if (!(await getContract(params.id))) {
-				set.status = 404;
-				return { error: 'Contract not found' };
-			}
-			try {
-				await setDeposit(params.id, body);
-				return { success: true };
-			} catch (error) {
-				set.status = 400;
-				return errorBody(error, 'Failed to save the deposit');
-			}
-		},
-		{ body: depositSchema }
-	)
-	.delete('/:id/deposit', async ({ params }) => {
-		await removeDeposit(params.id);
-		return { success: true };
 	})
 	// The categories with costs for the contract in the period and whether it agrees each (#91)
 	.get(
