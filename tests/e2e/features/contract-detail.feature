@@ -725,3 +725,8 @@ Funktionalität: Mietvertragsdetail
     Wenn der Liegenschaftsverwalter ein Mietzinsdepot von "2850" Franken einbezahlt am "2022-02-31" speichern will
     Dann meldet das Mietzinsdepot "Dieses Datum gibt es nicht."
     Und steht der Fokus bei "Einbezahlt am (optional)" des Dialogs
+
+  # #1524 (#1514): ohne Mietzinsgrundlage kann Dwello später keine Mietzinsanpassung berechnen
+  Szenario: Der Mietvertrag ohne Mietzinsgrundlage sagt, was fehlt
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Dann zeigt der Mietvertrag, dass die Mietzinsgrundlage nicht erfasst ist

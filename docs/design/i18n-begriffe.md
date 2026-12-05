@@ -51,7 +51,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Akontobeiträge (#477, bis dahin «Geleistete Akontobeiträge») | acomptes | acconti | advance payments |
 | Gültig ab (Akonto) (#477) | valable dès le | valido dal | valid from |
 | Vereinbarte Nebenkosten / Nicht vereinbart | frais accessoires convenus / non convenue | spese accessorie pattuite / non pattuita | agreed utility costs / not agreed |
-| Referenzindex | taux de référence | tasso di riferimento | reference rate |
+| Referenzzinssatz (#1524, früher «Referenzindex») | taux hypothécaire de référence | tasso d’interesse di riferimento | reference interest rate |
+| Landesindex der Konsumentenpreise (#1524) | indice suisse des prix à la consommation (IPC) | indice nazionale dei prezzi al consumo (IPC) | Swiss consumer price index (CPI) |
+| Mietzinsgrundlage (#1524) | bases de calcul du loyer | basi di calcolo della pigione | rent basis |
+| Letzte Mietzinsfestsetzung (#1532) | dernière fixation du loyer | ultima fissazione della pigione | rent last set on |
 | Rechnung | facture | fattura | invoice |
 | Beleg (hochgeladene Datei einer Rechnung, #217) | pièce justificative | giustificativo | supporting document |
 | Aufbewahrungsfrist (Rechnung, #1410) | délai de conservation | termine di conservazione | retention period |
@@ -109,6 +112,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Abrechnung berichtigen / Berichtigte Abrechnung erstellen | Rectifier le décompte / Établir le décompte rectificatif | Rettificare il conteggio / Allestire il conteggio rettificato | Correct statement / Create corrected statement |
 | Nicht berichtigt | non rectifié | non rettificato | not corrected |
 | Bereits bezahlt / Bereits zurückerstattet auf NK-… (#362) | déjà payé / déjà remboursé sur NK-… | già pagato / già rimborsato su NK-… | already paid / already refunded on NK-… |
+| Bankauszug / Bankauszug hochladen (#1516) | relevé bancaire / Téléverser le relevé bancaire | estratto bancario / Caricare l’estratto bancario | bank statement / Upload bank statement |
+| Gutschrift (im Bankauszug, #1516) | crédit | accredito | credit |
+| QR-IBAN (#1516) | QR-IBAN | QR-IBAN | QR-IBAN |
+| Zahlungen übernehmen (#1516) | Reprendre les paiements | Riprendere i pagamenti | Take over payments |
 | Teilzahlung / Teilzahlung festhalten (#959) | paiement partiel / Enregistrer le paiement partiel | pagamento parziale / Registrare il pagamento parziale | part payment / Record part payment |
 | Offener Betrag (#959; in der Mahnung) | montant dû | importo dovuto | amount outstanding |
 | Offener Betrag (#1003; im PDF der Abrechnung, neben «Nachzahlung») | reste dû | importo ancora dovuto | amount still outstanding |

@@ -14,6 +14,9 @@ export type Deposit = Omit<ContractDeposit, 'contractId'>;
 /** The Vertragsstatus, by the Swiss day (#784, #815) */
 export type ContractStatus = 'active' | 'ended' | 'future';
 
+/** «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524) */
+export type RentBasis = Pick<RentalContract, 'referenceRate' | 'cpi' | 'cpiMonth' | 'cpiBase' | 'rentFixedOn'>;
+
 /** A contract with the names of its tenant, apartment and building */
 export interface ContractWithDetails extends RentalContract {
 	status: ContractStatus;

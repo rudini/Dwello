@@ -1,4 +1,5 @@
 import { holdLock, withLock, withSettingsLock } from './settings-lock';
+import { camt054, type Credit } from './camt';
 import { execFileSync } from 'child_process';
 import { randomUUID } from 'crypto';
 import type { CallTheApi } from '../screenplay/abilities';
@@ -238,6 +239,11 @@ export function testData(api: CallTheApi) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { monthlyAdvancePayment, advancePaymentFrom });
 		},
 
+		// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524), as the contract API takes it
+		async rentBasis(tenantTitle: string, basis: Record<string, string>) {
+			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, basis);
+		},
+
 		// «Nebenkostenpauschale»: counts in «Monatlich total», never billed (#429)
 		async flatRateUtilityCharge(tenantTitle: string, flatRateUtilityCharge: string) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { flatRateUtilityCharge });
@@ -459,6 +465,12 @@ export function testData(api: CallTheApi) {
 		// sent as a landlord sends a letter: Dwello keeps the PDF as sent as its Dokument (#449, #524); needs the IBAN
 		async deliverByLetter(tenantTitle: string, year: number) {
 			await post(`statements/${ids.get(`Abrechnung ${tenantTitle} ${year}`)}/send`, { byLetter: true });
+		},
+
+		// #1516: a payment taken over from a bank statement, with the bank's reference `bankRef`
+		async paymentImported(tenantTitle: string, year: number, credit: Omit<Credit, 'statementId'>) {
+			const statementId = ids.get(`Abrechnung ${tenantTitle} ${year}`)!;
+			await post('statements/payment-import', { files: [camt054([{ ...credit, statementId }])], confirm: true });
 		},
 
 		// `which`: the key of the statement, «Berichtigte Abrechnung» for the one that replaced it (#447)

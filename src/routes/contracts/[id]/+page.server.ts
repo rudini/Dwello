@@ -10,6 +10,7 @@ import type {
 import type { ContractResponse, Deposit } from '../../../../backend/src/api/contract';
 import { removeDeposit, saveDeposit } from '$lib/server/deposit';
 import type { MoveOut } from '$lib/types';
+import { rentBasisShown } from '$lib/contract-form/rent-basis-shown';
 import type { Actions, PageServerLoad } from './$types';
 import { agreeableCategories } from '$lib/server/category';
 import { agreedNames } from '$lib/contract-form';
@@ -46,6 +47,7 @@ interface ContractDetailsData {
 	endsToday: boolean; // the contract ends today, the backend says by the Swiss day (#815)
 	deposit: Json<Deposit> | null; // the Mietzinsdepot (#1518)
 	agreedCosts: string[] | null; // #91: the agreed Nebenkosten by name; null when the categories cannot be read
+	rentBasis: ReturnType<typeof rentBasisShown>; // «Mietzinsgrundlage» in words (#1524); null: nothing recorded
 	contract: RentalContract & {
 		tenant: Tenant;
 		apartment: Apartment;
@@ -169,6 +171,7 @@ export const load: PageServerLoad = async ({ params, fetch }): Promise<ContractD
 			endsToday: data.endsToday === true,
 			deposit: data.deposit ?? null,
 			contract,
+			rentBasis: rentBasisShown(data),
 			// the agreed Nebenkosten (#91); without the categories the page still shows the rest
 			agreedCosts: await agreeableCategories(fetch).then(
 				(categories) => agreedNames(data.agreedCategoryIds ?? [], categories, data.agreedFrom),

@@ -1,7 +1,4 @@
-/**
- * Database Schema Definition
- * Using Drizzle ORM for type-safe database operations
- */
+/** Database schema (Drizzle ORM); every change also goes into a new migration (backend/CLAUDE.md) */
 
 import {
 	pgTable,
@@ -21,6 +18,7 @@ import {
 	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
+import { rentBasisColumns } from './rent-basis';
 
 // ============================================================================
 // Buildings Table
@@ -159,7 +157,7 @@ export const rentalContracts = pgTable(
 		// #89: the run's rate applies only with a fee agreed; an own rate (0–10 %) takes precedence
 		managementFeeAgreed: boolean('management_fee_agreed').default(false).notNull(),
 		managementFeePercent: decimal('management_fee_percent', { precision: 5, scale: 2 }),
-		referenceIndex: decimal('reference_index', { precision: 6, scale: 4 }), // Swiss rental index
+		...rentBasisColumns, // «Mietzinsgrundlage» (#1524)
 		contractPdf: text('contract_pdf'), // Base64 or URL
 		notes: text('notes'),
 		createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -420,7 +418,7 @@ export type HeatingSources = { de: string; fr: string | null; it: string | null;
 /** A payment taken back (#92): the day of the reset and what it cleared */
 export type PaymentReset = { resetOn: string; paidDate: string | null; paidAmount: string | null; part?: boolean }; // part: a part payment (#999), absent before
 /** A payment recorded on a statement, a part payment too (#959): the amount with the sign of the Saldo */
-export type Payment = { date: string; amount: string; recordedAt?: string }; // recordedAt: when it was entered (#999), absent before
+export type Payment = { date: string; amount: string; recordedAt?: string; bankRef?: string }; // recordedAt: when it was entered (#999), absent before; bankRef: the bank's reference of a payment taken over from a bank statement (#1516)
 
 export type HeatingShare =
 	// the chosen profile and why it was not applied (#247); both absent on statements created before

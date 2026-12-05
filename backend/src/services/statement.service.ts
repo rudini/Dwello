@@ -109,6 +109,7 @@ export async function updateStatementStatus(
 	additionalData?: {
 		paidDate?: string;
 		paidAmount?: string;
+		bankRef?: string; // a payment taken over from a bank statement (#1516)
 	}
 ): Promise<StatementWithDetails | null> {
 	const existing = await getStatement(id);
@@ -135,9 +136,10 @@ export async function updateStatementStatus(
 	const balance = parseFloat(existing.balance);
 	const waived = belowMinimum(balance) && !existing.final;
 	const settled = sentToday && (balance === 0 || waived) && { status: 'settled' as const };
+	const { bankRef: _bankRef, ...columns } = additionalData ?? {};
 	const updateData: Partial<NewUtilityStatement> = {
 		status,
-		...additionalData,
+		...columns,
 		...sentToday,
 		...settled,
 		// the PDF as sent is made anew after sending, with the tenant and settings then, not a draft's of earlier (review C-9)
@@ -151,7 +153,7 @@ export async function updateStatementStatus(
 // paid without an amount: the open amount, as the tenant pays it or gets it back (#93); below CHF 5 no money moves (#94: a
 // statement settled under #94 whose payment was reset). A smaller amount is a part payment (#959, Art. 69, 85 OR): the
 // payments add up, and the statement stays open with the rest until they reach the Saldo
-function recordPayment(existing: StatementWithDetails, waived: boolean, { paidDate, paidAmount: entered }: { paidDate?: string; paidAmount?: string } = {}) {
+function recordPayment(existing: StatementWithDetails, waived: boolean, { paidDate, paidAmount: entered, bankRef }: { paidDate?: string; paidAmount?: string; bankRef?: string } = {}) {
 	if (waived) return { paidAmount: entered ?? '0.00', paymentRecordedAt: new Date() };
 	const before = Number(existing.paidAmount ?? 0);
 	const rest = roundToRappen(Number(existing.balance) - before);
@@ -159,7 +161,7 @@ function recordPayment(existing: StatementWithDetails, waived: boolean, { paidDa
 	// recorded now: a PDF made after it names it, so resetting it discards that PDF (#1015); each payment keeps its own
 	// time for the reset of the one before (Datenprüfung 999-1 D-1)
 	const paymentRecordedAt = new Date();
-	const payments = [...existing.payments, { date: paidDate ?? swissToday(), amount: amount.toFixed(2), recordedAt: paymentRecordedAt.toISOString() }];
+	const payments = [...existing.payments, { date: paidDate ?? swissToday(), amount: amount.toFixed(2), recordedAt: paymentRecordedAt.toISOString(), ...(bankRef && { bankRef }) }];
 	const paidAmount = roundToRappen(before + amount).toFixed(2);
 	if (amount !== rest) return { status: 'sent' as const, paidDate: null, paidAmount, payments, paymentRecordedAt };
 	// paid on the day of the latest payment, one without a date of today (Copilot review PR #1006)
