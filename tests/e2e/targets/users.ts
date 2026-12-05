@@ -30,6 +30,7 @@ export const confirmQuestion = target('Frage der Bestätigung', (page) => page.g
 export const invitationPassword = target('Passwort', (page) => page.getByTestId('invite-password-input'));
 export const invitationRepeat = target('Passwort wiederholen', (page) => page.getByTestId('invite-repeat-input'));
 export const setPasswordButton = target('Passwort festlegen', (page) => page.getByTestId('invite-submit'));
+export const invitationSignIn = target('Zur Anmeldung beim Einladungslink', (page) => page.getByTestId('invite-sign-in'));
 export const invitationRefusal = target('Hinweis beim Einladungslink', (page) => page.getByTestId('invite-invalid'));
 
 export const errorHint = target('Hinweis der Fehlerseite', (page) => page.getByTestId('error-hint'));
@@ -38,5 +39,8 @@ export const settingsEntryNames = target('Einträge der Einstellungen', (page) =
 );
 export const pageActionNames = target('Knöpfe und Links der Seite', (page) =>
 	page.getByRole('main').getByRole('button').or(page.getByRole('main').getByRole('link'))
+);
+export const settingsRoleHint = target('Hinweis zu den Einstellungen der Administratoren', (page) =>
+	page.getByTestId('config-administrator-hint')
 );
 export const pageHeading = target('Titel der Seite', (page) => page.getByRole('heading', { level: 1 }));

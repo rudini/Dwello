@@ -10,6 +10,7 @@ import {
 	confirmRemoveButton,
 	removeUserButton,
 	newUserEmail,
+	invitationSignIn,
 	newUserRole,
 	setPasswordButton,
 	toggleActiveButton,
@@ -31,6 +32,7 @@ export const createInvitation = (email: string) => Click.on(newInvitationButton(
 // #1533
 export const startRemoving = (email: string) => Click.on(removeUserButton(email));
 export const confirmRemoving = Click.on(confirmRemoveButton);
+export const signInFromInvitation = Click.on(invitationSignIn);
 export const openInvitation = (token: string) => Navigate.to(`/invite?token=${encodeURIComponent(token)}`);
 /** Signed in with the password and left the sign-in page, before the next step opens another one */
 export const signedInWithPassword = (email: string, password: string): Activity => (actor) =>

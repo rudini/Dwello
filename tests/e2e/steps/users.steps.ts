@@ -3,6 +3,13 @@ import { test } from '../fixtures/test';
 import {
 	confirmationText,
 	controlsOf,
+	focusedPlace,
+	focusedText,
+	newInvitationOffered,
+	newUserRoleChosen,
+	removeOffered,
+	roleChoiceOf,
+	settingsHint,
 	errorPageHint,
 	invitationRefusalText,
 	lastAdministratorText,
@@ -24,6 +31,7 @@ import {
 	openInvitation,
 	openUsers,
 	setPassword,
+	signInFromInvitation,
 	confirmRemoving,
 	signedInWithPassword,
 	startRemoving,
@@ -164,8 +172,8 @@ Then('sieht der Besucher beim Einladungslink den Hinweis {string}', async ({ bes
 	await besucher.sees(invitationRefusalText).toBe(text);
 });
 
-Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter }, text: string) => {
-	await verwalter.sees(confirmationText).toBe(text);
+Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter, names }, text: string) => {
+	await verwalter.sees(confirmationText).toBe(text.replace('<Adresse des Benutzers>', userEmail(names)));
 });
 
 Then('führen die Benutzer den Benutzer nicht mehr', async ({ verwalter, names }) => {
@@ -209,4 +217,37 @@ Then('zeigt die Detailseite dem Besucher den Mieter {string}', async ({ besucher
 
 Then('bietet die Detailseite des Mieters dem Besucher nicht {string} an', async ({ besucher }, action: string) => {
 	await besucher.sees(pageActions).not.toContain(action);
+});
+
+When('der Besucher beim Einladungslink die Anmeldung wählt', async ({ besucher }) => {
+	await besucher.attemptsTo(signInFromInvitation);
+});
+
+Then('steht der Fokus auf dem Einladungslink für den Benutzer', async ({ verwalter, names }) => {
+	await verwalter.sees(focusedPlace).toBe('users-link-title');
+	await verwalter.sees(focusedText).toBe(`Einladungslink für ${userEmail(names)}`);
+});
+
+Then('ist für den nächsten Benutzer die Rolle {string} gewählt', async ({ verwalter }, role: string) => {
+	await verwalter.sees(newUserRoleChosen(ROLE[role])).toBe(true);
+});
+
+Then('steht der Fokus beim Benutzer auf «Rolle ändern»', async ({ verwalter, names }) => {
+	await verwalter.sees(roleOf(userEmail(names))).toBe('Administrator'); // the change is saved
+	await verwalter.sees(focusedPlace).toBe('user-change-role');
+	await verwalter.sees(focusedText).toBe('Rolle ändern');
+});
+
+Then('zeigt die Auswahl der Rolle beim Benutzer {string}', async ({ verwalter, names }, role: string) => {
+	await verwalter.sees(roleChoiceOf(userEmail(names))).toBe(ROLE[role]);
+});
+
+Then('bieten die Benutzer beim Benutzer «Benutzer entfernen» an, aber keinen neuen Einladungslink', async ({ verwalter, names }) => {
+	await verwalter.sees(removeOffered(userEmail(names))).toBe(1);
+	await verwalter.sees(newInvitationOffered(userEmail(names))).toBe(0);
+});
+
+Then('erklären die Einstellungen dem Besucher {string}', async ({ besucher }, text: string) => {
+	await besucher.sees(settingsEntries).toContain('Kategorien'); // the overview is shown
+	await besucher.sees(settingsHint).toBe(text);
 });

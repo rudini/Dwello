@@ -53,6 +53,5 @@ Funktionalität: Öffentliche Demo
     Und erklärt die Hilfe unter "Öffentliche Demo" "Geben Sie deshalb nur erfundene Daten ein"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Probieren Sie alles aus"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Laden Sie nur erfundene Rechnungen und Dokumente hoch."
-    Und erklärt die Hilfe unter "Öffentliche Demo" "keinen eigenen API-Schlüssel"
     Und erklärt die Hilfe unter "Öffentliche Demo" "eigene Installation"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Betreiber dieser Demo: betrieb@muster-hosting.ch"

@@ -55,10 +55,11 @@ describe('Anmeldeseite (Ansicht)', () => {
 		);
 	});
 
-	// #675 (fach review V-3, V-4): an own API key would serve every visitor; uploads are made up too
-	it('warnt in der Demo vor einem eigenen API-Schlüssel und vor echten Rechnungen', () => {
+	// #675 (fach review V-4): uploads are made up too; the warning about an own API key is gone, visitors are
+	// Verwalter and do not open «KI» (#1533, Fachreview 1527-2 R-7)
+	it('warnt in der Demo vor echten Rechnungen, nicht mehr vor einem eigenen API-Schlüssel', () => {
 		const body = page({ demo: true });
-		expect(body).toContain('keinen eigenen API-Schlüssel ein: Alle Besucher würden ihn nutzen.');
+		expect(body).not.toContain('API-Schlüssel');
 		expect(body).toContain('Laden Sie nur erfundene Rechnungen und Dokumente hoch.');
 	});
 

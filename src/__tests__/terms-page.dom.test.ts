@@ -58,10 +58,14 @@ describe('Nutzungsbedingungen (#82)', () => {
 		expect(demoSection()).toBeUndefined();
 	});
 
-	it('spricht vom Liegenschaftsverwalter, nicht von der Verwaltung', () => {
+	// #1533 (persona Dr. Weber P-2): with the role «Verwalter», the Vermieter is responsible, as in the privacy statement
+	it('spricht vom Vermieter, nicht vom Liegenschaftsverwalter oder der Verwaltung', () => {
 		show(TermsPage, { data: { operator: null } } as never);
 
-		expect(document.body.textContent).toContain('Der Liegenschaftsverwalter ist dafür verantwortlich, die Mieter');
+		expect(document.body.textContent).toContain('Der Vermieter ist dafür verantwortlich, die Mieter');
+		expect(document.body.textContent).toContain('bleibt der Vermieter verantwortlich');
+		expect(document.body.textContent).not.toContain('Liegenschaftsverwalter ist dafür');
+		expect(document.body.textContent).not.toContain('bleibt der Liegenschaftsverwalter');
 		expect(document.body.textContent).not.toContain('Verwaltung ist');
 	});
 });

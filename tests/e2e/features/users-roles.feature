@@ -5,8 +5,8 @@ Funktionalität: Benutzer und Rollen
   damit mehrere Personen die Liegenschaften verwalten, aber nur Administratoren Zugang und Einstellungen von Dwello ändern
 
   # #1527: der angemeldete Liegenschaftsverwalter ist Administrator (seine Adresse steht in ALLOWED_EMAILS).
-  # Ein hinzugefügter Benutzer meldet sich mit Google oder Microsoft unter seiner Adresse an, oder mit dem
-  # Passwort, das er über den Einladungslink festlegt.
+  # Ein hinzugefügter Benutzer meldet sich mit dem Passwort an, das er über den Einladungslink festlegt, oder über
+  # Google, wenn der Betreiber seine Adresse in ALLOWED_EMAILS zugelassen hat.
 
   Szenario: Benutzer öffnen
     Angenommen der Liegenschaftsverwalter ist auf den Einstellungen
@@ -18,6 +18,13 @@ Funktionalität: Benutzer und Rollen
     Wenn der Liegenschaftsverwalter einen Benutzer mit der Rolle "Verwalter" hinzufügt
     Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Status "aktiv"
     Und zeigen die Benutzer den Einladungslink für den Benutzer
+
+  # Personas Helga, Marco, Sven (#1527): der Link erscheint oben auf der Seite, weit weg vom Knopf
+  Szenario: Nach dem Hinzufügen steht der Fokus auf dem Einladungslink, und für den nächsten ist «Verwalter» gewählt
+    Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter einen Benutzer mit der Rolle "Administrator" hinzufügt
+    Dann steht der Fokus auf dem Einladungslink für den Benutzer
+    Und ist für den nächsten Benutzer die Rolle "Verwalter" gewählt
 
   Szenario: Ein hinzugefügter Benutzer legt sein Passwort fest und arbeitet mit Dwello
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
@@ -31,6 +38,13 @@ Funktionalität: Benutzer und Rollen
     Wenn ein Besucher den Einladungslink des Benutzers öffnet
     Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen."
 
+  Szenario: Von einem nicht mehr gültigen Einladungslink zur Anmeldung
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Benutzer hat über den Einladungslink sein Passwort festgelegt
+    Und ein Besucher hat den Einladungslink des Benutzers geöffnet
+    Wenn der Besucher beim Einladungslink die Anmeldung wählt
+    Dann ist der Besucher auf der Seite "Anmelden"
+
   # Auch für ein vergessenes Passwort: der neue Link ersetzt den früheren
   Szenario: Neuen Einladungslink erstellen
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
@@ -39,11 +53,25 @@ Funktionalität: Benutzer und Rollen
     Dann zeigen die Benutzer den Einladungslink für den Benutzer
     Und gilt der frühere Einladungslink des Benutzers nicht mehr
 
+  Szenario: Der neue Einladungslink erhält den Fokus
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter für den Benutzer einen neuen Einladungslink erstellt
+    Dann steht der Fokus auf dem Einladungslink für den Benutzer
+
   Szenario: Rolle eines Benutzers ändern
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter dem Benutzer die Rolle "Administrator" gibt
     Dann führen die Benutzer den Benutzer mit der Rolle "Administrator" und dem Status "aktiv"
+
+  # Persona Sven (#1527): danach stand der Fokus oben auf der Seite und die Auswahl auf der früheren Rolle
+  Szenario: Nach dem Ändern der Rolle bleibt der Fokus beim Benutzer und die Auswahl zeigt die neue Rolle
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter dem Benutzer die Rolle "Administrator" gibt
+    Dann steht der Fokus beim Benutzer auf «Rolle ändern»
+    Und zeigt die Auswahl der Rolle beim Benutzer "Administrator"
 
   # ein eigener Administrator: der Liegenschaftsverwalter der übrigen Szenarien bleibt Administrator
   Szenario: Sich selbst die Rolle Verwalter geben verlangt eine Bestätigung mit der Folge
@@ -57,6 +85,12 @@ Funktionalität: Benutzer und Rollen
     Wenn der Liegenschaftsverwalter den Benutzer deaktiviert
     Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Status "deaktiviert"
 
+  # Fachreview 1527-2 V-17: ein Link für einen deaktivierten Benutzer scheitert beim Öffnen
+  Szenario: Für einen deaktivierten Benutzer gibt es keinen neuen Einladungslink
+    Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter"
+    Wenn der Liegenschaftsverwalter die Seite "/config/users" öffnet
+    Dann bieten die Benutzer beim Benutzer «Benutzer entfernen» an, aber keinen neuen Einladungslink
+
   Szenario: Benutzer wieder aktivieren
     Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter"
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
@@ -68,7 +102,7 @@ Funktionalität: Benutzer und Rollen
     Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter"
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter den Benutzer entfernen will
-    Dann fragt Dwello den Liegenschaftsverwalter "Der Benutzer wird aus der Liste entfernt, sein Konto mit Passwort gelöscht. Das lässt sich nicht rückgängig machen. Soll die Person Dwello später wieder nutzen, fügen Sie sie neu hinzu."
+    Dann fragt Dwello den Liegenschaftsverwalter "<Adresse des Benutzers> wird aus der Liste der Benutzer entfernt, das Konto mit Passwort dieser Adresse gelöscht. Das lässt sich nicht rückgängig machen. Soll die Person Dwello später wieder nutzen, fügen Sie sie neu hinzu."
     Wenn der Liegenschaftsverwalter das Entfernen des Benutzers bestätigt
     Dann führen die Benutzer den Benutzer nicht mehr
 
@@ -100,6 +134,12 @@ Funktionalität: Benutzer und Rollen
     Wenn der Besucher die Einstellungen öffnet
     Dann führen die Einstellungen den Eintrag "Kategorien"
     Und führen die Einstellungen keinen der Einträge "Benutzer", "Absender und Konto", "KI", "Zugangsschlüssel für KI-Programme", "Neuer Wiederherstellungscode", "Updates", "Protokoll" und "Alle Daten exportieren"
+
+  # Personas Anna, Dr. Weber (#1527): die übrigen Einstellungen fehlen ohne Erklärung
+  Szenario: Ein Verwalter erfährt in den Einstellungen, wer die übrigen Einstellungen ändert
+    Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
+    Wenn der Besucher die Einstellungen öffnet
+    Dann erklären die Einstellungen dem Besucher "Absender und Konto, die KI, die Benutzer, die Sicherung und die Updates stellt ein Administrator ein. Brauchen Sie dort etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 
   # «Sicherung einrichten» (/backup) führt einen Verwalter zur Übersicht; das Backend verweigert ihm den Code
   Szenariogrundriss: Ein Verwalter kann die Seiten der Administratoren nicht öffnen

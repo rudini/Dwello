@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
 	import { m } from '$lib/paraglide/messages';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -32,6 +33,23 @@
 	const changed = $derived(form && 'changed' in form ? form.changed : null);
 	const added = $derived(form && 'added' in form ? form.added : null);
 	const refused = $derived(form && 'error' in form ? form.error : null);
+	const ownRole = $derived(!!ownChange?.role);
+	const ownFields = $derived(
+		Object.fromEntries(
+			Object.entries(ownChange ?? {}).filter(([, value]) => value !== undefined)
+		) as Record<string, string>
+	);
+	const removeFields = $derived({ id: toRemove?.id ?? '', email: toRemove?.email ?? '' });
+
+	// a reset left no role chosen (personas Sven, Marco): the form starts again as on opening; the focus goes to the
+	// new Einladungslink at the top of the page, shown only now (personas Helga, Marco, Sven)
+	const afterAdd: SubmitFunction = () => async ({ update, result }) => {
+		await update({ reset: false });
+		if (result.type !== 'success') return;
+		email = '';
+		role = 'manager';
+		document.querySelector<HTMLElement>('[data-testid="users-link-title"]')?.focus();
+	};
 </script>
 
 <svelte:head>
@@ -62,7 +80,11 @@
 			class="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6"
 			data-testid="users-link"
 		>
-			<h2 class="text-xl font-bold leading-tight text-ink" data-testid="users-link-title">
+			<h2
+				class="text-xl font-bold leading-tight text-ink"
+				tabindex="-1"
+				data-testid="users-link-title"
+			>
 				{m.users_link_title({ email: link.email })}
 			</h2>
 			<code
@@ -84,7 +106,12 @@
 	{/if}
 
 	<Panel title={m.users_add_title()}>
-		<form method="POST" action="?/add" class="flex flex-col gap-4" use:enhance>
+		<form
+			method="POST"
+			action="?/add"
+			class="flex flex-col gap-4"
+			use:enhance={afterAdd}
+		>
 			<TextInput
 				id="user-email"
 				name="email"
@@ -132,16 +159,14 @@
 		}
 	}
 	action="?/change"
-	title={ownChange?.role ? m.users_change_role() : m.users_deactivate()}
-	confirmLabel={ownChange?.role ? m.users_change_role() : m.users_deactivate()}
+	title={ownRole ? m.users_change_role() : m.users_deactivate()}
+	confirmLabel={ownRole ? m.users_change_role() : m.users_deactivate()}
 	danger
 	confirmTestid="users-confirm"
-	fields={Object.fromEntries(
-		Object.entries(ownChange ?? {}).filter(([, value]) => value !== undefined)
-	) as Record<string, string>}
+	fields={ownFields}
 >
 	<p data-testid="users-confirm-message">
-		{ownChange?.role ? m.users_confirm_self_role() : m.users_confirm_self_deactivate()}
+		{ownRole ? m.users_confirm_self_role() : m.users_confirm_self_deactivate()}
 	</p>
 </ActionDialog>
 
@@ -157,7 +182,7 @@
 	confirmLabel={m.users_remove()}
 	danger
 	confirmTestid="users-remove-confirm"
-	fields={{ id: toRemove?.id ?? '', email: toRemove?.email ?? '' }}
+	fields={removeFields}
 >
-	<p data-testid="users-confirm-message">{m.users_remove_confirm()}</p>
+	<p data-testid="users-confirm-message">{m.users_remove_confirm({ email: removeFields.email })}</p>
 </ActionDialog>

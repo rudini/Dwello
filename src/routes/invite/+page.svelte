@@ -23,6 +23,10 @@
 	/>
 	{#if data.invalid}
 		<Alert tone="critical" title={data.invalid} testid="invite-invalid" />
+		<!-- who already set a password signs in (personas Anna P-5, Dr. Weber P-3) -->
+		<div>
+			<Button href="/login" testid="invite-sign-in">{m.invite_sign_in()}</Button>
+		</div>
 	{:else}
 		{#if form?.error}
 			<Alert tone="critical" title={form.error} testid="invite-error" />

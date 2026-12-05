@@ -144,22 +144,14 @@ describe('Datenschutzerklärung der öffentlichen Demo', () => {
 		expect(demoSection()?.textContent).toContain('In der Demo ist der Betreiber für alle Daten verantwortlich.');
 	});
 
-	// Fachprüfung R-3 (#357): das Protokoll unter den Einstellungen teilen sich alle Besucher der Demo
-	it('sagt, dass alle Besucher die Anmeldungen der anderen im Protokoll sehen', () => {
+	// #1533 (Fachreview 1527-2 R-6): visitors of the demo are Verwalter, who open neither the Protokoll nor the
+	// Zugangsschlüssel, so the demo section no longer says they share them (#357, #817)
+	it('sagt in der Demo nicht mehr, dass die Besucher Protokoll und Zugangsschlüssel der anderen sehen', () => {
 		show(PrivacyPage, { data: { recipient: null, demo: true, providers: ['Google'] } } as never);
 
-		expect(demoSection()?.textContent).toContain(
-			'In der Demo sehen alle Besucher das Protokoll mit den Anmeldungen der anderen, ohne Namen und E-Mail-Adresse, und können Einträge löschen.'
-		);
-	});
-
-	// Fachprüfung 817-2 R-10, code review 817-2 C-12: the Zugangsschlüssel of the demo are shared as well
-	it('sagt, dass alle Besucher der Demo die Zugangsschlüssel der anderen sehen und widerrufen können', () => {
-		show(PrivacyPage, { data: { recipient: null, demo: true, providers: ['Google'] } } as never);
-
-		expect(demoSection()?.textContent).toContain(
-			'Auch die Zugangsschlüssel für KI-Programme der anderen sehen alle Besucher mit ihrem Namen, und alle können sie widerrufen. Geben Sie einem Schlüssel deshalb keinen Personennamen.'
-		);
+		expect(demoSection()?.textContent).toContain('Demo');
+		expect(demoSection()?.textContent).not.toContain('Protokoll mit den Anmeldungen');
+		expect(demoSection()?.textContent).not.toContain('Zugangsschlüssel');
 	});
 
 	it('hat in einer eigenen Installation keinen Abschnitt zur Demo', () => {
@@ -286,7 +278,7 @@ describe('Datenschutzerklärung nach #82', () => {
 		page();
 
 		expect(section('Verantwortlich')?.textContent).toContain('Sie können weiteren Personen Zugang zu Dwello geben, etwa Mitarbeitenden, Miteigentümern oder einer Treuhand; wer welche Rolle hat, legt ein Administrator unter «Einstellungen» › «Benutzer» fest. Jeder Benutzer sieht und ändert die Daten in Dwello, auch die der Mieter. Er bearbeitet sie für Sie und nach Ihren Vorgaben.');
-		expect(document.getElementById('login')?.textContent).toContain('Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle und ob sein Zugang aktiv oder deaktiviert ist. Diese Angaben gibt ein Administrator ein, wenn er den Benutzer hinzufügt, und alle Administratoren sehen sie. Solange ein Einladungslink gilt, speichert Dwello ihn mit seinem Ablauf nur in umgerechneter Form (Hash). Ein deaktivierter Benutzer bleibt in der Liste, bis ein Administrator ihn entfernt.');
+		expect(document.getElementById('login')?.textContent).toContain('Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle und ob sein Zugang aktiv oder deaktiviert ist. Diese Angaben gibt ein Administrator ein, wenn er den Benutzer hinzufügt; für das Konto der Einrichtung und für eine Adresse, die der Betreiber zugelassen hat, trägt Dwello sie bei der Einrichtung oder der ersten Anmeldung selbst ein. Alle Administratoren sehen diese Angaben. Einen Einladungslink speichert Dwello mit seinem Ablauf nur in umgerechneter Form (Hash); einen benutzten Link löscht Dwello sofort, einen abgelaufenen, sobald danach jemand Dwello verwendet. Ein deaktivierter Benutzer bleibt in der Liste, bis ein Administrator ihn entfernt.');
 	});
 
 	// PO on Fachreview 458-1 R-3: every person whose data the landlord records (Art. 25 Abs. 1 DSG «Jede Person»)

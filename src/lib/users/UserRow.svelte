@@ -36,6 +36,16 @@
 	const choice = $derived(chosen ?? user.role);
 	const givesUpRole = $derived(self && choice === 'manager' && user.role === 'administrator');
 	const deactivatesSelf = $derived(self && user.active);
+
+	// SvelteKit puts the focus on the page after the action (personas Sven, Helga, Marco): back to the pressed button,
+	// or to the new Einladungslink at the top of the page; no reset, which showed the former role in the choice
+	const refocus =
+		(to: () => HTMLElement | null | undefined) =>
+		async ({ update }: { update: (options: { reset: boolean }) => Promise<void> }) => {
+			await update({ reset: false });
+			to()?.focus();
+		};
+	const linkTitle = () => document.querySelector<HTMLElement>('[data-testid="users-link-title"]');
 </script>
 
 <li
@@ -64,11 +74,10 @@
 				method="POST"
 				action="?/change"
 				class="flex flex-wrap items-end gap-4"
-				use:enhance={({ cancel }) => {
-					if (givesUpRole) {
-						cancel();
-						onownchange({ id: user.id, role: 'manager' });
-					}
+				use:enhance={({ cancel, submitter }) => {
+					if (!givesUpRole) return refocus(() => submitter as HTMLElement | null);
+					cancel();
+					onownchange({ id: user.id, role: 'manager' });
 				}}
 			>
 				<input type="hidden" name="id" value={user.id} />
@@ -85,11 +94,10 @@
 			<form
 				method="POST"
 				action="?/change"
-				use:enhance={({ cancel }) => {
-					if (deactivatesSelf) {
-						cancel();
-						onownchange({ id: user.id, active: 'false' });
-					}
+				use:enhance={({ cancel, submitter }) => {
+					if (!deactivatesSelf) return refocus(() => submitter as HTMLElement | null);
+					cancel();
+					onownchange({ id: user.id, active: 'false' });
 				}}
 			>
 				<input type="hidden" name="id" value={user.id} />
@@ -98,11 +106,13 @@
 					{user.active ? m.users_deactivate() : m.users_activate()}
 				</Button>
 			</form>
-			<form method="POST" action="?/link" use:enhance>
-				<input type="hidden" name="id" value={user.id} />
-				<Button type="submit" testid="user-new-link">{m.users_new_link()}</Button>
-			</form>
-			{#if !user.active}
+			<!-- a deactivated user's link would fail when opened (Fachreview 1527-2 V-17) -->
+			{#if user.active}
+				<form method="POST" action="?/link" use:enhance={() => refocus(linkTitle)}>
+					<input type="hidden" name="id" value={user.id} />
+					<Button type="submit" testid="user-new-link">{m.users_new_link()}</Button>
+				</form>
+			{:else}
 				<Button icon="delete" onclick={onremove} testid="user-remove">{m.users_remove()}</Button>
 			{/if}
 		</div>

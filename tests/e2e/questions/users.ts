@@ -1,4 +1,4 @@
-import { Count, Text } from '../screenplay/questions';
+import { Checked, Count, FocusedElement, FocusedText, Text, Value } from '../screenplay/questions';
 import {
 	confirmQuestion,
 	errorHint,
@@ -6,6 +6,11 @@ import {
 	invitationRefusal,
 	invitationTitle,
 	lastAdministratorHint,
+	newInvitationButton,
+	newUserRole,
+	removeUserButton,
+	settingsRoleHint,
+	userRoleChoice,
 	pageActionNames,
 	pageHeading,
 	settingsEntryNames,
@@ -27,3 +32,11 @@ export const errorPageHint = Text.of(errorHint);
 export const settingsEntries = Text.ofAll(settingsEntryNames);
 export const pageActions = Text.ofAll(pageActionNames);
 export const pageTitle = Text.of(pageHeading);
+export const settingsHint = Text.of(settingsRoleHint);
+// persona Sven (#1527): where the focus is after an action of the page, by its element and text
+export const focusedPlace = FocusedElement;
+export const focusedText = FocusedText;
+export const roleChoiceOf = (email: string) => Value.of(userRoleChoice(email));
+export const newUserRoleChosen = (role: string) => Checked.of(newUserRole(role));
+export const removeOffered = (email: string) => Count.of(removeUserButton(email));
+export const newInvitationOffered = (email: string) => Count.of(newInvitationButton(email));

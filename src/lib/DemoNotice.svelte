@@ -13,7 +13,6 @@
 
 <p>{m.demo_notice_text()}</p>
 <p>{m.demo_notice_try()}</p>
-<p>{m.demo_notice_key()}</p>
 {#if contact}
 	<p>
 		{before}{head}{#if mail}<a

@@ -44,5 +44,8 @@
 
 	{#if administrator}
 		<AdministratorSettings {data} {form} />
+	{:else}
+		<!-- personas Anna, Dr. Weber (#1527): what is missing here, and whom to ask -->
+		<p class="text-ink-muted" data-testid="config-administrator-hint">{m.settings_administrator_hint()}</p>
 	{/if}
 </div>
