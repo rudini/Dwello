@@ -45,7 +45,7 @@ When a reviewer stops without a review (no worktree named, app not reachable), f
 
 ## 4. Hand-over
 
-A session without the Agent tool (a worker of a coordinator) prepares each prompt as in 2 and sends it to the session that started it, one message per reviewer, with these fields: reviewer, requirement, worktree (created by the worker as in 1), range with the pathspec of skill `pull-request`, checks run and their result, report path, round number and the open IDs. The starting session runs the reviewer and answers with the report path; triage (3) stays with the worker.
+A session without the Agent tool (a worker of a coordinator) prepares each prompt as in 2 and sends it to the session that started it, one message per reviewer, with these fields: reviewer, requirement, worktree (created by the worker as in 1), range (skill `pull-request`, step 2), checks run and their result, report path, round number and the open IDs. The starting session runs the reviewer and answers with the report path; triage (3) stays with the worker.
 
 ## 5. Reports in the pull request
 
