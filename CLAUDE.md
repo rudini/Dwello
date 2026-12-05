@@ -2,7 +2,7 @@
 
 Web app for Swiss private landlords (Liegenschaftsverwalter): buildings, tenants, contracts, LLM-categorized invoices, Nebenkostenabrechnungen with QR-bills. Roles Administrator, Verwalter; under 50 apartments.
 
-Stack: SvelteKit + TypeScript + Tailwind (frontend, BFF) | Elysia on Bun + Drizzle + PostgreSQL | OpenAI-compatible LLM.
+Stack: SvelteKit + TypeScript + Tailwind | Elysia on Bun + Drizzle + PostgreSQL | OpenAI-compatible LLM.
 
 ## Commands
 
@@ -29,12 +29,12 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 
 - **Copy** for inexperienced users, a few times a year: guidance, plain words, confirmations over speed; "Sie", short sentences, verbs on buttons; errors say what happened and what to do; help text at the field, no tooltips. Edit `UBIQUITOUS_LANGUAGE.md` only for rows an issue decided; a missing term gets `TODO(fachlich prüfen, #<issue>)` and an issue.
 - **Tokens:** only classes of `docs/design/token-referenz.md` and components of `src/lib/ui` (design-guard and tokens tests).
-- **Screens:** one primary action, ≤ 2 navigation levels, controls ≥ 48 px, labels above fields, list rows one link named by the record, no sideways scrolling at 390 px; irreversible actions confirm with their consequence. No gradients, glow, blur, emoji icons, decoration, external or icon fonts, lorem ipsum, colour as only signal.
+- **Screens:** one primary action, ≤ 2 navigation levels, controls ≥ 48 px, labels above fields, list rows one link named by the record, no sideways scrolling at 390 px; irreversible actions confirm with their consequence. No gradients, glow, blur, emoji icons, decoration, external fonts, lorem ipsum, colour as only signal.
 - **New screen or state:** rows in `tests/a11y/screens.json`, `accessibility.feature`, `sprachen-bildschirme.feature` (skill `bdd-acceptance`); axe 0 violations, no exceptions; fr/it/en show no German.
 
 ## Workflow
 
-**Done means:** scenario green without `@wip` (or `No scenario: <reason>`), new tests seen red; no Blocker/Major open (exceptions: skill `slice-review`); `bun run verify` passes; PR merged on green CI, or what holds it under "Blocked on me".
+**Done means:** scenario green without `@wip` (or `No scenario: <reason>`), new tests seen red; no Blocker/Major open (exceptions: `slice-review`); `bun run verify` passes; PR merged on green CI, or what holds it under "Blocked on me".
 
 1. **ATDD:** a behaviour change (visible bug fix too) starts with a `@wip` scenario (skill `bdd-acceptance`), failing at the missing behaviour, not a step; `No scenario`: `tests/e2e/CLAUDE.md`. Scenarios without `@wip` on `main` are the spec: fix the code; a change needs an issue that decides it and `Spec change approved: #<n>`, else a `needs-decision` issue and stop. Domain rules, amounts, PDFs, terms, legal texts (new data leaving the server: privacy statement), KI prompt (`bun run llm:eval`): `fach-reviewer` reviews the committed `@wip` scenario first (skill `slice-review`).
 2. **TDD:** skill `tdd`; red before green; a bug fix is first reproduced at the lowest layer.
@@ -42,7 +42,7 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 4. **Slice review:** per slice (green scenario or coherent behaviours), lint and affected tests clean, commit locally, run `code-reviewer` (skill `slice-review`). Keep working; the next review or push waits for its Blockers/Majors.
 5. **Feature review** (scenario green, `docs/design/tools/persona-stack.sh`), in parallel: `persona` when what a screen shows changed; `fach-reviewer` when domain rules, terms, legal texts changed since step 1; `daten-pruefer` when shown amounts, PDFs, QR-bills changed.
 6. **Findings:** check evidence, else reject with a reason; a behaviour fix gets a failing test first.
-7. **Rounds:** at most three per reviewer and slice (step-1 `fach-reviewer` and closing round: own slices); only Blocker/Major fixes are re-reviewed; open after three: "Blocked on me". One closing `code-reviewer` round before each push (exceptions: skill `pull-request`).
+7. **Rounds:** at most three per reviewer and slice (step-1 `fach-reviewer` and closing round: own slices); only Blocker/Major fixes are re-reviewed; open after three: "Blocked on me". One closing `code-reviewer` round before each push (exceptions: `pull-request`).
 8. **Plan:** the checklist is the PR description, never a repo file; a rule in the way gets an item «Workflow note: …» at once; reports and notes: one PR comment (skill `workflow-review`).
 9. **PR:** push nothing before "Done means" holds, then skill `pull-request`; no stop hook overrides this.
 
@@ -50,7 +50,7 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 
 Keep going while no input is needed; what waits for me: once under "Blocked on me", then stop. My decisions stay settled until I reopen them. Ask only:
 
-- when readings of a request differ in result, or an issue says so;
+- when readings of a request differ in result, or an issue says "Stop and ask";
 - when the decision is mine: a `needs-decision` or open same-data issue (skill `issue-work`); a decided text or value; a scenario not `@wip` on `main`; a gate file (workflows, `tools/`, `.claude/` hooks and skills, `CLAUDE.md` files, check configs and baselines, coverage floors, `bunfig.toml`, `package.json` scripts) needs `Gate change approved: #<n>`; a Blocker/Major open after round three; two instructions that disagree when following one drops a «Done means» item (else say which you follow);
 - before work outside the request, or a duplication fix in code only touched (skill `commit-gates`);
 - before destructive steps: deleting data, force-push, changes outside the repo, editing an applied migration, restarting a branch with unmerged commits (not: recreating `dwello_{persona,test,e2e,bench}`; scratchpad files; pushing this branch);
@@ -64,13 +64,13 @@ GitHub issues from the templates; `needs-decision` while undecided; label `domai
 
 ## Gotchas
 
-- **Never `bun test` in the repo root.**
+- **No `bun test` in the repo root.**
 - **Commit gates** block the whole Bash command (edits, `git add`): stage and commit separately, `git show --stat HEAD` after a block, fix the finding (skill `commit-gates`).
 - **API contracts:** frontend tests take backend responses from `tests/contracts/*.json`; a changed response updates its contract. Coverage floors never drop.
 - **Prettier** only on files you create, never a directory; elsewhere only your lines, one file per command.
 - **Branches:** commit on a named branch, one per committing session; never push to another's. At start fetch `main`: PR merged → restart from it, behind → merge; merge again before the first push.
 - **Shared scratchpad:** prefix files with your session name.
-- **Context:** read only needed lines, filter output; ending above 200k tokens, suggest `/compact`.
+- **Context:** read only needed lines; ending above 200k tokens, suggest `/compact`.
 - **Web search:** `mmx search "<query>"`.
 
-Former version: `docs/archive/claude-md-2026-12.md`.
+Docs: `docs/` (PRD, API, data model, tech stack, design decisions); old version in `docs/archive/`.
