@@ -77,7 +77,7 @@ Funktionalität: Mieterliste
     Dann ist der Liegenschaftsverwalter auf der Detailseite von "Hans Müller"
 
   # #435: Recht auf Datenherausgabe (Art. 28 DSG): alles, was Dwello über den Mieter hält, in einem Download,
-  # ohne Daten anderer Mieter (Art. 26 und 29 DSG; Fachreview docs/reviews/435-fachreview-1.md)
+  # ohne Daten anderer Mieter (Art. 26 und 29 DSG; Fachreview zu #435)
   Szenario: Daten eines Mieters exportieren
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
     Und das Gebäude "Seeblick" in "Winterthur" existiert

@@ -8,8 +8,8 @@ Funktionalität: Alle Daten exportieren
   # #496 (Entscheid des Product Owners, 31.10.2026): eine ZIP-Datei unter den Einstellungen mit einer Datendatei (JSON,
   # vollständig, mit den Beziehungen), einer Tabelle (CSV, UTF-8, Strichpunkt) je Art von Daten, den Belegen als Dateien
   # und einer Anleitung README.txt; das Protokoll gehört dazu, Gelöschtes nicht; der Export kommt ins Protokoll; die
-  # Dateinamen in der Sprache der Oberfläche. Kein Import. Wortlaut und Namen: Entwurf docs/reviews/496-entwurf.md mit
-  # der Fachprüfung docs/reviews/496-fachreview-1.md. Der Export enthält auch die Daten parallel laufender Szenarien: die Schritte suchen die eigenen
+  # Dateinamen in der Sprache der Oberfläche. Kein Import. Wortlaut und Namen: Entwurf zu #496 mit
+  # seiner Fachprüfung. Der Export enthält auch die Daten parallel laufender Szenarien: die Schritte suchen die eigenen
   # Datensätze, sie zählen nicht. Kein Szenario für einen misslungenen Export: der Download ist eine Antwort des Servers
   # ohne Seite, ein Fehler zwischen BFF und Backend («No scenario», tests/e2e/CLAUDE.md); den prüft ein Test darunter.
 

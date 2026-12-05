@@ -19,7 +19,7 @@ Personas get no worktree, only the running app (`docs/design/tools/persona-stack
 
 ## 2. The prompt
 
-Every prompt names the requirement (the scenario, the issue's "Done means", or the request in its words) and the report path. Reviewers in a worktree write it to your scratchpad: `<slice>-review-<n>.md` (`code-reviewer`; a new slice name must not exist in `docs/reviews/` yet: `ls docs/reviews/<slice>-*`), `<slice>-fachreview-<n>.md` (`fach-reviewer`), `<slice>-datenpruefung-<n>.md` (`daten-pruefer`); personas write `<tree>/docs/design/personas/<persona>-<slice>.md` themselves, with `<tree>` the absolute path of the tree the task runs in (a worktree included), named in the prompt. Add per agent:
+Every prompt names the requirement (the scenario, the issue's "Done means", or the request in its words) and the report path. Every reviewer writes it to your scratchpad: `<slice>-review-<n>.md` (`code-reviewer`), `<slice>-fachreview-<n>.md` (`fach-reviewer`), `<slice>-datenpruefung-<n>.md` (`daten-pruefer`), `<persona>-<slice>.md` (`persona`). Reports never go into the repository (#1495; the old ones are on the branch `archive/reviews`). Add per agent:
 
 - `code-reviewer`: the worktree, the commit range (`git diff <base> <commit>`), the checks you ran on that commit and whether they passed (a check run before a later change, run again).
   Before you start it, check the three gaps it reported most often (#852): each change a user can see has a scenario or `No scenario: <reason>`; each new screen state has its rows in `tests/a11y/screens.json`, `accessibility.feature` and `sprachen-bildschirme.feature`; each refusal the UI shows carries a code with a message `backend_<code>`.
@@ -32,15 +32,14 @@ For a re-review give only the delta, the open finding IDs and the previous repor
 
 ## 3. Triage
 
-1. Copy each report from your scratchpad to `docs/reviews/` under the same name.
-2. Judge and fix the findings (`CLAUDE.md`, Workflow 6):
+1. Judge and fix the findings (`CLAUDE.md`, Workflow 6):
    - Every report gives severity (Blocker / Major / Minor) and evidence (file:line or reproduction steps). Check the evidence before acting; reject a finding with a reason when it does not hold.
    - A fix that changes behavior (a help or error text the user sees included) gets a failing test first. A wording fix of a translation that a reviewer named and checked needs none, also when it answers a persona finding: the report is the evidence. Any other fixed persona finding is closed by a test that shows it (scenario or lower layer, red before the fix).
    - A persona runs again only when a fix adds a text or screen state it has not seen, and then only the personas whose finding the fix answers, with a task on just the screens of that finding.
    - Persona "Beobachtungen": check each on the base commit. One the change caused or made more visible (the persona met it in its task on this change) is a finding of the slice; the others stay in the persona's report. A Minor stays in the reports, also one two or more personas meet; when it is small, in the place the change touches and needs no decision of mine, fix it in the same pull request (`CLAUDE.md`, "Open work").
    - Rounds (`CLAUDE.md`, Workflow 7): a round is one run of one reviewer on one slice; fixes of feature-review Blockers/Majors form a new slice, fixes of Minors get no round of their own (the closing round of skill `pull-request` reviews them). What stays open when the task ends: `CLAUDE.md`, "Done means".
-3. The plan checklist gets one item per review round that names its report; the findings and their status stay out of the plan. Rejected findings and their reasons go under "Found" in the closing report. Findings of different reviewers with one cause are one fix and one test.
-4. Remove the worktree: `git worktree remove <path>` (no `--force`: the links are ignored).
+2. Findings of different reviewers with one cause are one fix and one test. Rejected findings and their reasons go under "Found" in the closing report.
+3. Remove the worktree: `git worktree remove <path>` (no `--force`: the links are ignored).
 
 When a reviewer stops without a review (no worktree named, app not reachable), fix the cause and start it once more; when `git worktree remove` refuses, look at `git -C <path> status` and remove only what you created. A second failure of either goes under "Blocked on me".
 
@@ -48,4 +47,8 @@ When a reviewer stops without a review (no worktree named, app not reachable), f
 
 A session without the Agent tool (a worker of a coordinator) prepares each prompt as in 2 and sends it to the session that started it, one message per reviewer, with these fields: reviewer, requirement, worktree (created by the worker as in 1), range with the pathspec of skill `pull-request`, checks run and their result, report path, round number and the open IDs. The starting session runs the reviewer and answers with the report path; triage (3) stays with the worker.
 
-Done when every report is in `docs/reviews/` (personas: `docs/design/personas/`), every Blocker/Major is fixed, rejected with a reason or under "Blocked on me", and the worktrees of this round are removed.
+## 5. Reports in the pull request
+
+The reports of all rounds go into one collected comment on the pull request (skill `pull-request`): per report a `<details>` block with its name as summary and the report as body, and after each finding its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). Until the pull request exists they stay in the scratchpad; the checklist in the pull request description gets one item per review round naming its report.
+
+Done when every report is in your scratchpad for that comment, every Blocker/Major is fixed, rejected with a reason or under "Blocked on me", and the worktrees of this round are removed.

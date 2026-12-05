@@ -286,8 +286,8 @@ export function parseLLMResponse(response: string): LLMCategorizationResult | nu
 }
 
 // Prompt for reading an uploaded Beleg; the pages follow as images. The fields are proposals the property manager
-// checks before anything is saved (#217); the amount rules follow the domain review (docs/reviews/upload-fachreview-1.md),
-// the delivery days docs/reviews/1474-fachreview-1.md (#1474)
+// checks before anything is saved (#217); the amount rules follow its domain review,
+// the delivery days that of #1474
 const EXTRACTION_PROMPT = `Du liest eine Rechnung an den Vermieter eines Gebäudes in der Schweiz, z.B. von einem Handwerker, einem Lieferanten, der Gemeinde oder den Werken. Die Bilder sind die Seiten der Datei «{file_name}».
 
 Lies diese Angaben ab, so wie sie auf der Rechnung stehen; erfinde nichts. Fehlt eine Angabe, setze null.

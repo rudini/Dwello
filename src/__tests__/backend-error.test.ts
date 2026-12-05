@@ -188,7 +188,7 @@ describe('Formel, die sich nicht berechnen lässt', () => {
 });
 
 describe('Zu langer Text', () => {
-	// #1318: the refusal says how many characters were entered, worded by fach-reviewer (docs/reviews/1318-fachreview-1.md)
+	// #1318: the refusal says how many characters were entered, worded by fach-reviewer
 	it('nennt in jeder Sprache die Grenze und wie viele Zeichen eingegeben sind', () => {
 		const body = { code: 'TEXT_TOO_LONG', params: { field: 'name', max: 100, length: 137 } };
 		const shown = (['de', 'fr', 'it', 'en'] as const).map((locale) => {
