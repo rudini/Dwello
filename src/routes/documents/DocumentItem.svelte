@@ -31,19 +31,26 @@
 	});
 	// a PDF kept before a change (#969) has no way and no Versandstatus (Fachreview 969-1 V-1); the tenant's name is
 	// the link to the tenant, wherever the language puts it (#677)
-	const created = $derived(
-		upload
-			? showTenant
-				? m.documents_uploaded_to({ name: '\u0000', ...uploaded })
-				: m.documents_uploaded(uploaded)
-			: !document.status
-				? showTenant
-					? m.documents_pdf_before_change_made_to({ name: '\u0000', date })
-					: m.documents_pdf_before_change_made({ date })
-				: showTenant
-					? m.documents_created_to({ name: '\u0000', date, channel })
-					: m.documents_created({ date, channel })
-	);
+	// an Übergabeprotokoll Dwello made (#1521): created, not uploaded, without its file (Fachreview 1521-1 V-4)
+	const handover = $derived({ date, time: uploaded.time });
+	const name = '\u0000';
+	const created = $derived.by(() => {
+		if (upload && document.handover)
+			return showTenant
+				? m.documents_handover_created_to({ name, ...handover })
+				: m.documents_handover_created(handover);
+		if (upload)
+			return showTenant
+				? m.documents_uploaded_to({ name, ...uploaded })
+				: m.documents_uploaded(uploaded);
+		if (!document.status)
+			return showTenant
+				? m.documents_pdf_before_change_made_to({ name, date })
+				: m.documents_pdf_before_change_made({ date });
+		return showTenant
+			? m.documents_created_to({ name, date, channel })
+			: m.documents_created({ date, channel });
+	});
 	const [before, after = ''] = $derived(created.split('\u0000'));
 	const status = $derived(documentStatus(document));
 </script>

@@ -19,6 +19,7 @@ import { distributionKeyRoutes } from './routes/distribution-keys';
 import { heatingProfileRoutes } from './routes/heating-profiles';
 import { configRoutes } from './routes/config';
 import { documentRoutes } from './routes/documents';
+import { handoverProtocolRoutes } from './routes/handover-protocols';
 import { statementRoutes } from './routes/statements';
 import { paymentImportRoutes } from './routes/payment-import';
 import { annualReportRoutes } from './routes/annual-report';
@@ -135,6 +136,7 @@ export const app = new Elysia()
 	.use(reportRoutes)
 	.use(annualReportRoutes)
 	.use(documentRoutes)
+	.use(handoverProtocolRoutes)
 	.use(auditLogRoutes)
 	.use(dataExportRoutes)
 	.use(accessKeyRoutes);

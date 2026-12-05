@@ -907,6 +907,11 @@ describe('API-Verträge des Frontends', () => {
 		expect(drift(await sample('document-refused'), refused)).toEqual([]);
 	});
 
+	it('GET /contracts/:id/handover/:kind liefert die Felder von handover-start.json (#1521)', async () => {
+		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_in`)).json();
+		expect(drift(await sample('handover-start'), actual)).toEqual([]);
+	});
+
 	it('POST /statements/payment-import liefert die Felder von payment-import.json, schon übernommen die von payment-import-imported.json, abgelehnt die von payment-import-refused.json', async () => {
 		const own = await createRental(`${token}-import`, { startDate: '2024-01-01', monthlyAdvancePayment: '150' });
 		const generated = await sendJson('POST', '/api/v1/statements/generate', { contractId: own.contract, buildingId: own.building, ...period });
