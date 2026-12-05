@@ -1,5 +1,6 @@
-import { Checked, Count, FocusedElement, FocusedText, Text, Value } from '../screenplay/questions';
+import { Checked, Count, FocusedElement, FocusedText, HoldsFocus, Text, Value } from '../screenplay/questions';
 import {
+	changeRoleButton,
 	confirmQuestion,
 	errorHint,
 	invitationLink,
@@ -36,6 +37,8 @@ export const settingsHint = Text.of(settingsRoleHint);
 // persona Sven (#1527): where the focus is after an action of the page, by its element and text
 export const focusedPlace = FocusedElement;
 export const focusedText = FocusedText;
+// code review 1527-4 C-17: the button of that row, not the same button of another one
+export const changeRoleFocused = (email: string) => HoldsFocus.of(changeRoleButton(email));
 export const roleChoiceOf = (email: string) => Value.of(userRoleChoice(email));
 export const newUserRoleChosen = (role: string) => Checked.of(newUserRole(role));
 export const removeOffered = (email: string) => Count.of(removeUserButton(email));

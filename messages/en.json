@@ -2660,6 +2660,7 @@
 	"settings_missing_holder": "Details of the account holder are missing.",
 	"settings_update_check_on": "Saved. Dwello checks for new versions every day.",
 	"settings_update_check_off": "Saved. Dwello no longer checks for new versions.",
-	"settings_administrator_hint": "Sender and account, the AI, the users, the backup and the updates are set by an administrator. If you need something there, contact the person who gave you access to Dwello.",
-	"invite_sign_in": "Go to sign-in"
+	"settings_administrator_hint": "Only an administrator opens the other settings: «Sender and account», «Users», «AI», «New recovery code», «Access keys for AI programs», «Log», «Updates» and «Export all data».",
+	"invite_sign_in": "Sign in",
+	"settings_administrator_ask": "If you need something there, contact the person who gave you access to Dwello."
 }

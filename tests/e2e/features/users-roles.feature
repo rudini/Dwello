@@ -139,7 +139,7 @@ Funktionalität: Benutzer und Rollen
   Szenario: Ein Verwalter erfährt in den Einstellungen, wer die übrigen Einstellungen ändert
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
     Wenn der Besucher die Einstellungen öffnet
-    Dann erklären die Einstellungen dem Besucher "Absender und Konto, die KI, die Benutzer, die Sicherung und die Updates stellt ein Administrator ein. Brauchen Sie dort etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
+    Dann erklären die Einstellungen dem Besucher "Weitere Einstellungen öffnet nur ein Administrator: «Absender und Konto», «Benutzer», «KI», «Neuer Wiederherstellungscode», «Zugangsschlüssel für KI-Programme», «Protokoll», «Updates» und «Alle Daten exportieren». Brauchen Sie dort etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 
   # «Sicherung einrichten» (/backup) führt einen Verwalter zur Übersicht; das Backend verweigert ihm den Code
   Szenariogrundriss: Ein Verwalter kann die Seiten der Administratoren nicht öffnen

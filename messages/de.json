@@ -2660,6 +2660,7 @@
 	"settings_missing_holder": "Es fehlen Angaben zum Kontoinhaber.",
 	"settings_update_check_on": "Gespeichert. Dwello sucht täglich nach neuen Versionen.",
 	"settings_update_check_off": "Gespeichert. Dwello sucht nicht mehr nach neuen Versionen.",
-	"settings_administrator_hint": "Absender und Konto, die KI, die Benutzer, die Sicherung und die Updates stellt ein Administrator ein. Brauchen Sie dort etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat.",
-	"invite_sign_in": "Zur Anmeldung"
+	"settings_administrator_hint": "Weitere Einstellungen öffnet nur ein Administrator: «Absender und Konto», «Benutzer», «KI», «Neuer Wiederherstellungscode», «Zugangsschlüssel für KI-Programme», «Protokoll», «Updates» und «Alle Daten exportieren».",
+	"invite_sign_in": "Anmelden",
+	"settings_administrator_ask": "Brauchen Sie dort etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 }

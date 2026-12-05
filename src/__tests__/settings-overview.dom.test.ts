@@ -96,3 +96,24 @@ describe('Suche nach neuen Versionen auf der Übersicht der Einstellungen', () =
 		expect(submitted).toHaveLength(1);
 	});
 });
+
+// #1527 (Fachreview 1527-3 V-21): demo visitors are Verwalter too, but nobody gave them access to ask
+describe('Hinweis für einen Verwalter auf der Übersicht der Einstellungen', () => {
+	const hint = (demo: boolean) => {
+		show(OverviewPage, {
+			data: { missing: { company: false, holder: false }, backup: 'off', updateCheck: true, user: { role: 'manager' }, demo },
+			form: null
+		} as never);
+		return document.querySelector('[data-testid="config-administrator-hint"]')?.textContent ?? '';
+	};
+
+	it('nennt, an wen sich der Verwalter wenden kann', () => {
+		expect(hint(false)).toContain('wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat');
+	});
+
+	it('schickt Besucher der Demo zu niemandem', () => {
+		const text = hint(true);
+		expect(text).toContain('Weitere Einstellungen öffnet nur ein Administrator');
+		expect(text).not.toContain('wenden Sie sich');
+	});
+});

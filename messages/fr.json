@@ -2660,6 +2660,7 @@
 	"settings_missing_holder": "Il manque des informations sur le titulaire du compte.",
 	"settings_update_check_on": "Enregistré. Dwello recherche chaque jour les nouvelles versions.",
 	"settings_update_check_off": "Enregistré. Dwello ne recherche plus les nouvelles versions.",
-	"settings_administrator_hint": "L’expéditeur et le compte, l’IA, les utilisateurs, la sauvegarde et les mises à jour sont réglés par un administrateur. Si vous avez besoin de quelque chose à ce sujet, adressez-vous à la personne qui vous a donné l’accès à Dwello.",
-	"invite_sign_in": "Aller à la connexion"
+	"settings_administrator_hint": "Seul un administrateur ouvre les autres paramètres : « Expéditeur et compte », « Utilisateurs », « IA », « Nouveau code de restauration », « Clés d’accès pour programmes d’IA », « Journal », « Mises à jour » et « Exporter toutes les données ».",
+	"invite_sign_in": "Se connecter",
+	"settings_administrator_ask": "Si vous avez besoin de quelque chose à ce sujet, adressez-vous à la personne qui vous a donné l’accès à Dwello."
 }

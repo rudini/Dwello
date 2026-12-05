@@ -2660,6 +2660,7 @@
 	"settings_missing_holder": "Mancano dati sul titolare del conto.",
 	"settings_update_check_on": "Salvato. Dwello cerca ogni giorno nuove versioni.",
 	"settings_update_check_off": "Salvato. Dwello non cerca più nuove versioni.",
-	"settings_administrator_hint": "Il mittente e il conto, l’IA, gli utenti, il backup e gli aggiornamenti li imposta un amministratore. Se Le serve qualcosa in questo ambito, si rivolga alla persona che Le ha dato l’accesso a Dwello.",
-	"invite_sign_in": "Vai all’accesso"
+	"settings_administrator_hint": "Solo un amministratore apre le altre impostazioni: «Mittente e conto», «Utenti», «IA», «Nuovo codice di ripristino», «Chiavi di accesso per programmi di IA», «Registro», «Aggiornamenti» e «Esportare tutti i dati».",
+	"invite_sign_in": "Accedere",
+	"settings_administrator_ask": "Se Le serve qualcosa in questo ambito, si rivolga alla persona che Le ha dato l’accesso a Dwello."
 }

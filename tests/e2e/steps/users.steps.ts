@@ -1,6 +1,7 @@
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
 import {
+	changeRoleFocused,
 	confirmationText,
 	controlsOf,
 	focusedPlace,
@@ -234,8 +235,7 @@ Then('ist für den nächsten Benutzer die Rolle {string} gewählt', async ({ ver
 
 Then('steht der Fokus beim Benutzer auf «Rolle ändern»', async ({ verwalter, names }) => {
 	await verwalter.sees(roleOf(userEmail(names))).toBe('Administrator'); // the change is saved
-	await verwalter.sees(focusedPlace).toBe('user-change-role');
-	await verwalter.sees(focusedText).toBe('Rolle ändern');
+	await verwalter.sees(changeRoleFocused(userEmail(names))).toBe(true);
 });
 
 Then('zeigt die Auswahl der Rolle beim Benutzer {string}', async ({ verwalter, names }, role: string) => {
