@@ -203,6 +203,19 @@ describe('Alle Daten exportieren', () => {
 		expect(contract.file).toBe(`${folder}/2024-01-01 Mietvertrag Wohnung 2.01.pdf`);
 	});
 
+	// #1524: die Datendatei nennt jedes Feld des Mietvertrags, auch die Mietzinsgrundlage
+	it('gibt die Mietzinsgrundlage des Mietvertrags in der Datendatei heraus', async () => {
+		const contract = eq(rentalContracts.id, rental.contract);
+		const basis = { referenceRate: '1.7500', cpi: '106.90', cpiMonth: '2023-12-01', cpiBase: '2020-12-01', rentFixedOn: '2024-01-01' };
+		await db.update(rentalContracts).set(basis).where(contract);
+		try {
+			const exported = await exportIn();
+			expect(exported.data.buildings.find((b) => b.name === `Ahornhof ${token}`)!.apartments[0].contracts[0]).toMatchObject(basis);
+		} finally {
+			await db.update(rentalContracts).set({ referenceRate: null, cpi: null, cpiMonth: null, cpiBase: null, rentFixedOn: null }).where(contract);
+		}
+	});
+
 	it('gibt das Protokoll heraus; den Text des Eintrags setzt das BFF in der Sprache der Oberfläche ein', async () => {
 		const [entry] = await db.insert(auditLog).values({ action: 'statement_corrected', details: { number: `NK-${token}` } }).returning();
 		try {

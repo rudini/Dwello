@@ -358,6 +358,20 @@ describe('Daten eines Mieters exportieren', () => {
 		}
 	});
 
+	// #1524: die Mietzinsgrundlage ist eine Angabe über den Mieter (Art. 25 DSG)
+	it('gibt die Mietzinsgrundlage des Mietvertrags heraus', async () => {
+		const contract = eq(rentalContracts.id, rental.contract);
+		const basis = { referenceRate: '1.7500', cpi: '106.90', cpiMonth: '2024-03-01', cpiBase: '2020-12-01', rentFixedOn: '2024-04-01' };
+		await db.update(rentalContracts).set(basis).where(contract);
+		try {
+			const { data } = await exportOf(rental.tenant);
+
+			expect(data.contracts[0]).toMatchObject(basis);
+		} finally {
+			await db.update(rentalContracts).set({ referenceRate: null, cpi: null, cpiMonth: null, cpiBase: null, rentFixedOn: null }).where(contract);
+		}
+	});
+
 	// #1148, Fachreview 1148-1 V-2: der Mieter bekommt keine falsche Angabe über eine Kündigung
 	it('nennt einen mit Aufhebungsvereinbarung beendeten Mietvertrag nicht gekündigt', async () => {
 		const contract = eq(rentalContracts.id, rental.contract);

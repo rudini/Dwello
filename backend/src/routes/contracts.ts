@@ -53,6 +53,15 @@ const agreedList = t.Optional(t.Array(t.String({ format: 'uuid' })));
 // #368: «Vereinbart ab» per agreed category; one without a day is agreed from the start of the contract
 const agreedFrom = t.Optional(t.Record(t.String({ format: 'uuid' }), t.String({ format: 'date' })));
 
+// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524)
+const rentBasis = {
+	referenceRate: t.Optional(t.Nullable(t.String())),
+	cpi: t.Optional(t.Nullable(t.String())),
+	cpiMonth: t.Optional(t.Nullable(t.String())), // a month as its first day, checked by checkRentBasis
+	cpiBase: t.Optional(t.Nullable(t.String({ format: 'date' }))),
+	rentFixedOn: t.Optional(t.Nullable(t.String({ format: 'date' })))
+};
+
 const contractBodySchema = t.Object({
 	apartmentId: t.String({ format: 'uuid' }),
 	tenantId: t.String({ format: 'uuid' }),
@@ -67,7 +76,7 @@ const contractBodySchema = t.Object({
 	...managementFee,
 	agreedCategoryIds: agreedList,
 	agreedFrom,
-	referenceIndex: t.Optional(t.Nullable(t.String())),
+	...rentBasis,
 	contractPdf: t.Optional(t.Nullable(t.String())),
 	notes: t.Optional(t.Nullable(t.String()))
 });
@@ -93,7 +102,7 @@ const contractUpdateSchema = t.Partial(
 		...managementFee,
 		agreedCategoryIds: agreedList,
 		agreedFrom,
-		referenceIndex: t.Optional(t.Nullable(t.String())),
+		...rentBasis,
 		contractPdf: t.Optional(t.Nullable(t.String())),
 		notes: t.Optional(t.Nullable(t.String())),
 		// a draft of the contract to delete when it is the only statement the new dates change (#141)
