@@ -13,6 +13,7 @@
 		choose,
 		chosen,
 		multiple = false,
+		accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png',
 		disabled = false,
 		onchange,
 		testid
@@ -23,6 +24,7 @@
 		choose: string; // the button's text
 		chosen?: string; // the file chosen, or that none is: shown beside the button
 		multiple?: boolean;
+		accept?: string; // the kinds of file offered; PDF and images unless said
 		disabled?: boolean;
 		onchange?: (event: Event) => void;
 		testid: string; // of the input `<testid>-input`, the button `<testid>-button`, its text `<testid>-choose`, the file chosen `<testid>-chosen`
@@ -36,7 +38,7 @@
 		{name}
 		type="file"
 		{multiple}
-		accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+		{accept}
 		{disabled}
 		aria-describedby={control.describedBy}
 		aria-invalid={control.invalid || undefined}

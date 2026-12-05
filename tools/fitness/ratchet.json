@@ -595,7 +595,18 @@
 		],
 		"bffDates": [],
 		"frontendDecisions": [],
-		"newFiles": []
+		"newFiles": [
+			{
+				"path": "backend/src/services/payment-match.ts",
+				"reason": "Maintainability 80.4: the matching rules R1 to R7 of fach-review 1516-1, every condition counts (#1516, decided by the product owner)",
+				"scenario": "Ä1"
+			},
+			{
+				"path": "backend/src/services/camt.ts",
+				"reason": "Maintainability 84.6: the camt reader, status, reversal, batch and references (#1516, decided by the product owner)",
+				"scenario": "Ä1"
+			}
+		]
 	},
 	"prSizeWarn": {
 		"files": 31,

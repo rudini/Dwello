@@ -217,6 +217,10 @@ Funktionalität: Barrierefreiheit
       | statements             | paged               |
       | statements-period      | default             |
       | statements-period      | list-scoped         |
+      | statement-payment-import | default             |
+      | statement-payment-import | bank-statement-refused |
+      | statement-payment-import | bank-statement-review |
+      | statement-payment-import | bank-statement-nothing |
       | statement-generate     | default             |
       | statement-generate     | every-wizard-step   |
       | statement-generate     | preview-empty       |
