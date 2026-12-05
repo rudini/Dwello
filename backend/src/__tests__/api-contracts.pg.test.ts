@@ -1170,6 +1170,14 @@ describe('API-Verträge des Frontends', () => {
 		}
 	});
 
+	// #1518, Fachreview 1518-1 V-4: a release before the day it was paid in
+	it('PUT /contracts/:id/deposit mit einer Freigabe vor der Einzahlung liefert die Felder von contract-deposit-refused.json', async () => {
+		const deposit = { amount: '2850.00', bank: null, account: null, paidOn: '2024-03-15', status: 'released', statusOn: '2024-03-14' };
+		const response = await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit);
+		expect(response.status).toBe(400);
+		expect(drift(await sample('contract-deposit-refused'), await response.json())).toEqual([]);
+	});
+
 	// the 2024 statement bills its rent days: confirmed or not, it stays (#116)
 	it('POST /buildings mit einer Wohnungsnummer zweimal liefert die Felder von building-apartment-number-taken.json', async () => {
 		const apartment = { number: '101', floor: 1, area: '70', rooms: '3' };

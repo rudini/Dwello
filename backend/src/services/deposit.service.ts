@@ -8,6 +8,7 @@ import { db } from '../db/connection';
 import { contractDeposits } from '../db/deposit-schema';
 import type { Deposit } from '../api/contract';
 import { CodedError } from './coded-error';
+import { isRealDate } from './real-date';
 
 /** The contract's Mietzinsdepot, or null when none is recorded */
 export async function depositOf(contractId: string): Promise<Deposit | null> {
@@ -29,6 +30,8 @@ export async function depositsIn(query: Pick<typeof db, 'select'>): Promise<Map<
  */
 export async function setDeposit(contractId: string, deposit: Deposit): Promise<void> {
 	const statusOn = deposit.status === 'held' ? null : deposit.statusOn;
+	// a day that does not exist is no day before another (fallback review PR #1540)
+	if (![deposit.paidOn, statusOn].every((day) => !day || isRealDate(day))) throw new Error('A deposit day does not exist');
 	if (deposit.status !== 'held' && !statusOn) throw new Error('A released or requested deposit needs its day');
 	if (statusOn && deposit.paidOn && statusOn < deposit.paidOn)
 		throw new CodedError('DEPOSIT_DATE_BEFORE_PAID_IN', 'The release is before the day the deposit was paid in');

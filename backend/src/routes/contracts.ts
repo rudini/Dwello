@@ -114,7 +114,7 @@ const contractUpdateSchema = t.Partial(
 
 // Mietzinsdepot (#1518): the amount in CHF; bank, number and the day paid in optional
 const depositSchema = t.Object({
-	amount: t.String({ pattern: '^\\d{1,8}(\\.\\d{1,2})?$' }),
+	amount: t.String({ pattern: '^(?!0+(\\.0{1,2})?$)\\d{1,8}(\\.\\d{1,2})?$' }), // above 0 (fallback review PR #1540)
 	bank: t.Nullable(t.String({ maxLength: 200 })),
 	account: t.Nullable(t.String({ maxLength: 200 })),
 	paidOn: t.Nullable(t.String({ format: 'date' })),

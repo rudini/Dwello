@@ -55,6 +55,21 @@ describe('Mietzinsdepot', () => {
 		expect((await put({ amount: '-5' })).status).toBe(422);
 	});
 
+	// Fallback review PR #1540: «über 0» gilt auch ohne den Dialog
+	it('lehnt einen Betrag von 0 ab', async () => {
+		expect((await put({ amount: '0' })).status).toBe(422);
+		expect((await put({ amount: '0.00' })).status).toBe(422);
+	});
+
+	// Fallback review PR #1540: ein Tag, den es nicht gibt, wird nicht als Tag vor der Einzahlung abgelehnt
+	it('lehnt einen Tag ab, den es nicht gibt, und behält das gespeicherte', async () => {
+		expect((await put({ paidOn: '2022-02-31' })).status).toBe(400);
+		const response = await put({ status: 'released', statusOn: '2024-02-30' });
+		expect(response.status).toBe(400);
+		expect(await response.json()).not.toMatchObject({ code: 'DEPOSIT_DATE_BEFORE_PAID_IN' });
+		expect(await stored()).toEqual(deposit);
+	});
+
 	it('meldet einen Mietvertrag, den es nicht gibt', async () => {
 		const response = await sendJson('PUT', `/api/v1/contracts/${crypto.randomUUID()}/deposit`, deposit);
 		expect(response.status).toBe(404);
