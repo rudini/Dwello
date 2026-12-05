@@ -4,11 +4,9 @@
 
 import { Elysia, t } from 'elysia';
 import { createAccessKey, listAccessKeys, revokeAccessKey } from '../services/access-key.service';
-import { administratorOnly } from '../middleware/auth';
 import { refusal } from '../services/coded-error';
 
 export const accessKeyRoutes = new Elysia({ prefix: '/api/v1/access-keys' })
-	.use(administratorOnly) // #1527
 	.get('/', async () => ({ data: await listAccessKeys() }))
 
 	.post(

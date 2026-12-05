@@ -1,0 +1,46 @@
+/**
+ * #1527: the role of the signed-in person, and the routes only an Administrator may call (the settings decided in
+ * #1515 and #1533, the exports, the users); checked for every request with a session (auth.ts), before its body
+ */
+
+import { eq } from 'drizzle-orm';
+import { db } from '../db/connection';
+import { users, type Role } from '../db/schema';
+import { refusal, type Refusal } from '../services/coded-error';
+
+// `METHOD /path` of every request a Verwalter may not make; api-contracts and users.pg list them route by route
+const ADMINISTRATOR_ONLY = [
+	/^\w+ \/api\/v1\/users(?!\/me$)(\/|$)/,
+	/^\w+ \/api\/v1\/access-keys(\/|$)/,
+	/^\w+ \/api\/v1\/audit-log(?!\/logins$)(\/|$)/, // every sign-in is recorded, also a Verwalter's
+	/^\w+ \/api\/v1\/export(\/|$)/,
+	/^\w+ \/api\/v1\/tenants\/[^/]+\/export(\/|$)/,
+	/^\w+ \/api\/v1\/local-accounts(\/|$)/,
+	/^\w+ \/api\/v1\/backup(\/|$)/,
+	/^(PUT|POST) \/api\/v1\/ki-settings(\/check)?$/, // the invoices read the KI setting
+	/^POST \/api\/v1\/ki\/model$/,
+	/^POST \/api\/v1\/update$/,
+	/^(PUT|DELETE) \/api\/v1\/config(\/|$)/ // «Absender und Konto» and «Updates»; every page reads the settings
+];
+
+/** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
+ * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
+ * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
+ * development, with no list) */
+async function sessionUser(email: string, provider: string) {
+	const address = email.trim().toLowerCase();
+	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
+	await db.insert(users).values({ email: address, role: demoVisitor ? 'manager' : 'administrator' }).onConflictDoNothing();
+	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
+	return user;
+}
+
+/** The role for the request `METHOD /path`, or its refusal: a deactivated user's session ends (401), a Verwalter is
+ * refused an Administrator's route (403). An AI program with a Zugangsschlüssel only reads, with a Verwalter's rights */
+export async function roleFor(session: { email: string; provider: string }, request: string): Promise<Role | [401 | 403, Refusal]> {
+	const person = session.provider === 'access-key' ? { role: 'manager' as const, active: true } : await sessionUser(session.email, session.provider);
+	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
+	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(request)))
+		return [403, refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this')];
+	return person.role;
+}

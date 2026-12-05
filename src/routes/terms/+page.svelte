@@ -34,6 +34,7 @@
 			paragraphs: [
 				m.terms_responsibility_1(),
 				m.terms_responsibility_2(),
+				m.terms_users_1(), // #1527: who gets access is the Administrator's decision
 				m.terms_responsibility_3()
 			],
 			after: [m.terms_responsibility_4(), m.terms_responsibility_5()]
@@ -51,7 +52,7 @@
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-8">
-	<LegalHeader title={m.terms_title()} purpose={m.terms_purpose()} asOf="2026-10-29" />
+	<LegalHeader title={m.terms_title()} purpose={m.terms_purpose()} asOf="2026-12-05" />
 
 	{#if data.demo}
 		<Panel title={m.demo_notice_title()} testid="page-section">

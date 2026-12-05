@@ -46,6 +46,10 @@ export class CallTheApi {
 		return this.request.put(`${this.api}/${path}`, { data, headers: this.headers }).then(body);
 	}
 
+	patch(path: string, data: object) {
+		return this.request.patch(`${this.api}/${path}`, { data, headers: this.headers }).then(body);
+	}
+
 	/** The backend API as `fetch` for the BFF's own server code (`src/lib/server`), which builds its URLs itself */
 	readonly fetch: typeof globalThis.fetch = (input, init) =>
 		globalThis.fetch(`${this.api}/${String(input).replace(/^.*?\/api\/v1\//, '')}`, {

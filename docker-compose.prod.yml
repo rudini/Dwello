@@ -98,6 +98,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
+      # #1527: an account it lets in gets its role at the first sign-in (the public demo, «*»: Verwalter)
+      - ALLOWED_EMAILS=${ALLOWED_EMAILS:-}
       # #1453: an installation from a clone updates with git pull (the demo with deploy/demo/update.sh): it asks GitHub for
       # no new version and offers no update
       - DWELLO_RELEASES=

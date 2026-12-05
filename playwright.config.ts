@@ -31,7 +31,7 @@ const usesExtraInstances =
 const usesFreshInstallation =
 	!existsSync('.features-gen') ||
 	// settings and statement-detail: their scenarios without Firmenadresse (#690, @frische-installation)
-	['einrichtung', 'sicherung', 'aktualisierung', 'ki-einstellungen', 'accessibility', 'sprachen-bildschirme', 'settings', 'statement-detail'].some((feature) =>
+	['einrichtung', 'sicherung', 'aktualisierung', 'ki-einstellungen', 'accessibility', 'sprachen-bildschirme', 'settings', 'statement-detail', 'users-roles'].some((feature) =>
 		existsSync(generated(feature))
 	);
 const freshDatabaseUrl = (() => {

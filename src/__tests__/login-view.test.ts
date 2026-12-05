@@ -115,7 +115,8 @@ describe('Anmeldeseite mit Konto mit Passwort (#576)', () => {
 		expect(body).toMatch(/type="password"[^>]*autocomplete="current-password"|autocomplete="current-password"[^>]*type="password"/);
 		expect(body).toContain('data-testid="login-password-submit"');
 		expect(body).toMatch(/name="redirectTo"[^>]*value="\/buildings"|value="\/buildings"[^>]*name="redirectTo"/);
-		expect(body).toContain('Passwort vergessen? Der Betreiber Ihrer Dwello-Installation setzt es mit einem Befehl zurück.');
+		// #1527 (fach review 1527-1 V-5): a new Einladungslink first, the operator's command for the only Administrator
+		expect(body).toContain('Passwort vergessen? Ein Administrator Ihrer Dwello-Installation erstellt Ihnen unter «Einstellungen» › «Benutzer» einen neuen Einladungslink.');
 		expect(body).toContain('data-testid="login-google"');
 	});
 

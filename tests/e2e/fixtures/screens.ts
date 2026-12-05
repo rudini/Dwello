@@ -17,6 +17,7 @@ const query: Record<string, string> = {
 	'filtered-empty': '?search=xq-a11y-0', // no German word: the apartment list repeats the term (#160)
 	'login-error': '?error=failed',
 	'login-not-allowed': '?error=not_allowed',
+	'login-deactivated': '?error=deactivated', // #1527
 	'empty-year': `?year=${new Date().getFullYear()}`, // a year of the invoices' year filter (#662, S-4)
 	'running-year': `?building={building}&year=${new Date().getFullYear()}`, // the Jahresbericht of this year (#1409)
 	// #1413: one record a page, so the records of seedFor fill more than one; the audit log and the statements keep their
@@ -79,6 +80,7 @@ export type Example = {
 	heatingProfile: string;
 	accessKey?: string; // the name of a Zugangsschlüssel the key states create or revoke (#817)
 	account?: { email: string; password: string }; // a Konto mit Passwort for the login states (#576)
+	user?: { email: string; password?: string }; // #1527: a user of the look's own; with a password the look is his
 	undeliveredStatements?: string[]; // #736: overdue statements of Hugo, one per look of the feedback state
 	billed?: string; // #1160, #1255: the shown name of an own category or key a statement bills, without an invoice
 };
@@ -114,11 +116,24 @@ async function creditorMissingFor(seed: TestData, path: string) {
 	return path.replace('{statement}', seed.idOf('Abrechnung Anna 2025')!);
 }
 
+// #1527: the users page's own states and a Verwalter's look; an Administrator of its own for the confirmation, so the
+// signed-in one stays Administrator
+async function userFor(seed: TestData, path: string, state: string) {
+	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'verwalter'].includes(state)) return undefined;
+	const session = state === 'users-confirm' || state === 'verwalter';
+	await seed.user(state === 'users-confirm' ? 'administrator' : 'manager', { password: session });
+	const email = seed.names.get('E-Mail Benutzer')!;
+	return session ? { email, password: seed.names.get('Passwort Benutzer')! } : { email };
+}
+
 /** A screen in a state, with the records it needs */
 export async function exampleOf(seed: TestData, name: string, state: string): Promise<Example> {
 	const screen = screenList.screens.find((candidate) => candidate.name === name)!;
-	const path = state === 'creditor-missing' ? await creditorMissingFor(seed, address(screen, state)) : address(screen, state);
-	const example = { state, public: 'public' in screen && !!screen.public, ...(await seedFor(seed, path, state)) };
+	let path = state === 'creditor-missing' ? await creditorMissingFor(seed, address(screen, state)) : address(screen, state);
+	// #1527: a user of the look's own: its unused Einladungslink, a row to make a new one, or its session
+	const user = await userFor(seed, path, state);
+	if (user) path = path.replace('{invitation}', seed.names.get('Einladungslink Benutzer')!);
+	const example = { state, public: 'public' in screen && !!screen.public, user, ...(await seedFor(seed, path, state)) };
 	// #817: a key to revoke, and the name of the one the state creates (removed with the scenario's records)
 	if (state === 'key-revoke-dialog') await seed.accessKey('Claude Desktop');
 	// #746: more entries than one page holds; a key's name, not a German word the language check would flag

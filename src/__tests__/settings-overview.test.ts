@@ -79,6 +79,7 @@ const overview = (data: object = {}, form: object | null = null) =>
 				missing: { company: false, holder: false },
 				backup: 'off',
 				updateCheck: null,
+				user: { role: 'administrator' }, // #1527
 				...data
 			},
 			form
@@ -107,6 +108,7 @@ describe('Übersicht der Einstellungen', () => {
 			'>Abrechnung</h2>',
 			'href="/config/categories"',
 			'>Daten und Sicherheit</h2>',
+			'href="/config/users"', // #1527
 			'href="/config/ki"',
 			'href="/config/backup"',
 			'href="/config/access-keys"',
@@ -118,6 +120,16 @@ describe('Übersicht der Einstellungen', () => {
 		].map((part) => body.indexOf(part));
 		expect(places).not.toContain(-1);
 		expect(places).toEqual([...places].sort((a, b) => a - b));
+	});
+
+	// #1527: the Administrators' settings and the export (#1515); #1533: the updates too
+	it('zeigt einem Verwalter nur die Einstellungen der täglichen Arbeit', () => {
+		const body = overview({ backup: 'ok', updateCheck: true, user: { role: 'manager' } });
+
+		expect(body).toContain('href="/config/categories"');
+		expect(body).not.toContain('name="updateCheck"');
+		for (const page of ['/config/users', '/config/sender', '/config/ki', '/config/backup', '/config/access-keys', '/config/audit-log', '/config/export'])
+			expect(body).not.toContain(`"${page}"`);
 	});
 
 	// persona Helga settings-overview P-1: at 150 % a third of the width broke «Bezeichnungen» and let the hint leave the card

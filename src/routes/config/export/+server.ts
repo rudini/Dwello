@@ -4,7 +4,6 @@ import { getLocale } from '$lib/paraglide/runtime';
 import { toAuditEntries } from '$lib/server/audit-log';
 import { zipDownload } from '$lib/server/zip-download';
 import type { RequestHandler } from './$types';
-import { requireAdministrator } from '$lib/server/role';
 
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1`;
 
@@ -36,8 +35,7 @@ const csv = (rows: Cell[][]) =>
  * A form POST, as the other forms of the Einstellungen: SvelteKit refuses one from another site (its origin check), so
  * no other page can start an export with a link (Review 496-1 C-2); another content type is refused
  */
-export const POST: RequestHandler = async ({ fetch, request, locals }) => {
-	requireAdministrator(locals); // #1527
+export const POST: RequestHandler = async ({ fetch, request }) => {
 	// the origin check covers form content types only: any other body is no post of the button (fallback review of #1044)
 	if (
 		!/^(application\/x-www-form-urlencoded|multipart\/form-data)\b/.test(

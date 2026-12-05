@@ -20,6 +20,7 @@ Funktionalität: Barrierefreiheit
       | login                  | default             |
       | login                  | login-error         |
       | login                  | login-not-allowed   |
+      | login                  | login-deactivated   |
       | login                  | login-password      |
       | login                  | login-password-error |
       | login                  | login-locked        |
@@ -106,6 +107,7 @@ Funktionalität: Barrierefreiheit
       | tenant-detail          | upload-duplicate    |
       | tenant-detail          | upload-busy         |
       | tenant-detail          | demo                |
+      | tenant-detail          | verwalter           |
       | tenant-detail-former   | default             |
       | tenant-detail-former   | anonymise-dialog    |
       | tenant-detail-recent   | default             |
@@ -407,5 +409,12 @@ Funktionalität: Barrierefreiheit
     Beispiele:
       | Bildschirm             | Zustand             |
       | config                 | creditor-missing    |
+      | config                 | verwalter           |
+      | config-users           | default             |
+      | config-users           | users-link          |
+      | config-users           | users-confirm       |
+      | config-users           | verwalter           |
+      | invite                 | default             |
+      | invite                 | invite-invalid      |
       | config-sender          | creditor-missing    |
       | statement-detail       | creditor-missing    |

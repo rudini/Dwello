@@ -23,7 +23,7 @@ export async function sessionRole(
 			ended: true,
 			deactivated: ((await response.json()) as { code?: string }).code === 'USER_DEACTIVATED'
 		};
-	return { role: response?.ok ? ((await response.json()) as { role: Role }).role : 'verwalter' };
+	return { role: response?.ok ? ((await response.json()) as { role: Role }).role : 'manager' };
 }
 
 /** The pages of the Administrator: user management and the settings decided for the role (#1527) */

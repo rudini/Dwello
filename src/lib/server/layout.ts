@@ -9,6 +9,7 @@ import { updateNotice } from './update';
 export async function layoutData({ locals, url, fetch, cookies }: ServerLoadEvent) {
 	void url.pathname;
 	const user = locals.user ?? null;
-	const update = user && (await updateNotice(fetch, cookies, user.signedInAt));
+	// #1533: updating Dwello is the Administrators'
+	const update = user?.role === 'administrator' && (await updateNotice(fetch, cookies, user.signedInAt));
 	return { user, demo: process.env.DEMO === 'on', ...(update && { update }) };
 }

@@ -5,7 +5,8 @@
 	import type { KiModel } from '$lib/types';
 
 	// #577: the local KI's model downloads in the background after the first start; until then invoices by hand
-	let { model }: { model: KiModel } = $props();
+	// #1527: the page «KI» is the Administrators'; a Verwalter learns who chooses one
+	let { model, verwalter = false }: { model: KiModel; verwalter?: boolean } = $props();
 </script>
 
 {#if model.state === 'loading'}
@@ -25,11 +26,15 @@
 	<Alert tone="info" title={m.ki_none_title()} testid="ki-model-loading">
 		<p>{m.ki_none_text()}</p>
 		<p>
-			<a
-				href="/config/ki"
-				class="font-semibold text-accent underline underline-offset-4"
-				data-testid="ki-settings-link">{m.ki_none_link()}</a
-			>
+			{#if verwalter}
+				{m.ki_none_ask_admin()}
+			{:else}
+				<a
+					href="/config/ki"
+					class="font-semibold text-accent underline underline-offset-4"
+					data-testid="ki-settings-link">{m.ki_none_link()}</a
+				>
+			{/if}
 		</p>
 	</Alert>
 {:else if model.state === 'failed'}

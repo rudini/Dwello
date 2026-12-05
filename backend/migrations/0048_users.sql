@@ -4,7 +4,7 @@
 CREATE TABLE users (
 	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 	email VARCHAR(255) NOT NULL UNIQUE,
-	role VARCHAR(20) NOT NULL CHECK (role IN ('administrator', 'verwalter')),
+	role VARCHAR(20) NOT NULL CHECK (role IN ('administrator', 'manager')),
 	active BOOLEAN NOT NULL DEFAULT true,
 	invitation_hash TEXT,
 	invitation_expires_at TIMESTAMPTZ,

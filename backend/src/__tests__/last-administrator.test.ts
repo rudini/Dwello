@@ -7,7 +7,7 @@ import { leavesNoAdministrator } from '../services/user.service';
 
 describe('Letzter Administrator', () => {
 	it('verweigert dem einzigen aktiven Administrator die Rolle Verwalter', () => {
-		expect(leavesNoAdministrator(['a'], 'a', { role: 'verwalter' })).toBe(true);
+		expect(leavesNoAdministrator(['a'], 'a', { role: 'manager' })).toBe(true);
 	});
 
 	it('verweigert, den einzigen aktiven Administrator zu deaktivieren', () => {
@@ -15,7 +15,7 @@ describe('Letzter Administrator', () => {
 	});
 
 	it('lässt einen von zwei Administratoren die Rolle abgeben und deaktivieren', () => {
-		expect(leavesNoAdministrator(['a', 'b'], 'a', { role: 'verwalter' })).toBe(false);
+		expect(leavesNoAdministrator(['a', 'b'], 'a', { role: 'manager' })).toBe(false);
 		expect(leavesNoAdministrator(['a', 'b'], 'a', { active: false })).toBe(false);
 	});
 

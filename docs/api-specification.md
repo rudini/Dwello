@@ -261,6 +261,21 @@ A key is `{ id, name, createdAt, lastUsedAt, expiresOn, expired }` (contracts `t
 
 The tools (`backend/src/routes/mcp.ts`) are read only and call `GET` routes of this API in-process, with their checks and refusals: `overview` (`/dashboard`), `buildings`, `apartments`, `tenants`, `contracts`, `invoices`, `statements` (with `id`: the statement and its reminders from `/documents`). A result is `{ data, link }`, `link` the page in Dwello (`CORS_ORIGIN`); a refusal is the API's body with `isError: true`. No tool returns a file. The web app passes `POST /mcp` on unchanged (`src/routes/mcp/+server.ts`).
 
+## 11d. Users and roles `/api/v1/users`, `/api/v1/invitations` (#1527)
+
+Every session belongs to a row of `users` with a role, `administrator` or `verwalter`; a deactivated user's request answers 401 `USER_DEACTIVATED` (contract `tests/contracts/user-deactivated.json`). An AI program's access key acts with the rights of a Verwalter. Routes only an Administrator may call answer a Verwalter 403 `ADMINISTRATOR_ONLY`, before checking the body: `/users` (except `GET /users/me`), `/access-keys`, `/audit-log` (except `POST /audit-log/logins`), `/export`, `/tenants/:id/export*`, `/local-accounts`, `/backup*`, `PUT /ki-settings`, `POST /ki-settings/check`, `POST /ki/model`, `POST /update` (#1533), and `PUT`/`DELETE` of `/config` (all of «Absender und Konto» and the switch «Updates», #1533). A user is `{ id, email, role, active }`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/v1/users/me` | → `{ email, role }` (contract `tests/contracts/users-me.json`); the BFF asks on every page |
+| GET | `/api/v1/users` | → `{ data: [user] }` by address |
+| POST | `/api/v1/users` | Body: `{ email, role }` → 201 user with `invitation` (the Einladungslink's token, shown once; valid 7 days, once). 400 `EMAIL_UNUSABLE`; 409 `USER_EXISTS` |
+| PATCH | `/api/v1/users/:id` | Body: `{ role?, active? }` → user. 409 `LAST_ADMINISTRATOR` when no active Administrator would remain; 404 |
+| DELETE | `/api/v1/users/:id` | Removes a deactivated user and his Konto mit Passwort (#1533) → 204; 409 `USER_ACTIVE`; 404 |
+| POST | `/api/v1/users/:id/invitation` | A new Einladungslink, replacing the earlier one → user with `invitation`; 404 |
+| GET | `/api/v1/invitations/:token` | Public. → `{ email }`; 404 `INVITATION_INVALID` (unknown, used, expired, or the user deactivated) |
+| POST | `/api/v1/invitations/:token` | Public. Body: `{ password }`: sets the password of the user's Konto mit Passwort and uses the link up → `{ sub, email, name }` for the session; 404 `INVITATION_INVALID`; 400 `PASSWORD_TOO_SHORT` |
+
 ## 11b. Konto mit Passwort `/api/v1/auth/password`, `/api/v1/local-accounts` (#576)
 
 `/api/v1/auth/password` is public (the BFF calls it before there is a session); the BFF issues the session JWT with `provider: 'local'` and `sub` from the answer. Sessions of a Konto mit Passwort hold only while the account exists and were issued after its password was last set.
@@ -268,9 +283,9 @@ The tools (`backend/src/routes/mcp.ts`) are read only and call `GET` routes of t
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/api/v1/auth/password` | → `{ available }`: whether a Konto mit Passwort exists |
-| POST | `/api/v1/auth/password` | Body: `{ email, password }` → `{ sub, email, name }`. 401 `INVALID_CREDENTIALS` (wrong password or unknown address); 423 `ACCOUNT_LOCKED` with `params.until` (ISO time): 5 failed attempts lock for 15 minutes |
-| PUT | `/api/v1/local-accounts` | Session required. Body: `{ email, password }`: creates the account or sets a new password (lifts a Sperre, ends older sessions) → `{ email }`; 400 `PASSWORD_TOO_SHORT` (`params.min`) |
-| DELETE | `/api/v1/local-accounts/:email` | Session required. 204. 404 |
+| POST | `/api/v1/auth/password` | Body: `{ email, password }` → `{ sub, email, name }`. 401 `INVALID_CREDENTIALS` (wrong password or unknown address); 423 `ACCOUNT_LOCKED` with `params.until` (ISO time): 5 failed attempts lock for 15 minutes; 403 `USER_DEACTIVATED` after the right password of a deactivated user (#1527) |
+| PUT | `/api/v1/local-accounts` | Administrator only (#1527). Body: `{ email, password }`: creates the account or sets a new password (lifts a Sperre, ends older sessions) → `{ email }`; 400 `PASSWORD_TOO_SHORT` (`params.min`) |
+| DELETE | `/api/v1/local-accounts/:email` | Administrator only (#1527). 204. 404 |
 | GET | `/api/v1/setup` | Public (#577). → `{ needed, kiChoice }`: needed is true while no Konto mit Passwort exists; kiChoice (#620) is false when the operator set the KI (`LLM_*`); the code is never in an answer |
 | POST | `/api/v1/setup` | Public (#577). Body: `{ code, email, password, ki? }`: `ki` is `local` (default) or `none` (#620; ignored when the operator set the KI); creates the first Konto mit Passwort with the Einrichtungscode from the server log → 201 `{ sub, email, name }`. 403 `SETUP_CODE_INVALID`; 409 `SETUP_DONE` once an account exists; 423 `SETUP_LOCKED` with `params.until` after 5 wrong codes, for 15 minutes; 400 `PASSWORD_TOO_SHORT` |
 | GET | `/api/v1/ki/model` | Session required (#577). → `{ state }`: `ready`, `loading` with `percent`, `failed`, or `unknown` (a KI outside the server, or Ollama does not answer) |

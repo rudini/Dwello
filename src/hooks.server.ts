@@ -1,7 +1,7 @@
-import { json, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
+import { json, redirect, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { decodeJwt } from 'jose';
-import { getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
+import { clearAuthCookies, getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { isAllowed } from '$lib/server/allowed-emails';
 import { loginPage } from '$lib/server/login-flow';
@@ -11,10 +11,10 @@ import { sessionRole } from '$lib/server/role';
 
 const BACKEND_ORIGIN = new URL(process.env.BACKEND_URL || 'http://localhost:3001').origin;
 
-// Reachable without signing in: the login page, the OAuth round trip, the health check, help, the legal pages and
+// Reachable without signing in: the login page, the page of an Einladungslink (#1527), the OAuth round trip, the health check, help, the legal pages and
 // /mcp, where the backend checks the Zugangsschlüssel (#817)
 const isPublic = (path: string) =>
-	['/login', '/setup', '/health', '/help', '/privacy', '/terms', '/mcp'].includes(path) || path.startsWith('/auth/');
+	['/login', '/setup', '/invite', '/health', '/help', '/privacy', '/terms', '/mcp'].includes(path) || path.startsWith('/auth/');
 
 async function sessionUser(cookies: Parameters<typeof getJwtFromCookie>[0]) {
 	const jwt = getJwtFromCookie(cookies);
@@ -51,8 +51,10 @@ const page: Handle = async ({ event, resolve }) => {
 	const { pathname, search } = event.url;
 	const session = await sessionRole(event.fetch);
 	if ('ended' in session) {
-		event.cookies.delete(cookieConfig.sessionName, { path: cookieConfig.path });
-		return redirectTo(
+		clearAuthCookies(event.cookies); // as at the sign-out, with the cookies' own domain
+		// thrown: SvelteKit sends the deleted cookies with it, a Response built here would go without them
+		redirect(
+			303,
 			session.deactivated
 				? loginPage('deactivated')
 				: `/login?redirectTo=${encodeURIComponent(pathname + search)}`

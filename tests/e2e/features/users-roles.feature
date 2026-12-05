@@ -1,5 +1,4 @@
 # language: de
-@wip
 Funktionalität: Benutzer und Rollen
   Als Administrator von Dwello
   möchte ich weiteren Personen mit einer Rolle Zugang geben und ihn wieder entziehen,
@@ -17,66 +16,96 @@ Funktionalität: Benutzer und Rollen
   Szenario: Benutzer hinzufügen
     Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter einen Benutzer mit der Rolle "Verwalter" hinzufügt
-    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Zustand "aktiv"
+    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Status "aktiv"
     Und zeigen die Benutzer den Einladungslink für den Benutzer
 
   Szenario: Ein hinzugefügter Benutzer legt sein Passwort fest und arbeitet mit Dwello
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und ein Besucher hat den Einladungslink des Benutzers geöffnet
-    Wenn der Besucher ein Passwort festlegt und sich damit anmeldet
+    Wenn der Besucher ein Passwort festlegt
     Dann ist der Besucher auf der Seite "Übersicht"
+
+  Szenario: Ein Einladungslink gilt nur einmal
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Benutzer hat über den Einladungslink sein Passwort festgelegt
+    Wenn ein Besucher den Einladungslink des Benutzers öffnet
+    Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen."
+
+  # Auch für ein vergessenes Passwort: der neue Link ersetzt den früheren
+  Szenario: Neuen Einladungslink erstellen
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter für den Benutzer einen neuen Einladungslink erstellt
+    Dann zeigen die Benutzer den Einladungslink für den Benutzer
+    Und gilt der frühere Einladungslink des Benutzers nicht mehr
 
   Szenario: Rolle eines Benutzers ändern
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter dem Benutzer die Rolle "Administrator" gibt
-    Dann führen die Benutzer den Benutzer mit der Rolle "Administrator" und dem Zustand "aktiv"
+    Dann führen die Benutzer den Benutzer mit der Rolle "Administrator" und dem Status "aktiv"
+
+  # ein eigener Administrator: der Liegenschaftsverwalter der übrigen Szenarien bleibt Administrator
+  Szenario: Sich selbst die Rolle Verwalter geben verlangt eine Bestätigung mit der Folge
+    Angenommen ein Besucher ist als Benutzer mit der Rolle "Administrator" angemeldet
+    Wenn der Besucher sich selbst auf der Seite "Benutzer" die Rolle "Verwalter" geben will
+    Dann fragt Dwello den Besucher "Geben Sie sich die Rolle «Verwalter», können Sie Benutzer und die Einstellungen der Administratoren nicht mehr öffnen. Zurückgeben kann Ihnen die Rolle nur ein anderer Administrator."
 
   Szenario: Benutzer deaktivieren
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter den Benutzer deaktiviert
-    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Zustand "deaktiviert"
+    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Status "deaktiviert"
 
   Szenario: Benutzer wieder aktivieren
     Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter"
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter den Benutzer wieder aktiviert
-    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Zustand "aktiv"
+    Dann führen die Benutzer den Benutzer mit der Rolle "Verwalter" und dem Status "aktiv"
+
+  # #1533: nur ein deaktivierter Benutzer lässt sich entfernen, mit seinem Konto mit Passwort
+  Szenario: Einen deaktivierten Benutzer entfernen
+    Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter"
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter den Benutzer entfernen will
+    Dann fragt Dwello den Liegenschaftsverwalter "Der Benutzer wird aus der Liste entfernt, sein Konto mit Passwort gelöscht. Das lässt sich nicht rückgängig machen. Soll die Person Dwello später wieder nutzen, fügen Sie sie neu hinzu."
+    Wenn der Liegenschaftsverwalter das Entfernen bestätigt
+    Dann führen die Benutzer den Benutzer nicht mehr
 
   Szenario: Ein deaktivierter Benutzer kann nicht mehr weiterarbeiten
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
     Und der Benutzer wurde inzwischen deaktiviert
     Wenn der Besucher die Übersicht öffnet
     Dann ist der Besucher auf der Seite "Anmelden"
-    Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an einen Administrator von Dwello."
+    Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an die Person, die Ihnen den Zugang gegeben hat."
 
   Szenario: Ein deaktivierter Benutzer kann sich nicht anmelden
     Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter", der ein Passwort hat
     Und ein Besucher hat die Anmeldeseite geöffnet
     Wenn der Besucher sich mit der E-Mail-Adresse und dem Passwort des Benutzers anmeldet
     Dann ist der Besucher auf der Seite "Anmelden"
-    Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an einen Administrator von Dwello."
+    Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an die Person, die Ihnen den Zugang gegeben hat."
 
   # Die Einrichtung hat ihr Konto, das Administrator ist; das Szenario deaktiviert es, damit der Liegenschaftsverwalter
   # der einzige aktive Administrator ist. Die Szenarien der frischen Installation laufen nacheinander.
   @frische-installation
   Szenario: Der letzte Administrator bleibt Administrator
     Angenommen der Liegenschaftsverwalter ist der einzige aktive Administrator
-    Wenn der Liegenschaftsverwalter die Seite "Benutzer" öffnet
+    Wenn der Liegenschaftsverwalter die Seite "/config/users" öffnet
     Dann kann der Liegenschaftsverwalter sich selbst weder deaktivieren noch eine andere Rolle geben
-    Und lesen die Benutzer beim Liegenschaftsverwalter "Sie sind der einzige aktive Administrator. Geben Sie zuerst einem anderen Benutzer die Rolle «Administrator»."
+    Und lesen die Benutzer beim Liegenschaftsverwalter "Sie sind der einzige aktive Administrator. Geben Sie zuerst einem anderen aktiven Benutzer die Rolle «Administrator»."
 
   Szenario: Ein Verwalter sieht in den Einstellungen nur, was zur täglichen Arbeit gehört
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
     Wenn der Besucher die Einstellungen öffnet
     Dann führen die Einstellungen den Eintrag "Kategorien"
-    Und führen die Einstellungen keinen Eintrag "Benutzer", "Absender und Konto", "KI", "Zugangsschlüssel", "Protokoll" und "Export aller Daten"
+    Und führen die Einstellungen keinen der Einträge "Benutzer", "Absender und Konto", "KI", "Zugangsschlüssel für KI-Programme", "Neuer Wiederherstellungscode", "Updates", "Protokoll" und "Alle Daten exportieren"
 
-  Szenariogrundriss: Ein Verwalter kann die Seiten des Administrators nicht öffnen
+  # «Sicherung einrichten» (/backup) führt einen Verwalter zur Übersicht; das Backend verweigert ihm den Code
+  Szenariogrundriss: Ein Verwalter kann die Seiten der Administratoren nicht öffnen
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
     Wenn der Besucher die Seite "<Seite>" aufruft
-    Dann sieht der Besucher den Hinweis "Diese Seite können nur Administratoren öffnen. Wenden Sie sich an einen Administrator von Dwello."
+    Dann sieht der Besucher auf der Fehlerseite "Diese Seite können nur Benutzer mit der Rolle «Administrator» öffnen. Brauchen Sie hier etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 
     Beispiele:
       | Seite                 |
@@ -86,3 +115,11 @@ Funktionalität: Benutzer und Rollen
       | /config/access-keys   |
       | /config/audit-log     |
       | /config/backup        |
+
+  # Exporte sind den Administratoren vorbehalten (#1515); «Alle Daten exportieren» prüft die Liste der Einstellungen
+  Szenario: Ein Verwalter exportiert keine Daten eines Mieters
+    Angenommen der Mieter "Anna Muster" existiert
+    Und ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
+    Wenn der Besucher die Detailseite von "Anna Muster" öffnet
+    Dann zeigt die Detailseite dem Besucher den Mieter "Anna Muster"
+    Und bietet die Detailseite des Mieters dem Besucher nicht "Daten exportieren" an

@@ -57,3 +57,19 @@ describe('Hinweis zur neuen Version', () => {
 		).toMatchObject({ latest: '1.10.0' });
 	});
 });
+
+// #1533: updating Dwello is the Administrators'; a Verwalter's layout carries no notice
+describe('Hinweis zur neuen Version je Rolle', () => {
+	const layout = async (role: string) =>
+		(await import('$lib/server/layout')).layoutData({
+			locals: { user: { sub: 's', email: 'e@example.ch', name: 'E', provider: 'local', signedInAt: SIGNED_IN_AT, role } },
+			url: new URL('http://localhost/dashboard'),
+			fetch: backend({}),
+			cookies: cookies()
+		} as never);
+
+	it('zeigt ihn einem Administrator und nicht einem Verwalter', async () => {
+		expect(await layout('administrator')).toHaveProperty('update.latest', '1.5.0');
+		expect(await layout('manager')).not.toHaveProperty('update');
+	});
+});

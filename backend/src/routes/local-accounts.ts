@@ -5,7 +5,6 @@
 
 import { Elysia, t } from 'elysia';
 import { llmConfig } from '../config/llm';
-import { administratorOnly } from '../middleware/auth';
 import { localAccounts } from '../db/schema';
 import { refusedWith } from '../services/coded-error';
 import { refuseTooLong } from '../services/text-length';
@@ -15,7 +14,7 @@ import { setUpFirstAccount } from '../services/setup.service';
 const STATUS: Record<string, number> = {
 	INVALID_CREDENTIALS: 401,
 	ACCOUNT_LOCKED: 423,
-	USER_DEACTIVATED: 403,
+	USER_DEACTIVATED: 403, // #1527: after the right password
 	PASSWORD_TOO_SHORT: 400,
 	EMAIL_UNUSABLE: 400,
 	SETUP_CODE_INVALID: 403,
@@ -67,7 +66,6 @@ export const setupRoutes = new Elysia({ prefix: '/api/v1/setup' })
 	);
 
 export const localAccountRoutes = new Elysia({ prefix: '/api/v1/local-accounts' })
-	.use(administratorOnly) // #1527
 	.put(
 		'/',
 		async ({ body, set }) => {

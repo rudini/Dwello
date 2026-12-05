@@ -20,6 +20,8 @@
 	);
 	const hints: Record<number, () => string> = {
 		404: m.error_hint_404,
+		// #1527: why the page is refused and what to do (a page of the Administrators); without a reason, try again
+		403: () => $page.error?.message || m.error_hint_retry(),
 		413: () => m.backend_document_too_large({ megabytes: MAX_MEGABYTES })
 	};
 	const hint = $derived(hints[$page.status]?.() ?? m.error_hint_retry());
@@ -32,7 +34,7 @@
 <div class="flex flex-col items-center gap-6 px-4 py-16 text-center">
 	<Illustration name="problem" />
 	<h1 class="text-3xl font-bold text-ink">{message}</h1>
-	<p class="max-w-prose text-lg text-ink-muted">{hint}</p>
+	<p class="max-w-prose text-lg text-ink-muted" data-testid="error-hint">{hint}</p>
 	<div class="flex flex-wrap justify-center gap-4">
 		<Button onclick={() => history.back()} icon="arrow-back">{m.ui_back()}</Button>
 		<Button variant="primary" href="/dashboard" icon="overview" testid="error-to-overview"

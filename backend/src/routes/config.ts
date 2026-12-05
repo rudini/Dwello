@@ -14,18 +14,11 @@ import {
 	CONFIG_KEYS,
 	type ConfigKey
 } from '../services/config.service';
-import { authMiddleware, onlyAdministrator } from '../middleware/auth';
 import { errorBody, fieldsRefused } from '../services/coded-error';
 import { askingWhenSwitched } from '../services/update.service';
 import { paymentPartWarning } from '../services/statement-pdf.service';
 
-// #1527: every stored setting is on «Absender und Konto», the Administrator's; the search for new versions
-// («Einstellungen» › «Updates») is everyone's
-const senderFields = ({ user, status }: { user: { role: string }; status: (code: 403, body: typeof onlyAdministrator) => unknown }, keys: string[]) =>
-	user.role !== 'administrator' && keys.some((key) => key !== 'update_check') ? status(403, onlyAdministrator) : undefined;
-
 export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
-	.use(authMiddleware)
 	// Get all configuration values
 	.get('/', async () => {
 		const config = await getAllConfig();
@@ -86,7 +79,6 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 			};
 		},
 		{
-			beforeHandle: (context) => senderFields(context, Object.keys(context.body)),
 			body: t.Object({
 				management_fee_pct: t.Optional(t.String()),
 				default_heating_profile_id: t.Optional(t.String()),
@@ -133,7 +125,6 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 			}
 		},
 		{
-			beforeHandle: (context) => senderFields(context, [context.params.key]),
 			params: t.Object({
 				key: t.String()
 			}),
@@ -163,7 +154,6 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 			};
 		},
 		{
-			beforeHandle: (context) => senderFields(context, [context.params.key]),
 			params: t.Object({
 				key: t.String()
 			})

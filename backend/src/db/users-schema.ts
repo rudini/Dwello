@@ -1,7 +1,7 @@
 import { boolean, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 // #1527: the roles of a user (the read-only one follows with #1528)
-export const ROLES = ['administrator', 'verwalter'] as const;
+export const ROLES = ['administrator', 'manager'] as const;
 export type Role = (typeof ROLES)[number];
 
 // #1527: who may use Dwello and with which role; the Einladungslink only as SHA-256 hash (user.service.ts)

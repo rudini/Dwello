@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import * as route from '../routes/config/export/+server';
 import sample from '../../tests/contracts/data-export.json';
-import { administrator } from './helpers/administrator';
 
 const BACKEND = 'http://localhost:3001/api/v1';
 const POST = route.POST as (event: never) => Promise<Response>;
@@ -19,7 +18,7 @@ async function exported(logged = 201) {
 		calls.push(`${init?.method ?? 'GET'} ${url}`),
 		init?.method ? new Response(null, { status: logged }) : Response.json(sample)
 	);
-	const response = await POST({ fetch, locals: administrator, request: form } as never);
+	const response = await POST({ fetch, request: form } as never);
 	const zip = unzipSync(new Uint8Array(await response.arrayBuffer()));
 	// keeps the byte order mark, which Excel reads UTF-8 by
 	const text = (name: string) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(zip[name]);
@@ -42,7 +41,7 @@ describe('POST /config/export', () => {
 			body: 'x'
 		});
 
-		await expect(POST({ fetch, locals: administrator, request } as never)).rejects.toMatchObject({ status: 415 });
+		await expect(POST({ fetch, request } as never)).rejects.toMatchObject({ status: 415 });
 		expect(calls).toEqual([]);
 	});
 
@@ -101,7 +100,7 @@ describe('POST /config/export', () => {
 			Response.json({}, { status: 500 })
 		);
 
-		await expect(POST({ fetch, locals: administrator, request: form } as never)).rejects.toMatchObject({ status: 500 });
+		await expect(POST({ fetch, request: form } as never)).rejects.toMatchObject({ status: 500 });
 		expect(calls).toEqual([`GET ${BACKEND}/export?language=de`]);
 	});
 

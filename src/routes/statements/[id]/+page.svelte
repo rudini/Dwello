@@ -63,6 +63,7 @@
 			later?: ComponentProps<typeof LaterChanges>['later'] & { splitKeys: SplitKeyHint[] };
 			creditorWarning?: string | null; // #690: the code of whose address a Zahlteil lacks
 			paymentDeadlineDays?: number; // a draft's: the days sending gives its Zahlungsfrist (#686)
+			user?: { role?: string } | null; // #1527: from the root layout
 		};
 		form: ActionData;
 	} = $props();
@@ -70,6 +71,7 @@
 	const statement = $derived(data.statement);
 	// #690: its PDF or a Mahnung gets a Zahlteil, and the settings lack an address it or the letterhead needs
 	const creditorWarning = $derived((statement.paymentPart && data.creditorWarning) || null);
+	const verwalter = $derived(data.user?.role === 'manager'); // #1527: asked to have an Administrator complete it
 	let showMarkPaid = $state(false);
 	let showReminder = $state(false);
 	let showDelete = $state(false);
@@ -219,7 +221,7 @@
 
 	<Correction {statement} bind:open={showCorrect} />
 	<OldAddressWarning {statement} testid="statement-old-address" />
-	<CreditorAddressWarning code={creditorWarning} />
+	<CreditorAddressWarning code={creditorWarning} {verwalter} />
 
 	<!-- a replaced statement is corrected by its berichtigte Abrechnung: no hint on it (#120) -->
 	{#if data.later}

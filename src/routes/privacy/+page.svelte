@@ -81,6 +81,7 @@
 			paragraphs: [
 				operator,
 				m.privacy_controller_2(),
+				m.privacy_users_1(), // #1527: further users see the data, for the landlord
 				m.privacy_controller_3(),
 				m.privacy_controller_4()
 			].map((text) => ({ text }))
@@ -112,6 +113,8 @@
 			id: 'login',
 			title: m.privacy_login_title(),
 			paragraphs: [
+				// #1527: what Dwello stores about each user, whoever signs in how
+				{ text: m.privacy_users_2() },
 				// #576: the Konto mit Passwort first; the provider sentence only with a provider (fach review 576 R-2)
 				...(data.password
 					? [{ text: m.privacy_login_local_1() }, { text: m.privacy_login_local_log() }]
@@ -178,7 +181,7 @@
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-8">
-	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-11-18" />
+	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-05" />
 
 	{#if data.demo}
 		<Panel title={m.demo_notice_title()} testid="page-section">

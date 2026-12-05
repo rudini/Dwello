@@ -11,7 +11,8 @@ import { newSetupCode, resetSetupAttempts } from '../services/setup.service';
 import { callApi } from './helpers/auth';
 import { expectRejection } from './helpers/records';
 import { db } from '../db/connection';
-import { localAccounts } from '../db/schema';
+import { eq } from 'drizzle-orm';
+import { localAccounts, users } from '../db/schema';
 
 const CODE = 'TEST-CODE';
 
@@ -34,7 +35,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {
 	delete process.env.SETUP_CODE;
+	delete process.env.ALLOWED_EMAILS;
 	await db.delete(localAccounts);
+	await db.delete(users).where(eq(users.email, account.email));
 });
 
 describe('Einrichtung', () => {
@@ -50,6 +53,16 @@ describe('Einrichtung', () => {
 		expect(response.status).toBe(201);
 		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email: account.email, name: account.email });
 		expect((await db.select().from(localAccounts)).map((row) => row.email)).toEqual([account.email]);
+	});
+
+	// #1527 (code review 1527-1 C-2): the account of the setup is the first Administrator, also in the public demo
+	it('macht das Konto der Einrichtung zum aktiven Administrator, auch mit ALLOWED_EMAILS=*', async () => {
+		process.env.ALLOWED_EMAILS = '*';
+		await setUp({ code: CODE, ...account });
+
+		expect(await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, account.email))).toEqual([
+			{ role: 'administrator', active: true }
+		]);
 	});
 
 	it('nimmt den Einrichtungscode unabhängig von Gross- und Kleinschreibung und Leerzeichen an', async () => {

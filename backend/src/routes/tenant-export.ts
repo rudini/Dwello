@@ -4,13 +4,13 @@
  */
 
 import { Elysia, t } from 'elysia';
-import { administratorOnly } from '../middleware/auth';
+import { authMiddleware } from '../middleware/auth';
 import { exportFile } from '../services/tenant-export-file.service';
 import { exportTenant } from '../services/tenant-export.service';
 
 // mounted inside tenantRoutes, under its prefix /api/v1/tenants
 export const tenantExportRoutes = new Elysia()
-	.use(administratorOnly) // #1527: exports are the Administrator's
+	.use(authMiddleware)
 	// Everything Dwello holds about the tenant, for the right to data handover (#435)
 	.get('/:id/export', async ({ params, set }) => {
 		const result = await exportTenant(params.id);

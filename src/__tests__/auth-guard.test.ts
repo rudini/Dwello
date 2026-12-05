@@ -126,7 +126,7 @@ describe('Sicherung noch nicht eingerichtet', () => {
 
 	// #1527 (fach review 1527-1 V-1): the code belongs to an Administrator; a Verwalter keeps working
 	it('führt einen Verwalter nicht zur Sicherung', async () => {
-		expect(await (await withBackup('/dashboard', setupHealth, 'verwalter')).response.text()).toBe('Seite');
+		expect(await (await withBackup('/dashboard', setupHealth, 'manager')).response.text()).toBe('Seite');
 	});
 
 	it('öffnet die Sicherung, ihr Notfallblatt, die Datenschutzerklärung und die API', async () => {

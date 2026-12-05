@@ -30,7 +30,7 @@ beforeEach(() => {
 
 const open = (form: object | null = null) => {
 	show(OverviewPage, {
-		data: { missing: { company: false, holder: false }, backup: 'off', updateCheck: true },
+		data: { missing: { company: false, holder: false }, backup: 'off', updateCheck: true, user: { role: 'administrator' } },
 		form
 	} as never);
 	return document.querySelector<HTMLInputElement>('[data-testid="setting-updateCheck"]')!;

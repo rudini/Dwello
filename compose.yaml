@@ -100,6 +100,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
+      # #1527: an account it lets in gets its role at the first sign-in (the public demo, «*»: Verwalter)
+      - ALLOWED_EMAILS=${ALLOWED_EMAILS:-}
       - BACKUP_DIR=/backups
       # #1453: once a day the newest version from GitHub (the image sets where), not with a fixed version; the update
       # service runs the update the landlord confirms

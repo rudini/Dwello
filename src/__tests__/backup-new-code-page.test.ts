@@ -12,7 +12,7 @@ const open = (answer: object, user: { provider: string; signedInAt: number }) =>
 	load({
 		fetch: async () => Response.json(answer),
 		url: new URL('http://localhost:3000/config/backup'),
-		locals: { user: { sub: 's', email: 'e@dwello.test', name: 'e', role: 'administrator', ...user } }
+		locals: { user: { sub: 's', email: 'e@dwello.test', name: 'e', ...user } }
 	} as never) as Promise<Record<string, unknown>>;
 
 describe('Neuer Wiederherstellungscode', () => {

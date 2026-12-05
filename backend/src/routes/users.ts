@@ -4,12 +4,14 @@
 
 import { Elysia, t } from 'elysia';
 import { ROLES } from '../db/schema';
-import { administratorOnly, authMiddleware } from '../middleware/auth';
+import { authMiddleware } from '../middleware/auth';
 import { refusedWith } from '../services/coded-error';
-import { acceptInvitation, addUser, changeUser, invitationEmail, listUsers, newInvitation } from '../services/user.service';
+import { acceptInvitation, invitationEmail } from '../services/invitation.service';
+import { addUser, changeUser, listUsers, newInvitation, removeUser } from '../services/user.service';
 
-const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400 });
-const role = t.UnionEnum(ROLES);
+const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400, USER_ACTIVE: 409 });
+// a Union of literals: Elysia fills an optional UnionEnum with its first value (an Administrator, when only `active` came)
+const role = t.Union(ROLES.map((name) => t.Literal(name)));
 const notFound = (set: { status?: number | string }) => {
 	set.status = 404;
 	return { error: 'User not found' };
@@ -17,8 +19,8 @@ const notFound = (set: { status?: number | string }) => {
 
 export const userRoutes = new Elysia({ prefix: '/api/v1/users' })
 	.use(authMiddleware)
+	// everyone's own role; the rest of /users is the Administrators' (middleware/roles.ts)
 	.get('/me', ({ user }) => ({ email: user.email, role: user.role }))
-	.use(administratorOnly)
 	.get('/', async () => ({ data: await listUsers() }))
 	.post(
 		'/',
@@ -44,7 +46,16 @@ export const userRoutes = new Elysia({ prefix: '/api/v1/users' })
 		},
 		{ body: t.Object({ role: t.Optional(role), active: t.Optional(t.Boolean()) }) }
 	)
-	.post('/:id/invitation', async ({ params, set }) => (await newInvitation(params.id)) ?? notFound(set));
+	.post('/:id/invitation', async ({ params, set }) => (await newInvitation(params.id)) ?? notFound(set))
+	.delete('/:id', async ({ params, set }) => {
+		try {
+			if (!(await removeUser(params.id))) return notFound(set);
+		} catch (error) {
+			return refused(error, set);
+		}
+		set.status = 204;
+		return null;
+	});
 
 /** Before the auth middleware: whoever holds an Einladungslink sets the password of its user (no session yet) */
 export const invitationRoutes = new Elysia({ prefix: '/api/v1/invitations/:token' })

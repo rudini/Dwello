@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { GET } from '../routes/tenants/[id]/export/+server';
 import sample from '../../tests/contracts/tenant-export.json';
-import { administrator } from './helpers/administrator';
 
 // The backend's answer as the BFF gets it; it turns it into the ZIP the landlord downloads (#435)
 async function exported(status = 200) {
@@ -16,8 +15,7 @@ async function exported(status = 200) {
 	);
 	const response = await (GET as (event: never) => Promise<Response>)({
 		params: { id: 't1' },
-		fetch,
-		locals: administrator
+		fetch
 	} as never);
 	return { calls, response };
 }
@@ -60,8 +58,7 @@ describe('GET /tenants/[id]/export', () => {
 			url.includes('/export/files/') ? new Response(null, { status: 500 }) : Response.json(sample);
 		const response = await (GET as (event: never) => Promise<Response>)({
 			params: { id: 't1' },
-			fetch,
-			locals: administrator
+			fetch
 		} as never);
 
 		await expect(response.arrayBuffer()).rejects.toThrow();
@@ -83,8 +80,7 @@ describe('GET /tenants/[id]/export', () => {
 		);
 		const response = await (GET as (event: never) => Promise<Response>)({
 			params: { id: 't1' },
-			fetch,
-			locals: administrator
+			fetch
 		} as never);
 		const reader = response.body!.getReader();
 
