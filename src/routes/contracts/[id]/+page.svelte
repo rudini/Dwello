@@ -26,6 +26,7 @@
 	import DeleteContract from './DeleteContract.svelte';
 	import FixedTermCheck from './FixedTermCheck.svelte';
 	import ContractTerms from './ContractTerms.svelte';
+	import ContractDeposit from '$lib/contract-form/ContractDeposit.svelte';
 	import RentBasis from '$lib/contract-form/RentBasis.svelte';
 	import MissingStatement from './MissingStatement.svelte';
 	import MoveOut from './MoveOut.svelte';
@@ -206,6 +207,13 @@
 			advanceDelete={form?.advanceDeleteError
 				? { validFrom: String(form.validFrom), error: form.advanceDeleteError }
 				: null}
+		/>
+		<ContractDeposit
+			deposit={data.deposit}
+			monthlyTotal={data.rentBreakdown.total}
+			{name}
+			error={form?.depositError}
+			removeError={form?.depositRemoveError}
 		/>
 		<RentBasis shown={data.rentBasis} />
 	</div>

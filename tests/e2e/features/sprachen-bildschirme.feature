@@ -153,6 +153,9 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | contract-detail        | advance-delete-dialog |
       | contract-detail        | advance-delete-refused |
       | contract-detail        | missing-statements  |
+      | contract-detail        | deposit-dialog      |
+      | contract-detail        | deposit-recorded    |
+      | contract-detail        | deposit-remove-dialog |
       | contract-moved-out-detail | default          |
       | contract-final-due-detail | default          |
       | contract-edit          | default             |

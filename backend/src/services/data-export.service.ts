@@ -26,6 +26,8 @@ import {
 	utilityStatementLineItems,
 	utilityStatements
 } from '../db/schema';
+import { DEPOSIT_COLUMNS, DEPOSIT_WORDS, depositCells, depositsIn } from './deposit.service';
+import { FILES, type Table } from './export-files';
 import { auditLogWithExpiries } from './access-key.service';
 import { apartmentStatus, nextContractStart } from './apartment.service';
 import { getAllConfig } from './config.service';
@@ -96,6 +98,7 @@ const COLUMNS = {
 	flatRateUtilityCharge: ['Nebenkostenpauschale', 'Forfait de frais accessoires', 'Forfait per le spese accessorie', 'Flat-rate utility charge'],
 	managementFeeAgreed: ['Vereinbarte Verwaltungspauschale', 'Frais d’administration convenus', 'Spese amministrative pattuite', 'Agreed management fee'],
 	ownRate: ['Eigener Satz (%)', 'Taux propre (%)', 'Aliquota propria (%)', 'Own rate (%)'],
+	...DEPOSIT_COLUMNS,
 	contractFile: ['Mietvertrag im Export', 'Contrat de bail dans l’exportation', 'Contratto di locazione nell’esportazione', 'Rental contract in the export'],
 	notes: ['Bemerkungen', 'Remarques', 'Osservazioni', 'Notes'],
 	contractId: ['Mietvertrag-ID', 'ID du contrat de bail', 'ID del contratto di locazione', 'Rental contract ID'],
@@ -228,6 +231,7 @@ const WORDS = {
 	en: ['Englisch', 'Anglais', 'Inglese', 'English'],
 	letter: ['Per Brief', 'Par lettre', 'Per lettera', 'By letter'],
 	email: ['Per E-Mail', 'Par e-mail', 'Per e-mail', 'By email'],
+	...DEPOSIT_WORDS,
 	to_send: ['Zu versenden', 'À envoyer', 'Da inviare', 'To send'],
 	// the kind of a Dokument, as UBIQUITOUS_LANGUAGE.md names it (Fachreview 496-3 V-16)
 	reminder: ['Mahnung', 'Rappel', 'Sollecito', 'Reminder'],
@@ -239,16 +243,6 @@ const WORDS = {
 	'july-june': ['Juli – Juni', 'Juillet – juin', 'Luglio – giugno', 'July – June'],
 	'november-october': ['November – Oktober', 'Novembre – octobre', 'Novembre – ottobre', 'November – October']
 } as const;
-
-
-// Folder and table names in the UI language (draft docs/reviews/496-entwurf.md, F-6); the rest as the tenant's export
-const FILES = {
-	de: { tables: 'tabellen', belege: 'belege', buildings: 'gebäude', apartments: 'wohnungen', tenants: 'mieter', contracts: 'mietverträge', advances: 'akonto', agreed: 'vereinbarte-nebenkosten', invoices: 'rechnungen', belegeTable: 'belege', fuelStocks: 'tankbestände', statements: 'abrechnungen', lineItems: 'abrechnungspositionen', payments: 'zahlungen', documents: 'dokumente', categories: 'kategorien', keys: 'verteilschlüssel', profiles: 'heizprofile', log: 'protokoll', settings: 'einstellungen' },
-	fr: { tables: 'tableaux', belege: 'pièces-justificatives', buildings: 'immeubles', apartments: 'appartements', tenants: 'locataires', contracts: 'contrats-de-bail', advances: 'acomptes', agreed: 'charges-convenues', invoices: 'factures', belegeTable: 'pièces-justificatives', fuelStocks: 'stocks-de-combustible', statements: 'décomptes', lineItems: 'postes-des-décomptes', payments: 'paiements', documents: 'documents', categories: 'catégories', keys: 'clés-de-répartition', profiles: 'profils-de-chauffage', log: 'journal', settings: 'paramètres' },
-	it: { tables: 'tabelle', belege: 'giustificativi', buildings: 'immobili', apartments: 'appartamenti', tenants: 'inquilini', contracts: 'contratti-di-locazione', advances: 'acconti', agreed: 'spese-accessorie-pattuite', invoices: 'fatture', belegeTable: 'giustificativi', fuelStocks: 'scorte-di-combustibile', statements: 'conteggi', lineItems: 'voci-dei-conteggi', payments: 'pagamenti', documents: 'documenti', categories: 'categorie', keys: 'chiavi-di-riparto', profiles: 'profili-di-riscaldamento', log: 'registro', settings: 'impostazioni' },
-	en: { tables: 'tables', belege: 'supporting-documents', buildings: 'buildings', apartments: 'apartments', tenants: 'tenants', contracts: 'rental-contracts', advances: 'advance-payments', agreed: 'agreed-costs', invoices: 'invoices', belegeTable: 'supporting-documents', fuelStocks: 'fuel-stocks', statements: 'statements', lineItems: 'statement-lines', payments: 'payments', documents: 'documents', categories: 'categories', keys: 'distribution-keys', profiles: 'heating-profiles', log: 'log', settings: 'settings' }
-};
-type Table = Exclude<keyof (typeof FILES)['de'], 'tables' | 'belege'>;
 
 const swissTime = (at: Date) => at.toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }).slice(0, 16);
 const LOCAL_NAME = { de: 'nameDE', fr: 'nameFR', it: 'nameIT', en: 'nameEN' } as const;
@@ -284,7 +278,7 @@ export async function exportAllData(language: Language) {
 
 	// one snapshot: a record deleted while the export reads stays out of every table, not only some (a Beleg without
 	// its invoice)
-	const [[allTenants, allBuildings, allApartments, allContracts, advances, agreements, allCategories, keys, profiles], [allInvoices, belege, stocks, statements, lineItems, allDocuments]] = await db.transaction(
+	const [[allTenants, allBuildings, allApartments, allContracts, advances, agreements, allCategories, keys, profiles, deposits], [allInvoices, belege, stocks, statements, lineItems, allDocuments]] = await db.transaction(
 		async (tx) => [
 			await Promise.all([
 				tx.select().from(tenants).orderBy(asc(tenants.lastName), asc(tenants.firstName), asc(tenants.createdAt)),
@@ -299,7 +293,8 @@ export async function exportAllData(language: Language) {
 				tx.select().from(contractCategories),
 				tx.select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.name)),
 				tx.select().from(distributionKeys).orderBy(asc(distributionKeys.name)),
-				tx.select().from(heatingProfiles).orderBy(asc(heatingProfiles.name))
+				tx.select().from(heatingProfiles).orderBy(asc(heatingProfiles.name)),
+				depositsIn(tx)
 			]),
 			await Promise.all([
 				tx.select().from(invoices).orderBy(asc(invoices.invoiceDate), asc(invoices.createdAt)),
@@ -353,6 +348,7 @@ export async function exportAllData(language: Language) {
 		return {
 			...contract,
 			file: contractPdf ? file(folderOf.get(contract.tenantId)!, fileName, contractPdf) : null,
+			deposit: deposits.get(contract.id) ?? null, // the Mietzinsdepot (#1518)
 			advancePayments: advances.filter((advance) => advance.contractId === contract.id).map(({ validFrom, amount }) => ({ validFrom, amount })),
 			agreedCategories: agreements
 				.filter((agreement) => agreement.contractId === contract.id)
@@ -438,8 +434,8 @@ export async function exportAllData(language: Language) {
 	);
 	table(
 		'contracts',
-		['id', 'apartmentId', 'building', 'apartment', 'tenantId', 'tenant', 'startDate', 'endDate', 'terminated', 'byAgreement', 'noticeReceivedOn', 'billedUntil', 'movedOut', 'documentsCheckedOn', 'baseRent', 'additionalRent', 'monthlyAdvancePayment', 'flatRateUtilityCharge', 'managementFeeAgreed', 'ownRate', 'contractFile', 'notes', 'createdAt', 'updatedAt'],
-		contractRows.map((contract) => {
+		['id', 'apartmentId', 'building', 'apartment', 'tenantId', 'tenant', 'startDate', 'endDate', 'terminated', 'byAgreement', 'noticeReceivedOn', 'billedUntil', 'movedOut', 'documentsCheckedOn', 'baseRent', 'additionalRent', 'monthlyAdvancePayment', 'flatRateUtilityCharge', 'managementFeeAgreed', 'ownRate', 'depositAmount', 'depositBank', 'depositAccount', 'depositPaidOn', 'depositStatus', 'depositStatusOn', 'contractFile', 'notes', 'createdAt', 'updatedAt'],
+		contractRows.map(({ deposit, ...contract }) => {
 			const apartment = apartmentOf.get(contract.apartmentId);
 			return {
 				...contract,
@@ -451,6 +447,7 @@ export async function exportAllData(language: Language) {
 				// the choice of the contract form (V-4)
 				managementFeeAgreed: word(contract.managementFeeAgreed ? (contract.managementFeePercent ? 'feeOwn' : 'feeRun') : 'feeNone'),
 				ownRate: contract.managementFeePercent,
+				...depositCells(deposit, word),
 				contractFile: contract.file
 			};
 		})

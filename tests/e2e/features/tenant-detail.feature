@@ -82,6 +82,18 @@ Funktionalität: Mieterdetail
     Wenn der Liegenschaftsverwalter die Seite "/tenants" öffnet
     Dann findet der Liegenschaftsverwalter den Mieter "Lea Frei" nicht mehr
 
+  # #1518 (Fachreview 1518-1 R-1, Code-Review 1518-1 C-2): das Konto lautet auf den Namen des Mieters; der Betrag bleibt
+  Szenario: Anonymisieren entfernt Bank und Nummer des Mietzinsdepots
+    Angenommen "Lea Frei" mietete die Wohnung "1.01" von "2010-01-01" bis "2014-12-31" für "700" Franken
+    Und der Mietvertrag von "Lea Frei" hat ein Mietzinsdepot von "2100" Franken bei der "UBS" mit der Nummer "CH93 0076 2011 6238 5295 7"
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mieters "Lea Frei"
+    Wenn der Liegenschaftsverwalter den Mieter anonymisieren will
+    Und der Liegenschaftsverwalter das Anonymisieren bestätigt
+    Dann meldet Dwello, dass "Lea Frei" anonymisiert ist
+    Wenn der Liegenschaftsverwalter den Mietvertrag von "Lea Frei" öffnet
+    Dann zeigt das Mietzinsdepot den Betrag "CHF 2’100.00"
+    Und zeigt das Mietzinsdepot weder Bank noch Nummer
+
   Szenario: Mieter vor Ablauf der Aufbewahrung nicht anonymisieren
     Angenommen "Lea Frei" mietete die Wohnung "1.01" von "2020-01-01" bis "2025-12-31" für "700" Franken
     Und der Liegenschaftsverwalter ist auf der Detailseite des Mieters "Lea Frei"

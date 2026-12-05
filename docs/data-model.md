@@ -191,6 +191,23 @@ row with the same day replaces the amount; any row but the first can be deleted.
 Akonto of a stored statement that is not replaced is refused (`ADVANCE_CHANGES_DRAFT`, `ADVANCE_CHANGES_STATEMENT`).
 Migration `0026` gave every contract one row from its Vertragsbeginn with its amount.
 
+### contract_deposits (Mietzinsdepot, #1518)
+
+```sql
+contract_id  UUID          PRIMARY KEY  -- rental_contracts (CASCADE); at most one per contract, optional
+amount       DECIMAL(10,2) NOT NULL     -- CHF
+bank         TEXT                       -- the bank that holds it on the tenant's name
+account      TEXT                       -- account or deposit number
+paid_on      DATE                       -- «Einbezahlt am»
+status       TEXT          NOT NULL DEFAULT 'held'  -- held | release_requested | released
+status_on    DATE                       -- the day of «Freigabe beantragt» or «Freigegeben»; NULL while held
+CONSTRAINT contract_deposits_status_check CHECK (status IN ('held', 'release_requested', 'released') AND (status = 'held') = (status_on IS NULL))
+```
+
+Above three times the Monatlich total of today the contract page warns (Art. 257e Abs. 2 OR) and saves anyway; a
+`status_on` before `paid_on` is refused (`DEPOSIT_DATE_BEFORE_PAID_IN`). «Mieter anonymisieren» empties `bank` and
+`account`; the amount stays.
+
 ### categories (Kategorie)
 
 ```sql

@@ -127,6 +127,7 @@ import { anonymiseTenantButton } from '../targets/tenant-detail';
 import { chooseRegisterAddress, registerUnreachable, searchRegister } from './building-register';
 import { registerNotice } from '../targets/building-register';
 import { advanceDeleteButton } from '../targets/contract-detail';
+import { depositAmountInput, depositButton, depositReleasedOption, removeDepositButton } from '../targets/contract-deposit';
 import { UPLOADED } from '../fixtures/screens';
 import { confirmQuestion, errorHint, invitationRefusal } from '../targets/users';
 import { createInvitation, giveRole, signedInWithPassword, startRemoving } from './users';
@@ -591,6 +592,16 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 			Click.on(confirmEndContractButton),
 			Wait.until(on.dialogError)
 		),
+	// #1518: above three times Anna's Monatlich total, released on a day; her recorded Mietzinsdepot (fixtures/screens.ts)
+	'deposit-dialog': () => (actor) =>
+		actor.attemptsTo(
+			openDialog(depositButton),
+			Enter.theValue('6500').into(depositAmountInput),
+			Click.on(depositReleasedOption),
+			Wait.until(on.shown('contract-deposit-dialog-warning'))
+		),
+	'deposit-recorded': () => Wait.until(on.shown('contract-deposit-warning')),
+	'deposit-remove-dialog': () => openDialog(removeDepositButton),
 	// #1148: an Aufhebungsvereinbarung chosen: no day the notice arrived, the hint on the agreed day instead
 	'end-dialog-agreement': () => (actor) =>
 		actor.attemptsTo(
