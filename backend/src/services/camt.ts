@@ -22,7 +22,7 @@ const blocks = (xml: string, name: string) =>
 // the text at a path of elements, '' when one is missing
 const at = (xml: string, ...path: string[]) => path.reduce((inner, name) => blocks(inner, name)[0] ?? '', xml);
 // the text inside an element, also inside the one element it holds: <Sts>BOOK</Sts> or <Sts><Cd>BOOK</Cd></Sts>
-const textAt = (xml: string, name: string) => at(xml, name).replace(/<[^>]*>/g, '').trim();
+const textAt = (xml: string, name: string) => (/^\s*(?:<[^>]*>\s*)*([^<]*)/.exec(at(xml, name))?.[1] ?? '').trim();
 const amountIn = (xml: string) => /<(?:[\w-]+:)?Amt\s+Ccy="(\w+)"\s*>([\d.]+)</.exec(xml);
 
 const notCamt = () => new CodedError('BANK_STATEMENT_NOT_CAMT', 'Not a camt.053 or camt.054 file');
