@@ -206,7 +206,7 @@
 				"^src/routes/config/users/",
 				"^src/routes/invite/",
 				"^src/lib/users/",
-				"^src/lib/server/(users|invitation)\\.ts$"
+				"^src/lib/server/invitation\\.ts$"
 			],
 			"features": [
 				"features/users-roles.feature"
