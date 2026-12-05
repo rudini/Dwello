@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import RadioGroup from '$lib/ui/RadioGroup.svelte';
-	import Select from '$lib/ui/Select.svelte';
 	import Textarea from '$lib/ui/Textarea.svelte';
 	import type { HandoverItem } from '../../../backend/src/api/handover';
 	import { ITEMS } from './handover-names';
@@ -32,10 +31,9 @@
 </script>
 
 <div class="flex flex-col gap-4" data-testid="{id}">
-	<Select
-		id="{id}-state"
+	<RadioGroup
 		name="state:{key}"
-		label={ITEMS[item]()}
+		legend={ITEMS[item]()}
 		options={states}
 		bind:value={condition}
 		testid="{id}-state"

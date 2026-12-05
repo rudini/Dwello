@@ -1,5 +1,5 @@
 import type { Activity } from '../screenplay/actor';
-import { Check, Click, Enter, FailRequests, Select } from '../screenplay/interactions';
+import { Check, Click, Enter, FailRequests } from '../screenplay/interactions';
 import {
 	handoverButton,
 	handoverCreateButton,
@@ -21,7 +21,7 @@ export const recordDefect =
 	(room: string, item: string, note: string, liability?: 'tenant' | 'wear'): Activity =>
 	(actor) =>
 		actor.attemptsTo(
-			Select.option('defect').from(handoverItemState(ROOMS[room], ITEMS[item])),
+			Check.the(handoverItemState(ROOMS[room], ITEMS[item], 'defect')),
 			Enter.theValue(note).into(handoverDefectNote(ROOMS[room], ITEMS[item])),
 			...(liability ? [Check.the(handoverLiability(ROOMS[room], ITEMS[item], liability))] : [])
 		);

@@ -6,8 +6,8 @@ export const handoverButton = (kind: 'move_in' | 'move_out') =>
 		page.getByTestId(`contract-handover-${kind === 'move_in' ? 'move-in' : 'move-out'}`)
 	);
 export const handoverDay = target('Übergabetag', (page) => page.getByTestId('handover-day-input'));
-export const handoverItemState = (room: string, item: string) =>
-	target(`Zustand ${room} ${item}`, (page) => page.getByTestId(`handover-${room}-${item}-state`));
+export const handoverItemState = (room: string, item: string, state: 'defect' | 'absent') =>
+	target(`Zustand ${room} ${item}`, (page) => page.getByTestId(`handover-${room}-${item}-state-${state}`));
 export const handoverDefectNote = (room: string, item: string) =>
 	target(`Mangel ${room} ${item}`, (page) => page.getByTestId(`handover-${room}-${item}-note`));
 export const handoverLiability = (room: string, item: string, liability: 'tenant' | 'wear') =>
