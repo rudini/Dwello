@@ -598,6 +598,13 @@ Funktionalität: Mietvertrag bearbeiten
     Wenn der Liegenschaftsverwalter beim Landesindex den Monat "2015-06" einträgt
     Dann ist als Basis des Landesindex "Dezember 2010 = 100" gewählt
 
+  # Copilot review of #1538, Review 1524-copilot C-1: ein Tippfehler im Monat macht die vorbelegte Basis nicht zur gewählten
+  Szenario: Nach einem ungültigen Monat folgt die Basis wieder dem Monat
+    Wenn der Liegenschaftsverwalter beim Landesindex den Monat "2015-06" einträgt
+    Und der Liegenschaftsverwalter beim Landesindex den Monat "März 24" einträgt
+    Und der Liegenschaftsverwalter beim Landesindex den Monat "2024-03" einträgt
+    Dann ist als Basis des Landesindex "Dezember 2020 = 100" gewählt
+
   # Copilot review of #1538: wer im Monatsfeld mit der Eingabetaste speichert, verlässt das Feld nicht
   Szenario: Die Basis des Landesindex ist auch beim Speichern mit der Eingabetaste vorbelegt
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst und im Monat des Landesindex mit der Eingabetaste speichert:
@@ -639,6 +646,7 @@ Funktionalität: Mietvertrag bearbeiten
       |                  | 106.9       |         | 2020-12 | 2024-04-01  | Zum Landesindex fehlt der Monat. Tragen Sie den Monat ein, zu dem der Stand gehört, zum Beispiel 03.2024, oder leeren Sie den Landesindex. |
       |                  |             | 2024-03 |         | 2024-04-01  | Zum Monat fehlt der Stand des Landesindex. Tragen Sie die Punkte ein, zum Beispiel 106,9, oder leeren Sie den Monat. |
       |                  | 106.9       | 2024-13 | 2020-12 | 2024-04-01  | Bitte geben Sie den Monat als MM.JJJJ ein, zum Beispiel 03.2024 für März 2024. |
+      |                  | 106.9       | 03.2024.99 | 2020-12 | 2024-04-01  | Bitte geben Sie den Monat als MM.JJJJ ein, zum Beispiel 03.2024 für März 2024. |
       |                  | 106.9       | 2024-05 | 2020-12 | 2024-04-01  | Der Monat des Landesindex liegt nach der letzten Mietzinsfestsetzung. Die Mietzinsgrundlage nennt einen früheren Stand: Prüfen Sie Monat und Datum. |
       |                  | 0           | 2024-03 | 2020-12 | 2024-04-01  | Bitte geben Sie den Landesindex in Punkten ein, grösser als 0 und unter 1000, zum Beispiel 106,9. |
       |                  | 106.9       | 2024-03 | keine   | 2024-04-01  | Zum Landesindex fehlt die Basis. Wählen Sie die Basis, die beim Landesindex steht, zum Beispiel Dezember 2020 = 100. |
