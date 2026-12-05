@@ -16,6 +16,7 @@ vi.mock('$app/forms', () => ({
 }));
 
 import UsersPage from '../routes/config/users/+page.svelte';
+import InvitePage from '../routes/invite/+page.svelte';
 import { byTestId, show } from './helpers/dom';
 import { reactiveProps } from './helpers/reactive-props.svelte';
 
@@ -137,5 +138,34 @@ describe('Seite «Benutzer» (DOM)', () => {
 		flushSync();
 		await send(byTestId('users-add-button')!, { type: 'failure' });
 		expect(email.value).toBe('neu@example.ch');
+	});
+});
+
+// #1527: pins the page of an Einladungslink as the feature review left it (personas Anna, Dr. Weber)
+describe('Seite des Einladungslinks (DOM)', () => {
+	it('nennt die Adresse und bietet das Festlegen des Passworts an', () => {
+		show(InvitePage, { data: { email: 'anna@example.ch' }, form: null } as never);
+		expect(document.body.textContent).toContain('anna@example.ch');
+		expect(byTestId('invite-password-input')).not.toBeNull();
+		expect(byTestId('invite-repeat-input')).not.toBeNull();
+		expect(byTestId('invite-sign-in')).toBeNull();
+	});
+
+	it('zeigt eine Ablehnung über dem Formular', () => {
+		show(InvitePage, {
+			data: { email: 'anna@example.ch' },
+			form: { error: 'Die Passwörter stimmen nicht überein.' }
+		} as never);
+		expect(byTestId('invite-error')!.textContent).toContain(
+			'Die Passwörter stimmen nicht überein.'
+		);
+		expect(byTestId('invite-submit')).not.toBeNull();
+	});
+
+	it('führt von einem ungültigen Link zur Anmeldung statt zum Formular', () => {
+		show(InvitePage, { data: { invalid: 'Dieser Link gilt nicht mehr.' }, form: null } as never);
+		expect(byTestId('invite-invalid')!.textContent).toContain('Dieser Link gilt nicht mehr.');
+		expect(byTestId('invite-sign-in')!.getAttribute('href')).toBe('/login');
+		expect(byTestId('invite-password-input')).toBeNull();
 	});
 });
