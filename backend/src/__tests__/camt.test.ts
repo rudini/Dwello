@@ -44,6 +44,7 @@ describe('Buchungen eines Bankauszugs', () => {
 		const xml = camt(
 			entry('<Sts><Cd>PDNG</Cd></Sts><AcctSvcrRef>P-1</AcctSvcrRef>') +
 				entry('<RvslInd>true</RvslInd><Sts><Cd>BOOK</Cd></Sts><AcctSvcrRef>R-1</AcctSvcrRef>') +
+				entry('<RvslInd> 1 </RvslInd><Sts><Cd>BOOK</Cd></Sts><AcctSvcrRef>R-2</AcctSvcrRef>') +
 				entry('<Sts>BOOK</Sts><AcctSvcrRef>B-1</AcctSvcrRef>')
 		);
 		expect(bookingsOf(xml).map((booking) => booking.id)).toEqual(['B-1']);

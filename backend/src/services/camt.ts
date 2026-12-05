@@ -28,7 +28,7 @@ const amountIn = (xml: string) => /<(?:[\w-]+:)?Amt\s+Ccy="(\w+)"\s*>([\d.]+)</.
 const notCamt = () => new CodedError('BANK_STATEMENT_NOT_CAMT', 'Not a camt.053 or camt.054 file');
 
 // only booked ones: no pending booking, no reversal (R1)
-const booked = (head: string) => ['', 'BOOK'].includes(textAt(head, 'Sts')) && at(head, 'RvslInd') !== 'true';
+const booked = (head: string) => ['', 'BOOK'].includes(textAt(head, 'Sts')) && !['true', '1'].includes(textAt(head, 'RvslInd'));
 
 type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'>;
 

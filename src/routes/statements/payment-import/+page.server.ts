@@ -4,6 +4,7 @@ import { backendMessage } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
 import type { Actions } from './$types';
 
+const MAX_UNPACKED = 10 * 1024 * 1024;
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/statements/payment-import`;
 
 // The camt files of the upload as text: the file itself, or each XML file of a ZIP, as some banks deliver them; a ZIP
@@ -11,8 +12,12 @@ const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/statem
 function camtFiles(bytes: Uint8Array): string[] {
 	const text = (data: Uint8Array) => new TextDecoder().decode(data);
 	if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) return [text(bytes)];
+	// at most 10 MB unpacked, all XML files together: a small ZIP must not fill the server's memory (Copilot review of #1536)
+	let unpacked = 0;
+	const camt = (file: { name: string; originalSize: number }) =>
+		file.name.toLowerCase().endsWith('.xml') && (unpacked += file.originalSize) <= MAX_UNPACKED;
 	try {
-		const files = unzipSync(bytes, { filter: (file) => file.name.toLowerCase().endsWith('.xml') });
+		const files = unzipSync(bytes, { filter: camt });
 		return Object.values(files).map(text);
 	} catch {
 		return [];
@@ -43,11 +48,13 @@ async function importBankStatement(
 					: backendMessage(body, m.backend_bank_statement_import_failed())
 		});
 	// the page shows the review as the backend gives it; here only whether a part payment was taken over
-	const review = body as { proposals: { rest: string }[]; recorded?: number };
+	const review = body as { proposals: { statementId: string; rest: string }[]; recorded?: number };
+	// what each statement still owes after its last credit of the file (Copilot review of #1536)
+	const rests = new Map(review.proposals.map((proposal) => [proposal.statementId, proposal.rest]));
 	return confirm
 		? {
 				recorded: review.recorded ?? 0,
-				part: review.proposals.some((proposal) => proposal.rest !== '0.00')
+				part: [...rests.values()].some((rest) => rest !== '0.00')
 			}
 		: { review };
 }

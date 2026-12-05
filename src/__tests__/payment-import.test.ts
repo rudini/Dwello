@@ -57,6 +57,25 @@ describe('Bankauszug hochladen', () => {
 		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false } }]);
 	});
 
+	// Copilot review of #1536: a small ZIP must not expand without limit in the server's memory
+	it('schickt aus einer ZIP-Datei keine XML-Datei, die ausgepackt grösser als 10 MB ist', async () => {
+		const zip = zipSync({ 'gross.xml': new Uint8Array(10 * 1024 * 1024 + 1) });
+		const { calls, result } = run(
+			actions.read,
+			new File([zip], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false } }]);
+	});
+
+	// Copilot review of #1536: two credits that together pay the statement leave nothing open
+	it('sagt nach der Übernahme nur von einer Teilzahlung, wenn danach ein Rest offen bleibt', async () => {
+		const first = review.proposals[0];
+		const paid = { ...review, proposals: [first, { ...first, amount: '342.90', rest: '0.00' }] };
+		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, paid);
+		expect(await result).toEqual({ recorded: 1, part: false });
+	});
+
 	it('hält die Zahlungen mit der Bestätigung fest und sagt, wie viele', async () => {
 		const { calls, result } = run(actions.confirm, new File([xml], 'camt054.xml'));
 		expect(await result).toEqual({ recorded: 1, part: true });

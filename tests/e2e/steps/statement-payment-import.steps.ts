@@ -6,12 +6,16 @@ import {
 	paymentImportResultText,
 	proposedPaymentCount,
 	proposedPaymentOf,
+	readingPossible,
 	unassignedCreditsText
 } from '../questions/statement-payment-import';
 import { history } from '../questions/statement-detail';
 import {
+	failTakingOver,
+	holdTakingOver,
 	noteCredit,
 	openPaymentImport,
+	startTakingOver,
 	takeOverPayments,
 	uploadBankStatement,
 	uploadPdfAsBankStatement
@@ -110,4 +114,20 @@ Then('nennt der Vorschlag für {string} {string}', async ({ verwalter, names }, 
 // the payment taken over is dated on its booking day
 Then('nennt der Verlauf {string} von vor {int} Tagen', async ({ verwalter }, label: string, days: number) => {
 	await verwalter.sees(history).toMatch(new RegExp(`${label}\\s*${swissDate(inDays(-days)).replaceAll('.', '\\.')}`));
+});
+
+Given('die Übernahme der Zahlungen schlägt fehl', async ({ verwalter }) => {
+	await verwalter.attemptsTo(failTakingOver);
+});
+
+Given('die Übernahme der Zahlungen bekommt noch keine Antwort', async ({ verwalter }) => {
+	await verwalter.attemptsTo(holdTakingOver);
+});
+
+When('der Liegenschaftsverwalter die Zahlungen übernehmen will', async ({ verwalter }) => {
+	await verwalter.attemptsTo(startTakingOver);
+});
+
+Then('lässt sich der Bankauszug nicht noch einmal lesen', async ({ verwalter }) => {
+	await verwalter.sees(readingPossible).toBe(false);
 });

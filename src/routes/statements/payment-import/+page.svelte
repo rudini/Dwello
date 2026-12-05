@@ -31,12 +31,14 @@
 	}
 
 	// what a failed reading or taking over says, at the file field
-	async function failed(result: ActionResult) {
+	// `unanswered`: what the page says when the server gave no answer of its own; taking over may have recorded some
+	// payments already (Copilot review of #1536)
+	async function failed(
+		result: ActionResult,
+		unanswered = m.backend_bank_statement_import_failed()
+	) {
 		review = null;
-		error =
-			result.type === 'failure'
-				? String(result.data?.error)
-				: m.backend_bank_statement_import_failed();
+		error = result.type === 'failure' ? String(result.data?.error) : unanswered;
 		await tick();
 		focusFirstError(uploadForm);
 	}
@@ -61,7 +63,7 @@
 
 	// taken over: back to the statements list, which says how many (fach-review 1516-1 V-7)
 	async function tookOver(result: ActionResult) {
-		if (result.type !== 'success') return failed(result);
+		if (result.type !== 'success') return failed(result, m.statements_import_confirm_failed());
 		addToast('success', takenOverText(result.data ?? {}));
 		await goto('/statements');
 	}
@@ -122,6 +124,7 @@
 					type="submit"
 					variant={review?.proposals.length ? 'secondary' : 'primary'}
 					busy={busy && !review}
+					disabled={busy}
 					testid="payment-import-read-button"
 				>
 					{m.statements_import_read()}

@@ -1,7 +1,7 @@
 import { zipSync } from 'fflate';
 import { camt054, type Credit } from '../fixtures/camt';
 import type { Activity } from '../screenplay/actor';
-import { Click, Navigate, Upload, Wait } from '../screenplay/interactions';
+import { Click, FailRequests, HoldRequests, Navigate, Upload, Wait } from '../screenplay/interactions';
 import { successToast } from '../targets/form';
 import {
 	bankStatementFileInput,
@@ -40,3 +40,9 @@ export const uploadPdfAsBankStatement = uploadFile(pdfFile('notes.pdf'));
 export const openPaymentImport = Click.on(paymentImportButton);
 // done once the statements list confirms it
 export const takeOverPayments: Activity = (actor) => actor.attemptsTo(Click.on(takeOverPaymentsButton), Wait.until(successToast));
+
+// the form action «Zahlungen übernehmen» answers with an error, or not yet (Copilot review of #1536)
+const CONFIRM = { '/confirm': '' };
+export const failTakingOver = FailRequests.to('/statements/payment-import', CONFIRM);
+export const holdTakingOver = HoldRequests.to('/statements/payment-import', CONFIRM);
+export const startTakingOver = Click.on(takeOverPaymentsButton);

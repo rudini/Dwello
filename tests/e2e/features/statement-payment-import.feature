@@ -94,3 +94,19 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Angenommen im Bankauszug ist vor 25 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann nennt der Vorschlag für "Eva Frei" "Gebucht vor dem Abrechnungsdatum"
+
+  # Copilot-Review von #1536: ein Teil kann schon festgehalten sein
+  Szenario: Bricht die Übernahme ab, sagt Dwello, wie man sieht, was schon übernommen ist
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Und die Übernahme der Zahlungen schlägt fehl
+    Wenn der Liegenschaftsverwalter die Zahlungen übernehmen will
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Dwello konnte nicht alle Zahlungen übernehmen. Lesen Sie den Bankauszug erneut: Schon übernommene Zahlungen stehen dann unter «Bereits übernommen»."
+
+  # Copilot-Review von #1536
+  Szenario: Während Dwello die Zahlungen übernimmt, lässt sich der Bankauszug nicht noch einmal lesen
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Und die Übernahme der Zahlungen bekommt noch keine Antwort
+    Wenn der Liegenschaftsverwalter die Zahlungen übernehmen will
+    Dann lässt sich der Bankauszug nicht noch einmal lesen
