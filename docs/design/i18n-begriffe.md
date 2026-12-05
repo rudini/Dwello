@@ -141,6 +141,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Dokumente geprüft | documents vérifiés | documenti verificati | documents checked |
 | hochladen / Hochgeladenes Dokument | téléverser / document téléversé | caricare / documento caricato | upload / uploaded document |
 | Übergabeprotokoll | procès-verbal de remise | verbale di consegna | handover report |
+| Einzug / Auszug (Übergabeprotokoll) | entrée / sortie | entrata / uscita | move-in / move-out |
+| Übergabetag | jour de la remise | giorno della consegna | handover day |
+| Mangel / in Ordnung / nicht vorhanden | défaut / en ordre / inexistant | difetto / in ordine / non presente | defect / in order / not present |
+| Mieter haftet / normale Abnützung | à la charge du locataire / usure normale | a carico dell’inquilino / usura normale | tenant liable / normal wear and tear |
 | Betreibungsauszug | extrait du registre des poursuites | estratto del registro delle esecuzioni | debt collection register extract |
 | Ausweiskopie | copie de pièce d’identité | copia di un documento d’identità | copy of an ID document |
 | QR-Rechnung / Zahlteil / QR-Referenz | QR-facture / section paiement / référence QR | QR-fattura / sezione pagamento / riferimento QR | QR-bill / payment part / QR reference |

@@ -28,7 +28,7 @@ buildings 1─n fuel_stocks
 
 utility_statements ──> tenants, apartments, rental_contracts (contract_id)
 utility_statements 1─n utility_statement_line_items ──> categories, distribution_keys
-documents ──> tenants, utility_statements (optional)
+documents ──> tenants, utility_statements (optional), rental_contracts (optional, Übergabeprotokoll)
 
 heating_profiles, configuration, audit_log, ki_settings, access_keys: no foreign keys
 ```
@@ -49,6 +49,7 @@ heating_profiles, configuration, audit_log, ki_settings, access_keys: no foreign
 | `utility_statement_line_items.statement_id` → `utility_statements` | CASCADE |
 | `utility_statement_line_items.category_id` / `distribution_key_id` | SET NULL |
 | `documents.tenant_id` → `tenants`, `documents.statement_id` → `utility_statements` | RESTRICT |
+| `documents.contract_id` → `rental_contracts` | SET NULL |
 
 Because statements reference their apartment and contract with RESTRICT, a building, apartment or contract
 that has statements cannot be deleted (the cascade from `buildings`/`apartments` stops there).
@@ -462,13 +463,18 @@ sent_at        TIMESTAMP
 delivery_error TEXT                    -- why an e-mail could not be sent
 recipient      VARCHAR(255)            -- the e-mail address it went to, as it was then (#449, 0030); NULL for a
                                        -- letter, an upload and an e-mail sent before 0030
+contract_id    UUID REFERENCES rental_contracts ON DELETE SET NULL  -- Übergabeprotokoll (#1521, 0049): its contract
+handover       VARCHAR(10)             -- Übergabeprotokoll: move_in (Einzug) | move_out (Auszug); NULL otherwise
 ```
+
+An Übergabeprotokoll (#1521) is the PDF Dwello makes for a contract's Einzug or Auszug; it is stored as `type = upload`,
+so it is deleted, exported and checked after the Vertragsende like a file the property manager uploaded.
 
 A reminder `to_send` whose statement is `paid` or `replaced` since no longer goes out (#449): no status of its own, the
 lists derive it (`notToSend`), and `status=to_send` leaves it out.
 
 No `updated_at`, no CHECK constraints. Indexes: `documents_tenant_id_idx`, `documents_statement_id_idx`,
-`documents_status_idx`.
+`documents_status_idx`, `documents_contract_id_idx`.
 
 ### configuration
 
