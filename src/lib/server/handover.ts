@@ -10,7 +10,13 @@ const entryKey = (room: string, item: string) => `${room}/${item}`;
 const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim();
 
 // a defect needs its description, at Auszug its liability (Fachreview 1521-1 M-1)
-function entryOf(form: FormData, start: HandoverStart, room: string, item: string, errors: Record<string, string>) {
+function entryOf(
+	form: FormData,
+	start: HandoverStart,
+	room: string,
+	item: string,
+	errors: Record<string, string>
+) {
 	const key = entryKey(room, item);
 	const condition = form.get(`state:${key}`);
 	if (condition === 'absent') return { room, item, condition };
@@ -35,11 +41,13 @@ export function handoverBody(form: FormData, start: HandoverStart) {
 	const handoverDate = text(form, 'handoverDate');
 	if (!isDay(handoverDate)) errors.handoverDate = m.handover_day_invalid();
 	const entries = start.rooms.flatMap((room) =>
-		room.items.map((item) => entryOf(form, start, room.id, item, errors)).filter((entry) => entry !== null)
+		room.items
+			.map((item) => entryOf(form, start, room.id, item, errors))
+			.filter((entry) => entry !== null)
 	);
 	// a text field with a numeric keyboard (persona Marco 1521 P-1): empty is not counted, anything else a whole number
 	const keys = text(form, 'keys') === '' ? null : Number(text(form, 'keys'));
-	const counted = keys === null || (Number.isInteger(keys) && keys >= 0);
+	const counted = keys === null || (Number.isInteger(keys) && keys >= 0 && keys <= 999); // as the backend takes them
 	if (!counted) errors.keys = m.handover_keys_invalid();
 	const body = {
 		kind: start.kind,

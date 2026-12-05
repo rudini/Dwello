@@ -7,7 +7,8 @@ const start = moveOut as HandoverStart;
 const moveIn: HandoverStart = { ...start, kind: 'move_in' };
 const form = (fields: Record<string, string>) => {
 	const data = new FormData();
-	for (const [name, value] of Object.entries({ handoverDate: '2026-03-31', ...fields })) data.append(name, value);
+	for (const [name, value] of Object.entries({ handoverDate: '2026-03-31', ...fields }))
+		data.append(name, value);
 	return data;
 };
 
@@ -25,14 +26,27 @@ describe('Übergabeprotokoll aus dem Formular', () => {
 		);
 		expect(errors).toEqual({});
 		expect(body.entries).toEqual([
-			{ room: 'kitchen', item: 'floor', condition: 'defect', note: 'Brandfleck', liability: 'tenant' },
+			{
+				room: 'kitchen',
+				item: 'floor',
+				condition: 'defect',
+				note: 'Brandfleck',
+				liability: 'tenant'
+			},
 			{ room: 'kitchen', item: 'dishwasher', condition: 'absent' }
 		]);
 	});
 
 	it('übernimmt Übergabetag, Anwesende, Zählerstände, Schlüssel und Bemerkungen', () => {
 		const { body } = handoverBody(
-			form({ present: 'Nina Roth', electricity: '12345.6', water: '', heating: '88', keys: '3', remarks: 'Briefkasten ohne Schild' }),
+			form({
+				present: 'Nina Roth',
+				electricity: '12345.6',
+				water: '',
+				heating: '88',
+				keys: '3',
+				remarks: 'Briefkasten ohne Schild'
+			}),
 			moveIn
 		);
 		expect(body).toMatchObject({
@@ -48,7 +62,10 @@ describe('Übergabeprotokoll aus dem Formular', () => {
 
 	// Fachreview 1521-1 M-1: a defect without a description is no notice
 	it('verlangt zu jedem Mangel eine Beschreibung', () => {
-		const { errors } = handoverBody(form({ 'state:kitchen/floor': 'defect', 'note:kitchen/floor': '  ' }), moveIn);
+		const { errors } = handoverBody(
+			form({ 'state:kitchen/floor': 'defect', 'note:kitchen/floor': '  ' }),
+			moveIn
+		);
 		expect(errors).toEqual({ 'note:kitchen/floor': 'Beschreiben Sie den Mangel.' });
 	});
 
@@ -69,7 +86,7 @@ describe('Übergabeprotokoll aus dem Formular', () => {
 
 	// persona Marco 1521 P-1: a text field with a numeric keyboard; what is not a whole number is said at the field
 	it('verlangt die Schlüssel als ganze Zahl', () => {
-		for (const keys of ['drei', '-1', '2.5'])
+		for (const keys of ['drei', '-1', '2.5', '1000'])
 			expect(handoverBody(form({ keys }), moveIn).errors).toEqual({
 				keys: 'Geben Sie die Anzahl Schlüssel als ganze Zahl ein, zum Beispiel 3.'
 			});
