@@ -166,6 +166,19 @@ describe('Rolle und Zugang der Sitzung (#1527)', () => {
 		expect(role).toBe('administrator');
 	});
 
+	// fallback review of #1539: the update notice of an Administrator (layout.ts) needs the role on /help and /privacy too
+	it('gibt auch einer öffentlichen Seite die Rolle des angemeldeten Benutzers', async () => {
+		const { response, role } = await open('/privacy', sample('users-me'));
+		expect(await (response as Response).text()).toBe('page');
+		expect(role).toBe('administrator');
+	});
+
+	it('zeigt einem deaktivierten Benutzer eine öffentliche Seite weiter, ohne Rolle', async () => {
+		const { response, role } = await open('/privacy', sample('user-deactivated', 401));
+		expect(await (response as Response).text()).toBe('page');
+		expect(role).toBeUndefined();
+	});
+
 	it('beendet die Sitzung eines deaktivierten Benutzers und sagt es auf der Anmeldeseite', async () => {
 		const { response, deleted } = await open('/dashboard', sample('user-deactivated', 401));
 		expect(response).toMatchObject({ status: 303, location: '/login?error=deactivated' });

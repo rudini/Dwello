@@ -69,6 +69,12 @@ const page: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+const publicPage: Handle = async ({ event, resolve }) => {
+	const session = await sessionRole(event.fetch);
+	if (!('ended' in session)) event.locals.user!.role = session.role;
+	return resolve(event);
+};
+
 // Every page needs a valid session; without one, pages lead to the login page and API calls get 401.
 // A session of an account no longer in ALLOWED_EMAILS counts as none, and its page says why (#51)
 const session: Handle = async ({ event, resolve }) => {
@@ -85,7 +91,9 @@ const session: Handle = async ({ event, resolve }) => {
 				decodeJwt(getJwtFromCookie(event.cookies)!).exp! - Math.floor(Date.now() / 1000)
 			);
 		if (pathname === '/login') return redirectTo('/dashboard');
-		if (isPublic(pathname) || pathname.startsWith('/api/')) return resolve(event);
+		if (pathname.startsWith('/api/')) return resolve(event);
+		// help and the legal pages also for an ended session; the role keeps an Administrator's update notice there
+		if (isPublic(pathname)) return publicPage({ event, resolve });
 		return page({ event, resolve });
 	}
 	if (isPublic(pathname)) return resolve(event);

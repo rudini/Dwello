@@ -50,7 +50,11 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 		return fail(423, { email, error: m.login_error_locked({ time: swissTime(params.until) }) });
 	}
 	// #1527: an Administrator deactivated this user; said only after the right password
-	if (response?.status === 403) return fail(403, { email, error: m.login_error_deactivated() });
+	if (response?.status === 403)
+		return fail(403, {
+			email,
+			error: backendMessage((await response.json()) as BackendError, m.login_error_failed())
+		});
 	// a failing backend is neither a wrong password nor a Sperre, and the backend counted no failed attempt
 	if (!response?.ok) return fail(502, { email, error: m.login_error_failed() });
 	await startSession(await response.json(), fetch, cookies);
