@@ -31,6 +31,9 @@
 		"document-delete-dialog": "The confirmation dialog for deleting a document the property manager uploaded to the tenant, open.",
 		"anonymise-dialog": "A former tenant whose last contract ended in 2014 (#459): the confirmation of «Mieter anonymisieren» with its consequence, open (not confirmed, the record stays).",
 		"upload-refused": "A file Dwello does not take (a Word file) uploaded to the tenant: the refusal at the file field.",
+		"bank-statement-refused": "«Bankauszug hochladen» with a file that is no camt bank statement (a PDF): the refusal at the file field (#1516).",
+		"bank-statement-review": "«Bankauszug hochladen» after reading a camt file: a proposed part payment booked before the Abrechnungsdatum, a credit not assigned and one already taken over, with «Zahlungen übernehmen» (#1516).",
+		"bank-statement-nothing": "«Bankauszug hochladen» after reading a camt file with no payment to take over: only a credit not assigned, without «Zahlungen übernehmen» (#1516).",
 		"upload-duplicate": "A file chosen for upload whose name one of the tenant's uploaded documents already has: the hint at the file field naming that document (#677).",
 		"upload-busy": "A PDF uploaded to the tenant while Dwello has not answered yet: «Dokument hochladen» busy, the file and title fields locked (#1262), the sentence saying why and until when they stay locked (#1290).",
 		"tenant-filtered": "«Dokumente» with the filter «Mieter» set to one tenant: only that tenant's documents (#677).",
@@ -769,6 +772,16 @@
 			"states": [
 				"default",
 				"list-scoped"
+			]
+		},
+		{
+			"name": "statement-payment-import",
+			"path": "/statements/payment-import",
+			"states": [
+				"default",
+				"bank-statement-refused",
+				"bank-statement-review",
+				"bank-statement-nothing"
 			]
 		},
 		{

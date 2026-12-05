@@ -26,6 +26,7 @@ import { callApi, sendJson } from './helpers/auth';
 import { openAiCompatible } from './helpers/llm';
 import { apiRecords, idOf, insertInvoice, invoicedBuilding } from './helpers/records';
 import { createRental } from './helpers/rental';
+import { statementQRReference } from '../services/qr-bill.service';
 
 const contracts = join(import.meta.dir, '..', '..', '..', 'tests', 'contracts');
 const sample = (name: string) => Bun.file(join(contracts, `${name}.json`)).json();
@@ -909,6 +910,26 @@ describe('API-Verträge des Frontends', () => {
 	it('GET /contracts/:id/handover/:kind liefert die Felder von handover-start.json (#1521)', async () => {
 		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_in`)).json();
 		expect(drift(await sample('handover-start'), actual)).toEqual([]);
+	});
+
+	it('POST /statements/payment-import liefert die Felder von payment-import.json, schon übernommen die von payment-import-imported.json, abgelehnt die von payment-import-refused.json', async () => {
+		const own = await createRental(`${token}-import`, { startDate: '2024-01-01', monthlyAdvancePayment: '150' });
+		const generated = await sendJson('POST', '/api/v1/statements/generate', { contractId: own.contract, buildingId: own.building, ...period });
+		const id = ((await generated.json()) as { id: string }).id;
+		try {
+			await db.update(utilityStatements).set({ balance: '442.90' }).where(eq(utilityStatements.id, id));
+			await sendJson('PUT', `/api/v1/statements/${id}/status`, { status: 'sent' });
+			const credit = (reference: string) =>
+				`<Ntry><Amt Ccy="CHF">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>${swissToday()}</Dt></BookgDt><AcctSvcrRef>${token}-${reference.length}</AcctSvcrRef><NtryDtls><TxDtls><RmtInf><Strd><CdtrRefInf><Ref>${reference}</Ref></CdtrRefInf></Strd></RmtInf></TxDtls></NtryDtls></Ntry>`;
+			const file = `<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08"><Ntfctn>${credit(statementQRReference(id))}${credit('1')}</Ntfctn></Document>`;
+			const upload = async (files: string[]) => (await sendJson('POST', '/api/v1/statements/payment-import', { files, confirm: true })).json();
+			expect(drift(await sample('payment-import'), await upload([file]))).toEqual([]);
+			expect(drift(await sample('payment-import-imported'), await upload([file]))).toEqual([]);
+			expect(drift(await sample('payment-import-refused'), await upload(['%PDF-1.4']))).toEqual([]);
+		} finally {
+			await db.delete(utilityStatements).where(eq(utilityStatements.id, id));
+			await own.remove();
+		}
 	});
 
 	it('GET /documents liefert die Felder von documents.json, DELETE einer Mahnung die von document-not-deletable.json', async () => {

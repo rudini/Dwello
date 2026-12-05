@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written after PostFinance's camt.054 for QR-bills (Swiss Payment Standards, camt.054.001.08): one batch
+     booking with a single entry per QR payment, and a debit -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <BkToCstmrDbtCdtNtfctn>
+    <GrpHdr>
+      <MsgId>20250310375204000006</MsgId>
+      <CreDtTm>2025-03-10T20:00:00</CreDtTm>
+    </GrpHdr>
+    <Ntfctn>
+      <Id>20250310375204000006</Id>
+      <CreDtTm>2025-03-10T20:00:00</CreDtTm>
+      <Acct>
+        <Id><IBAN>CH4431999123000889012</IBAN></Id>
+        <Ccy>CHF</Ccy>
+      </Acct>
+      <Ntry>
+        <NtryRef>CH4431999123000889012</NtryRef>
+        <Amt Ccy="CHF">542.90</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2025-03-10</Dt></BookgDt>
+        <ValDt><Dt>2025-03-10</Dt></ValDt>
+        <AcctSvcrRef>350100000000000001</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>VCOM</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls>
+          <Btch><NbOfTxs>2</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs>
+              <AcctSvcrRef>350100000000000001-1</AcctSvcrRef>
+              <EndToEndId>NOTPROVIDED</EndToEndId>
+            </Refs>
+            <Amt Ccy="CHF">442.90</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <AmtDtls><TxAmt><Amt Ccy="CHF">442.90</Amt></TxAmt></AmtDtls>
+            <RltdPties><Dbtr><Pty><Nm>Eva Frei</Nm></Pty></Dbtr></RltdPties>
+            <RmtInf>
+              <Strd>
+                <CdtrRefInf>
+                  <Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp>
+                  <Ref>210000000003139471430009017</Ref>
+                </CdtrRefInf>
+              </Strd>
+            </RmtInf>
+          </TxDtls>
+          <TxDtls>
+            <Refs>
+              <AcctSvcrRef>350100000000000001-2</AcctSvcrRef>
+            </Refs>
+            <Amt Ccy="CHF">100.00</Amt>
+            <CdtDbtInd>CRDT</CdtDbtInd>
+            <RmtInf>
+              <Strd>
+                <CdtrRefInf>
+                  <Tp><CdOrPrtry><Prtry>QRR</Prtry></CdOrPrtry></Tp>
+                  <Ref>11 00012 34560 00000 00330 00095</Ref>
+                </CdtrRefInf>
+              </Strd>
+            </RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CHF">35.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2025-03-10</Dt></BookgDt>
+        <AcctSvcrRef>350100000000000002</AcctSvcrRef>
+      </Ntry>
+    </Ntfctn>
+  </BkToCstmrDbtCdtNtfctn>
+</Document>

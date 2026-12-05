@@ -59,4 +59,4 @@ export type AdvanceLine = { from: string; to: string; amount: number; total: num
 /** A payment taken back (#92): the day of the reset and what it cleared */
 export type PaymentReset = { resetOn: string; paidDate: string | null; paidAmount: string | null; part?: boolean }; // part: a part payment (#999), absent before
 /** A payment recorded on a statement, a part payment too (#959): the amount with the sign of the Saldo */
-export type Payment = { date: string; amount: string; recordedAt?: string }; // recordedAt: when it was entered (#999), absent before
+export type Payment = { date: string; amount: string; recordedAt?: string; bankRef?: string }; // recordedAt: when it was entered (#999), absent before; bankRef: the bank's reference of a payment taken over from a bank statement (#1516)

@@ -21,6 +21,7 @@ import { configRoutes } from './routes/config';
 import { documentRoutes } from './routes/documents';
 import { handoverProtocolRoutes } from './routes/handover-protocols';
 import { statementRoutes } from './routes/statements';
+import { paymentImportRoutes } from './routes/payment-import';
 import { annualReportRoutes } from './routes/annual-report';
 import { reportRoutes } from './routes/reports';
 import { auditLogRoutes } from './routes/audit-log';
@@ -130,6 +131,7 @@ export const app = new Elysia()
 	.use(distributionKeyRoutes)
 	.use(heatingProfileRoutes)
 	.use(configRoutes)
+	.use(paymentImportRoutes)
 	.use(statementRoutes)
 	.use(reportRoutes)
 	.use(annualReportRoutes)
