@@ -36,7 +36,11 @@ async function importBankStatement(
 	const body = await response.json().catch(() => null);
 	if (!response.ok)
 		return fail(response.status, {
-			error: backendMessage(body, m.backend_bank_statement_import_failed())
+			// failed while taking over, some payments may be recorded already (fach-review 1516-2 V-14)
+			error: backendMessage(
+				body,
+				confirm ? m.statements_import_confirm_failed() : m.backend_bank_statement_import_failed()
+			)
 		});
 	// the page shows the review as the backend gives it; here only whether a part payment was taken over
 	const review = body as { proposals: { rest: string }[]; recorded?: number };

@@ -71,6 +71,12 @@ describe('Bankauszug hochladen', () => {
 		});
 	});
 
+	// fach-review 1516-2 V-14: some payments may already be recorded
+	it('sagt bei einer gescheiterten Übernahme, wie man sieht, was schon übernommen ist', async () => {
+		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 500, { error: 'boom' });
+		expect(await result).toMatchObject({ status: 500, data: { error: de.statements_import_confirm_failed } });
+	});
+
 	it('verlangt eine Datei, bevor es etwas schickt', async () => {
 		const { calls, result } = run(actions.read, null);
 		expect(await result).toMatchObject({

@@ -2632,5 +2632,6 @@
 	"backend_bank_statement_import_failed": "Dwello non è riuscito a leggere l’estratto bancario in questo momento. Riprovi.",
 	"statements_import_file_missing": "Scelga il file della sua banca.",
 	"statements_import_file_choose": "Scegliere un file",
-	"statements_import_file_none": "Nessun file scelto"
+	"statements_import_file_none": "Nessun file scelto",
+	"statements_import_confirm_failed": "Dwello non è riuscito a riprendere tutti i pagamenti. Legga di nuovo l’estratto bancario: i pagamenti già ripresi figurano allora sotto «Già ripresi»."
 }

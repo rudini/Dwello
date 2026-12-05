@@ -12,6 +12,7 @@ import { CodedError } from './coded-error';
 import { matchBookings } from './payment-match';
 import { updateStatementStatus } from './statement.service';
 import { getStatement } from './statement-query.service';
+import { keepNewPdf } from './statement-send.service';
 
 // ponytail: every statement's QR reference is computed; a column with the reference when there are thousands
 const statements = () =>
@@ -62,7 +63,10 @@ export async function importPayments(files: string[], today: string, confirm = f
 	if (!confirm) return review;
 	// ponytail: one payment after the other, no transaction: a payment recorded before a failure carries its bank
 	// reference (or date and amount), so the next upload does not propose it again
-	for (const proposal of proposals)
-		await updateStatementStatus(proposal.statementId, 'paid', { paidDate: proposal.bookingDate, paidAmount: proposal.amount, bankRef: proposal.bankRef ?? undefined });
+	for (const { statementId, bookingDate, amount, bankRef } of proposals) {
+		const statement = await updateStatementStatus(statementId, 'paid', { paidDate: bookingDate, paidAmount: amount, bankRef: bankRef ?? undefined });
+		// #1016, as «Zahlungseingang festhalten»: a new PDF still to send names the amount before the part payment (code review 1516-1 C-2)
+		if (statement?.newPdfToSend) await keepNewPdf(statementId).catch((error) => console.error('New PDF not kept:', error));
+	}
 	return { ...review, recorded: proposals.length };
 }

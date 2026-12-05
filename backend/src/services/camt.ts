@@ -32,11 +32,17 @@ const booked = (head: string) => ['', 'BOOK'].includes(textAt(head, 'Sts')) && a
 
 type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'>;
 
-// a payment's own bank reference first, else the entry's (R6)
-function bookingOf(payment: string, entryId: string | null, entryAmount: RegExpExecArray, shared: Shared): Booking {
-	const [, currency, amount] = amountIn(payment) ?? entryAmount;
+// the credited amount: the payment's own (it comes before the instructed amount and the charges), else the transaction
+// amount in its details, else the fallback (fach-review 1516-2 V-9)
+const ownAmount = (payment: string) =>
+	amountIn(payment.split(/<(?:[\w-]+:)?(?:AmtDtls|Chrgs)[\s>]/)[0]) ?? amountIn(at(payment, 'AmtDtls', 'TxAmt'));
+
+// a payment's own bank reference first, else the entry's (R6); credit or debit its own, else the entry's (V-13)
+function bookingOf(payment: string, entryId: string | null, fallback: string[], shared: Shared): Booking {
+	const [, currency, amount] = ownAmount(payment) ?? fallback;
 	const reference = at(payment, 'CdtrRefInf', 'Ref').replace(/\s/g, '');
-	return { id: at(payment, 'Refs', 'AcctSvcrRef') || entryId, currency, amount, reference: reference || null, ...shared };
+	const credit = at(payment, 'CdtDbtInd') ? at(payment, 'CdtDbtInd') === 'CRDT' : shared.credit;
+	return { id: at(payment, 'Refs', 'AcctSvcrRef') || entryId, currency, amount, reference: reference || null, ...shared, credit };
 }
 
 // one booking per payment of an entry: a batch booking's single payments each on their own, numbered by their place
@@ -54,7 +60,9 @@ function bookingsOfEntry(entry: string): Booking[] {
 		batch: single && Number(at(entry, 'Btch', 'NbOfTxs')) > 1 // a collective credit without its single payments (V-3)
 	};
 	if (single) return [bookingOf(payments[0] ?? '', entryId, entryAmount, shared)];
-	return payments.map((payment, index) => bookingOf(payment, entryId && `${entryId}#${index + 1}`, entryAmount, shared));
+	// a batch booking's amount is no single payment's: one without its own counts as no amount
+	const none = ['', entryAmount[1], '0.00'];
+	return payments.map((payment, index) => bookingOf(payment, entryId && `${entryId}#${index + 1}`, none, shared));
 }
 
 export function bookingsOf(xml: string): Booking[] {

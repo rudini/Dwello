@@ -61,6 +61,24 @@ describe('Buchungen eines Bankauszugs', () => {
 		]);
 	});
 
+	// fach-review 1516-2 V-9, V-13 (code review 1516-1 C-5): the credited amount, credit or debit per payment
+	it('liest den gutgeschriebenen Betrag, nicht den Auftrags- oder Gebührenbetrag', () => {
+		const xml = camt(
+			entry(`<AcctSvcrRef>A-1</AcctSvcrRef><NtryDtls><TxDtls><AmtDtls><InstdAmt><Amt Ccy="EUR">45.00</Amt></InstdAmt><TxAmt><Amt Ccy="CHF">40.00</Amt></TxAmt></AmtDtls></TxDtls></NtryDtls>`)
+		);
+		expect(bookingsOf(xml).map((booking) => [booking.currency, booking.amount])).toEqual([['CHF', '40.00']]);
+	});
+
+	it('gibt den Zahlungen einer Sammelbuchung ohne eigenen Betrag nicht den Betrag der ganzen Buchung', () => {
+		const xml = camt(entry('<AcctSvcrRef>S-2</AcctSvcrRef><NtryDtls><TxDtls><Refs/></TxDtls><TxDtls><Refs/></TxDtls></NtryDtls>'));
+		expect(bookingsOf(xml).map((booking) => booking.amount)).toEqual(['0.00', '0.00']);
+	});
+
+	it('liest Gutschrift oder Belastung je Zahlung', () => {
+		const xml = camt(entry('<AcctSvcrRef>D-1</AcctSvcrRef><NtryDtls><TxDtls><Amt Ccy="CHF">40.00</Amt><CdtDbtInd>DBIT</CdtDbtInd></TxDtls></NtryDtls>'));
+		expect(bookingsOf(xml)[0].credit).toBe(false);
+	});
+
 	it.each([
 		['ein PDF', '%PDF-1.7 binary'],
 		['eine andere ISO-20022-Nachricht (pain.001)', '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn/></Document>'],

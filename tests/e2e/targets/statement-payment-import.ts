@@ -10,3 +10,7 @@ export const paymentProposalOf = (tenant: string) =>
 export const importedPaymentOf = (tenant: string) =>
 	target(`bereits übernommene Zahlung von ${tenant}`, (page) => page.getByTestId('payment-import-imported').filter({ hasText: tenant }));
 export const unassignedCredits = target('nicht zugeordnete Gutschriften', (page) => page.getByTestId('payment-import-unassigned'));
+// what reading the file answered: the review, or the refusal at the file field
+export const readResult = target('Ergebnis des Lesens', (page) =>
+	page.getByTestId('payment-import-review').or(page.getByTestId('form-error'))
+);

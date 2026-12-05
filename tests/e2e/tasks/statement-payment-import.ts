@@ -7,6 +7,7 @@ import {
 	bankStatementFileInput,
 	paymentImportButton,
 	readBankStatementButton,
+	readResult,
 	takeOverPaymentsButton
 } from '../targets/statement-payment-import';
 import { pdfFile } from './tenant-documents';
@@ -21,7 +22,8 @@ const uploadFile = (file: { name: string; mimeType: string; buffer: Buffer }): A
 	actor.attemptsTo(
 		Navigate.to('/statements/payment-import'),
 		Upload.theFile(file).into(bankStatementFileInput),
-		Click.on(readBankStatementButton)
+		Click.on(readBankStatementButton),
+		Wait.until(readResult) // code review 1516-1 C-3
 	);
 
 export const uploadBankStatement = (asZip = false): Activity => (actor) => {

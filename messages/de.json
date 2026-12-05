@@ -2632,5 +2632,6 @@
 	"backend_bank_statement_import_failed": "Dwello konnte den Bankauszug gerade nicht lesen. Versuchen Sie es erneut.",
 	"statements_import_file_missing": "Wählen Sie die Datei Ihrer Bank aus.",
 	"statements_import_file_choose": "Datei auswählen",
-	"statements_import_file_none": "Keine Datei ausgewählt"
+	"statements_import_file_none": "Keine Datei ausgewählt",
+	"statements_import_confirm_failed": "Dwello konnte nicht alle Zahlungen übernehmen. Lesen Sie den Bankauszug erneut: Schon übernommene Zahlungen stehen dann unter «Bereits übernommen»."
 }

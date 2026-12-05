@@ -14,6 +14,7 @@ import { configuration, documents, utilityStatementLineItems, utilityStatements 
 import { deleteConfig, getConfig, getTypedConfig, setConfig } from '../services/config.service';
 import { updateTenant } from '../services/tenant.service';
 import { daysAfter, swissToday } from '../services/today';
+import { statementQRReference } from '../services/qr-bill.service';
 import { formatSwissDate } from '../services/pdf-format';
 import { callApi } from './helpers/auth';
 import { createRental } from './helpers/rental';
@@ -516,6 +517,24 @@ describe('Neues PDF nach einer Änderung', () => {
 		const text = readPdf(Buffer.from(after[0].content, 'base64')).flowing;
 		expect(text).toContain('Bereits bezahlt CHF 10.00');
 		expect(text).toContain('Offener Betrag');
+	});
+
+	// code review 1516-1 C-2: a part payment taken over from the bank statement makes it anew too
+	it('erstellt das neue PDF «Zu versenden» nach einer Teilzahlung aus dem Bankauszug neu', async () => {
+		await updateTenant(rental.tenant, { correspondenceChannel: 'letter' });
+		const id = await draft();
+		// a period that has ended, whatever place the test has in the file: a credit is booked after it
+		await db.update(utilityStatements).set({ periodStart: '2009-01-01', periodEnd: '2009-12-31' }).where(eq(utilityStatements.id, id));
+		await send(id);
+		await api('PUT', `/api/v1/statements/${id}`, { notes: 'Ratenzahlung' });
+		const [before] = await newPdfs(id);
+		const credit = `<Ntry><Amt Ccy="CHF">10.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>${swissToday()}</Dt></BookgDt><AcctSvcrRef>B-${id}</AcctSvcrRef><NtryDtls><TxDtls><RmtInf><Strd><CdtrRefInf><Ref>${statementQRReference(id)}</Ref></CdtrRefInf></Strd></RmtInf></TxDtls></NtryDtls></Ntry>`;
+		await api('POST', '/api/v1/statements/payment-import', { files: [`<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08">${credit}</Document>`], confirm: true });
+
+		const after = await newPdfs(id);
+		expect(after).toHaveLength(1);
+		expect(after[0].id).not.toBe(before.id);
+		expect(readPdf(Buffer.from(after[0].content, 'base64')).flowing).toContain('Bereits bezahlt CHF 10.00');
 	});
 
 	it('legt kein neues PDF an, wenn die Abrechnung ohne Dokument versendet wurde (vor #449, #969)', async () => {

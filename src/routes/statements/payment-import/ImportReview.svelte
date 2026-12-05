@@ -15,7 +15,11 @@
 	const money = (amount: string) => formatCurrency(Number(amount));
 </script>
 
-<section class="flex flex-col gap-4" aria-labelledby="payment-import-review-title">
+<section
+	class="flex flex-col gap-4"
+	aria-labelledby="payment-import-review-title"
+	data-testid="payment-import-review"
+>
 	<h2
 		id="payment-import-review-title"
 		class="text-xl font-bold text-ink"

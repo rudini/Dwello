@@ -2632,5 +2632,6 @@
 	"backend_bank_statement_import_failed": "Dwello could not read the bank statement just now. Please try again.",
 	"statements_import_file_missing": "Choose the file from your bank.",
 	"statements_import_file_choose": "Choose file",
-	"statements_import_file_none": "No file chosen"
+	"statements_import_file_none": "No file chosen",
+	"statements_import_confirm_failed": "Dwello could not take over all payments. Read the bank statement again: payments already taken over are then listed under «Already taken over»."
 }

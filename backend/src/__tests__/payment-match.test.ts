@@ -71,7 +71,8 @@ describe('Zuordnung der Gutschriften eines Bankauszugs', () => {
 		['gebucht vor dem Ende der Abrechnungsperiode', credit({ bookingDate: '2024-12-30' }), [statement()]],
 		['gebucht nach heute', credit({ bookingDate: '2025-07-01' }), [statement()]],
 		['schon von Hand mit gleichem Datum und Betrag festgehalten', credit({ amount: '100.00' }), [statement({ paidAmount: '100.00', payments: [{ date: '2025-03-10', amount: '100.00' }] })]],
-		['als Sammelgutschrift ohne Einzelbuchungen', credit({ batch: true }), [statement()]]
+		['als Sammelgutschrift ohne Einzelbuchungen', credit({ batch: true }), [statement()]],
+		['ohne lesbaren Betrag (fach-review 1516-2 V-9)', credit({ amount: '0.00' }), [statement()]]
 	])('zählt eine Gutschrift %s als nicht zugeordnet', (_, booking, statements) => {
 		const result = match([booking], statements);
 		expect(result.proposals).toEqual([]);
@@ -98,6 +99,21 @@ describe('Zuordnung der Gutschriften eines Bankauszugs', () => {
 	it('nimmt dieselbe Gutschrift aus zwei Dateien eines Uploads nur einmal', () => {
 		const result = match([credit({ amount: '100.00' }), credit({ amount: '100.00' })]);
 		expect(proposed(result)).toEqual([['B-1', S1, '100.00', '342.90']]);
+		expect(result.unassigned).toBe(0);
+	});
+
+	// code review 1516-1 C-1, fach-review 1516-2 V-11: a camt.053 and a camt.054 of the same days with other bank references
+	it('schlägt dieselbe Zahlung aus zwei Dateien mit anderer Bankreferenz nur einmal vor', () => {
+		const result = match([credit({ id: 'B-053', amount: '100.00' }), credit({ id: 'B-054', amount: '100.00' })]);
+		expect(proposed(result)).toEqual([['B-053', S1, '100.00', '342.90']]);
+		expect(result.unassigned).toBe(1);
+	});
+
+	// fach-review 1516-2 V-10, code review 1516-1 C-4
+	it('nennt eine Gutschrift als bereits übernommen, wenn eine Zahlung aus einem früheren Bankauszug Datum und Betrag hat', () => {
+		const earlier = statement({ paidAmount: '100.00', payments: [{ date: '2025-03-10', amount: '100.00', bankRef: 'B-053' }] });
+		const result = match([credit({ id: 'B-054', amount: '100.00' })], [earlier]);
+		expect(result.imported.map((i) => i.booking.id)).toEqual(['B-054']);
 		expect(result.unassigned).toBe(0);
 	});
 
