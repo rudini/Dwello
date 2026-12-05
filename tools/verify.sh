@@ -17,9 +17,9 @@ while [ $# -gt 0 ]; do
 	shift
 done
 
-changed=$(git diff --name-only origin/main...; git diff --name-only HEAD)
-# rule files are read as text by these tests (CLAUDE.md, Conventions and Workflow; tools/deepcheck/README.md)
-if grep -qE '(^|/)CLAUDE\.md$|^\.claude/' <<<"$changed"; then
+changed=$(git diff --name-only origin/main...; git diff --name-only HEAD; git ls-files --others --exclude-standard)
+# rule files these tests read as text: CLAUDE.md files, .claude/, READMEs (deepcheck), the PR template (check-issues)
+if grep -qE '(^|/)(CLAUDE|README)\.md$|^\.claude/|^\.github/pull_request_template\.md$' <<<"$changed"; then
 	tests+=(src/__tests__/open-work.test.ts tools/claude-hooks/commit-msg-gate.test.ts tools/open-work/check-issues.test.ts tools/deepcheck/test/readme.test.ts)
 fi
 
@@ -44,3 +44,5 @@ if [ ${#failed[@]} -gt 0 ]; then
 	exit 1
 fi
 echo 'verify: all checks passed'
+[ ${#backend[@]} -gt 0 ] || ! grep -q '^backend/' <<<"$changed" || echo 'verify: backend/ changed, but no backend tests were named'
+[ ${#e2e[@]} -gt 0 ] || echo 'verify: no E2E run; name the affected scenarios after --e2e unless the change has none'
