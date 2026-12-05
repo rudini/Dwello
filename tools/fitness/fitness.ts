@@ -212,7 +212,12 @@ export function advise(
 }
 
 /** #1272: the structure report's indicators and each production file's maintainability index (fallow), on one commit */
-export type Structure = { kpis: Kpi[]; maintainability: Record<string, number> };
+export type Structure = { kpis: Kpi[]; maintainability: Record<string, number>; penalties?: Record<string, number> };
+
+/** #1533 (decided 2026-12-05): a drop of the health score that only the coupling penalty explains does not block; the
+ * coupling penalty follows the fan-in p95 of all files, which the files main adds meanwhile move */
+const onlyCoupling = (base: Structure, head: Structure) =>
+	!!base.penalties && !!head.penalties && Object.entries(head.penalties).every(([k, v]) => k === 'coupling' || v <= (base.penalties![k] ?? 0));
 /** Files of the pull request: changed ones as [base path, head path] (a rename included), added ones by their path */
 export type FileChanges = { changed: [string, string][]; added: string[] };
 
@@ -226,7 +231,7 @@ export function structureFindings(base: Structure, head: Structure, files: FileC
 	}
 	const [b, h] = [values(base), values(head)];
 	const kpi = (check: string, worse: boolean, message: string) => worse && findings.push({ check, message: `Ä1: ${message} Fix: ${FIX[check]}` });
-	kpi('structure-health', h.health < b.health, `the fallow health score drops from ${b.health} to ${h.health}.`);
+	kpi('structure-health', h.health < b.health && !onlyCoupling(base, head), `the fallow health score drops from ${b.health} to ${h.health}.`);
 	const allowed = new Set((r.exceptions.newFiles ?? []).map((e) => e.path));
 	for (const path of files.added) {
 		const mi = head.maintainability[path];
@@ -557,7 +562,11 @@ function structureIn(out: string, commit: string): Structure {
 	const a = analyze({ edges: json('imports-module.csv.json'), cycles: json('cycles-module.csv.json'), files: json('files.csv.json'), health, gaps: json('fallow-gaps.json')?.coverage_gaps });
 	const prod = new Set(a.files.map((f) => f.path));
 	const scores: { path: string; maintainability_index: number }[] = health.file_scores;
-	return { kpis: a.kpis, maintainability: Object.fromEntries(scores.filter((f) => prod.has(f.path)).map((f) => [f.path, f.maintainability_index])) };
+	return {
+		kpis: a.kpis,
+		maintainability: Object.fromEntries(scores.filter((f) => prod.has(f.path)).map((f) => [f.path, f.maintainability_index])),
+		penalties: health.health_score?.penalties
+	};
 }
 
 function coChange(out: string) {

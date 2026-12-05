@@ -522,6 +522,16 @@ describe('Strukturkennzahlen pro Pull Request (#1272)', () => {
 		expect(findings.map((f) => f.message.split(' Fix')[0])).toEqual(['Ä1: the fallow health score drops from 87 to 86.9.', 'Ä1: XS (excess of fat and tangled code, in % of code lines) rises from 4 to 4.1.']);
 	});
 
+	// #1533 (decided 2026-12-05): the coupling penalty follows the fan-in p95 of all files, which the files of main move
+	it('lässt einen Rückgang des Health-Scores durch, der nur aus der Kopplung kommt, und meldet jeden anderen', () => {
+		const penalties = { dead_exports: 0.1, coupling: 2.3, unit_size: 10 };
+		const was = { ...base, kpis: kpis({ xs: 4, health: 86.9 }), penalties };
+		const coupling = { ...base, kpis: kpis({ xs: 4, health: 86.7 }), penalties: { ...penalties, coupling: 2.5 } };
+		expect(structureFindings(was, coupling, { changed: [], added: [] }, ratchet)).toEqual([]);
+		const other = { ...base, kpis: kpis({ xs: 4, health: 86.6 }), penalties: { ...penalties, coupling: 2.5, dead_exports: 0.2 } };
+		expect(structureFindings(was, other, { changed: [], added: [] }, ratchet).map((f) => f.check)).toEqual(['structure-health']);
+	});
+
 	it('verlangt von einer neuen Datei die grüne Wartbarkeit, ausser sie steht mit Grund in der Ausnahmeliste', () => {
 		const head = { ...base, maintainability: { 'src/lib/b.ts': 84.9, 'src/lib/c.ts': 85, 'src/lib/d.ts': 70 } };
 		const r: Ratchet = { ...ratchet, exceptions: { ...ratchet.exceptions, newFiles: [{ path: 'src/lib/d.ts', reason: 'r', scenario: 'Ä1' }] } };
