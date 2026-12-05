@@ -109,7 +109,7 @@ When('der Liegenschaftsverwalter den Benutzer entfernen will', async ({ verwalte
 	await verwalter.attemptsTo(startRemoving(userEmail(names)));
 });
 
-When('der Liegenschaftsverwalter das Entfernen bestätigt', async ({ verwalter }) => {
+When('der Liegenschaftsverwalter das Entfernen des Benutzers bestätigt', async ({ verwalter }) => {
 	await verwalter.attemptsTo(confirmRemoving);
 });
 

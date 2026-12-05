@@ -69,7 +69,7 @@ Funktionalität: Benutzer und Rollen
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter den Benutzer entfernen will
     Dann fragt Dwello den Liegenschaftsverwalter "Der Benutzer wird aus der Liste entfernt, sein Konto mit Passwort gelöscht. Das lässt sich nicht rückgängig machen. Soll die Person Dwello später wieder nutzen, fügen Sie sie neu hinzu."
-    Wenn der Liegenschaftsverwalter das Entfernen bestätigt
+    Wenn der Liegenschaftsverwalter das Entfernen des Benutzers bestätigt
     Dann führen die Benutzer den Benutzer nicht mehr
 
   Szenario: Ein deaktivierter Benutzer kann nicht mehr weiterarbeiten

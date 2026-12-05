@@ -31,7 +31,7 @@ Funktionalität: Nutzungsbedingungen
     Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Nennen Sie dabei Ihren Namen und wie Ihre Mieter Sie erreichen, und sagen Sie dazu, dass mit «Sie» dort der Vermieter gemeint ist (Art. 19 Abs. 2 DSG)."
     # Persona Helga 458 P-1 und Dr. Weber 458 P-3, Fachprüfung 458-2 B und C: wann und wie, und der Export
     Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Geben Sie diese Angaben Ihren Mietern, wenn Sie ihre Daten erhalten, meist beim Abschluss des Mietvertrags, auf Papier oder per E-Mail."
-    Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "laden Sie sie auf seiner Seite mit «Daten exportieren» herunter"
+    Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "lädt ein Administrator sie auf der Seite des Mieters mit «Daten exportieren» herunter"
 
   # Persona Helga 458 P-1: jeder weiterzugebende Abschnitt ist einen Link entfernt
   Szenario: Von den Nutzungsbedingungen zu einem Abschnitt der Datenschutzerklärung

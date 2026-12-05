@@ -72,7 +72,7 @@ Funktionalität: Datenschutz
 
   # #458 (#330): Verantwortung geteilt, der Vermieter für die erfassten Daten, der Betreiber für Anmeldung, Protokoll und Cookies
   Szenario: Der Vermieter ist für die erfassten Daten verantwortlich
-    Dann nennt die Datenschutzerklärung unter "Verantwortlich" "Für die Daten, die Sie in Dwello erfassen, auch die Ihrer Mieter, sind Sie als Vermieter verantwortlich."
+    Dann nennt die Datenschutzerklärung unter "Verantwortlich" "Für die Daten, die in Dwello erfasst werden, auch die der Mieter, ist der Vermieter verantwortlich, für den diese Dwello-Installation geführt wird"
     Und nennt die Datenschutzerklärung unter "Verantwortlich" "Dwello wird von Muster Hosting AG, Bahnhofstrasse 1, 8001 Zürich betrieben."
     Und nennt die Datenschutzerklärung unter "Verantwortlich" "betrieb@muster-hosting.ch"
     Und erklärt die Datenschutzerklärung unter "Verantwortlich", wer der Betreiber ist
