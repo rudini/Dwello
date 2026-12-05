@@ -2631,7 +2631,7 @@
 	"contracts_deposit_shown_held_since": "Deposited since {date}",
 	"contracts_deposit_shown_requested": "Release requested on {date}",
 	"contracts_deposit_shown_released": "Released on {date}",
-	"contracts_deposit_warning": "For residential premises you may require at most three months’ rent as security (Art. 257e para. 2 CO). Here that is {limit}, three times the current monthly total. Check the amount.",
+	"contracts_deposit_warning": "For residential premises you may require at most three months’ rent as security (Art. 257e para. 2 CO). Here that is {limit}, three times the current monthly total. Check the amount.",
 	"contracts_deposit_warning_save": "You can still save the rent deposit.",
 	"contracts_deposit_error_amount": "Enter the amount of the rent deposit, for example 2850.",
 	"contracts_deposit_error_requested_on": "Enter the date the release was requested.",

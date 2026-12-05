@@ -2631,7 +2631,7 @@
 	"contracts_deposit_shown_held_since": "Hinterlegt seit {date}",
 	"contracts_deposit_shown_requested": "Freigabe beantragt am {date}",
 	"contracts_deposit_shown_released": "Freigegeben am {date}",
-	"contracts_deposit_warning": "Bei Wohnräumen dürfen Sie höchstens drei Monatszinse als Sicherheit verlangen (Art. 257e Abs. 2 OR). Das sind hier {limit}, dreimal das heutige Monatlich total. Prüfen Sie den Betrag.",
+	"contracts_deposit_warning": "Bei Wohnräumen dürfen Sie höchstens drei Monatszinse als Sicherheit verlangen (Art. 257e Abs. 2 OR). Das sind hier {limit}, dreimal das heutige Monatlich total. Prüfen Sie den Betrag.",
 	"contracts_deposit_warning_save": "Sie können das Mietzinsdepot trotzdem speichern.",
 	"contracts_deposit_error_amount": "Geben Sie den Betrag des Mietzinsdepots ein, zum Beispiel 2850.",
 	"contracts_deposit_error_requested_on": "Geben Sie das Datum ein, an dem die Freigabe beantragt wurde.",

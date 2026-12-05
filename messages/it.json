@@ -2631,7 +2631,7 @@
 	"contracts_deposit_shown_held_since": "Depositato dal {date}",
 	"contracts_deposit_shown_requested": "Svincolo richiesto il {date}",
 	"contracts_deposit_shown_released": "Svincolato il {date}",
-	"contracts_deposit_warning": "Per i locali d’abitazione può pretendere come garanzia al massimo tre pigioni mensili (art. 257e cpv. 2 CO). Qui sono {limit}, tre volte il totale mensile attuale. Verifichi l’importo.",
+	"contracts_deposit_warning": "Per i locali d’abitazione può pretendere come garanzia al massimo tre pigioni mensili (art. 257e cpv. 2 CO). Qui sono {limit}, tre volte il totale mensile attuale. Verifichi l’importo.",
 	"contracts_deposit_warning_save": "Può comunque salvare il deposito di garanzia.",
 	"contracts_deposit_error_amount": "Inserisca l’importo del deposito di garanzia, per esempio 2850.",
 	"contracts_deposit_error_requested_on": "Inserisca la data in cui è stato richiesto lo svincolo.",

@@ -2631,7 +2631,7 @@
 	"contracts_deposit_shown_held_since": "Déposée depuis le {date}",
 	"contracts_deposit_shown_requested": "Libération demandée le {date}",
 	"contracts_deposit_shown_released": "Libérée le {date}",
-	"contracts_deposit_warning": "Pour un logement, vous pouvez exiger au plus trois mois de loyer comme garantie (art. 257e, al. 2, CO). Ici, cela fait {limit}, soit trois fois le total mensuel actuel. Vérifiez le montant.",
+	"contracts_deposit_warning": "Pour un logement, vous pouvez exiger au plus trois mois de loyer comme garantie (art. 257e, al. 2, CO). Ici, cela fait {limit}, soit trois fois le total mensuel actuel. Vérifiez le montant.",
 	"contracts_deposit_warning_save": "Vous pouvez tout de même enregistrer la garantie de loyer.",
 	"contracts_deposit_error_amount": "Saisissez le montant de la garantie de loyer, par exemple 2850.",
 	"contracts_deposit_error_requested_on": "Saisissez la date à laquelle la libération a été demandée.",
