@@ -248,7 +248,7 @@
 	"demo_notice_own": "Per i Suoi dati reali Le serve una propria installazione di Dwello. Si rivolga a tal fine al gestore di questa demo: {contact}.",
 	"privacy_demo_1": "Questa installazione è una demo pubblica: tutte le persone che accedono vedono e modificano gli stessi dati, e ogni notte tutte le modifiche vengono cancellate e i dati di esempio fittizi ricaricati. Gli altri visitatori non vedono il suo nome né il suo indirizzo e-mail; solo il gestore li vede nel registro del server (vedi «Accesso»). Nella demo il titolare del trattamento di tutti i dati è il gestore.",
 	"terms_title": "Condizioni d’uso",
-	"terms_purpose": "Che cosa offre Dwello e di che cosa è responsabile l’amministratore di immobili.",
+	"terms_purpose": "Che cosa offre Dwello e di che cosa è responsabile il locatore.",
 	"terms_operator": "Il gestore di questa installazione di Dwello è {operator}.",
 	"terms_contact": "Contatto: {contact}.",
 	"terms_purpose_title": "Scopo",

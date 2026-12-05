@@ -64,6 +64,8 @@ describe('Nutzungsbedingungen (#82)', () => {
 
 		expect(document.body.textContent).toContain('Der Vermieter ist dafür verantwortlich, die Mieter');
 		expect(document.body.textContent).toContain('bleibt der Vermieter verantwortlich');
+		// #1533 (Fachreview 1527-3 R-8): the purpose under the title too
+		expect(document.body.textContent).toContain('Was Dwello leistet und wofür der Vermieter verantwortlich ist.');
 		expect(document.body.textContent).not.toContain('Liegenschaftsverwalter ist dafür');
 		expect(document.body.textContent).not.toContain('bleibt der Liegenschaftsverwalter');
 		expect(document.body.textContent).not.toContain('Verwaltung ist');

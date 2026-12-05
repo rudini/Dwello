@@ -248,7 +248,7 @@
 	"demo_notice_own": "Für Ihre echten Daten brauchen Sie eine eigene Installation von Dwello. Fragen Sie dafür den Betreiber dieser Demo: {contact}.",
 	"privacy_demo_1": "Diese Installation ist eine öffentliche Demo: Alle, die sich anmelden, sehen und ändern dieselben Daten, und jede Nacht werden alle Änderungen gelöscht und die erfundenen Beispieldaten neu geladen. Ihren Namen und Ihre E-Mail-Adresse sehen andere Besucher nicht, nur der Betreiber im Protokoll des Servers (siehe «Anmeldung»). In der Demo ist der Betreiber für alle Daten verantwortlich.",
 	"terms_title": "Nutzungsbedingungen",
-	"terms_purpose": "Was Dwello leistet und wofür der Liegenschaftsverwalter verantwortlich ist.",
+	"terms_purpose": "Was Dwello leistet und wofür der Vermieter verantwortlich ist.",
 	"terms_operator": "Betreiber dieser Dwello-Installation ist {operator}.",
 	"terms_contact": "Kontakt: {contact}.",
 	"terms_purpose_title": "Zweck",

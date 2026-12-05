@@ -248,7 +248,7 @@
 	"demo_notice_own": "For your real data you need your own installation of Dwello. Ask the operator of this demo: {contact}.",
 	"privacy_demo_1": "This installation is a public demo: everyone who signs in sees and changes the same data, and every night all changes are deleted and the made-up sample data is loaded again. Other visitors do not see your name or email address; only the operator sees them in the server log (see «Sign-in»). In the demo, the operator is the controller for all data.",
 	"terms_title": "Terms of use",
-	"terms_purpose": "What Dwello does and what the property manager is responsible for.",
+	"terms_purpose": "What Dwello does and what the landlord is responsible for.",
 	"terms_operator": "This Dwello installation is run by {operator}.",
 	"terms_contact": "Contact: {contact}.",
 	"terms_purpose_title": "Purpose",
