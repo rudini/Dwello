@@ -71,12 +71,23 @@ describe('Bankauszug hochladen', () => {
 		});
 	});
 
-	// fach-review 1516-2 V-14: some payments may already be recorded
-	it('sagt bei einer gescheiterten Übernahme, wie man sieht, was schon übernommen ist', async () => {
-		const failed = { error: 'Bank statement import failed', code: 'BANK_STATEMENT_IMPORT_FAILED' };
-		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 500, failed);
-		expect(await result).toMatchObject({ status: 500, data: { error: de.statements_import_confirm_failed } });
-	});
+	// fach-review 1516-2 V-14 (code review 1516-3 C-8: also an answer without a code): some payments may already be recorded
+	it.each([
+		['ohne Code', { error: 'boom' }],
+		[
+			'mit dem Code des Rückfalls',
+			{ error: 'Bank statement import failed', code: 'BANK_STATEMENT_IMPORT_FAILED' }
+		]
+	])(
+		'sagt bei einer gescheiterten Übernahme %s, wie man sieht, was schon übernommen ist',
+		async (_, failed) => {
+			const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 500, failed);
+			expect(await result).toMatchObject({
+				status: 500,
+				data: { error: de.statements_import_confirm_failed }
+			});
+		}
+	);
 
 	it('verlangt eine Datei, bevor es etwas schickt', async () => {
 		const { calls, result } = run(actions.read, null);
