@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { backendMessage } from '../lib/backend-error';
 import contract from '../../tests/contracts/contract.json';
 import {
-	baseOf,
-	preselectedBase,
 	rentBasisBody,
 	rentBasisValues,
 	type RentBasisValues
 } from '../lib/contract-form/rent-basis';
+import { baseOf, preselectedBase } from '../lib/contract-form/cpi-base';
 import { rentBasisShown } from '../lib/contract-form/rent-basis-shown';
 
 const empty: RentBasisValues = {

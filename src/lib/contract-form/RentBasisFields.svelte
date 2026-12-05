@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
-	import { CPI_BASES, monthDay, preselectedBase, type RentBasisValues } from './rent-basis';
+	import { CPI_BASES, preselectedBase } from './cpi-base';
+	import { monthDay, type RentBasisValues } from './rent-basis';
 	import { monthName } from './rent-basis-shown';
 	import DateInput from '$lib/ui/DateInput.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
