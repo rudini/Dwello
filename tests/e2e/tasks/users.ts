@@ -23,7 +23,7 @@ const ROLES: Record<string, string> = { Administrator: 'administrator', Verwalte
 export const openUsers = Click.on(usersLink);
 export const goToUsers = Navigate.to('/config/users');
 export const addUser = (email: string, role: string): Activity => (actor) =>
-	actor.attemptsTo(Enter.theValue(email).into(newUserEmail), Select.option(ROLES[role]).from(newUserRole), Click.on(addUserButton));
+	actor.attemptsTo(Enter.theValue(email).into(newUserEmail), Click.on(newUserRole(ROLES[role])), Click.on(addUserButton));
 export const giveRole = (email: string, role: string): Activity => (actor) =>
 	actor.attemptsTo(Select.option(ROLES[role]).from(userRoleChoice(email)), Click.on(changeRoleButton(email)));
 export const toggleActive = (email: string) => Click.on(toggleActiveButton(email));

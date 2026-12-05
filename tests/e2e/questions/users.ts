@@ -7,6 +7,7 @@ import {
 	invitationTitle,
 	lastAdministratorHint,
 	pageActionNames,
+	pageHeading,
 	settingsEntryNames,
 	userControls,
 	userRole,
@@ -25,3 +26,4 @@ export const invitationRefusalText = Text.of(invitationRefusal);
 export const errorPageHint = Text.of(errorHint);
 export const settingsEntries = Text.ofAll(settingsEntryNames);
 export const pageActions = Text.ofAll(pageActionNames);
+export const pageTitle = Text.of(pageHeading);

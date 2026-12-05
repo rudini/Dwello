@@ -46,3 +46,7 @@ export const callApiAs = async (email: string, path: string, init: RequestInit =
 			}
 		})
 	);
+
+/** Call a route that needs no session (#1527: the Einladungslink) */
+export const callPublic = (method: string, path: string, body?: object) =>
+	app.handle(new Request(`http://localhost${path}`, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }));

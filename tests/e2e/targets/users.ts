@@ -5,7 +5,7 @@ type Page = Parameters<Parameters<typeof target>[1]>[0];
 
 export const usersLink = target('Link zu den Benutzern', (page) => page.getByTestId('quick-link-users').getByRole('link'));
 export const newUserEmail = target('E-Mail-Adresse des neuen Benutzers', (page) => page.getByTestId('users-email-input'));
-export const newUserRole = target('Rolle des neuen Benutzers', (page) => page.getByTestId('users-role-select'));
+export const newUserRole = (role: string) => target(`Rolle ${role} des neuen Benutzers`, (page) => page.getByTestId(`users-role-${role}`));
 export const addUserButton = target('Benutzer hinzufügen', (page) => page.getByTestId('users-add-button'));
 export const invitationTitle = target('Titel des Einladungslinks', (page) => page.getByTestId('users-link-title'));
 export const invitationLink = target('Einladungslink', (page) => page.getByTestId('users-link-value'));
@@ -39,3 +39,4 @@ export const settingsEntryNames = target('Einträge der Einstellungen', (page) =
 export const pageActionNames = target('Knöpfe und Links der Seite', (page) =>
 	page.getByRole('main').getByRole('button').or(page.getByRole('main').getByRole('link'))
 );
+export const pageHeading = target('Titel der Seite', (page) => page.getByRole('heading', { level: 1 }));

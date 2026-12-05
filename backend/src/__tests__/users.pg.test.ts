@@ -5,11 +5,9 @@
 import { afterAll, afterEach, describe, expect, it } from 'bun:test';
 import { and, eq, gte, inArray, ne } from 'drizzle-orm';
 import { db } from '../db/connection';
-import { app } from '../app';
-import { accessKeyToken } from '../middleware/auth';
 import { auditLog, localAccounts, users } from '../db/schema';
 import { setLocalAccount } from '../services/local-account.service';
-import { callApiAs } from './helpers/auth';
+import { callApiAs, callPublic } from './helpers/auth';
 
 const created: string[] = [];
 const address = (name: string) => {
@@ -86,9 +84,8 @@ describe('Zugang je Rolle und Zustand', () => {
 
 	// #1527 (decided with the product owner's session): an AI program only reads data, with a Verwalter's rights
 	it('gibt einem KI-Programm mit Zugangsschlüssel die Rechte eines Verwalters', async () => {
-		const call = async (path: string) =>
-			(await app.handle(new Request(`http://localhost${path}`, { headers: { authorization: `Bearer ${await accessKeyToken(crypto.randomUUID())}` } })))
-				.status;
+		// a session as accessKeyToken (middleware/auth.ts) signs it for the MCP tools
+		const call = async (path: string) => (await callApiAs('ki-programm@dwello.invalid', path, {}, 'access-key', crypto.randomUUID())).status;
 		expect(await call('/api/v1/buildings')).toBe(200);
 		expect(await call('/api/v1/users')).toBe(403);
 	});
@@ -197,9 +194,7 @@ describe('Benutzer verwalten', () => {
 });
 
 const publicCall = async (method: string, path: string, body?: object) => {
-	const response = await app.handle(
-		new Request(`http://localhost${path}`, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) })
-	);
+	const response = await callPublic(method, path, body);
 	return { status: response.status, body: await response.json() };
 };
 

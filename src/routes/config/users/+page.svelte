@@ -7,7 +7,7 @@
 	import LiveRegion from '$lib/ui/LiveRegion.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
-	import Select from '$lib/ui/Select.svelte';
+	import RadioGroup from '$lib/ui/RadioGroup.svelte';
 	import TextInput from '$lib/ui/TextInput.svelte';
 	import UserRow from '$lib/users/UserRow.svelte';
 	import CopyButton from '../access-keys/CopyButton.svelte';
@@ -94,14 +94,13 @@
 				bind:value={email}
 				testid="users-email-input"
 			/>
-			<Select
-				id="user-role"
+			<RadioGroup
 				name="role"
-				label={m.users_role_label()}
+				legend={m.users_role_label()}
 				options={roles()}
 				bind:value={role}
 				help={m.users_role_help()}
-				testid="users-role-select"
+				testid="users-role"
 			/>
 			<div>
 				<Button type="submit" variant="primary" icon="add" testid="users-add-button">

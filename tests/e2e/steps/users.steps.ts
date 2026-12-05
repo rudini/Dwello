@@ -1,6 +1,5 @@
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
-import { pageTitleText } from '../questions/app-frame';
 import {
 	confirmationText,
 	controlsOf,
@@ -8,6 +7,7 @@ import {
 	invitationRefusalText,
 	lastAdministratorText,
 	pageActions,
+	pageTitle,
 	roleOf,
 	settingsEntries,
 	shownInvitationLink,
@@ -169,7 +169,7 @@ Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter }, t
 });
 
 Then('führen die Benutzer den Benutzer nicht mehr', async ({ verwalter, names }) => {
-	await verwalter.sees(pageTitleText).toBe('Benutzer');
+	await verwalter.sees(pageTitle).toBe('Benutzer');
 	await verwalter.sees(controlsOf(userEmail(names))).toBe(0);
 	await verwalter.sees(roleOf(userEmail(names))).toBeNull();
 });
@@ -204,7 +204,7 @@ Then('sieht der Besucher auf der Fehlerseite {string}', async ({ besucher }, tex
 });
 
 Then('zeigt die Detailseite dem Besucher den Mieter {string}', async ({ besucher, names }, tenant: string) => {
-	await besucher.sees(pageTitleText).toBe(names.get(tenant));
+	await besucher.sees(pageTitle).toBe(names.get(tenant));
 });
 
 Then('bietet die Detailseite des Mieters dem Besucher nicht {string} an', async ({ besucher }, action: string) => {
