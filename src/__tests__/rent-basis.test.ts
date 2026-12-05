@@ -6,7 +6,7 @@ import {
 	rentBasisValues,
 	type RentBasisValues
 } from '../lib/contract-form/rent-basis';
-import { baseOf, preselectedBase } from '../lib/contract-form/cpi-base';
+import { baseOf, keptMonth, preselectedBase } from '../lib/contract-form/cpi-base';
 import { rentBasisShown } from '../lib/contract-form/rent-basis-shown';
 
 const empty: RentBasisValues = {
@@ -70,6 +70,12 @@ describe('Basis des Landesindex', () => {
 		expect(preselectedBase('', '2005-12-01', '2024-03-01')).toBe('2005-12-01');
 	});
 
+	it('merkt sich nach einem ungültigen Monat den letzten gültigen (Copilot review of #1538)', () => {
+		expect(keptMonth('2015-06-01', '2024-13-01')).toBe('2015-06-01');
+		expect(keptMonth('2015-06-01', '')).toBe('2015-06-01');
+		expect(keptMonth('2015-06-01', '2024-03-01')).toBe('2024-03-01');
+	});
+
 	it('belegt bei einem ungültigen Monat keine Basis vor (Persona Helga 1524 P-1)', () => {
 		expect(preselectedBase('', '', 'Februar 2022')).toBe('');
 		expect(preselectedBase('', '2020-12-01', '22-02-01')).toBe('2020-12-01');
@@ -95,7 +101,10 @@ describe('Mietzinsgrundlage im Formular', () => {
 			...stored,
 			referenceRate: '1.5',
 			cpi: '107.1'
-		});
+		}); // a month the backend cannot read goes as typed: it says why at the field
+		expect(rentBasisBody({ ...values, cpiMonth: '3.2024' }).cpiMonth).toBe('2024-03-01');
+		expect(rentBasisBody({ ...values, cpiMonth: 'März 24' }).cpiMonth).toBe('März 24');
+		expect(rentBasisBody({ ...values, cpiMonth: '03.2024.99' }).cpiMonth).toBe('03.2024.99'); // Copilot review of #1538
 	});
 
 	it('sendet eine Basis nur mit Stand oder Monat des Landesindex (Fachreview 1524-2 V-7)', () => {

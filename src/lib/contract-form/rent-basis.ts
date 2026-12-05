@@ -11,8 +11,8 @@ export interface RentBasisValues {
 
 /** The month MM.JJJJ as its first day, YYYY-MM-01, as the backend reads it; it checks the month (#1524) */
 export const monthDay = (text: string) => {
-	const [month, year] = text.split('.');
-	return year ? `${year}-${month.padStart(2, '0')}-01` : text;
+	const [month, year, ...rest] = text.split('.');
+	return year && !rest.length ? `${year}-${month.padStart(2, '0')}-01` : text; // «03.2024.99» goes as typed
 };
 
 export type Stored = Partial<Pick<RentalContract, keyof RentBasisValues>>;

@@ -19,6 +19,9 @@ export const baseOf = (month: string) => CPI_BASES.find((base) => base < month) 
 export const preselectedBase = (previousMonth: string, base: string, month: string) =>
 	(!base || base === baseOf(previousMonth)) && isMonth(month) ? baseOf(month) || base : base;
 
+/** The month a later change compares with: the last valid one (Copilot review of #1538) */
+export const keptMonth = (previous: string, month: string) => (isMonth(month) ? month : previous);
+
 // only a month the backend takes preselects; «Februar 2022» or «2.22» keeps the base (Persona Helga 1524 P-1)
 const isMonth = (month: string) =>
 	month.length === 10 && month.endsWith('-01') && !isNaN(Date.parse(month));

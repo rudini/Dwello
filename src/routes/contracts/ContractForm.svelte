@@ -201,12 +201,14 @@
 		const unconfirmed = endChanged && confirmedDay !== values.endDate;
 		const pastConfirmed = unconfirmed && pastEndConfirmation(values.endDate, today);
 		if (pastConfirmed) errors.pastConfirmed = pastConfirmed;
-		// a typed «Abgerechnet bis» that is no date is not sent as none (code review C-2); the field says why
-		const billedText = form?.querySelector<HTMLInputElement>('#billedUntil')?.value.trim();
+		// a typed date that is no date is not sent as none (code review C-2, Copilot review of #1538); the field says why
+		const typedOnly = (id: string, value?: string) =>
+			!!form?.querySelector<HTMLInputElement>(`#${id}`)?.value.trim() && !value;
+		const notADate = m.ui_date_not_a_date({ example: '31.12.2024' });
 		const billed = billedUntilError(values, today); // #453 (#337)
-		if (billedText && !values.billedUntil)
-			errors.billedUntil = m.ui_date_not_a_date({ example: '31.12.2024' });
+		if (typedOnly('billedUntil', values.billedUntil)) errors.billedUntil = notADate;
 		else if (billed) errors.billedUntil = billed;
+		if (typedOnly('rentFixedOn', values.rentBasis.rentFixedOn)) errors.rentFixedOn = notADate;
 		return Object.keys(errors).length === 0;
 	}
 

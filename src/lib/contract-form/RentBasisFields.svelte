@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
-	import { CPI_BASES, preselectedBase } from './cpi-base';
+	import { CPI_BASES, keptMonth, preselectedBase } from './cpi-base';
 	import { monthDay, type RentBasisValues } from './rent-basis';
 	import { monthName } from './rent-basis-shown';
 	import DateInput from '$lib/ui/DateInput.svelte';
@@ -24,10 +24,14 @@
 	let previousMonth = $state(untrack(() => monthDay(values.cpiMonth)));
 	function monthLeft() {
 		const month = monthDay(values.cpiMonth);
+		if (month === previousMonth) return; // an unchanged month keeps the base, also none chosen on purpose
 		values.cpiBase = preselectedBase(previousMonth, values.cpiBase, month);
-		previousMonth = month;
+		previousMonth = keptMonth(previousMonth, month);
 	}
 </script>
+
+<!-- saved with Enter in the month field, which it does not leave: before the form sends (Copilot review of #1538) -->
+<svelte:document onsubmitcapture={monthLeft} />
 
 <Panel title={m.contracts_rent_basis_title()}>
 	<p class="text-ink-muted" data-testid="rent-basis-help">{m.contracts_rent_basis_help()}</p>
@@ -78,6 +82,7 @@
 		label={m.contracts_rent_basis_fixed_on_label()}
 		help={m.contracts_rent_basis_fixed_on_help()}
 		bind:value={values.rentFixedOn}
+		example="31.12.2024"
 		optional
 		error={errors.rentFixedOn}
 		testid="rent-basis-fixed-on-input"

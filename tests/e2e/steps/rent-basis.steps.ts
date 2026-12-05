@@ -1,7 +1,7 @@
 import { createBdd, type DataTable } from 'playwright-bdd';
 import { test } from '../fixtures/test';
 import { chosenCpiBase, rentBasisHelpText, rentBasisMissingText, shownRentBasis } from '../questions/rent-basis';
-import { enterCpiMonth, recordRentBasis } from '../tasks/rent-basis';
+import { enterCpiMonth, recordRentBasis, recordRentBasisWithEnterInMonth } from '../tasks/rent-basis';
 
 const { Given, When, Then } = createBdd(test);
 
@@ -22,6 +22,13 @@ Given('im Mietvertrag von {string} ist die Mietzinsgrundlage erfasst:', async ({
 When('der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:', async ({ verwalter }, table: DataTable) => {
 	await verwalter.attemptsTo(recordRentBasis(table.rowsHash()));
 });
+
+When(
+	'der Liegenschaftsverwalter die Mietzinsgrundlage erfasst und im Monat des Landesindex mit der Eingabetaste speichert:',
+	async ({ verwalter }, table: DataTable) => {
+		await verwalter.attemptsTo(recordRentBasisWithEnterInMonth(table.rowsHash()));
+	}
+);
 
 When('der Liegenschaftsverwalter beim Landesindex den Monat {string} einträgt', async ({ verwalter }, month: string) => {
 	await verwalter.attemptsTo(enterCpiMonth(month));

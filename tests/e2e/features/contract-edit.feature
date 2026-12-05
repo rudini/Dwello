@@ -598,6 +598,27 @@ Funktionalität: Mietvertrag bearbeiten
     Wenn der Liegenschaftsverwalter beim Landesindex den Monat "2015-06" einträgt
     Dann ist als Basis des Landesindex "Dezember 2010 = 100" gewählt
 
+  # Copilot review of #1538: wer im Monatsfeld mit der Eingabetaste speichert, verlässt das Feld nicht
+  Szenario: Die Basis des Landesindex ist auch beim Speichern mit der Eingabetaste vorbelegt
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst und im Monat des Landesindex mit der Eingabetaste speichert:
+      | Landesindex der Konsumentenpreise | 106.9      |
+      | Letzte Mietzinsfestsetzung        | 2024-04-01 |
+      | Monat des Landesindex             | 2024-03    |
+    Dann zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Landesindex der Konsumentenpreise | 106.9 Punkte (März 2024, Basis Dezember 2020 = 100) |
+
+  # Copilot review of #1538: ein Datum, das es nicht gibt, löscht die gespeicherte Festsetzung nicht still
+  Szenario: Ein ungültiges Datum der letzten Mietzinsfestsetzung wird nicht gespeichert
+    Angenommen im Mietvertrag von "Anna Keller" ist die Mietzinsgrundlage erfasst:
+      | Letzte Mietzinsfestsetzung | 2024-04-01 |
+    Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Letzte Mietzinsfestsetzung | 2024-06-31 |
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Dieses Datum gibt es nicht. Bitte geben Sie es als TT.MM.JJJJ ein, zum Beispiel 31.12.2024."
+    Wenn der Liegenschaftsverwalter die Bearbeitung abbricht
+    Dann zeigt der Mietvertrag die Mietzinsgrundlage:
+      | Letzte Mietzinsfestsetzung | 01.04.2024 |
+
   # Fachreview 1524-1 M-1: auch eine Senkung zählt, und das Formular zum Anfangsmietzins nennt die Werte des Vormieters
   Szenario: Die Mietzinsgrundlage sagt, wo die Werte stehen
     Dann erfährt der Liegenschaftsverwalter bei der Mietzinsgrundlage, dass die Werte im Mietvertrag oder in der Mitteilung der letzten Mietzinsanpassung stehen
