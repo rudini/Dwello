@@ -17,6 +17,12 @@ export async function depositOf(contractId: string): Promise<Deposit | null> {
 	return rest;
 }
 
+/** Every recorded Mietzinsdepot by its contract, read with `query` (the data export's transaction) */
+export async function depositsIn(query: Pick<typeof db, 'select'>): Promise<Map<string, Deposit>> {
+	const rows = await query.select().from(contractDeposits);
+	return new Map(rows.map(({ contractId, ...deposit }) => [contractId, deposit]));
+}
+
 /**
  * Records or replaces it; «Hinterlegt» has no day, «Freigabe beantragt» and «Freigegeben» need one, not before the day
  * it was paid in (Fachreview 1518-1 V-4)
@@ -34,3 +40,33 @@ export async function setDeposit(contractId: string, deposit: Deposit): Promise<
 export async function removeDeposit(contractId: string): Promise<void> {
 	await db.delete(contractDeposits).where(eq(contractDeposits.contractId, contractId));
 }
+
+/** Its cells in a row of the data export, its Stand in words; none without one */
+export const depositCells = (deposit: Deposit | null, word: (status: Deposit['status']) => string) =>
+	deposit
+		? {
+				depositAmount: deposit.amount,
+				depositBank: deposit.bank,
+				depositAccount: deposit.account,
+				depositPaidOn: deposit.paidOn,
+				depositStatus: word(deposit.status),
+				depositStatusOn: deposit.statusOn
+			}
+		: {};
+
+/** The column names of the data export in de, fr, it, en (Fachreview 1518-1) */
+export const DEPOSIT_COLUMNS = {
+	depositAmount: ['Mietzinsdepot', 'Garantie de loyer', 'Deposito di garanzia', 'Rent deposit'],
+	depositBank: ['Bank des Mietzinsdepots', 'Banque de la garantie de loyer', 'Banca del deposito di garanzia', 'Bank of the rent deposit'],
+	depositAccount: ['Konto- oder Depotnummer', 'Numéro de compte ou de dépôt', 'Numero di conto o di deposito', 'Account or deposit number'],
+	depositPaidOn: ['Mietzinsdepot einbezahlt am', 'Garantie de loyer versée le', 'Deposito di garanzia versato il', 'Rent deposit paid in on'],
+	depositStatus: ['Stand des Mietzinsdepots', 'État de la garantie de loyer', 'Stato del deposito di garanzia', 'Status of the rent deposit'],
+	depositStatusOn: ['Freigabe beantragt oder freigegeben am', 'Libération demandée ou libérée le', 'Svincolo richiesto o svincolato il', 'Release requested or released on'],
+} as const;
+
+/** The Stand in words, in de, fr, it, en */
+export const DEPOSIT_WORDS = {
+	held: ['Hinterlegt', 'Déposée', 'Depositato', 'Deposited'],
+	release_requested: ['Freigabe beantragt', 'Libération demandée', 'Svincolo richiesto', 'Release requested'],
+	released: ['Freigegeben', 'Libérée', 'Svincolato', 'Released'],
+} as const;

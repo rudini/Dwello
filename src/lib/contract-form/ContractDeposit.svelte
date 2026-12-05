@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { flushSync } from 'svelte';
-	import { FRANCS } from '$lib/contract-form';
-	import { exceededDepositLimit } from './deposit-limit';
+	import { depositErrors, depositStatusText, exceededDepositLimit } from './deposit';
 	import type { Json } from '$lib/types';
 	import type { Deposit } from '../../../backend/src/api/contract';
 	import { addToast } from '$lib/stores';
@@ -49,15 +48,6 @@
 			description: m.contracts_deposit_released_help()
 		}
 	];
-	// the Stand as the panel shows it, with its day
-	const shownStatus = (d: Json<Deposit>) =>
-		d.status === 'released'
-			? m.contracts_deposit_shown_released({ date: formatDate(d.statusOn ?? '') })
-			: d.status === 'release_requested'
-				? m.contracts_deposit_shown_requested({ date: formatDate(d.statusOn ?? '') })
-				: d.paidOn
-					? m.contracts_deposit_shown_held_since({ date: formatDate(d.paidOn) })
-					: m.contracts_deposit_shown_held();
 	const warning = (limit: number) => m.contracts_deposit_warning({ limit: formatCurrency(limit) });
 
 	let editing = $state(false);
@@ -97,13 +87,7 @@
 	function check() {
 		amountError = statusOnError = '';
 		flushSync();
-		const typed = plainAmount(amount);
-		if (!FRANCS.test(typed) || Number(typed) <= 0) amountError = m.contracts_deposit_error_amount();
-		if (status !== 'held' && !statusOn)
-			statusOnError =
-				status === 'released'
-					? m.contracts_deposit_error_released_on()
-					: m.contracts_deposit_error_requested_on();
+		({ amount: amountError, statusOn: statusOnError } = depositErrors(amount, status, statusOn));
 		// a date field's own error (a day that does not exist) holds the dialog too (persona Dr. Weber P-1)
 		const dialog = document.querySelector('[role="dialog"]');
 		const ok = !amountError && !statusOnError && !dialog?.querySelector('[aria-invalid="true"]');
@@ -146,7 +130,7 @@
 			<div>
 				<dt class="text-ink-muted">{m.contracts_deposit_status()}</dt>
 				<dd class="font-semibold text-ink" data-testid="contract-deposit-state">
-					{shownStatus(deposit)}
+					{depositStatusText(deposit)}
 				</dd>
 			</div>
 		</dl>
