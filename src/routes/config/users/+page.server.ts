@@ -2,7 +2,8 @@ import { addUser, changeUser, loadUsers, newInvitation, removeUser } from '$lib/
 import type { Actions, PageServerLoad } from './$types';
 
 // #1527: who may use Dwello and with which role; only for Administrators (../+layout.server.ts, and the backend)
-export const load: PageServerLoad = async ({ fetch, locals }) => loadUsers(fetch, locals.user!.email.toLowerCase());
+export const load: PageServerLoad = async ({ fetch, locals }) =>
+	loadUsers(fetch, locals.user!.email.toLowerCase());
 
 export const actions: Actions = {
 	add: async ({ request, fetch, url }) => addUser(fetch, await request.formData(), url.origin),

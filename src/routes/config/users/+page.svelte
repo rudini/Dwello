@@ -43,13 +43,15 @@
 
 	// a reset left no role chosen (personas Sven, Marco): the form starts again as on opening; the focus goes to the
 	// new Einladungslink at the top of the page, shown only now (personas Helga, Marco, Sven)
-	const afterAdd: SubmitFunction = () => async ({ update, result }) => {
-		await update({ reset: false });
-		if (result.type !== 'success') return;
-		email = '';
-		role = 'manager';
-		document.querySelector<HTMLElement>('[data-testid="users-link-title"]')?.focus();
-	};
+	const afterAdd: SubmitFunction =
+		() =>
+		async ({ update, result }) => {
+			await update({ reset: false });
+			if (result.type !== 'success') return;
+			email = '';
+			role = 'manager';
+			document.querySelector<HTMLElement>('[data-testid="users-link-title"]')?.focus();
+		};
 </script>
 
 <svelte:head>
@@ -106,12 +108,7 @@
 	{/if}
 
 	<Panel title={m.users_add_title()}>
-		<form
-			method="POST"
-			action="?/add"
-			class="flex flex-col gap-4"
-			use:enhance={afterAdd}
-		>
+		<form method="POST" action="?/add" class="flex flex-col gap-4" use:enhance={afterAdd}>
 			<TextInput
 				id="user-email"
 				name="email"

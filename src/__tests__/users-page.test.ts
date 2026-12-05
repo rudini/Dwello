@@ -33,11 +33,7 @@ describe('Benutzer (#1527)', () => {
 
 	it('gibt nach dem Hinzufügen den Einladungslink dieser Installation', async () => {
 		const { fetch, calls } = answering(201, added);
-		const result = await addUser(
-			fetch,
-			form({ email: 'neu@example.ch', role: 'manager' }),
-			ORIGIN
-		);
+		const result = await addUser(fetch, form({ email: 'neu@example.ch', role: 'manager' }), ORIGIN);
 		expect(JSON.parse(String(calls[0].init?.body))).toEqual({
 			email: 'neu@example.ch',
 			role: 'manager'
