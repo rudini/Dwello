@@ -26,6 +26,7 @@ Eine Zählung mit `count(*)` in Drizzles `sql<number>` liefert PostgreSQL als St
 | `users-me.json` | `GET /api/v1/users/me` (Rolle der angemeldeten Person, #1527) |
 | `user-deactivated.json` | jede Anfrage eines deaktivierten Benutzers (401), `POST /api/v1/auth/password` (403, #1527) |
 | `users.json` | `GET /api/v1/users` (die Benutzer, #1527) |
+| `user.json` | `PATCH /api/v1/users/:id` (Rolle oder Status geändert) |
 | `user-added.json` | `POST /api/v1/users` (201, mit dem Token des Einladungslinks) |
 | `user-last-administrator.json` | `PATCH /api/v1/users/:id` des letzten aktiven Administrators (409) |
 | `invitation.json` | `GET /api/v1/invitations/:token` (die Adresse des Einladungslinks) |

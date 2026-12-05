@@ -1367,6 +1367,8 @@ describe('API-Verträge der Berichtigung', () => {
 			const added = (await (await sendJson('POST', '/api/v1/users', { email, role: 'manager' })).json()) as { invitation: string };
 			expect(drift(await sample('user-added'), added)).toEqual([]);
 			expect(drift(await sample('users'), await (await callApi('/api/v1/users')).json())).toEqual([]);
+			const patched = await sendJson('PATCH', `/api/v1/users/${(added as unknown as { id: string }).id}`, { role: 'administrator' });
+			expect(drift(await sample('user'), await patched.json())).toEqual([]);
 			const invitation = await app.handle(new Request(`http://localhost/api/v1/invitations/${added.invitation}`));
 			expect(drift(await sample('invitation'), await invitation.json())).toEqual([]);
 			const invalid = await app.handle(new Request('http://localhost/api/v1/invitations/nicht-mehr-gueltig'));

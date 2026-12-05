@@ -177,6 +177,18 @@ describe('Benutzer verwalten', () => {
 		expect(await db.select().from(localAccounts).where(eq(localAccounts.email, email))).toEqual([]);
 	});
 
+	// security review 1527: a listed address would come back as Administrator at its next sign-in (middleware/roles.ts)
+	it('entfernt keinen Benutzer, dessen Adresse der Betreiber in ALLOWED_EMAILS nennt', async () => {
+		const admin = await withUser('admin', 'administrator');
+		const email = await withUser('gelistet', 'manager', false);
+		process.env.ALLOWED_EMAILS = `andere@example.com, ${email.toUpperCase()}`;
+		const [{ id }] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
+		const { status, body } = await send(admin, 'DELETE', `/api/v1/users/${id}`);
+		expect(status).toBe(409);
+		expect(body.code).toBe('USER_LISTED');
+		expect(await db.select().from(users).where(eq(users.email, email))).toHaveLength(1);
+	});
+
 	it('entfernt keinen aktiven Benutzer', async () => {
 		const admin = await withUser('admin', 'administrator');
 		const email = await withUser('aktiv', 'manager');
@@ -229,6 +241,16 @@ describe('Einladungslink', () => {
 		const { id, token } = await invited();
 		await db.update(users).set({ invitationExpiresAt: new Date(Date.now() - 1000) }).where(eq(users.id, id));
 		expect(await publicCall('GET', `/api/v1/invitations/${token}`)).toMatchObject({ status: 404, body: { code: 'INVITATION_INVALID' } });
+	});
+
+	// code review 1527-2 C-10: the privacy statement keeps the hash only while the link holds (#1533)
+	it('vergisst einen abgelaufenen Link bei der nächsten Anfrage mit Sitzung', async () => {
+		const { id } = await invited();
+		await db.update(users).set({ invitationExpiresAt: new Date(Date.now() - 1000) }).where(eq(users.id, id));
+		await callApiAs(await withUser('jemand', 'manager'), '/api/v1/users/me');
+		expect(await db.select({ hash: users.invitationHash, until: users.invitationExpiresAt }).from(users).where(eq(users.id, id))).toEqual([
+			{ hash: null, until: null }
+		]);
 	});
 
 	it('lehnt den Link eines deaktivierten Benutzers ab', async () => {
@@ -290,7 +312,12 @@ describe('Einstellungen des Administrators', () => {
 		// #1533: updating Dwello and the search for new versions are the Administrators'
 		['POST', '/api/v1/update'],
 		['PUT', '/api/v1/config', { update_check: 'on' }],
-		['PUT', '/api/v1/config/update_check', { value: 'on' }]
+		['PUT', '/api/v1/config/update_check', { value: 'on' }],
+		// code review 1527-2 C-7: Elysia also takes a path with a slash at the end
+		['PUT', '/api/v1/ki-settings/', { mode: 'none' }],
+		['POST', '/api/v1/ki/model/'],
+		['POST', '/api/v1/update/'],
+		['GET', '/api/v1/access-keys/']
 	];
 
 	// every row with a body (null: none), or bun passes `done` as the third argument and waits for it

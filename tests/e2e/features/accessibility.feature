@@ -413,6 +413,7 @@ Funktionalität: Barrierefreiheit
       | config-users           | default             |
       | config-users           | users-link          |
       | config-users           | users-confirm       |
+      | config-users           | users-remove        |
       | config-users           | verwalter           |
       | invite                 | default             |
       | invite                 | invite-invalid      |

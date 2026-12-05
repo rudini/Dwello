@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addUser, changeUser, loadUsers, newInvitation, removeUser } from '$lib/server/users';
 import users from '../../tests/contracts/users.json';
 import added from '../../tests/contracts/user-added.json';
+import changed from '../../tests/contracts/user.json';
 import lastAdministrator from '../../tests/contracts/user-last-administrator.json';
 
 // #1527: the page «Benutzer» of the Administrators, against the backend's answers (tests/contracts)
@@ -58,11 +59,11 @@ describe('Benutzer (#1527)', () => {
 
 	it('bestätigt eine neue Rolle und einen deaktivierten Zugang in Worten', async () => {
 		const role = await changeUser(
-			answering(200, { ...added, role: 'administrator' }).fetch,
+			answering(200, changed).fetch,
 			form({ id: added.id, role: 'administrator' })
 		);
 		expect(role).toEqual({ changed: 'neu@example.ch hat jetzt die Rolle «Administrator».' });
-		const { fetch, calls } = answering(200, { ...added, active: false });
+		const { fetch, calls } = answering(200, { ...changed, role: 'manager', active: false });
 		const state = await changeUser(fetch, form({ id: added.id, active: 'false' }));
 		expect(JSON.parse(String(calls[0].init?.body))).toEqual({ active: false });
 		expect(state).toEqual({

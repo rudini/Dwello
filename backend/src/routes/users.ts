@@ -10,7 +10,8 @@ import { acceptInvitation, invitationEmail } from '../services/invitation.servic
 import { changeUser } from '../services/user-change.service';
 import { addUser, listUsers, newInvitation, removeUser } from '../services/user.service';
 
-const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400, USER_ACTIVE: 409 });
+const refused = refusedWith({ EMAIL_UNUSABLE: 400, USER_EXISTS: 409, LAST_ADMINISTRATOR: 409, INVITATION_INVALID: 404, PASSWORD_TOO_SHORT: 400, USER_ACTIVE: 409,
+	USER_LISTED: 409 });
 // a Union of literals: Elysia fills an optional UnionEnum with its first value (an Administrator, when only `active` came)
 const role = t.Union(ROLES.map((name) => t.Literal(name)));
 const notFound = (set: { status?: number | string }) => {

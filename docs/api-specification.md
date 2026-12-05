@@ -263,7 +263,7 @@ The tools (`backend/src/routes/mcp.ts`) are read only and call `GET` routes of t
 
 ## 11d. Users and roles `/api/v1/users`, `/api/v1/invitations` (#1527)
 
-Every session belongs to a row of `users` with a role, `administrator` or `verwalter`; a deactivated user's request answers 401 `USER_DEACTIVATED` (contract `tests/contracts/user-deactivated.json`). An AI program's access key acts with the rights of a Verwalter. Routes only an Administrator may call answer a Verwalter 403 `ADMINISTRATOR_ONLY`, before checking the body: `/users` (except `GET /users/me`), `/access-keys`, `/audit-log` (except `POST /audit-log/logins`), `/export`, `/tenants/:id/export*`, `/local-accounts`, `/backup*`, `PUT /ki-settings`, `POST /ki-settings/check`, `POST /ki/model`, `POST /update` (#1533), and `PUT`/`DELETE` of `/config` (all of «Absender und Konto» and the switch «Updates», #1533). A user is `{ id, email, role, active }`.
+Every session belongs to a row of `users` with a role, `administrator` or `manager` (Verwalter); a deactivated user's request answers 401 `USER_DEACTIVATED` (contract `tests/contracts/user-deactivated.json`). An AI program's access key acts with the rights of a Verwalter. Routes only an Administrator may call answer a Verwalter 403 `ADMINISTRATOR_ONLY`, before checking the body: `/users` (except `GET /users/me`), `/access-keys`, `/audit-log` (except `POST /audit-log/logins`), `/export`, `/tenants/:id/export*`, `/local-accounts`, `/backup*`, `PUT /ki-settings`, `POST /ki-settings/check`, `POST /ki/model`, `POST /update` (#1533), and `PUT`/`DELETE` of `/config` (all of «Absender und Konto» and the switch «Updates», #1533). A user is `{ id, email, role, active }`.
 
 | Method | Path | Notes |
 |---|---|---|
@@ -271,7 +271,7 @@ Every session belongs to a row of `users` with a role, `administrator` or `verwa
 | GET | `/api/v1/users` | → `{ data: [user] }` by address |
 | POST | `/api/v1/users` | Body: `{ email, role }` → 201 user with `invitation` (the Einladungslink's token, shown once; valid 7 days, once). 400 `EMAIL_UNUSABLE`; 409 `USER_EXISTS` |
 | PATCH | `/api/v1/users/:id` | Body: `{ role?, active? }` → user. 409 `LAST_ADMINISTRATOR` when no active Administrator would remain; 404 |
-| DELETE | `/api/v1/users/:id` | Removes a deactivated user and his Konto mit Passwort (#1533) → 204; 409 `USER_ACTIVE`; 404 |
+| DELETE | `/api/v1/users/:id` | Removes a deactivated user and his Konto mit Passwort (#1533) → 204; 409 `USER_ACTIVE`; 409 `USER_LISTED` while `ALLOWED_EMAILS` lists the address (it would sign in again as Administrator); 404 |
 | POST | `/api/v1/users/:id/invitation` | A new Einladungslink, replacing the earlier one → user with `invitation`; 404 |
 | GET | `/api/v1/invitations/:token` | Public. → `{ email }`; 404 `INVITATION_INVALID` (unknown, used, expired, or the user deactivated) |
 | POST | `/api/v1/invitations/:token` | Public. Body: `{ password }`: sets the password of the user's Konto mit Passwort and uses the link up → `{ sub, email, name }` for the session; 404 `INVITATION_INVALID`; 400 `PASSWORD_TOO_SHORT` |

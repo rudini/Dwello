@@ -119,9 +119,9 @@ async function creditorMissingFor(seed: TestData, path: string) {
 // #1527: the users page's own states and a Verwalter's look; an Administrator of its own for the confirmation, so the
 // signed-in one stays Administrator
 async function userFor(seed: TestData, path: string, state: string) {
-	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'verwalter'].includes(state)) return undefined;
+	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'users-remove', 'verwalter'].includes(state)) return undefined;
 	const session = state === 'users-confirm' || state === 'verwalter';
-	await seed.user(state === 'users-confirm' ? 'administrator' : 'manager', { password: session });
+	await seed.user(state === 'users-confirm' ? 'administrator' : 'manager', { password: session, deactivated: state === 'users-remove' });
 	const email = seed.names.get('E-Mail Benutzer')!;
 	return session ? { email, password: seed.names.get('Passwort Benutzer')! } : { email };
 }
