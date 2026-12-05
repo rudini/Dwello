@@ -1,6 +1,7 @@
 import { Elysia, t } from 'elysia';
 import { CodedError, codedBody } from '../services/coded-error';
 import { importPayments } from '../services/payment-import.service';
+import { swissToday } from '../services/today';
 
 export const paymentImportRoutes = new Elysia({ prefix: '/api/v1/statements' })
 	// «Bankauszug hochladen» (#1516): the camt files of an upload, the payments proposed; recorded with `confirm`
@@ -8,7 +9,7 @@ export const paymentImportRoutes = new Elysia({ prefix: '/api/v1/statements' })
 		'/payment-import',
 		async ({ body, set }) => {
 			try {
-				return await importPayments(body.files, body.confirm);
+				return await importPayments(body.files, swissToday(), body.confirm);
 			} catch (error) {
 				set.status = error instanceof CodedError ? 400 : 500;
 				return codedBody(error, 'BANK_STATEMENT_IMPORT_FAILED', 'Bank statement import failed');

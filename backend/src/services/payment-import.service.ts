@@ -12,7 +12,6 @@ import { CodedError } from './coded-error';
 import { matchBookings } from './payment-match';
 import { updateStatementStatus } from './statement.service';
 import { getStatement } from './statement-query.service';
-import { swissToday } from './today';
 
 // ponytail: every statement's QR reference is computed; a column with the reference when there are thousands
 const statements = () =>
@@ -42,9 +41,10 @@ async function named(id: string) {
 	};
 }
 
-export async function importPayments(files: string[], confirm = false): Promise<PaymentImportReview> {
+// `today`: the Swiss day, from the caller
+export async function importPayments(files: string[], today: string, confirm = false): Promise<PaymentImportReview> {
 	if (!files.length) throw new CodedError('BANK_STATEMENT_ZIP_EMPTY', 'No camt file in the upload');
-	const match = matchBookings(files.flatMap(bookingsOf), await statements(), swissToday());
+	const match = matchBookings(files.flatMap(bookingsOf), await statements(), today);
 	const proposals = await Promise.all(
 		match.proposals.map(async ({ booking, statement, rest, early }) => ({
 			...(await named(statement.id)),
