@@ -68,7 +68,7 @@ Then('ist im Mietvertrag der Mieter {string} gewählt', async ({ verwalter, name
 
 ## No scenario
 
-A state the E2E stack cannot produce gets a lower-layer test and `No scenario: <reason>` in the plan and the pull request instead of a scenario (`CLAUDE.md`, Workflow 1):
+A state the E2E stack cannot produce gets a lower-layer test and `No scenario: <reason>` in the pull request instead of a scenario (`CLAUDE.md`, Workflow 1):
 
 - a failure only between server parts (a load function, the BFF calling the backend);
 - the server's clock or time zone (a test with a set clock);

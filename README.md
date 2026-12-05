@@ -223,7 +223,6 @@ dwello/
 - **Test Pyramid:** [docs/test-pyramid.md](./docs/test-pyramid.md)
 - **Architecture (quality scenarios, risks, principles):** [docs/architecture/utility-tree.md](./docs/architecture/utility-tree.md)
 - **Domain Language:** [UBIQUITOUS_LANGUAGE.md](./UBIQUITOUS_LANGUAGE.md)
-- **Implementation Plan:** [implementation_plan.md](./implementation_plan.md)
 - **Project Context:** [CLAUDE.md](./CLAUDE.md)
 
 ---

@@ -724,7 +724,7 @@ describe('Grund der Umlagefähigkeit', () => {
 	};
 
 	// #687 (Helga P-7): plain words instead of «abgegolten», «gebrauchstauglich», «Verzinsung und Abschreibung»
-	// (wording: docs/reviews/687-1-fach-review.md)
+	// (wording: the first fach-review of #687)
 	it.each([
 		['de', /abgegolten|gebrauchstauglich|Verzinsung|Abschreibung/],
 		['fr', /couverte?s? par le loyer|état approprié|amortissement/],

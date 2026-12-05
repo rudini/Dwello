@@ -38,9 +38,9 @@ const { contractPdf: _contractPdf, ...contractColumns } = getTableColumns(rental
 const { content: _content, ...documentColumns } = getTableColumns(documents);
 
 /**
- * Everything Dwello holds about one tenant, for the right to data handover (#435, Art. 28 DSG; domain review
- * docs/reviews/435-fachreview-1.md): the data without internal ids, and the files as the tenant received them. Reads
- * only: a statement PDF missing is not made (F-4)
+ * Everything Dwello holds about one tenant, for the right to data handover (#435 and its domain review, Art. 28 DSG):
+ * the data without internal ids, and the files as the tenant received them. Reads only: a statement PDF missing is
+ * not made (F-4)
  */
 export async function exportTenant(id: string) {
 	const [tenant] = await db.select().from(tenants).where(eq(tenants.id, id));

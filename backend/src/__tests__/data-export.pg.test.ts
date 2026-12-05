@@ -1,5 +1,5 @@
 /**
- * The export of all data under «Einstellungen» (#496; domain review docs/reviews/496-fachreview-1.md), against the
+ * The export of all data under «Einstellungen» (#496 and its domain review), against the
  * real database. The database holds the records of other tests too: the tests look for their own by name
  */
 

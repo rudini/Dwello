@@ -34,14 +34,14 @@ beforeEach(() => {
 describe('docs-only-since', () => {
 	it('meldet nur Dokumentation seit dem letzten grünen Commit', () => {
 		const green = commit('src/app.ts');
-		commit('docs/reviews/report.md');
-		const head = commit('implementation_plan.md');
+		commit('docs/design/note.md');
+		const head = commit('README.md');
 		expect(docsOnly(head, green)).toBe(true);
 	});
 
 	it('meldet Code seit dem letzten grünen Commit', () => {
 		const green = commit('src/app.ts');
-		commit('docs/reviews/report.md');
+		commit('docs/design/note.md');
 		const head = commit('backend/src/service.ts');
 		expect(docsOnly(head, green)).toBe(false);
 	});

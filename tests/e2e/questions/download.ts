@@ -83,7 +83,7 @@ export const fileNamesInDownloadedZip = question('the file names in the download
 );
 
 // #496: the export of all data. Its ZIP holds the records of parallel scenarios too, so these questions look up the
-// records by their names and never count. Shape of the data file: docs/reviews/496-entwurf.md
+// records by their names and never count. Shape of the data file: the draft of #496
 const exportedFiles = question('the files in the downloaded export', async (actor) =>
 	unzipSync((await actor.answer(DownloadedFile)).content)
 );

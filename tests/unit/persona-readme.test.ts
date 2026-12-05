@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -12,5 +12,10 @@ describe('README der Personas', () => {
 		expect(named).toContain('demo-records.md');
 		const exists = (path: string) => existsSync(new URL(path, ROOT)) || existsSync(new URL(path, FOLDER));
 		expect(named.filter((path) => !exists(path))).toEqual([]);
+	});
+
+	// #1495: reports go into the pull request's comment, never into this folder
+	it('hält im Ordner keine Persona-Berichte, nur die Beschreibungen und die Demo-Datensätze', () => {
+		expect(readdirSync(FOLDER).sort()).toEqual(['README.md', 'demo-records.md']);
 	});
 });

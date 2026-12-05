@@ -1,6 +1,6 @@
 /**
  * Everything the landlord entered in Dwello, as one ZIP under «Einstellungen» (#496, decided by the product owner on
- * 31.10.2026; domain review docs/reviews/496-fachreview-1.md): a data file with the relations (English keys, values
+ * 31.10.2026, with its domain review): a data file with the relations (English keys, values
  * as stored), one table per kind of data in the UI language, the files and a README.txt. What was deleted is gone
  * from the database and so from the export; Protokoll entries naming it stay (F-3). Left out as secrets or technique
  * (F-2): access keys, accounts, the chosen KI, backups, the numbering. Reads only: the BFF makes the ZIP and then

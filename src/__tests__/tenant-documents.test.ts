@@ -105,7 +105,7 @@ describe('Dokument löschen', () => {
 	});
 });
 
-// #1290: the wording of fach-review docs/reviews/1290-fachreview-1.md, in every language
+// #1290: the wording of its fach-review, in every language
 describe('Satz beim Hochladen', () => {
 	it('sagt in jeder Sprache im Wortlaut der Fachprüfung, warum Datei und Titel gesperrt sind', () => {
 		expect([de, fr, it_, en].map((messages) => messages.tenants_document_upload_busy_note)).toEqual([
