@@ -2646,7 +2646,6 @@
 	"handover_day_help_move_out": "Giorno in cui l’inquilino restituisce l’appartamento. È proposta la fine del contratto.",
 	"handover_present": "Presenti",
 	"handover_present_help": "Nomi di tutte le persone presenti alla consegna, compreso il Suo.",
-	"handover_state": "Stato",
 	"handover_state_ok": "in ordine",
 	"handover_state_defect": "difetto",
 	"handover_state_absent": "non presente",
@@ -2670,10 +2669,10 @@
 	"handover_create": "Creare il verbale",
 	"handover_create_help": "Dwello crea il PDF e lo archivia presso l’inquilino. Lo stampi in due esemplari e li firmi entrambi con l’inquilino.",
 	"handover_create_failed": "Il verbale di consegna non è stato creato perché Dwello non ha risposto. Scelga di nuovo «Creare il verbale».",
-	"handover_document_title_move_in": "Verbale di consegna – entrata",
-	"handover_document_title_move_out": "Verbale di consegna – uscita",
 	"documents_handover_created": "Creato il {date} alle {time}",
 	"documents_handover_created_to": "Per {name}, creato il {date} alle {time}",
-	"handover_created_toast": "Il verbale di consegna è ora archiviato presso l’inquilino. Lo stampi in due esemplari e li firmi entrambi con l’inquilino.",
-	"handover_day_invalid": "Inserisca il giorno della consegna nel formato GG.MM.AAAA."
+	"handover_created_toast": "Il verbale di consegna è stato creato e si trova in «Documenti» su questa pagina. Lo stampi in due esemplari e li firmi entrambi con l’inquilino.",
+	"handover_day_invalid": "Inserisca il giorno della consegna nel formato GG.MM.AAAA.",
+	"handover_keys_invalid": "Inserisca il numero di chiavi come numero intero, per esempio 3.",
+	"handover_pdf_language": "Lingua del PDF: {language}, la lingua dell’inquilino. Scriva descrizioni e osservazioni in modo che l’inquilino le capisca."
 }

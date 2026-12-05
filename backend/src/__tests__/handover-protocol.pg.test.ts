@@ -101,4 +101,17 @@ describe('Übergabeprotokoll', () => {
 		expect((await refused({ note: 'Kratzer' })).status).toBe(400);
 		expect((await refused({ note: 'Kratzer' }, 'move_in')).status).toBe(201);
 	});
+
+	// Fachreview 1521-1 V-7: the Auszug protocol is still needed after the contract (Art. 256a OR, Mietzinsdepot)
+	it('bleibt beim Mieter, wenn der Mietvertrag gelöscht wird', async () => {
+		const other = await createRental(`${token}-deleted`, { startDate: '2025-04-01', monthlyAdvancePayment: '150' });
+		try {
+			const { id } = (await (await handover({ kind: 'move_in', handoverDate: '2025-04-01', present: '', entries: [] }, other.contract)).json()) as { id: string };
+			expect((await callApi(`/api/v1/contracts/${other.contract}?confirmMistake=true`, { method: 'DELETE' })).status).toBe(204);
+			expect(await documentsOf(other.tenant)).toContainEqual(expect.objectContaining({ id, contractId: null, handover: 'move_in' }));
+			await callApi(`/api/v1/documents/${id}`, { method: 'DELETE' });
+		} finally {
+			await other.remove();
+		}
+	});
 });

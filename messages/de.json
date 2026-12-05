@@ -2646,7 +2646,6 @@
 	"handover_day_help_move_out": "Tag, an dem der Mieter die Wohnung zurückgibt. Vorgeschlagen ist das Vertragsende.",
 	"handover_present": "Anwesend",
 	"handover_present_help": "Namen aller Personen, die bei der Übergabe dabei sind, auch Ihren.",
-	"handover_state": "Zustand",
 	"handover_state_ok": "in Ordnung",
 	"handover_state_defect": "Mangel",
 	"handover_state_absent": "nicht vorhanden",
@@ -2670,10 +2669,10 @@
 	"handover_create": "Protokoll erstellen",
 	"handover_create_help": "Dwello erstellt das PDF und legt es beim Mieter ab. Drucken Sie es zweimal aus und unterschreiben Sie beide Exemplare mit dem Mieter.",
 	"handover_create_failed": "Das Übergabeprotokoll wurde nicht erstellt, weil Dwello nicht geantwortet hat. Wählen Sie noch einmal «Protokoll erstellen».",
-	"handover_document_title_move_in": "Übergabeprotokoll Einzug",
-	"handover_document_title_move_out": "Übergabeprotokoll Auszug",
 	"documents_handover_created": "Erstellt am {date} um {time}",
 	"documents_handover_created_to": "Zu {name}, erstellt am {date} um {time}",
-	"handover_created_toast": "Das Übergabeprotokoll liegt jetzt beim Mieter. Drucken Sie es zweimal aus und unterschreiben Sie beide Exemplare mit dem Mieter.",
-	"handover_day_invalid": "Geben Sie den Übergabetag als TT.MM.JJJJ ein."
+	"handover_created_toast": "Das Übergabeprotokoll ist erstellt und liegt unter «Dokumente» auf dieser Seite. Drucken Sie es zweimal aus und unterschreiben Sie beide Exemplare mit dem Mieter.",
+	"handover_day_invalid": "Geben Sie den Übergabetag als TT.MM.JJJJ ein.",
+	"handover_keys_invalid": "Geben Sie die Anzahl Schlüssel als ganze Zahl ein, zum Beispiel 3.",
+	"handover_pdf_language": "Sprache des PDF: {language}, die Sprache des Mieters. Schreiben Sie Beschreibungen und Bemerkungen so, dass der Mieter sie versteht."
 }

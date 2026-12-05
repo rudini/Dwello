@@ -26,6 +26,7 @@ type Wording = {
 	notRecorded: string;
 	sectionKeys: string;
 	keysHandedOver: string; // {count}
+	keysBlank: string; // no count: a line to fill in by hand (Fachreview 1521-2 V-8)
 	sectionRemarks: string;
 	sectionTenantRemarks: string;
 	noteMoveIn: string;
@@ -61,6 +62,7 @@ export const HANDOVER_WORDING: Record<Language, Wording> = {
 		notRecorded: 'nicht abgelesen',
 		sectionKeys: 'Schlüssel',
 		keysHandedOver: 'Übergebene Schlüssel: {count}',
+		keysBlank: 'Übergebene Schlüssel: ________',
 		sectionRemarks: 'Weitere Bemerkungen',
 		sectionTenantRemarks: 'Bemerkungen des Mieters',
 		noteMoveIn:
@@ -126,6 +128,7 @@ export const HANDOVER_WORDING: Record<Language, Wording> = {
 		notRecorded: 'pas relevé',
 		sectionKeys: 'Clés',
 		keysHandedOver: 'Clés remises : {count}',
+		keysBlank: 'Clés remises : ________',
 		sectionRemarks: 'Autres remarques',
 		sectionTenantRemarks: 'Remarques du locataire',
 		noteMoveIn:
@@ -191,6 +194,7 @@ export const HANDOVER_WORDING: Record<Language, Wording> = {
 		notRecorded: 'non letto',
 		sectionKeys: 'Chiavi',
 		keysHandedOver: 'Chiavi consegnate: {count}',
+		keysBlank: 'Chiavi consegnate: ________',
 		sectionRemarks: 'Altre osservazioni',
 		sectionTenantRemarks: 'Osservazioni dell’inquilino',
 		noteMoveIn:
@@ -256,6 +260,7 @@ export const HANDOVER_WORDING: Record<Language, Wording> = {
 		notRecorded: 'not read',
 		sectionKeys: 'Keys',
 		keysHandedOver: 'Keys handed over: {count}',
+		keysBlank: 'Keys handed over: ________',
 		sectionRemarks: 'Further remarks',
 		sectionTenantRemarks: 'Tenant’s remarks',
 		noteMoveIn:

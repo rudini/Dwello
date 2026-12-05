@@ -66,4 +66,13 @@ describe('Übergabeprotokoll aus dem Formular', () => {
 			handoverDate: 'Geben Sie den Übergabetag als TT.MM.JJJJ ein.'
 		});
 	});
+
+	// persona Marco 1521 P-1: a text field with a numeric keyboard; what is not a whole number is said at the field
+	it('verlangt die Schlüssel als ganze Zahl', () => {
+		for (const keys of ['drei', '-1', '2.5'])
+			expect(handoverBody(form({ keys }), moveIn).errors).toEqual({
+				keys: 'Geben Sie die Anzahl Schlüssel als ganze Zahl ein, zum Beispiel 3.'
+			});
+		expect(handoverBody(form({ keys: ' 3 ' }), moveIn).errors).toEqual({});
+	});
 });

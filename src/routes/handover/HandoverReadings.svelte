@@ -5,6 +5,7 @@
 	import TextInput from '$lib/ui/TextInput.svelte';
 
 	// Meter readings (an empty one: no such meter), the keys handed over and further remarks
+	let { errors }: { errors: Record<string, string> } = $props();
 	const meters = [
 		{ name: 'electricity', label: m.handover_meter_electricity() },
 		{ name: 'water', label: m.handover_meter_water() },
@@ -33,12 +34,11 @@
 		<TextInput
 			id="handover-keys"
 			name="keys"
-			type="number"
-			min="0"
 			inputmode="numeric"
 			label={m.handover_keys()}
 			help={m.handover_keys_help()}
 			optional
+			error={errors.keys}
 			testid="handover-keys-input"
 		/>
 		<Textarea

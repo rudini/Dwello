@@ -44,6 +44,7 @@ export async function handoverStart(contractId: string, kind: Handover) {
 		kind,
 		tenantId: contract.tenantId,
 		tenant,
+		language: contract.tenant.language,
 		landlord,
 		handoverDate: day,
 		present: [tenant, landlord].filter(Boolean).join(', '),

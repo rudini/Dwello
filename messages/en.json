@@ -2646,7 +2646,6 @@
 	"handover_day_help_move_out": "Day the tenant returns the apartment. The contract end is suggested.",
 	"handover_present": "Present",
 	"handover_present_help": "Names of everyone present at the handover, including yours.",
-	"handover_state": "Condition",
 	"handover_state_ok": "in order",
 	"handover_state_defect": "defect",
 	"handover_state_absent": "not present",
@@ -2670,10 +2669,10 @@
 	"handover_create": "Create report",
 	"handover_create_help": "Dwello creates the PDF and files it with the tenant. Print it twice and sign both copies with the tenant.",
 	"handover_create_failed": "The handover report was not created because Dwello did not respond. Choose «Create report» again.",
-	"handover_document_title_move_in": "Handover report – move-in",
-	"handover_document_title_move_out": "Handover report – move-out",
 	"documents_handover_created": "Created on {date} at {time}",
 	"documents_handover_created_to": "For {name}, created on {date} at {time}",
-	"handover_created_toast": "The handover report is now filed with the tenant. Print it twice and sign both copies with the tenant.",
-	"handover_day_invalid": "Enter the handover day as DD.MM.YYYY."
+	"handover_created_toast": "The handover report has been created and is under «Documents» on this page. Print it twice and sign both copies with the tenant.",
+	"handover_day_invalid": "Enter the handover day as DD.MM.YYYY.",
+	"handover_keys_invalid": "Enter the number of keys as a whole number, for example 3.",
+	"handover_pdf_language": "Language of the PDF: {language}, the tenant’s language. Write descriptions and remarks so that the tenant understands them."
 }

@@ -67,4 +67,11 @@ describe('PDF des Übergabeprotokolls', () => {
 		for (const expected of ['Procès-verbal de remise – sortie', 'Cuisine', 'à la charge du locataire', 'Signature du locataire']) expect(text).toContain(expected);
 		expect(text).not.toContain('Küche');
 	});
+
+	// Fachreview 1521-2 V-8: keys are counted, not read off; without a count a line to fill in by hand
+	it('lässt ohne Schlüsselzahl eine Linie zum Ausfüllen', async () => {
+		const text = await textOf({ ...protocol('move_out'), keys: null });
+		expect(text).toContain('Übergebene Schlüssel: ________');
+		expect(text).not.toContain('Übergebene Schlüssel: nicht abgelesen');
+	});
 });

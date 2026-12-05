@@ -2646,7 +2646,6 @@
 	"handover_day_help_move_out": "Jour où le locataire restitue l’appartement. La fin du contrat est proposée.",
 	"handover_present": "Personnes présentes",
 	"handover_present_help": "Noms de toutes les personnes présentes lors de la remise, y compris le vôtre.",
-	"handover_state": "État",
 	"handover_state_ok": "en ordre",
 	"handover_state_defect": "défaut",
 	"handover_state_absent": "inexistant",
@@ -2670,10 +2669,10 @@
 	"handover_create": "Créer le procès-verbal",
 	"handover_create_help": "Dwello crée le PDF et le classe chez le locataire. Imprimez-le en deux exemplaires et signez-les tous les deux avec le locataire.",
 	"handover_create_failed": "Le procès-verbal de remise n’a pas été créé, car Dwello n’a pas répondu. Choisissez à nouveau « Créer le procès-verbal ».",
-	"handover_document_title_move_in": "Procès-verbal de remise – entrée",
-	"handover_document_title_move_out": "Procès-verbal de remise – sortie",
 	"documents_handover_created": "Créé le {date} à {time}",
 	"documents_handover_created_to": "Pour {name}, créé le {date} à {time}",
-	"handover_created_toast": "Le procès-verbal de remise est maintenant classé chez le locataire. Imprimez-le en deux exemplaires et signez-les tous les deux avec le locataire.",
-	"handover_day_invalid": "Saisissez le jour de la remise au format JJ.MM.AAAA."
+	"handover_created_toast": "Le procès-verbal de remise est créé et se trouve sous « Documents » sur cette page. Imprimez-le en deux exemplaires et signez-les tous les deux avec le locataire.",
+	"handover_day_invalid": "Saisissez le jour de la remise au format JJ.MM.AAAA.",
+	"handover_keys_invalid": "Saisissez le nombre de clés en nombre entier, par exemple 3.",
+	"handover_pdf_language": "Langue du PDF : {language}, la langue du locataire. Rédigez les descriptions et les remarques de manière que le locataire les comprenne."
 }

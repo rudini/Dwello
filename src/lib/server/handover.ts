@@ -37,7 +37,10 @@ export function handoverBody(form: FormData, start: HandoverStart) {
 	const entries = start.rooms.flatMap((room) =>
 		room.items.map((item) => entryOf(form, start, room.id, item, errors)).filter((entry) => entry !== null)
 	);
-	const keys = Number.parseInt(text(form, 'keys'), 10);
+	// a text field with a numeric keyboard (persona Marco 1521 P-1): empty is not counted, anything else a whole number
+	const keys = text(form, 'keys') === '' ? null : Number(text(form, 'keys'));
+	const counted = keys === null || (Number.isInteger(keys) && keys >= 0);
+	if (!counted) errors.keys = m.handover_keys_invalid();
 	const body = {
 		kind: start.kind,
 		handoverDate,
@@ -48,7 +51,7 @@ export function handoverBody(form: FormData, start: HandoverStart) {
 			water: text(form, 'water'),
 			heating: text(form, 'heating')
 		},
-		keys: Number.isInteger(keys) && keys >= 0 ? keys : null,
+		keys: counted ? keys : null,
 		remarks: text(form, 'remarks')
 	};
 	return { body, errors };

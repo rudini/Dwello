@@ -112,7 +112,7 @@ const readings: Section = (doc, w, protocol, y) => {
 	for (const meter of ['electricity', 'water', 'heating'] as const)
 		y = paragraph(doc, `${w.meter[meter]}: ${protocol.meters[meter].trim() || w.notRecorded}`, y);
 	y = heading(doc, w.sectionKeys, y + 10);
-	y = paragraph(doc, fill(w.keysHandedOver, { count: protocol.keys ?? w.notRecorded }), y);
+	y = paragraph(doc, protocol.keys === null ? w.keysBlank : fill(w.keysHandedOver, { count: protocol.keys }), y);
 	const remarks = protocol.remarks.trim();
 	if (remarks) y = paragraph(doc, remarks, heading(doc, w.sectionRemarks, y + 10));
 	return paragraph(doc, moveOutOf(protocol) ? w.noteMoveOut : w.noteMoveIn, y + 10);

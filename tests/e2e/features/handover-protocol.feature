@@ -25,6 +25,7 @@ Funktionalität: Übergabeprotokoll
     Und steht im PDF "Nina Roth"
     Und steht im PDF "Kratzer vor dem Herd"
     Und steht im PDF "12345.6"
+    Und steht im PDF "Übergebene Schlüssel: 3"
     Und steht im PDF "Unterschrift Mieter"
 
   Szenario: Übergabeprotokoll beim Auszug mit einem Mangel, für den der Mieter haftet

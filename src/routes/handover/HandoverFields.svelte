@@ -7,6 +7,7 @@
 	import HandoverItemField from './HandoverItemField.svelte';
 	import HandoverReadings from './HandoverReadings.svelte';
 	import { roomName } from './handover-names';
+	import { languageLabels } from '$lib/tenant';
 	import type { HandoverStart } from '../../../backend/src/api/handover';
 
 	// What the protocol holds: the Übergabetag and who is present (proposed from the contract), every item of every
@@ -21,6 +22,10 @@
 <Panel>
 	<div class="flex flex-col gap-6">
 		<p class="text-ink">{m.handover_intro()}</p>
+		<!-- the free texts are not translated (persona Dr. Weber 1521 P-1) -->
+		<p class="text-ink" data-testid="handover-pdf-language">
+			{m.handover_pdf_language({ language: languageLabels[start.language] })}
+		</p>
 		{#if moveOut}
 			<p class="text-ink" data-testid="handover-move-out-hint">{m.handover_move_out_hint()}</p>
 		{/if}
@@ -49,10 +54,10 @@
 	<Panel title={roomName(room)} testid="handover-room-{room.id}">
 		<div class="flex flex-col gap-6">
 			{#each room.items as item (item)}
-				<HandoverItemField room={room.id} {item} {moveOut} {errors} />
+				<HandoverItemField room={room.id} roomLabel={roomName(room)} {item} {moveOut} {errors} />
 			{/each}
 		</div>
 	</Panel>
 {/each}
 
-<HandoverReadings />
+<HandoverReadings {errors} />

@@ -9,13 +9,20 @@
 	// description and, at Auszug, whether the tenant is liable, nothing preselected (M-1)
 	let {
 		room,
+		roomLabel,
 		item,
 		moveOut,
 		errors
-	}: { room: string; item: HandoverItem; moveOut: boolean; errors: Record<string, string> } = $props();
+	}: {
+		room: string;
+		roomLabel: string; // the same items repeat in every room: each choice names its room (persona Sven 1521 P-1)
+		item: HandoverItem;
+		moveOut: boolean;
+		errors: Record<string, string>;
+	} = $props();
 
 	const key = $derived(`${room}/${item}`);
-	const id = $derived(`handover-${room}-${item}`);
+	const id = $derived(`handover-${room}-${item.replace('_', '-')}`); // kebab-case: mirror-cabinet
 	let condition = $state('ok');
 	let note = $state('');
 	let liability = $state('');
@@ -33,7 +40,7 @@
 <div class="flex flex-col gap-4" data-testid="{id}">
 	<RadioGroup
 		name="state:{key}"
-		legend={ITEMS[item]()}
+		legend="{roomLabel} · {ITEMS[item]()}"
 		options={states}
 		bind:value={condition}
 		testid="{id}-state"
