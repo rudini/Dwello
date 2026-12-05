@@ -85,6 +85,12 @@ describe('Buchungen eines Bankauszugs', () => {
 		expect(bookingsOf(xml)[0].credit).toBe(true);
 	});
 
+	// fach-review 1516-3 V-16: other amounts of a payment (a discount in its remittance) are not its amount
+	it('nimmt einen Betrag in der Mitteilung nicht als Betrag der Zahlung', () => {
+		const xml = camt(entry('<AcctSvcrRef>R-1</AcctSvcrRef><NtryDtls><TxDtls><RmtInf><Strd><RfrdDocAmt><DscntApldAmt><Amt Ccy="CHF">5.00</Amt></DscntApldAmt></RfrdDocAmt></Strd></RmtInf></TxDtls></NtryDtls>'));
+		expect(bookingsOf(xml)[0].amount).toBe('40.00');
+	});
+
 	it.each([
 		['ein PDF', '%PDF-1.7 binary'],
 		['eine andere ISO-20022-Nachricht (pain.001)', '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn/></Document>'],

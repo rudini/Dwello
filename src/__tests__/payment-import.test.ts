@@ -73,7 +73,8 @@ describe('Bankauszug hochladen', () => {
 
 	// fach-review 1516-2 V-14: some payments may already be recorded
 	it('sagt bei einer gescheiterten Übernahme, wie man sieht, was schon übernommen ist', async () => {
-		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 500, { error: 'boom' });
+		const failed = { error: 'Bank statement import failed', code: 'BANK_STATEMENT_IMPORT_FAILED' };
+		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 500, failed);
 		expect(await result).toMatchObject({ status: 500, data: { error: de.statements_import_confirm_failed } });
 	});
 

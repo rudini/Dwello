@@ -34,8 +34,10 @@ type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'>;
 
 // the credited amount: the payment's own (it comes before the instructed amount and the charges), else the transaction
 // amount in its details, else the fallback (fach-review 1516-2 V-9)
-// a payment's own elements: those before its amount details and charges, which have amounts and signs of their own
-const own = (payment: string) => payment.split(/<(?:[\w-]+:)?(?:AmtDtls|Chrgs)[\s>]/)[0];
+// a payment's own elements: its references, amount and sign come first; the parts after them (amount details, charges,
+// interest, parties, remittance …) have amounts and signs of their own (code review 1516-2 C-7, fach-review 1516-3 V-16)
+const OWN_END = /<(?:[\w-]+:)?(?:AmtDtls|Avlbty|BkTxCd|Chrgs|Intrst|RltdPties|RltdAgts|LclInstrm|Purp|RltdRmtInf|RmtInf|RltdDts|RltdPric|RltdQties|FinInstrmId|Tax|RtrInf|CorpActn|SfkpgAcct|CshDpst|CardTx|AddtlTxInf|SplmtryData)[\s>]/;
+const own = (payment: string) => payment.split(OWN_END)[0];
 const ownAmount = (payment: string) => amountIn(own(payment)) ?? amountIn(at(payment, 'AmtDtls', 'TxAmt'));
 
 // a payment's own bank reference first, else the entry's (R6); credit or debit its own, else the entry's (V-13)
