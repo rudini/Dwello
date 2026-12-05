@@ -35,6 +35,7 @@ playwright-bdd is already set up in this repo. **Extend the existing setup; neve
 
 A new screen or state (also a page a `+server.ts` route answers, e.g. a refusal opened in a tab) gets a row in `tests/a11y/screens.json` (with a meaning in `stateMeanings`), `accessibility.feature` and `sprachen-bildschirme.feature`:
 
+- axe runs them light and dark on desktop, tablet and mobile;
 - once per place it appears (each page, each wizard step), and once per variant with its own controls; a change that makes an existing state show another variant keeps a row for each; a list longer than one page gets one row `paged`, its later pages none; a screen's first state is `default`;
 - no new row for an error message at an existing field that looks like one the screen already has (e.g. its empty required field), nor for a state the E2E stack cannot produce (`tests/e2e/CLAUDE.md`, "No scenario"); the pull request names which;
 - in the screens fixture (`tests/e2e/fixtures/screens.ts`) a row may open a variant by address and query when its cause would change a global record (one for the whole app); a state the backend allows once per record seeds one record per look.

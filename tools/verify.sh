@@ -39,10 +39,10 @@ run bunx vitest run --changed origin/main
 [ ${#e2e[@]} -gt 0 ] && run bun run test:e2e -- "${e2e[@]}"
 run bash -c 'git diff --name-only --diff-filter=A -z origin/main... | xargs -0 -r bunx prettier --check --ignore-unknown'
 
+[ ${#backend[@]} -gt 0 ] || ! grep -q '^backend/' <<<"$changed" || echo 'verify: backend/ changed, but no backend tests were named'
+[ ${#e2e[@]} -gt 0 ] || echo 'verify: no E2E run; name the affected scenarios after --e2e unless the change has none'
 if [ ${#failed[@]} -gt 0 ]; then
 	printf 'verify: failed: %s\n' "${failed[@]}"
 	exit 1
 fi
-echo 'verify: all checks passed'
-[ ${#backend[@]} -gt 0 ] || ! grep -q '^backend/' <<<"$changed" || echo 'verify: backend/ changed, but no backend tests were named'
-[ ${#e2e[@]} -gt 0 ] || echo 'verify: no E2E run; name the affected scenarios after --e2e unless the change has none'
+echo 'verify: the checks that ran passed'
