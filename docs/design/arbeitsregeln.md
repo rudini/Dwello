@@ -37,7 +37,7 @@ Everything a new session needs to continue the redesign without the original pro
 3. Skill `/ponytail`: the shortest diff that works; check the finished change against it.
 4. Pure styles/assets need no unit test but the automated checks and a visual check.
 
-## Automated checks of the redesign (history; today `CLAUDE.md`, "Before marking anything complete")
+## Automated checks of the redesign (history; today `bun run verify`)
 
 ```bash
 bun run test:coverage   # frontend unit + DOM tests with coverage floor
