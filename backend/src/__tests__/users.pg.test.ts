@@ -7,6 +7,7 @@ import { and, eq, gte, inArray, ne } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { auditLog, localAccounts, users } from '../db/schema';
 import { setLocalAccount } from '../services/local-account.service';
+import { leavesNoAdministrator } from '../services/user-change.service';
 import { callApiAs, callPublic } from './helpers/auth';
 
 const created: string[] = [];
@@ -333,5 +334,26 @@ describe('Einstellungen des Administrators', () => {
 		const started = new Date();
 		expect((await send(verwalter, 'POST', '/api/v1/audit-log/logins', { provider: 'local' })).status).toBe(201);
 		await db.delete(auditLog).where(and(eq(auditLog.action, 'login'), gte(auditLog.occurredAt, started)));
+	});
+});
+
+// #1527: Dwello always keeps one active Administrator (the rule alone, without the database)
+describe('Letzter Administrator', () => {
+	it('verweigert dem einzigen aktiven Administrator die Rolle Verwalter', () => {
+		expect(leavesNoAdministrator(['a'], 'a', { role: 'manager' })).toBe(true);
+	});
+
+	it('verweigert, den einzigen aktiven Administrator zu deaktivieren', () => {
+		expect(leavesNoAdministrator(['a'], 'a', { active: false })).toBe(true);
+	});
+
+	it('lässt einen von zwei Administratoren die Rolle abgeben und deaktivieren', () => {
+		expect(leavesNoAdministrator(['a', 'b'], 'a', { role: 'manager' })).toBe(false);
+		expect(leavesNoAdministrator(['a', 'b'], 'a', { active: false })).toBe(false);
+	});
+
+	it('lässt den einzigen Administrator Administrator bleiben und einen Verwalter deaktivieren', () => {
+		expect(leavesNoAdministrator(['a'], 'a', { role: 'administrator', active: true })).toBe(false);
+		expect(leavesNoAdministrator(['a'], 'v', { active: false })).toBe(false);
 	});
 });
