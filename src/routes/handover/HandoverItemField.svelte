@@ -37,7 +37,7 @@
 	];
 </script>
 
-<div class="flex flex-col gap-4" data-testid="{id}">
+<div class="flex flex-col gap-4" data-testid={id}>
 	<RadioGroup
 		name="state:{key}"
 		legend="{roomLabel} · {ITEMS[item]()}"
