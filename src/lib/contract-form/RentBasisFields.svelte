@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { baseOf, CPI_BASES, monthDay, monthName, type RentBasisValues } from './rent-basis';
+	import { untrack } from 'svelte';
+	import { CPI_BASES, monthDay, preselectedBase, type RentBasisValues } from './rent-basis';
+	import { monthName } from './rent-basis-shown';
 	import DateInput from '$lib/ui/DateInput.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import Select from '$lib/ui/Select.svelte';
@@ -17,10 +19,12 @@
 		label: m.contracts_rent_basis_cpi_base_option({ month: monthName(base) })
 	}));
 
-	// a new month preselects the base in force then (#1532); the landlord changes it when the contract names another
+	// a new month preselects the base in force then (#1532); one the landlord chose stays (Fachreview 1524-2 V-8)
+	let previousMonth = $state(untrack(() => monthDay(values.cpiMonth)));
 	function monthLeft() {
-		const base = baseOf(monthDay(values.cpiMonth));
-		if (base) values.cpiBase = base;
+		const month = monthDay(values.cpiMonth);
+		values.cpiBase = preselectedBase(previousMonth, values.cpiBase, month);
+		previousMonth = month;
 	}
 </script>
 

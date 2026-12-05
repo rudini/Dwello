@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { backendMessage } from '../lib/backend-error';
+import contract from '../../tests/contracts/contract.json';
 import {
 	baseOf,
+	preselectedBase,
 	rentBasisBody,
-	rentBasisShown,
 	rentBasisValues,
 	type RentBasisValues
 } from '../lib/contract-form/rent-basis';
+import { rentBasisShown } from '../lib/contract-form/rent-basis-shown';
 
 const empty: RentBasisValues = {
 	referenceRate: '',
@@ -61,16 +63,25 @@ describe('Basis des Landesindex', () => {
 		expect(baseOf('2025-12-01')).toBe('2020-12-01');
 		expect(baseOf('1982-12-01')).toBe('');
 	});
+
+	it('überschreibt eine selbst gewählte Basis nicht (Fachreview 1524-2 V-8)', () => {
+		expect(preselectedBase('', '', '2024-03-01')).toBe('2020-12-01');
+		expect(preselectedBase('2015-06-01', '2010-12-01', '2024-03-01')).toBe('2020-12-01');
+		expect(preselectedBase('2015-06-01', '2005-12-01', '2024-03-01')).toBe('2005-12-01');
+		expect(preselectedBase('', '2005-12-01', '2024-03-01')).toBe('2005-12-01');
+	});
+
+	it('belegt bei einem ungültigen Monat keine Basis vor (Persona Helga 1524 P-1)', () => {
+		expect(preselectedBase('', '', 'Februar 2022')).toBe('');
+		expect(preselectedBase('', '2020-12-01', '22-02-01')).toBe('2020-12-01');
+		expect(preselectedBase('2022-02-01', '2020-12-01', '2022-13-01')).toBe('2020-12-01');
+	});
 });
 
 describe('Mietzinsgrundlage im Formular', () => {
-	const stored = {
-		referenceRate: '1.7500',
-		cpi: '106.90',
-		cpiMonth: '2024-03-01',
-		cpiBase: '2020-12-01',
-		rentFixedOn: '2024-04-01'
-	};
+	// as GET /contracts/:id answers it (Review 1524-ui C-4)
+	const { referenceRate, cpi, cpiMonth, cpiBase, rentFixedOn } = contract;
+	const stored = { referenceRate, cpi, cpiMonth, cpiBase, rentFixedOn };
 
 	it('zeigt die gespeicherten Werte wie eingetippt und sendet sie, wie das Backend sie liest', () => {
 		const values = rentBasisValues(stored);
@@ -86,6 +97,15 @@ describe('Mietzinsgrundlage im Formular', () => {
 			referenceRate: '1.5',
 			cpi: '107.1'
 		});
+	});
+
+	it('sendet eine Basis nur mit Stand oder Monat des Landesindex (Fachreview 1524-2 V-7)', () => {
+		expect(
+			rentBasisBody({ ...empty, cpiBase: '2020-12-01', rentFixedOn: '2024-04-01' }).cpiBase
+		).toBeNull();
+		expect(rentBasisBody({ ...empty, cpiMonth: '03.2024', cpiBase: '2020-12-01' }).cpiBase).toBe(
+			'2020-12-01'
+		);
 	});
 
 	it('sendet leere Werte als nicht erfasst', () => {

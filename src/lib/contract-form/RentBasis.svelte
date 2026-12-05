@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import type { rentBasisShown } from './rent-basis';
+	import type { rentBasisShown } from './rent-basis-shown';
 	import Panel from '$lib/ui/Panel.svelte';
 
 	// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524); without it, what is missing and where it is

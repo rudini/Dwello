@@ -1,7 +1,4 @@
-import { m } from '$lib/paraglide/messages';
-import { getLocale } from '$lib/paraglide/runtime';
 import type { RentalContract } from '../types';
-import { formatDate } from '../utils/format';
 
 /** «Mietzinsgrundlage» (#1524) as typed: numbers with comma or point, the month as MM.JJJJ, days as YYYY-MM-DD */
 export interface RentBasisValues {
@@ -33,13 +30,16 @@ export const monthDay = (text: string) => {
 /** The base in force in a month (YYYY-MM-01): the newest one before it; '' before the oldest (#1532) */
 export const baseOf = (month: string) => CPI_BASES.find((base) => base < month) ?? '';
 
-type Stored = Partial<Pick<RentalContract, keyof RentBasisValues>>;
+/** The base after the month changed: a base the landlord chose stays (Fachreview 1524-2 V-8) */
+export const preselectedBase = (previousMonth: string, base: string, month: string) =>
+	(!base || base === baseOf(previousMonth)) && isMonth(month) ? baseOf(month) || base : base;
 
-// a stored decimal with at least `places` decimals: "1.7500" -> "1.75", "100.00" -> "100.0"
-const decimals = (stored: string, places: number) => {
-	const [whole, fraction = ''] = String(Number(stored)).split('.');
-	return `${whole}.${fraction.padEnd(places, '0')}`;
-};
+// only a month the backend takes preselects; «Februar 2022» or «2.22» keeps the base (Persona Helga 1524 P-1)
+const isMonth = (month: string) =>
+	month.length === 10 && month.endsWith('-01') && !isNaN(Date.parse(month));
+
+export type Stored = Partial<Pick<RentalContract, keyof RentBasisValues>>;
+
 const typed = (stored: string | null | undefined) => (stored ? String(Number(stored)) : '');
 const plain = (text: string) => (text ? text.replace(',', '.') : null);
 
@@ -59,35 +59,6 @@ export const rentBasisBody = (values: RentBasisValues) => ({
 	referenceRate: plain(values.referenceRate),
 	cpi: plain(values.cpi),
 	cpiMonth: monthDay(values.cpiMonth) || null,
-	cpiBase: values.cpiBase || null,
+	cpiBase: (values.cpi || values.cpiMonth) && values.cpiBase ? values.cpiBase : null, // Fachreview 1524-2 V-7
 	rentFixedOn: values.rentFixedOn || null
 });
-
-/** A month in words in the UI language, e.g. «März 2024» */
-export const monthName = (month: string) =>
-	new Date(month).toLocaleDateString(`${getLocale()}-CH`, {
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
-
-/** The rent basis as the contract shows it; null when nothing of it is recorded */
-export function rentBasisShown(contract: Stored) {
-	const { referenceRate, cpi, cpiMonth, cpiBase, rentFixedOn } = contract;
-	if (!referenceRate && !cpi && !rentFixedOn) return null;
-	const missing = m.contracts_rent_basis_value_missing();
-	return {
-		referenceRate: referenceRate
-			? m.contracts_rent_basis_rate_shown({ rate: decimals(referenceRate, 2) })
-			: missing,
-		cpi:
-			cpi && cpiMonth && cpiBase
-				? m.contracts_rent_basis_cpi_shown({
-						value: decimals(cpi, 1),
-						month: monthName(cpiMonth),
-						base: monthName(cpiBase)
-					})
-				: missing,
-		rentFixedOn: rentFixedOn ? formatDate(rentFixedOn) : missing
-	};
-}

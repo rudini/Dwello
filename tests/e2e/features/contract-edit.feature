@@ -558,6 +558,22 @@ Funktionalität: Mietvertrag bearbeiten
       | Landesindex der Konsumentenpreise | 107.1 Punkte (September 2025, Basis Dezember 2020 = 100) |
       | Letzte Mietzinsfestsetzung        | 01.10.2025                                                |
 
+  # Review 1524-ui C-2, Fachreview 1524-2 V-7: die vorbelegte Basis bleibt nicht allein stehen
+  Szenario: Mietzinsgrundlage entfernen
+    Angenommen im Mietvertrag von "Anna Keller" ist die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz                  | 1.75       |
+      | Landesindex der Konsumentenpreise | 106.9      |
+      | Monat des Landesindex             | 2024-03-01 |
+      | Basis des Landesindex             | 2020-12-01 |
+      | Letzte Mietzinsfestsetzung        | 2024-04-01 |
+    Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:
+      | Referenzzinssatz                  |  |
+      | Landesindex der Konsumentenpreise |  |
+      | Monat des Landesindex             |  |
+      | Letzte Mietzinsfestsetzung        |  |
+    Dann zeigt der Mietvertrag, dass die Mietzinsgrundlage nicht erfasst ist
+
   # Fachreview 1524-1 V-6: viele Mietverträge nennen nur den Referenzzinssatz
   Szenario: Nur den Referenzzinssatz erfassen
     Wenn der Liegenschaftsverwalter die Mietzinsgrundlage erfasst:

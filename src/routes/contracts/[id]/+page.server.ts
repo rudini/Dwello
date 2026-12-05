@@ -9,7 +9,7 @@ import type {
 } from '$lib/types';
 import type { ContractResponse } from '../../../../backend/src/api/contract';
 import type { MoveOut } from '$lib/types';
-import { rentBasisShown } from '$lib/contract-form/rent-basis';
+import { rentBasisShown } from '$lib/contract-form/rent-basis-shown';
 import type { Actions, PageServerLoad } from './$types';
 import { agreeableCategories } from '$lib/server/category';
 import { agreedNames } from '$lib/contract-form';

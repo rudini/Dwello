@@ -1,6 +1,6 @@
 /** «Mietzinsgrundlage» (#1524): the checks of Fachreview 1524-1 V-2, each refusal at its field */
 import { describe, expect, it } from 'bun:test';
-import { rentBasisErrors } from '../services/rent-basis';
+import { checkRentBasis, rentBasisErrors } from '../services/rent-basis';
 
 const today = '2026-12-04';
 const cpi = {
@@ -42,7 +42,12 @@ describe('Mietzinsgrundlage prüfen', () => {
 	it('lehnt einen Landesindex von 0 oder ab 1000 ab', () => {
 		for (const value of ['0', '1000', '1.2345'])
 			expect(codes({ ...cpi, cpi: value })).toEqual(['cpi RENT_BASIS_CPI']);
-		expect(codes({ ...cpi, cpi: '999.999' })).toEqual([]);
+		expect(codes({ ...cpi, cpi: '999.99' })).toEqual([]);
+	});
+
+	it('lehnt einen Landesindex mit mehr als zwei Stellen ab, die nicht gespeichert würden (Fachreview 1524-2 V-9)', () => {
+		expect(codes({ ...cpi, cpi: '106.875' })).toEqual(['cpi RENT_BASIS_CPI']);
+		expect(codes({ ...cpi, cpi: '106.900' })).toEqual([]);
 	});
 
 	it('verlangt Stand, Monat und Basis des Landesindex zusammen', () => {
@@ -69,5 +74,21 @@ describe('Mietzinsgrundlage prüfen', () => {
 			'rentFixedOn RENT_BASIS_FIXED_ON_FUTURE'
 		]);
 		expect(codes({ rentFixedOn: today })).toEqual([]);
+	});
+
+	it('lässt eine geleerte Mietzinsgrundlage mit den übrigen Werten des Mietvertrags zu', () => {
+		const cleared = {
+			referenceRate: null,
+			cpi: null,
+			cpiMonth: null,
+			cpiBase: null,
+			rentFixedOn: null
+		};
+		expect(() =>
+			checkRentBasis(today, { ...cleared, baseRent: '950' } as typeof cleared, {
+				...cpi,
+				referenceRate: '1.75'
+			})
+		).not.toThrow();
 	});
 });
