@@ -249,6 +249,12 @@ export function testData(api: CallTheApi) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { flatRateUtilityCharge });
 		},
 
+		// #1518: a Mietzinsdepot of that amount, «Hinterlegt», with the details given
+		async deposit(tenantTitle: string, amount: string, details: { paidOn?: string; bank?: string; account?: string } = {}) {
+			const deposit = { amount, bank: null, account: null, paidOn: null, ...details, status: 'held', statusOn: null };
+			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}/deposit`, deposit);
+		},
+
 		// «Abgerechnet bis»: up to that day the Nebenkosten are billed outside Dwello (#133)
 		async billedUntil(tenantTitle: string, billedUntil: string) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { billedUntil });

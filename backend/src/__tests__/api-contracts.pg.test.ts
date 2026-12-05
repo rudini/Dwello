@@ -659,8 +659,15 @@ describe('API-Verträge des Frontends', () => {
 	});
 
 	it('GET /contracts/:id liefert die Felder von contract.json', async () => {
-		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
-		expect(drift(await sample('contract'), actual)).toEqual([]);
+		// with a Mietzinsdepot: drift passes over null (Code-Review 1518-1 C-3)
+		const deposit = { amount: '2850.00', bank: 'UBS', account: '1', paidOn: '2024-03-15', status: 'released', statusOn: '2025-04-30' };
+		expect((await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit)).status).toBe(200);
+		try {
+			const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
+			expect(drift(await sample('contract'), actual)).toEqual([]);
+		} finally {
+			await sendJson('DELETE', `/api/v1/contracts/${rental.contract}/deposit`);
+		}
 	});
 
 	// H-28 (#717): a draft named that the change does not touch
@@ -1166,6 +1173,14 @@ describe('API-Verträge des Frontends', () => {
 			await db.delete(contractAdvancePayments).where(eq(contractAdvancePayments.validFrom, '2024-07-01'));
 			await db.update(utilityStatements).set({ totalAdvancePayments: '1800.00' }).where(eq(utilityStatements.id, statementId));
 		}
+	});
+
+	// #1518, Fachreview 1518-1 V-4: a release before the day it was paid in
+	it('PUT /contracts/:id/deposit mit einer Freigabe vor der Einzahlung liefert die Felder von contract-deposit-refused.json', async () => {
+		const deposit = { amount: '2850.00', bank: null, account: null, paidOn: '2024-03-15', status: 'released', statusOn: '2024-03-14' };
+		const response = await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit);
+		expect(response.status).toBe(400);
+		expect(drift(await sample('contract-deposit-refused'), await response.json())).toEqual([]);
 	});
 
 	// the 2024 statement bills its rent days: confirmed or not, it stays (#116)

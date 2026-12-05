@@ -4,6 +4,7 @@ import { inDays } from '../fixtures/dates';
 import {
 	everythingExported,
 	exportedContractApartments,
+	exportedDepositAmounts,
 	exportedReminderFiles,
 	exportedReminderStatements,
 	exportedStatementNumbers,
@@ -53,4 +54,8 @@ Then(
 Then('enthält der Export keine Daten von {string}', async ({ verwalter, names }, tenant: string) => {
 	await verwalter.sees(everythingExported).not.toContain(names.get(tenant)!.split(' ')[1]);
 	await verwalter.sees(everythingExported).not.toContain('Kündigung');
+});
+
+Then('enthält der Export beim Mietvertrag das Mietzinsdepot von {string} Franken', async ({ verwalter }, amount: string) => {
+	await verwalter.sees(exportedDepositAmounts).toEqual([amount]);
 });

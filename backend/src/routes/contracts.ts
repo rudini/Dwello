@@ -27,6 +27,8 @@ import { apartmentExists, getApartment } from '../services/apartment.service';
 import { tenantExists } from '../services/tenant.service';
 import { isRealDate } from '../services/real-date';
 import { swissToday } from '../services/today';
+import { depositOf } from '../services/deposit.service';
+import { depositRoutes } from './contract-deposits';
 
 // Validation schemas
 const contractQuerySchema = t.Object({
@@ -117,6 +119,7 @@ const periodQuerySchema = t.Object({
 
 export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 	.use(authMiddleware)
+	.use(depositRoutes) // #1518: the Mietzinsdepot
 	// List contracts with pagination and filters
 	.get(
 		'/',
@@ -166,7 +169,8 @@ export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 			nextSteps: await nextSteps(contract),
 			fixedTermCheck: await fixedTermCheck(contract),
 			moveOut: await moveOutOf(contract), // #664
-			endsToday: contract.endDate === swissToday() // the page says «endet heute» (#815)
+			endsToday: contract.endDate === swissToday(), // the page says «endet heute» (#815)
+			deposit: await depositOf(params.id) // #1518
 		} satisfies ContractResponse;
 	})
 	// The categories with costs for the contract in the period and whether it agrees each (#91)

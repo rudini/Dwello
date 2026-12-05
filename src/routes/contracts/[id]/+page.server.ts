@@ -7,7 +7,8 @@ import type {
 	ApartmentStatus,
 	Json
 } from '$lib/types';
-import type { ContractResponse } from '../../../../backend/src/api/contract';
+import type { ContractResponse, Deposit } from '../../../../backend/src/api/contract';
+import { removeDeposit, saveDeposit } from '$lib/server/deposit';
 import type { MoveOut } from '$lib/types';
 import { rentBasisShown } from '$lib/contract-form/rent-basis-shown';
 import type { Actions, PageServerLoad } from './$types';
@@ -44,6 +45,7 @@ interface ContractDetailsData {
 	// #664: the move-out until the Schlussabrechnung exists, once due with its way into the wizard
 	moveOut: (MoveOut & { href: string | null }) | null;
 	endsToday: boolean; // the contract ends today, the backend says by the Swiss day (#815)
+	deposit: Json<Deposit> | null; // the Mietzinsdepot (#1518)
 	agreedCosts: string[] | null; // #91: the agreed Nebenkosten by name; null when the categories cannot be read
 	rentBasis: ReturnType<typeof rentBasisShown>; // «Mietzinsgrundlage» in words (#1524); null: nothing recorded
 	contract: RentalContract & {
@@ -167,6 +169,7 @@ export const load: PageServerLoad = async ({ params, fetch }): Promise<ContractD
 			fixedTermCheck: data.fixedTermCheck === true,
 			moveOut: data.moveOut && withWizard(data.moveOut, contract.building.id),
 			endsToday: data.endsToday === true,
+			deposit: data.deposit ?? null,
 			contract,
 			rentBasis: rentBasisShown(data),
 			// the agreed Nebenkosten (#91); without the categories the page still shows the rest
@@ -337,6 +340,9 @@ export const actions: Actions = {
 		const body = await response.json().catch(() => null);
 		return fail(response.status, { validFrom, advanceDeleteError: backendMessage(body, m.contracts_save_failed()) });
 	},
+	// #1518: the Mietzinsdepot recorded or changed, or removed when recorded by mistake
+	deposit: async ({ params, fetch, request }) => saveDeposit(fetch, params.id, await request.formData()),
+	removeDeposit: async ({ params, fetch }) => removeDeposit(fetch, params.id),
 	delete: async ({ params, fetch, request }) => {
 		const confirmed = (await request.formData()).get('mistakeConfirmed') === 'on';
 		const url = `${BACKEND_URL}/api/v1/contracts/${params.id}`;

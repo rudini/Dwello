@@ -103,3 +103,14 @@ Funktionalität: Alle Daten exportieren
     Und nennt die Datendatei des Exports beim Gebäude "Seeblick" keine Rechnung von "Hauswart Huber"
     Und führt die Tabelle "tabellen/rechnungen.csv" des Exports keine Rechnung von "Hauswart Huber"
     Und enthält der Ordner "belege" des Exports keinen Beleg der Rechnung von "Hauswart Huber"
+
+  # #1518 (Code-Review 1518-1 C-2): das Mietzinsdepot steht in der Tabelle der Mietverträge
+  Szenario: Der Export nennt das Mietzinsdepot des Mietvertrags
+    Angenommen das Gebäude "Seeblick" in "Zürich" existiert
+    Und im Gebäude "Seeblick" gibt es die leere Wohnung "1.01"
+    Und der Mieter "Hans Müller" existiert
+    Und "Hans Müller" mietet die Wohnung "1.01" seit "2020-01-01" für "900" Franken
+    Und der Mietvertrag von "Hans Müller" hat ein Mietzinsdepot von "2700" Franken, einbezahlt am "2019-12-15"
+    Wenn der Liegenschaftsverwalter alle Daten exportiert
+    Dann führt die Tabelle "tabellen/mietverträge.csv" des Exports den Mietvertrag von "Hans Müller" mit "2700.00" in der Spalte "Mietzinsdepot"
+    Und führt die Tabelle "tabellen/mietverträge.csv" des Exports den Mietvertrag von "Hans Müller" mit "Hinterlegt" in der Spalte "Stand des Mietzinsdepots"

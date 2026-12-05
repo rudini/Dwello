@@ -184,6 +184,9 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	// a later Akonto her 2025 draft counts: her page lists both, deleting it is refused (#464)
 	await seed.advancePayment('Anna', '220.00', '2025-07-01');
 	await seed.advancePayment('Anna', '240.00', '2099-01-01'); // an end before it is refused (#464)
+	// #1518: a Mietzinsdepot above three times her Monatlich total (2000.00): the panel warns
+	if (['deposit-recorded', 'deposit-remove-dialog'].includes(state))
+		await seed.deposit('Anna', '6500.00', { paidOn: '2015-01-01', bank: 'UBS', account: 'CH93 0076 2011 6238 5295 7' });
 	await seed.contract('Bruno', '1.02', { startDate: '2015-01-01', baseRent: '1500.00', monthlyAdvancePayment: '150.00' });
 	await seed.contract('Carla', '1.04', { startDate: '2015-01-01', endDate: '2098-12-31', baseRent: '1400.00' });
 	// before Carla's: a later end overlaps hers, which the contract form refuses naming her contract (#667)
