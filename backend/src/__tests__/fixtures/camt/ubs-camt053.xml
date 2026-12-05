@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written after UBS's camt.053 account statement (camt.053.001.04, with a namespace prefix): one credit with a QR
+     reference whose amount stands only in AmtDtls, a credit in EUR and a credit without reference -->
+<ns2:Document xmlns:ns2="urn:iso:std:iso:20022:tech:xsd:camt.053.001.04">
+  <ns2:BkToCstmrStmt>
+    <ns2:GrpHdr><ns2:MsgId>UBS-0001</ns2:MsgId><ns2:CreDtTm>2025-04-01T06:00:00</ns2:CreDtTm></ns2:GrpHdr>
+    <ns2:Stmt>
+      <ns2:Id>UBS-0001-1</ns2:Id>
+      <ns2:Acct><ns2:Id><ns2:IBAN>CH5100230230123456789</ns2:IBAN></ns2:Id></ns2:Acct>
+      <ns2:Ntry>
+        <ns2:Amt Ccy="CHF">1000.00</ns2:Amt>
+        <ns2:CdtDbtInd>CRDT</ns2:CdtDbtInd>
+        <ns2:Sts>BOOK</ns2:Sts>
+        <ns2:BookgDt><ns2:DtTm>2025-03-31T10:15:00</ns2:DtTm></ns2:BookgDt>
+        <ns2:AcctSvcrRef>UBS20250331-77</ns2:AcctSvcrRef>
+        <ns2:NtryDtls>
+          <ns2:TxDtls>
+            <ns2:AmtDtls><ns2:TxAmt><ns2:Amt Ccy="CHF">1000.00</ns2:Amt></ns2:TxAmt></ns2:AmtDtls>
+            <ns2:RmtInf>
+              <ns2:Strd><ns2:CdtrRefInf><ns2:Tp><ns2:CdOrPrtry><ns2:Prtry>QRR</ns2:Prtry></ns2:CdOrPrtry></ns2:Tp><ns2:Ref>000000000000000000000000016</ns2:Ref></ns2:CdtrRefInf></ns2:Strd>
+            </ns2:RmtInf>
+          </ns2:TxDtls>
+        </ns2:NtryDtls>
+      </ns2:Ntry>
+      <ns2:Ntry>
+        <ns2:Amt Ccy="EUR">50.00</ns2:Amt>
+        <ns2:CdtDbtInd>CRDT</ns2:CdtDbtInd>
+        <ns2:BookgDt><ns2:Dt>2025-03-30</ns2:Dt></ns2:BookgDt>
+        <ns2:AcctSvcrRef>UBS20250330-12</ns2:AcctSvcrRef>
+      </ns2:Ntry>
+      <ns2:Ntry>
+        <ns2:Amt Ccy="CHF">80.00</ns2:Amt>
+        <ns2:CdtDbtInd>CRDT</ns2:CdtDbtInd>
+        <ns2:BookgDt><ns2:Dt>2025-03-29</ns2:Dt></ns2:BookgDt>
+        <ns2:AcctSvcrRef>UBS20250329-03</ns2:AcctSvcrRef>
+        <ns2:NtryDtls><ns2:TxDtls><ns2:RmtInf><ns2:Ustrd>Miete April</ns2:Ustrd></ns2:RmtInf></ns2:TxDtls></ns2:NtryDtls>
+      </ns2:Ntry>
+    </ns2:Stmt>
+  </ns2:BkToCstmrStmt>
+</ns2:Document>

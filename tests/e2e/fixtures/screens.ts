@@ -83,6 +83,7 @@ export type Example = {
 	user?: { email: string; password?: string }; // #1527: a user of the look's own; with a password the look is his
 	undeliveredStatements?: string[]; // #736: overdue statements of Hugo, one per look of the feedback state
 	billed?: string; // #1160, #1255: the shown name of an own category or key a statement bills, without an invoice
+	imported?: { statement: string; credit: { id: string; amount: string; bookingDate: string } }; // #1516: a sent statement with a payment taken over from a bank statement
 };
 
 // #1160, #1255: an own category or key in a statement whose invoice was deleted afterwards; «Sauna» reads alike in
@@ -101,11 +102,8 @@ async function billedRecord(seed: TestData, record: 'category' | 'key') {
 	return seed.names.get('Sauna')!;
 }
 
-// #690: on the fresh installation (@frische-installation), an IBAN without Firmenadresse, and on the statement page a
-// Nachzahlung: its PDF would get a Zahlteil
-async function creditorMissingFor(seed: TestData, path: string) {
-	await seed.ibanWithoutCompanyAddress('CH93 0076 2011 6238 5295 7');
-	if (!path.includes('{statement}')) return path;
+// Anna's statement 2025 of Seeblick: a Nachzahlung of some thousand francs
+async function nachzahlung(seed: TestData) {
 	await seed.building('Seeblick', 'Winterthur');
 	await seed.apartment('Seeblick', '1.01', 'vacant');
 	await seed.tenant('Anna');
@@ -113,6 +111,14 @@ async function creditorMissingFor(seed: TestData, path: string) {
 	await seed.heatingProfile('Standard', [18, 16, 13, 8, 4, 1, 0, 0, 3, 9, 13, 15]);
 	await seed.heatingInvoice('Seeblick', '9000.00', 2025);
 	await seed.statement('Anna', 'Seeblick', 2025, 'Standard');
+}
+
+// #690: on the fresh installation (@frische-installation), an IBAN without Firmenadresse, and on the statement page a
+// Nachzahlung: its PDF would get a Zahlteil
+async function creditorMissingFor(seed: TestData, path: string) {
+	await seed.ibanWithoutCompanyAddress('CH93 0076 2011 6238 5295 7');
+	if (!path.includes('{statement}')) return path;
+	await nachzahlung(seed);
 	return path.replace('{statement}', seed.idOf('Abrechnung Anna 2025')!);
 }
 
@@ -124,6 +130,15 @@ async function userFor(seed: TestData, path: string, state: string) {
 	await seed.user(state === 'users-confirm' ? 'administrator' : 'manager', { password: session, deactivated: state === 'users-remove' });
 	const email = seed.names.get('E-Mail Benutzer')!;
 	return session ? { email, password: seed.names.get('Passwort Benutzer')! } : { email };
+}
+
+// #1516: a sent statement with an open Nachzahlung, and a payment of it already taken over from a bank statement
+async function bankStatementFor(seed: TestData) {
+	await nachzahlung(seed);
+	await seed.sendStatement('Anna', 2025);
+	const credit = { id: seed.unique('Bankreferenz'), amount: '100.00', bookingDate: inDays(0) };
+	await seed.paymentImported('Anna', 2025, credit);
+	return { statement: seed.idOf('Abrechnung Anna 2025')!, credit };
 }
 
 /** A screen in a state, with the records it needs */
@@ -138,6 +153,7 @@ export async function exampleOf(seed: TestData, name: string, state: string): Pr
 	if (state === 'key-revoke-dialog') await seed.accessKey('Claude Desktop');
 	// #746: more entries than one page holds; a key's name, not a German word the language check would flag
 	if (name === 'audit-log' && state.startsWith('paged')) await seed.oldAuditEntries('Claude Desktop', 50);
+	if (state === 'bank-statement-review') return { ...example, imported: await bankStatementFor(seed) };
 	if (state === 'reminder-undelivered') return { ...example, undeliveredStatements: await undeliveredStatements(seed) };
 	if (state === 'category-delete-refused') return { ...example, billed: await billedRecord(seed, 'category') };
 	if (state === 'distribution-key-delete-refused') return { ...example, billed: await billedRecord(seed, 'key') };
