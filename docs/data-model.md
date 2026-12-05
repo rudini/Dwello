@@ -446,7 +446,7 @@ sent_at        TIMESTAMP
 delivery_error TEXT                    -- why an e-mail could not be sent
 recipient      VARCHAR(255)            -- the e-mail address it went to, as it was then (#449, 0030); NULL for a
                                        -- letter, an upload and an e-mail sent before 0030
-contract_id    UUID REFERENCES rental_contracts ON DELETE SET NULL  -- Übergabeprotokoll (#1521, 0048): its contract
+contract_id    UUID REFERENCES rental_contracts ON DELETE SET NULL  -- Übergabeprotokoll (#1521, 0049): its contract
 handover       VARCHAR(10)             -- Übergabeprotokoll: move_in (Einzug) | move_out (Auszug); NULL otherwise
 ```
 
