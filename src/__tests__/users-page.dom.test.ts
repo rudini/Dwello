@@ -50,14 +50,16 @@ async function send(button: HTMLElement, result = { type: 'success' }) {
 }
 
 let props: { data: object; form: object | null };
-beforeEach(() => {
-	submits.clear();
-	props = reactiveProps({ data: { users, self: SELF, lastAdministrator: false }, form: null });
-	show(UsersPage, props as never);
-});
 
 // #1527: pins the page as the feature review left it (personas Helga, Marco, Sven; Fachreview 1527-2)
 describe('Seite «Benutzer» (DOM)', () => {
+	// only here: the invitation page's tests below mount their page alone (code review 1527-6 C-19)
+	beforeEach(() => {
+		submits.clear();
+		props = reactiveProps({ data: { users, self: SELF, lastAdministrator: false }, form: null });
+		show(UsersPage, props as never);
+	});
+
 	it('führt jeden Benutzer mit Rolle und Status', () => {
 		expect(inRow('anna@example.ch', 'user-role')!.textContent).toBe('Verwalter');
 		expect(inRow('alt@example.ch', 'user-status')!.textContent).toBe('deaktiviert');
