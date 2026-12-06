@@ -17,12 +17,12 @@ Push once "Done means" holds; a session without subagents may push a draft (skil
 
 ## Before each push
 
-Before the first push merge `origin/main` (no rebase, no force-push), then `bun run verify`. Each push restarts the full CI: finish the commits first. No closing review: the pull request's reviews and their one follow-up round are skill `slice-review` (#1495).
+Before the code review and again before the first push merge `origin/main` (no rebase, no force-push), then `bun run verify`. Each push restarts the full CI: finish the commits first. No closing review: the pull request's reviews and their one follow-up round are skill `slice-review` (#1495).
 
 ## Open and drive
 
 - Open in English: `Fixes #n` per issue (`Refs #n`: KI case, skill `issue-work`), `.github/pull_request_template.md` with «Type», «Decisions», «Risks» (CI checks), the checklist; subscribe. One comment with all reports (skill `slice-review`, 5) and notes (skill `workflow-review`), later ones as edits (`gh api -X PATCH repos/rudini/Dwello/issues/comments/<id> -F body=@<file>`). Repository settings needed: owner's commands under "Blocked on me" before the push. Cannot wait for CI: say so there, no merge.
-- Merge newer `main` only for a conflict or a red check it fixes, not while waiting on the product owner; an app-code conflict resolved after the follow-up round is named in the reports comment, not reviewed again.
+- Merge newer `main` only for a conflict or a red check it fixes, not while waiting on the product owner; an app-code conflict or CI fix after the review: skill `slice-review`, 3.
 - Red CI: fix, push. Read only failing check runs of the latest commit, a log's end or `grep`; one log subagent per round at most.
 - Outside review: Copilot, or, when it errs, is silent or could not review, «Fallback review» (MiniMax, `fallback-review.yml`) after CI; treat it as a report (Workflow 6). Status «Outside review» (required) follows it or «No review: …» (merge without, say so). None 15 minutes after CI: re-run the branch's latest «Fallback review»; `workflow_dispatch` (input `pr`) only without any review.
 - Before merging read again the check runs, the latest `main` run and open findings. Merge commit once green, review answered, mergeable; or auto-merge once only CI is left and the review is answered, whatever a brief says (#1411). Auto-merge `blocked` 10 minutes after the last required status, all required green: merge directly, never admin bypass. Name the CI screenshot comment (or none) in the closing report.
