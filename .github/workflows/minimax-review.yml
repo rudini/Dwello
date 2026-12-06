@@ -1,12 +1,10 @@
-name: Fallback review
+name: MiniMax review
 
-# Copilot reviews each pull request once by itself, but not always: it may report a rate limit or an error, or stay
-# silent. Then MiniMax reviews the pull request's diff and posts one review comment (#1007): once per pull request,
-# drafts skipped, by hand for any pull request. Needs the repository secret MINIMAX_API_KEY.
-# Sets the commit status «Outside review» on the pull request's head once it has a real Copilot review, a fallback
-# review or a «No review» comment; the ruleset of main requires it, so no pull request merges before its review (#1121).
-# Checked when CI finished, not on Copilot's own review or comment: a run Copilot triggers waits for an approval that
-# no setting gives, and expires (#1009).
+# MiniMax, the only outside reviewer (#1495), reviews each pull request's diff after CI and posts one review comment
+# (#1007): once per pull request, drafts skipped, by hand for any pull request. Needs the repository secret
+# MINIMAX_API_KEY.
+# Sets the commit status «Outside review» on the pull request's head once it has a MiniMax review or a «No review»
+# comment; the ruleset of main requires it, so no pull request merges before its review (#1121).
 on:
   pull_request:
     types: [ready_for_review]
@@ -36,9 +34,9 @@ jobs:
     concurrency:
       # one run per pull request at a time, so a second trigger sees the first one's review
       # by branch, the one key every trigger knows, so a CI run started by hand and one of the pull request share it
-      group: fallback-review-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch || inputs.pr }}
+      group: minimax-review-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch || inputs.pr }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -56,29 +54,13 @@ jobs:
       # the file disproved)
       MAX_FILES_BYTES: 200000
     steps:
-      - name: Review the diff when Copilot did not
+      - name: Review the diff
         shell: bash
         run: |
-          # a real Copilot review carries its overview; a refusal names the limit or the error
-          copilot_failed() {
-            ! grep -qE 'ccr-overview|Pull request overview' <<< "$1" &&
-              grep -qiE "rate.?limit|quota|limit (reached|exceeded)|encountered an error|unable to review|(wasn.t|was not|could not|couldn.t|cannot|can.t) (able to )?review|try again" <<< "$1"
-          }
-          # the pull request has a real Copilot review or a fallback review
+          # the pull request has a MiniMax review
           reviewed() {
-            local bodies body
-            bodies=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" \
-              --jq '.[] | select(.user.type == "Bot") | select((.user.login | test("copilot"; "i")) or
-                (.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- fallback-review -->")))) | (.body // "") | @json')
-            while read -r body; do
-              [ -n "$body" ] || continue
-              body=$(jq -r . <<< "$body")
-              if grep -q '<!-- fallback-review -->' <<< "$body" || ! copilot_failed "$body"; then return 0; fi
-            done <<< "$bodies"
-            return 1
-          }
-          copilot_requested() {
-            [ "$(gh api "repos/$GH_REPO/pulls/$PR/requested_reviewers" --jq '[.users[].login] | any(test("copilot"; "i"))')" = true ]
+            [ -n "$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" --jq '.[] |
+              select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- minimax-review -->"))) | .id')" ]
           }
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # the head the review belongs to, or, before one is read, the pull request's head now; a new push needs it again
@@ -99,25 +81,16 @@ jobs:
             echo "Draft, reviewed once it is ready for review."
             exit 0
           fi
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
-            # CI finished or the draft became ready: Copilot gets up to 10 minutes while it is still requested (on #1006
-            # it took 7 minutes from its request); MiniMax answers in 1 to 3, within the 15 minutes a session waits
-            # after CI (skill pull-request)
-            for _ in $(seq 10); do
-              sleep 60
-              if reviewed || ! copilot_requested; then break; fi
-            done
-            if reviewed; then
-              echo "Already reviewed by Copilot or MiniMax."
-              passed "Copilot or MiniMax reviewed this pull request."
-              exit 0
-            fi
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && reviewed; then
+            echo "Already reviewed by MiniMax."
+            passed "MiniMax reviewed this pull request."
+            exit 0
           fi
 
           fail() {
             trap - ERR
             echo "::error::$1"
-            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="<!-- fallback-review-failed -->
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="<!-- minimax-review-failed -->
           No review: $1 ([run]($run_url))" > /dev/null || true
             # the skill merges without a review then
             passed "No review: see the comment." || true
@@ -198,8 +171,8 @@ jobs:
               {role: "system", content: $system},
               {role: "user", content: ("Pull request:\n" + $pr + "\n\nDiff:\n```diff\n" + $diff + "\n```\n\nReviewer report:\n" + $report + "\n\nChanged files at the head commit:\n" + $files)}
             ]}' > request.json
-          # a second try when the answer is empty or a made-up tool call instead of a review; 10 minutes for Copilot, 4
-          # for the reviewer report and two tries of 8 stay within the job's 35, with time left to comment «No review»
+          # a second try when the answer is empty or a made-up tool call instead of a review; 4 minutes for the reviewer
+          # report and two tries of 8 stay within the job's 25, with time left to comment «No review»
           for attempt in 1 2; do
             # streamed: the model thinks for minutes before it answers, and a silent connection may be cut
             curl -sS -N --fail-with-body --max-time 480 https://api.minimax.io/v1/chat/completions \
@@ -218,13 +191,9 @@ jobs:
           fi
 
           {
-            echo "<!-- fallback-review -->"
-            echo "### Fallback review ($MODEL)"
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-              echo "_Started by hand._"
-            else
-              echo "_Copilot did not review this pull request, so $MODEL reviewed the diff._"
-            fi
+            echo "<!-- minimax-review -->"
+            echo "### MiniMax review ($MODEL)"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "_Started by hand._"; fi
             if [ -n "$note" ]; then echo "_${note}_"; fi
             echo
             cat review.md
