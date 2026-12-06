@@ -73,6 +73,8 @@ const accessKey = /\bdwello_[\w-]{43}(?![\w-])/g;
 // a statement number: NK-<first 8 hex digits of the building id>-<year>-<counter> (calculation.service.ts), its
 // hex digits may read as a word («BAD66F87», #1542)
 const statementNumber = /\bNK-[0-9A-F]{8}-\d{4}-\d{4,}\b/g;
+// a URL, never UI text: its random token can spell a word («invite?token=-von9…», #1561)
+const url = /\bhttps?:\/\/\S+/g;
 // Fixed values that are user data: seeds (fixtures/backend.ts, the axe seeds) and the operator (playwright.config.ts)
 const seedValues = [
 	'Testweg 1',
@@ -106,7 +108,8 @@ export const germanIn = (texts: string[], language: string, userData: string[]) 
 			.replace(seededDescription, ' ')
 			.replace(recoveryCode, ' ')
 			.replace(accessKey, ' ')
-			.replace(statementNumber, ' ');
+			.replace(statementNumber, ' ')
+			.replace(url, ' ');
 	const countries = countryNames(language);
 	return texts.flatMap((text) => {
 		if (countries.has(text.trim())) return [];
