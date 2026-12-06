@@ -5,7 +5,7 @@ description: What the five Dwello commit hooks (fallow, deepcheck, testcheck, fi
 
 # Commit gates
 
-Five `PreToolUse` hooks in `.claude/hooks/` gate `git commit` and `git push` (on push merge commits too; a blocked command: `CLAUDE.md`, Gotchas; what counts as a git call: `git-calls.mjs`). Fix the finding, never work around a gate.
+Five gates in `.claude/hooks/` check `git commit` and `git push` (on push merge commits too), plus the push guard below. `pre-bash.sh` is the only `PreToolUse` hook on Bash (#1495): it ends at once on a command without git and commit or push, else runs the gates in the order of this skill; a gate's exit 2 blocks with its own message. A blocked command: `CLAUDE.md`, Gotchas; what counts as a git call: `git-calls.mjs`. Fix the finding, never work around a gate.
 
 ## Fallow (`fallow-gate.sh`)
 

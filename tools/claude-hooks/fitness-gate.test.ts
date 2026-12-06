@@ -76,9 +76,10 @@ describe('fitness gate', () => {
 });
 
 describe('fitness gate wiring', () => {
-	it('is registered as a PreToolUse Bash hook with a timeout that covers a fitness run', () => {
+	it('runs through the PreToolUse Bash dispatcher, whose timeout covers a fitness run (#1495)', () => {
 		const settings = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'));
 		const bash = settings.hooks.PreToolUse.find((h: { matcher: string }) => h.matcher === 'Bash');
-		expect(bash.hooks).toContainEqual({ type: 'command', command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/fitness-gate.sh', timeout: 120 });
+		expect(bash.hooks).toEqual([{ type: 'command', command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/pre-bash.sh', timeout: 120 }]);
+		expect(readFileSync(HOOK.replace('fitness-gate.sh', 'pre-bash.sh'), 'utf8')).toMatch(/^gates=\(.* fitness-gate\.sh /m);
 	});
 });
