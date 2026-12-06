@@ -16,7 +16,7 @@ The caller of a run gives each persona a task on the change under review instead
 
 ## Which personas
 
-A persona is affected by a change (`CLAUDE.md`, Workflow 5) when one of these holds; each gets a task on the change. A change that adds a screen or flow gets every persona named here; any other change at most the two that fit it best (Marco for a phone view counts as one):
+A persona is affected by a change (`CLAUDE.md`, Workflow 5) when one of these holds. A new screen or larger UI flow gets the 1 to 2 affected personas that fit it best, once per feature, each with a task on the change (Marco for a phone view counts as one); UI details get none (#1495). All personas meet in one collected round per week or release:
 
 - **Screen:** the persona's default task uses the changed screen.
 - **Device:** every changed view is also checked on a phone: Marco.
