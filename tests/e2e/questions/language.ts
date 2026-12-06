@@ -73,6 +73,9 @@ const accessKey = /\bdwello_[\w-]{43}(?![\w-])/g;
 // a statement number: NK-<first 8 hex digits of the building id>-<year>-<counter> (calculation.service.ts), its
 // hex digits may read as a word («BAD66F87», #1542)
 const statementNumber = /\bNK-[0-9A-F]{8}-\d{4}-\d{4,}\b/g;
+// a URL, never UI text: its random token can spell a word («invite?token=-von9…», #1561); masked first, so no other
+// mask splits it
+const url = /\bhttps?:\/\/\S+/g;
 // Fixed values that are user data: seeds (fixtures/backend.ts, the axe seeds) and the operator (playwright.config.ts)
 const seedValues = [
 	'Testweg 1',
@@ -101,7 +104,7 @@ const countryNames = (language: string) => {
 export const germanIn = (texts: string[], language: string, userData: string[]) => {
 	const masked = (text: string) =>
 		[...userData, ...seedValues, ...sameEverywhere]
-			.reduce((rest, value) => rest.split(value).join(' '), text)
+			.reduce((rest, value) => rest.split(value).join(' '), text.replace(url, ' '))
 			.replace(scenarioRecord, ' ')
 			.replace(seededDescription, ' ')
 			.replace(recoveryCode, ' ')
