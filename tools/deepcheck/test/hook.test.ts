@@ -69,15 +69,11 @@ describe('deepcheck Claude Code hook (commit/push gate, like fallow-gate.sh)', (
 		expect(result.stderr).toMatch(/^deepcheck-gate: deepcheck error \(.*unknown key "nope".*\), skipping\.\n$/);
 	});
 
-	it('is registered as a PreToolUse Bash hook next to the Fallow gate, with a timeout', () => {
+	it('runs through the PreToolUse Bash dispatcher right after the Fallow gate (#1495)', () => {
 		const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
 		const bash = settings.hooks.PreToolUse.find((h: { matcher: string }) => h.matcher === 'Bash');
-		expect(bash.hooks).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/fallow-gate.sh' }),
-				{ type: 'command', command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/deepcheck-gate.sh', timeout: 60 }
-			])
-		);
+		expect(bash.hooks).toEqual([expect.objectContaining({ command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/pre-bash.sh' })]);
+		expect(readFileSync(HOOK.replace('deepcheck-gate.sh', 'pre-bash.sh'), 'utf8')).toMatch(/^gates=\(fallow-gate\.sh deepcheck-gate\.sh /m);
 	});
 
 	it('fails open with a notice when deepcheck itself crashes (e.g. before bun install), never blocking', () => {

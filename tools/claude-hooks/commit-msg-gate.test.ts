@@ -165,9 +165,10 @@ describe('commit subject gate (CLAUDE.md, Conventions: Commits)', () => {
 		expect(hook('git commit -m "docs(build): x"').status).toBe(0);
 	});
 
-	it('is registered as a PreToolUse Bash hook', () => {
+	it('runs through the PreToolUse Bash dispatcher (#1495)', () => {
 		const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
 		const bash = settings.hooks.PreToolUse.find((h: { matcher: string }) => h.matcher === 'Bash');
-		expect(bash.hooks).toContainEqual({ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/commit-msg-gate.mjs' });
+		expect(bash.hooks.map((h: { command: string }) => h.command)).toEqual(['"$CLAUDE_PROJECT_DIR"/.claude/hooks/pre-bash.sh']);
+		expect(readFileSync(HOOK.replace('commit-msg-gate.mjs', 'pre-bash.sh'), 'utf8')).toMatch(/^gates=\(.* commit-msg-gate\.mjs /m);
 	});
 });

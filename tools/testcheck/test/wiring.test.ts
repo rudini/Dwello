@@ -26,7 +26,8 @@ describe('testcheck wiring', () => {
 	it('gates every commit and push of Claude Code through the hook', () => {
 		const settings = JSON.parse(read('.claude/settings.json'));
 		const commands = settings.hooks.PreToolUse.flatMap((h: { hooks: { command: string }[] }) => h.hooks.map((x) => x.command));
-		expect(commands).toContain('"$CLAUDE_PROJECT_DIR"/.claude/hooks/testcheck-gate.sh');
+		expect(commands).toEqual(['"$CLAUDE_PROJECT_DIR"/.claude/hooks/pre-bash.sh']);
+		expect(read('.claude/hooks/pre-bash.sh')).toMatch(/^gates=\(.* testcheck-gate\.sh /m);
 		expect(settings.permissions.allow).toContain('Bash(bun run testcheck:audit*)');
 	});
 });
