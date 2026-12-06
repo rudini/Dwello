@@ -9,7 +9,7 @@ Rules: `CLAUDE.md` files, `.claude/` skills, agents, hooks, and the documents th
 
 ## Notes per task
 
-Before the pull request opens (blocked: before the closing report). From the items «Workflow note: …» (added at once when a rule is unclear, contradicts another, costs effort without benefit, is missing or worked around; ticked when in the note, else under "Found"): one row per point (rule, what happened, proposal) under `## Workflow notes` in the collected comment (skill `pull-request`); a known point «as in <link>» with only what is new. No row for `~/.claude/stop-hook-git-check.sh` (written by the cloud environment). Nothing: no heading. Name the notes under "Found".
+Before the pull request opens (blocked: before the closing report). From the items «Workflow note: …» (added at once when a rule is unclear, contradicts another, costs effort without benefit, is missing or worked around; ticked when in the note, else under "Found"): one row per point (rule, what happened, proposal) under `## Workflow notes` in the collected comment (skill `pull-request`); a known point «as in <link>» with only what is new. No row for `~/.claude/stop-hook-git-check.sh` (the cloud environment writes it outside the repository and settings; decided 05.11.2026, `workflow-rules-review-2026-11-04.md`, 2, branch `archive/reviews`). Nothing: no heading. Name the notes under "Found".
 
 ## Collected review
 

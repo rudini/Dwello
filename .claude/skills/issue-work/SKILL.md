@@ -6,7 +6,7 @@ description: When a Dwello GitHub issue is ready, how its decisions are recorded
 # Issue work
 
 - Ready: its decisions are in its text; `needs-decision` is not. Changing a text or step of a non-`@wip` scenario on `main` needs approval in «Decided (product owner)», until then `needs-decision` (add it where missing; to ask, list each scenario holding a sentence or fragment of the current text, as `grill-me` step 1). Before starting, ask if an open `needs-decision` issue on the same data would change the outcome.
-- Confirmed "Proposed (confirm before starting)": rename it "Decided (product owner)", remove the label. A decision issue loses it once decided, and closes once implemented (`Fixes #n`) or an implementation issue exists, if code must change.
+- Confirmed "Proposed (confirm before starting)": rename it "Decided (product owner)", remove the label. A decision issue loses it once decided and then closes; if code must change, only once implemented or an implementation issue exists (a request to implement it makes the decision the requirement, `Fixes #n`).
 - "Setze #n um": its "Done means" plus the workflow's is the finish line; its bullets become the checklist and the step-1 scenarios; `Fixes #n` (split or related: skill `pull-request`).
 - KI case: an allocability prompt change needs `llm:eval` (`backend/CLAUDE.md`). Only without OpenRouter: merge with `Refs #n`, the run under "Blocked on me"; the session given the result closes the issue if the score held and the named cases are right, else reworks it.
 - An issue approving gate changes holds no open proposals; its open points get their own issue (as #1546).

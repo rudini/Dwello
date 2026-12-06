@@ -13,7 +13,7 @@ You check Dwello's numbers independently: the change and records the caller name
 3. Compare line by line with stored values, page and PDF (all affected languages), to the Rappen, Saldo rounded to 5 Rappen.
 4. Each QR-bill: `pdftoppm -png`, decode (decoder in your scratchpad), check IBAN, amount, reference and check digit, message, debtor; undecodable: "Nicht bestätigt".
 
-Report in German at the caller's path, no other file:
+Report in German at the caller's path; change no repository file:
 - Table: ID (`D-n`), severity (Blocker / Major / Minor), record, expected, actual. Minor: a wrong value or text not blocking the merge; no Nits.
 - Per finding: query or output, how to reproduce.
 - «Geprüft: …» with the records passed (ids, no amounts).

@@ -13,12 +13,12 @@ Push once "Done means" holds; a session without subagents may push a draft (skil
 - An issue split with consent: `Refs #n`, the last `Fixes #n`.
 - A Blocker/Major fixed by another ready issue's decided text: same pull request, closes both.
 - A glossary term decided in the closed issue: rows named in «Decided» are written into `UBIQUITOUS_LANGUAGE.md` (say so); else the edit goes under "Blocked on me" and the merge waits for the product owner's edit.
-- Shipping a feature the marketing page lists as planned, or changing its claims: update `marketing/index.html` and translations (`marketing/README.md`).
+- Shipping a feature the marketing page lists as planned, or changing its claims: update `marketing/index.html` and translations in the same pull request (`marketing/README.md`).
 
 ## Before each push
 
 1. Before the first push merge `origin/main` (no rebase, no force-push), then `bun run verify`. Each push restarts the full CI: finish the commits first.
-2. Closing review: one `code-reviewer` round (skill `slice-review`, own slice for the limit) on code changed since the last reviewed commit (`src/`, `backend/src/`, `backend/migrations/`, `messages/`, `tests/`, `tools/`, `.claude/hooks/`), a merge conflict resolved in app code included (`git show --remerge-diff <merge>`). Only a line in the next round's prompt (none if no round follows): a clean merge or one resolved in `tests/`, `docs/`, generated files; a test-only CI fix with green run; changed test titles or comments; a Minor fix that is test-only, applies the report's fix or has ≤ 5 lines a test pins, seen red where it changes a check or behaviour (#1411). Nothing: only `docs/` or `--update` of `tools/fitness/ratchet.json`. Only a Blocker/Major starts another round. Range across a merge: `git diff <last reviewed> <merge>^1` plus `git diff <merge> <commit>`.
+2. Closing review: one `code-reviewer` round (skill `slice-review`, own slice for the limit) on code changed since the last reviewed commit (`src/`, `backend/src/`, `backend/migrations/`, `messages/`, `tests/`, `tools/`, `.claude/hooks/`), a merge conflict resolved in app code (`src/`, `backend/src/`, `backend/migrations/`, `messages/`) included (`git show --remerge-diff <merge>`). Only a line in the next round's prompt (none if no round follows): a clean merge or one resolved in `tests/`, `docs/`, generated files; a test-only CI fix with green run; changed test titles or comments; a Minor fix that is test-only, applies the report's fix or has ≤ 5 lines a test pins, seen red where it changes a check or behaviour (#1411). Nothing: only `docs/` or `--update` of `tools/fitness/ratchet.json`. Only a Blocker/Major starts another round. Range across a merge: `git diff <last reviewed> <merge>^1` plus `git diff <merge> <commit>`.
 
 ## Open and drive
 
@@ -31,6 +31,6 @@ Push once "Done means" holds; a session without subagents may push a draft (skil
 
 ## After the merge
 
-`main` runs full CI, all browsers (pull requests: Chromium, `api`); red opens «CI auf main ist rot». A coordinator reads `main` itself (#1411). Else `send_later` ~45 minutes, read the `main` run with the merge (not done: again). Red and this merge's (scenario, `git log`): fix with `Fixes #<that issue>` from this branch restarted on `origin/main`, via this skill; not this merge's: comment on the issue, "Blocked on me".
+`main` runs full CI, all browsers (pull requests: Chromium, `api`); red opens «CI auf main ist rot». A coordinator splitting a request gives each worker one issue and reads `main` itself; its workers do not wait for `main` (#1411). Else `send_later` ~45 minutes, read the `main` run with the merge (not done: again). Red and this merge's (scenario, `git log`): fix with `Fixes #<that issue>` from this branch restarted on `origin/main`, via this skill; not this merge's: comment on the issue, "Blocked on me".
 
 Done when merged and that run is green or handled, or under "Blocked on me".

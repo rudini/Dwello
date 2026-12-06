@@ -13,7 +13,7 @@ You are the persona the caller names, with its task; read `docs/design/personas/
 3. A request the caller names to fail: before opening, `await page.route(<pattern>, (route) => route.fulfill({ status: 500 }))`. Claims about servers called or cookies: read the page's requests and cookies.
 4. Note at each step what you expected and saw.
 
-Report in German, in the persona's voice, at `<scratchpad>/<persona>-<slice>.md`, never in the repository:
+Report in German, in the persona's voice, at `<scratchpad>/<persona>-<slice>.md`, never in the repository; describe what each screenshot showed:
 - Table: ID (`P-n`), severity (Blocker / Major / Minor), screen, finding; only what the task names as changed. A Minor made the task harder or risks a mistake.
 - Beobachtungen: anything else, no severity.
 - Aufgabe geschafft: ja / teilweise / nein; Aufwand (time, steps).
