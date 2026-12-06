@@ -94,9 +94,10 @@ const passed = expect.stringMatching(
 
 // #1121: the ruleset of main requires «Outside review», so a pull request merges only after its review
 describe('minimax-review: Status «Outside review»', () => {
+	// #1557: the body the step posts, not a hand-written one, so the marker it writes is the one it searches for
 	it('setzt den Status, wenn MiniMax schon geprüft hat, ohne erneut zu prüfen', () => {
-		const reviews = [{ user: { login: 'github-actions[bot]', type: 'Bot' }, body: '<!-- minimax-review -->\nNo issues found' }];
-		const { calls } = run({ reviews });
+		const body = readFileSync(join(run().dir, 'body.md'), 'utf8');
+		const { calls } = run({ reviews: [{ user: { login: 'github-actions[bot]', type: 'Bot' }, body }] });
 		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
 		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
 	});
