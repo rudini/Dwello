@@ -16,12 +16,12 @@ The caller of a run gives each persona a task on the change under review instead
 
 ## Which personas
 
-A persona is affected by a change (`CLAUDE.md`, Workflow 5) when one of these holds; each gets a task on the change. A change that adds a screen or flow gets every persona named here; any other change at most the two that fit it best (Marco for a phone view counts as one):
+A persona is affected by a change (`CLAUDE.md`, Workflow 5) when one of these holds. A new screen or larger UI flow gets the 1 to 2 affected personas that fit it best, once per feature, each with a task on the change (Marco for a phone view counts as one); UI details get none (#1495). All personas meet in one collected round per week or release:
 
 - **Screen:** the persona's default task uses the changed screen.
-- **Device:** every changed view is also checked on a phone: Marco.
+- **Device:** a new view is also checked on a phone: Marco.
 - **Kind of change:** new claims, texts or anything with legal weight: Dr. Weber; keyboard, focus or what a screen reader announces: Sven; finding the way in, first use or a return after months: Anna; forms and terms for beginners: Helga.
-- **Browser chrome** (tab icon, title, manifest): headless Chromium draws no tab bar, so the persona judges the asset rendered at its real sizes on light and dark backgrounds instead of browsing.
+- **Browser chrome** (tab icon, title, manifest), in the collected round: headless Chromium draws no tab bar, so the persona judges the asset rendered at its real sizes on light and dark backgrounds instead of browsing.
 
 ## Running a review
 
@@ -38,6 +38,6 @@ A persona is affected by a change (`CLAUDE.md`, Workflow 5) when one of these ho
 - **Outside services:** a change that calls one (an address register, a mail provider) first gets one call through the persona stack (`/api/...` with the persona-kit cookie); only when it answers do the personas start.
 - **More visible:** a finding on the base commit that a persona meets in its task on this change counts as made more visible by it (`CLAUDE.md`, "Done means").
 - **Build-time values:** a change that depends on one names it in the task and the start (`APP_VERSION=v0.4.0 docs/design/tools/persona-stack.sh`); a development version takes the `git describe` form (`v0.12.0-123-gabcdef1`).
-- **PDFs:** a change to what a PDF prints gets Dr. Weber when its texts change; its amounts are `daten-pruefer`'s, which starts after the persona that creates the statement.
+- **PDFs:** a new PDF or PDF layout gets Dr. Weber; its amounts are `daten-pruefer`'s, which starts after the persona that creates the statement; with no persona the caller creates it in the persona app and names it in `daten-pruefer`'s prompt.
 
 Unknown terms are fixed with better help texts, never by renaming the glossary term.

@@ -26,7 +26,7 @@ Tests that pass without checking what they claim, duplicate titles or bodies (`b
 
 ## Fitness (`fitness-gate.sh`)
 
-Commits touching `src/`, `backend/src/`, `tools/fitness/`: `bun run fitness -- --base origin/main` (fat files, layer direction, loosened ratchet; `docs/architecture/fitness-functions.md`). Fix before the slice review; new files count once added (`git add -N`).
+Commits touching `src/`, `backend/src/`, `tools/fitness/`: `bun run fitness -- --base origin/main` (fat files, layer direction, loosened ratchet; `docs/architecture/fitness-functions.md`). Fix before the code review; new files count once added (`git add -N`).
 
 Before pushing also `--structure` (maintainability of a changed file drops at most 1). It measures HEAD: commit first; shallow clone: `git fetch --unshallow origin main`. To raise a score, cut branches (`??`, `?.`, `||`, `&&`, ternaries) in touched functions (`bunx fallow health --format json`); never split a file for the score (#1411).
 

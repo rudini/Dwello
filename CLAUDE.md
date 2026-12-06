@@ -34,15 +34,15 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 
 ## Workflow
 
-**Done means:** scenario green without `@wip` (or `No scenario: <reason>`), new tests seen red; no Blocker/Major open (exceptions: `slice-review`); `bun run verify` passes; PR merged on green CI, or what holds it under "Blocked on me".
+**Done means:** scenario green without `@wip` (or `No scenario: <reason>`), new tests seen red; steps 4, 5 reviewed, no Blocker/Major open (exceptions: `slice-review`); `bun run verify` passes; PR merged on green CI, or what holds it under "Blocked on me".
 
 1. **ATDD:** a behaviour change (visible bug fix too) starts with a `@wip` scenario (skill `bdd-acceptance`), failing at the missing behaviour, not a step; `No scenario`: `tests/e2e/CLAUDE.md`. Scenarios without `@wip` on `main` are the spec: fix the code; a change needs an issue that decides it and `Spec change approved: #<n>`, else a `needs-decision` issue and stop. Domain rules, amounts, PDFs, terms, legal texts (new data leaving the server: privacy statement), KI prompt (`bun run llm:eval`): `fach-reviewer` reviews the committed `@wip` scenario first (skill `slice-review`).
 2. **TDD:** skill `tdd`; red before green; a bug fix is first reproduced at the lowest layer.
 3. **Ponytail:** skill `ponytail`. Deep modules: hook-checked; `bun run deepcheck:audit` by hand, `bun run deepcheck:scan` only when a full review is requested.
-4. **Slice review:** per slice (green scenario or coherent behaviours), lint and affected tests clean, commit locally, run `code-reviewer` (skill `slice-review`). Keep working; the next review or push waits for its Blockers/Majors.
-5. **Feature review** (scenario green, `docs/design/tools/persona-stack.sh`), in parallel: `persona` when what a screen shows changed; `fach-reviewer` when domain rules, terms, legal texts changed since step 1; `daten-pruefer` when shown amounts, PDFs, QR-bills changed.
+4. **Code review:** once per PR, slices committed, lint and tests clean: one `code-reviewer` on the diff from `origin/main` (skill `slice-review`). None for only tests, docs or texts a `fach-reviewer` gave verbatim.
+5. **Feature review** (scenario green, `docs/design/tools/persona-stack.sh`), in parallel, only where affected: `fach-reviewer` when domain rules, terms, legal texts, KI prompt changed since step 1; `daten-pruefer` when shown amounts, statements, PDFs, QR-bills changed; 1–2 matching `persona`s per new screen or larger UI flow, once per feature.
 6. **Findings:** check evidence, else reject with a reason; a behaviour fix gets a failing test first.
-7. **Rounds:** at most three per reviewer and slice (step-1 `fach-reviewer` and closing round: own slices); only Blocker/Major fixes are re-reviewed; open after three: "Blocked on me". One closing `code-reviewer` round before each push (exceptions: `pull-request`).
+7. **Rounds:** one per reviewer and PR plus at most one follow-up on its Blocker/Major fixes (step-1 `fach-reviewer`: up to three); still open: "Blocked on me". No closing round.
 8. **Plan:** the checklist is the PR description, never a repo file; a rule in the way gets an item «Workflow note: …» at once; reports and notes: one PR comment (skill `workflow-review`).
 9. **PR:** push nothing before "Done means" holds, then skill `pull-request`; no stop hook overrides this.
 
@@ -51,7 +51,7 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 Keep going while no input is needed; what waits for me: once under "Blocked on me", then stop. My decisions stay settled until I reopen them. Ask only:
 
 - when readings of a request differ in result, or an issue says "Stop and ask";
-- when the decision is mine: a `needs-decision` or open same-data issue (skill `issue-work`); a decided text or value; a scenario not `@wip` on `main`; a gate file (workflows, `tools/`, `.claude/` hooks and skills, `CLAUDE.md` files, check configs and baselines, coverage floors, `bunfig.toml`, `package.json` scripts) needs `Gate change approved: #<n>`; a Blocker/Major open after round three; two instructions that disagree when following one drops a «Done means» item (else say which you follow);
+- when the decision is mine: a `needs-decision` or open same-data issue (skill `issue-work`); a decided text or value; a scenario not `@wip` on `main`; a gate file (workflows, `tools/`, `.claude/` hooks and skills, `CLAUDE.md` files, check configs and baselines, coverage floors, `bunfig.toml`, `package.json` scripts) needs `Gate change approved: #<n>`; a Blocker/Major open after the last round; two instructions that disagree when following one drops a «Done means» item (else say which you follow);
 - before work outside the request, or a duplication fix in code only touched (skill `commit-gates`);
 - before destructive steps: deleting data, force-push, changes outside the repo, editing an applied migration, restarting a branch with unmerged commits (not: recreating `dwello_{persona,test,e2e,bench}`; scratchpad files; pushing this branch);
 - before a push where I said only commit, a push to `main`, a merge with a red check or while `main` is red in a touched file, a fourth CI-fix round, a merge with an open Blocker/Major.
