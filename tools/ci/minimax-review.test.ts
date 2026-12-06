@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const WORKFLOW = fileURLToPath(new URL('../../.github/workflows/fallback-review.yml', import.meta.url));
+const WORKFLOW = fileURLToPath(new URL('../../.github/workflows/minimax-review.yml', import.meta.url));
 
-/** The script of the step «Review the diff when Copilot did not», as the runner gets it */
+/** The script of the step «Review the diff», as the runner gets it */
 function script() {
 	const lines = readFileSync(WORKFLOW, 'utf8').split('\n');
 	const body = lines.slice(lines.findIndex((line) => line.trimEnd().endsWith('run: |')) + 1);
@@ -18,9 +18,9 @@ function script() {
 		.join('\n');
 }
 
-// gh answers pull request 7 with head «headsha»; `reviews` holds a real Copilot review when asked for one; the
-// comments hold the reviewer report, updated at REPORT_AT, from the REPORT_CALL-th call on
-const gh = (copilotReviewed: boolean) => `#!/bin/bash
+// gh answers pull request 7 with head «headsha»; `reviews` are REVIEWS, filtered by the call's --jq; the comments hold
+// the reviewer report, updated at REPORT_AT, from the REPORT_CALL-th call on
+const gh = `#!/bin/bash
 echo "gh $*" >> "$LOG"
 report() {
   echo x >> report-calls
@@ -31,8 +31,7 @@ report() {
 case "$*" in
   *--paginate\\ repos/rudini/Dwello/issues/7/comments*) report ;;
   *statuses/*|*issues/*/comments*|*reviews\\ -f\\ event*) ;;
-  *pulls/7/reviews*) ${copilotReviewed ? `echo '"## Pull request overview"'` : ':'} ;;
-  *requested_reviewers*) echo false ;;
+  *pulls/7/reviews*) jq -r "\${@: -1}" <<< "$REVIEWS" ;;
   *pulls/7/files*) [[ "$*" == *--jq* ]] || echo '[]' ;;
   *contents/*) exit 1 ;;
   *--jq\\ .draft*) echo false ;;
@@ -43,19 +42,19 @@ esac
 
 /** Runs the step after CI finished and returns its folder (request.json) and the gh calls it made */
 function run({
-	copilotReviewed = false,
+	reviews = [] as { user: { login: string; type: string }; body: string }[],
 	apiKey = 'key',
 	reportCall = 1,
 	reportAt = '2026-11-09T10:02:00Z'
 } = {}) {
-	const dir = mkdtempSync(join(tmpdir(), 'fallback-review-'));
+	const dir = mkdtempSync(join(tmpdir(), 'minimax-review-'));
 	const bin = join(dir, 'bin');
 	mkdirSync(bin);
 	const tool = (name: string, body: string) => {
 		writeFileSync(join(bin, name), body);
 		chmodSync(join(bin, name), 0o755);
 	};
-	tool('gh', gh(copilotReviewed));
+	tool('gh', gh);
 	tool('sleep', '#!/bin/bash\n');
 	tool('curl', `#!/bin/bash\necho 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'\n`);
 	const log = join(dir, 'gh.log');
@@ -78,7 +77,8 @@ function run({
 			MAX_FILES_BYTES: '200000',
 			CI_DONE: '2026-11-09T10:00:00Z',
 			REPORT_CALL: String(reportCall),
-			REPORT_AT: reportAt
+			REPORT_AT: reportAt,
+			REVIEWS: JSON.stringify(reviews)
 		}
 	});
 	return { dir, calls: readFileSync(log, 'utf8').split('\n') };
@@ -93,13 +93,23 @@ const passed = expect.stringMatching(
 );
 
 // #1121: the ruleset of main requires «Outside review», so a pull request merges only after its review
-describe('fallback-review: Status «Outside review»', () => {
-	it('setzt den Status, wenn Copilot schon geprüft hat', () => {
-		expect(statuses({ copilotReviewed: true })).toEqual([passed]);
+describe('minimax-review: Status «Outside review»', () => {
+	it('setzt den Status, wenn MiniMax schon geprüft hat, ohne erneut zu prüfen', () => {
+		const reviews = [{ user: { login: 'github-actions[bot]', type: 'Bot' }, body: '<!-- minimax-review -->\nNo issues found' }];
+		const { calls } = run({ reviews });
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
 	});
 
 	it('setzt den Status, nachdem MiniMax geprüft hat', () => {
 		expect(statuses()).toEqual([passed]);
+	});
+
+	// #1495: MiniMax is the only outside reviewer; a Copilot review no longer replaces it
+	it('prüft mit MiniMax, auch wenn Copilot schon geprüft hat', () => {
+		const reviews = [{ user: { login: 'copilot-pull-request-reviewer[bot]', type: 'Bot' }, body: '## Pull request overview' }];
+		const { calls } = run({ reviews });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
 	});
 
 	it('setzt den Status, wenn die Prüfung mit «No review» endet', () => {
@@ -108,7 +118,7 @@ describe('fallback-review: Status «Outside review»', () => {
 });
 
 // #1275: MiniMax compares the explanation (reviewer report, Type, Decisions, Risks) with the diff
-describe('fallback-review: Erklärung gegen den Diff', () => {
+describe('minimax-review: Erklärung gegen den Diff', () => {
 	const request = (options?: Parameters<typeof run>[0]) =>
 		JSON.parse(readFileSync(join(run(options).dir, 'request.json'), 'utf8'));
 
