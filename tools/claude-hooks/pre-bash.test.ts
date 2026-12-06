@@ -48,11 +48,11 @@ describe('PreToolUse dispatcher (#1495)', () => {
 	);
 
 	it.each(['git commit -m "fix(tenants): x"', 'git push -u origin feature', 'git add . && git -C /tmp commit -m x'])(
-		'starts every gate in order, with the hook input, for «%s»',
+		'starts every gate with the hook input for «%s»',
 		(command) => {
 			const { hooks, ran } = install();
 			expect(dispatch(hooks, command).status).toBe(0);
-			expect(ran()).toEqual(GATES.map((gate) => `${gate} ${command}`));
+			expect(ran().sort()).toEqual(GATES.map((gate) => `${gate} ${command}`).sort());
 		}
 	);
 
@@ -86,6 +86,14 @@ describe('PreToolUse dispatcher (#1495)', () => {
 			stdout: `${ask}\n`,
 			stderr: 'fitness-gate: bun not on PATH, skipping fitness.\n'
 		});
+	});
+
+	it('runs the gates side by side, as separate hooks did, so the slowest alone takes the 120 s, not their sum', () => {
+		const { hooks } = install({
+			'fallow-gate.sh': 'for i in $(seq 100); do [ -e "$(dirname "$0")/guard-ran" ] && exit 0; sleep 0.1; done; echo "fallow-gate: waited" >&2; exit 2',
+			'main-push-guard.mjs': "require('node:fs').writeFileSync(new URL('guard-ran', import.meta.url), '');"
+		});
+		expect(dispatch(hooks, 'git commit -m x')).toMatchObject({ status: 0, stderr: '' });
 	});
 
 	it('does not block when a gate crashes with another exit code, like a hook of its own', () => {
