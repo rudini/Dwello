@@ -3,11 +3,12 @@
 ## Commands (in `backend/`)
 
 ```bash
-bun run dev / dev:demo  # migrate the dev database (dev:demo: and load demo data), start with hot reload
-bun run test            # unit + *.pg.test.ts with coverage floor, as in CI; test:pg only the database tests
+bun run dev             # migrate the dev database, start with hot reload (dev:demo: demo data first)
+bun run test            # unit + *.pg.test.ts with coverage floor, as in CI (test:pg: database tests only)
 bun test src/__tests__/x.test.ts   # one file
-bun run type-check / db:migrate / db:reset (local dev database only) / db:demo (idempotent)
-bun run llm:eval        # hit rate of the KI on the allocability cases (LLM_* variables, migrated DATABASE_URL)
+bun run type-check
+bun run db:migrate      # also db:reset (local dev database only), db:demo (idempotent)
+bun run llm:eval        # KI hit rate on the allocability cases (LLM_* variables, migrated DATABASE_URL)
 ```
 
 - `bun test` in `backend/` loads the preload `scripts/test-db.ts` (`bunfig.toml`), so no test writes into the dev database; from a subdirectory Bun skips it. One run at a time: each recreates `dwello_test` (`TEST_DATABASE_URL`); `llm:eval` on it counts as one (a run in between fails every case).

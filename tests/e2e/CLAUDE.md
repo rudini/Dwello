@@ -14,23 +14,23 @@ On a fresh checkout run `bunx svelte-kit sync` once before a bare `bddgen` (`tes
 
 Locally run the affected feature files and the axe and language rows of their screens (`-g "Bildschirm ohne .* <screen> "`); CI runs the rest. Set `LANG=C.UTF-8`, give the run a Bash timeout and stop servers by port (`fuser -k 3100/tcp`), never `pkill -f`. While a run waits or builds, run neither `bun run i18n`, `check` nor `vitest` (they regenerate `src/lib/paraglide/`), and do not merge `main`.
 
-The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; the ports must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Before a long run, run one feature file. Another browser (a change for one starts `ci.yml` by `workflow_dispatch` before the merge), cloud and persona details: skill `bdd-acceptance`.
+The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; 3101–3103 must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Before a long run, run one feature file. Another browser (a change for one starts `ci.yml` by `workflow_dispatch` before the merge), cloud and persona details: skill `bdd-acceptance`.
 
 ## Layers (Screenplay)
 
-`eslint.config.js` enforces them in `bun run lint`, without exceptions. An actor (`verwalter`, `besucher`) performs activities and answers questions; each layer uses only the one below (Playwright only in `screenplay/` and `targets/`); a task may ask a question to decide its next step.
+`eslint.config.js` enforces them, without exceptions. An actor (`verwalter`, `besucher`) performs activities and answers questions. Steps use tasks, questions, fixtures; tasks and questions use `screenplay/`, `targets/` (tasks other tasks, and may ask a question); Playwright is driven only in `screenplay/` and `targets/`; fixtures hand its fixtures on unchanged to an ability.
 
 | Layer | Holds |
 |---|---|
 | `features/` | what, not how: no «klickt», «Button», «Feld» |
-| `steps/` | call tasks, ask through the actor (`verwalter.sees(q).toBe(…)`); reuse a step first (`grep -rn "Given(\|When(\|Then(" tests/e2e/steps`); a step checking one place names the page |
-| `tasks/` | domain activities from interactions and tasks (`chooseTenant`, `tasks/contract-form.ts`) |
+| `steps/` | call tasks, ask through the actor (`sees(q).toBe(…)`); reuse a step first (`grep -rn "Given(\|When(\|Then(" tests/e2e/steps`); a step checking one place names the page |
+| `tasks/` | domain activities (`tasks/contract-form.ts`) |
 | `questions/` | what the actor finds out, as values |
 | `targets/` | named locators (`target('Mieterauswahl', …)`) |
 | `screenplay/` | `Actor`, abilities `BrowseTheWeb`/`CallTheApi`, interactions, web questions, `MailsTo`, `FailRequests`; the only `fetch` |
-| `fixtures/` | wiring: actors, `seed`, `names`, `driver`, `screens.ts`; preconditions only through the backend API |
+| `fixtures/` | wiring: actors, `seed`, `names`, `driver`; preconditions only through the backend API |
 
-A question answers the value itself (a text, an amount, a count), yes/no only for real states, never waits (`sees` retries); a missing target answers `null`, `false` or `0`. A task or question for both drivers uses `throughUiOrApi(ui, api)`; both answer in the same form; a rule the BFF holds is called through `CallTheApi.fetch`, not copied.
+A question answers the value itself (a text, an amount, a count), yes/no only for real states, never waits (`sees` retries); a missing target answers `null`, `false` or `0`. A task or question for both drivers uses `throughUiOrApi`; both answer in the same form; a rule the BFF holds is called through `CallTheApi.fetch`, not copied.
 
 ## No scenario
 
