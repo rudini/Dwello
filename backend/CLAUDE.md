@@ -16,14 +16,14 @@ bun run llm:eval        # hit rate of the KI on the allocability cases (LLM_* va
 ## Layout
 
 - `src/routes/*.ts`: HTTP only (validation, status codes); logic in `src/services/*.service.ts`.
-- A refusal the UI shows: `CodedError` or `refusal()` (`src/services/coded-error.ts`) with a stable code and `params`; the frontend needs `backend_<code>` (`src/__tests__/backend-codes.test.ts`).
+- A refusal the UI shows: `CodedError` or `refusal()` (`src/services/coded-error.ts`) with a stable code and `params`; the frontend needs `backend_<code>` (`src/__tests__/backend-codes.test.ts` in the repo root).
 - `src/db/schema.ts` (Drizzle) and `migrations/` are kept in sync by hand; only the pg tests catch drift, in the columns they use.
 - `migrations/`: plain SQL in file order (`src/db/migrate.ts`, `schema_migrations`); `0001` schema, `0002` master data. A schema or master data change is a new hand-written file (`0003_<what>.sql`, next free number on `origin/main` at the last merge before each push, renumbered there), with `schema.ts` and `docs/data-model.md`; no `db:generate`, no `db:push`. A migration on `main` is never changed (CI «Migrations unchanged»): a new one corrects it; if none can, stop and ask. Master data: add a row only where no row has its `name`; change or delete a seeded row only `WHERE` it still holds the seeded values.
 - Demo data (`demo/demo-data.sql`, `src/db/demo-data.ts`) is never a migration; demo statements come from the real statement service.
 
 ## Tests
 
-- `*.test.ts` pure service functions; `*.pg.test.ts` against `dwello_test`, app in-process, helpers in `src/__tests__/helpers/`; never mock the database. Each test creates its own data (`crypto.randomUUID()`) and removes it in `afterAll`.
+- `*.test.ts` pure service functions; `*.pg.test.ts` against `dwello_test`, app in-process, reuse the helpers in `src/__tests__/helpers/`; never mock the database. Each test creates its own data (`crypto.randomUUID()`) and removes it in `afterAll`.
 - A filter or search test also creates a record that must not match.
 - `setSystemTime` moves Bun's clock, not PostgreSQL's: pick a time of the real UTC day; today in SQL only via `sqlToday`.
 - Own tables copy the column types of `schema.ts`, or use the migrated `dwello_test` (#1057).
@@ -33,7 +33,7 @@ bun run llm:eval        # hit rate of the KI on the allocability cases (LLM_* va
 
 ## Swiss domain rules
 
-- **Today:** `swissToday()`, in SQL `sqlToday` (`src/services/today.ts`), never `toISOString()` or `current_date`: server and database run in UTC.
+- **Today:** `swissToday()`, in SQL `sqlToday` (`src/services/today.ts`), never `toISOString()` of now or `current_date`: server and database run in UTC.
 - **Allocable costs (OR 257a):** a non-allocable category (`categories.is_allowed_utility_cost`) makes its invoices non-allocable whatever form or LLM send; an allocable one can still be excluded.
 - **Management fee:** 3 % customary, at most 10 % (#124); only with `management_fee_agreed`: the contract's percent, else the run's; the statement stores the rate (#89).
 - **Prorating:** by days rented; heating by the profile's monthly shares (`prorating.service.ts`).

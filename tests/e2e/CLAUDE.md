@@ -14,11 +14,11 @@ On a fresh checkout run `bunx svelte-kit sync` once before a bare `bddgen` (`tes
 
 Locally run the affected feature files and the axe and language rows of their screens (`-g "Bildschirm ohne .* <screen> "`); CI runs the rest. Set `LANG=C.UTF-8`, give the run a Bash timeout and stop servers by port (`fuser -k 3100/tcp`), never `pkill -f`. While a run waits or builds, run neither `bun run i18n`, `check` nor `vitest` (they regenerate `src/lib/paraglide/`), and do not merge `main`.
 
-The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; the ports must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Browser, cloud and persona details: skill `bdd-acceptance`.
+The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; the ports must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Before a long run, run one feature file. Another browser (a change for one starts `ci.yml` by `workflow_dispatch` before the merge), cloud and persona details: skill `bdd-acceptance`.
 
 ## Layers (Screenplay)
 
-`eslint.config.js` enforces them in `bun run lint`, without exceptions. An actor (`verwalter`, `besucher`) performs activities and answers questions; each layer uses only the one below.
+`eslint.config.js` enforces them in `bun run lint`, without exceptions. An actor (`verwalter`, `besucher`) performs activities and answers questions; each layer uses only the one below (Playwright only in `screenplay/` and `targets/`); a task may ask a question to decide its next step.
 
 | Layer | Holds |
 |---|---|
@@ -44,13 +44,13 @@ A state the E2E stack cannot produce gets a lower-layer test and `No scenario: <
 - a state of a global setting that would break parallel scenarios;
 - a build-time value other than the E2E build's (`APP_VERSION`).
 
-The fix of a red `main` whose failing scenario covers it unchanged names that scenario.
+The fix of a red `main` whose failing scenario covers it unchanged says `No scenario:` and names that scenario.
 
 ## Rules
 
 - **Feature files:** one per page or area; a new scenario goes into the file of the page where it starts; none is renamed or split for it (#703).
 - **Specification:** a scenario without `@wip` on `main`, its Background, the feature header, and a step definition it uses (refactoring included) change only with `Spec change approved: #<n>`, also to reword, rename, delete or tag it `@wip` (#643, #1270; `tools/open-work/check-issues.mjs` reads the definition, not the tasks it calls). New scenarios, Examples rows and step definitions are free.
-- **Isolation:** each scenario creates and removes its own data; `seed.names` adds 12 hex digits (#424). Never rely on other scenarios or demo data; enter periods matching the seeded records, never a default moving with today; name a choice the app preselects.
+- **Isolation:** each scenario creates and removes its own data; `seed.names` adds 12 hex digits (#424). Never rely on other scenarios or demo data; enter periods and dates matching the seeded records, never a default moving with today; name a choice the app preselects.
 - **Global records** (`configuration`, local accounts): take the lock (`fixtures/settings-lock.ts`) and restore in a `finally` (#657).
 - **Negative checks** need a positive anchor first (else they pass on an error page) and name the shortest word every wrong variant contains.
 - **Failure states:** the only mock: `FailRequests.to(path, query)` answers one endpoint with 500 at the browser boundary, never invented data, not in `@api`. Details: skill `bdd-acceptance`.

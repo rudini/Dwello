@@ -42,7 +42,7 @@ A new screen or state (also a page a `+server.ts` route answers, e.g. a refusal 
 
 ## Running: details (`tests/e2e/CLAUDE.md`, "Run")
 
-- Before a long run, run one feature file. A step waiting for a missing element fails after 10 s (`actionTimeout`). `@wip` only through `test:e2e:wip`: when `bddgen` fails (a missing step, `$lib` not synced), a bare `playwright test` runs the old files in `.features-gen` and reports them green.
+- A step waiting for a missing element fails after 10 s (`actionTimeout`). `@wip` only through `test:e2e:wip`: when `bddgen` fails (a missing step, `$lib` not synced), a bare `playwright test` runs the old files in `.features-gen` and reports them green.
 - `LANG=C.UTF-8`: without it Chromium names a download with a non-ASCII name «download».
 - A failure in only one other browser: install it into the scratchpad (`PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw npx playwright install <browser>`) and run that project with the same variable. A change whose reason is a browser other than Chromium starts `ci.yml` by `workflow_dispatch` on the branch before the merge: pull requests run only Chromium and `api`.
 - The stack: the KI stand-in (`backend/scripts/llm-stub.ts`) answers only the check of a new category, so invoices find no KI; backend and frontend use the JWT secret of `fixtures/session.ts` and a Google sign-in with test credentials; `E2E_DATABASE_URL` overrides the database; the empty instance serves the axe states `empty` and `first-use`.
