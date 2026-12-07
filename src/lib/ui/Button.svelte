@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import type { Snippet } from 'svelte';
+	import { getContext, type Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
 	import type { IconName } from './icons';
 
@@ -25,6 +25,7 @@
 		describedby,
 		expanded,
 		unavailable = false,
+		changes = false,
 		testid
 	}: {
 		children: Snippet;
@@ -45,6 +46,7 @@
 		describedby?: string; // id of a text that says what the button does, e.g. its consequence
 		expanded?: boolean; // the button shows or hides a part of the page
 		unavailable?: boolean; // looks as always, but a screen reader hears it unavailable; its onclick decides (#1261)
+		changes?: boolean; // adds or changes data: not shown to a Betrachter (#1528; the context of read-only.ts)
 		testid?: string;
 	} = $props();
 
@@ -66,6 +68,9 @@
 	// visible, as text right after the label so both wrap as one: a new tab can look as if Dwello had gone (personas
 	// Helga, Marco)
 	const newTab = $derived(target ? ` ${m.ui_opens_new_tab()}` : '');
+
+	const readOnly = getContext<(() => boolean) | undefined>('read-only');
+	const hidden = $derived(changes && !!readOnly?.());
 
 	// A link only while it can be followed; disabled or busy it is a button that cannot be pressed
 	const isLink = $derived(!!href && !disabled && !busy);
@@ -91,7 +96,9 @@
 	{/if}
 {/snippet}
 
-{#if isLink}
+{#if hidden}
+	<!-- a Betrachter: no control that changes data -->
+{:else if isLink}
 	<a
 		{href}
 		class={classes}

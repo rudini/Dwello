@@ -5,7 +5,7 @@
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
 	import Badge from '$lib/ui/Badge.svelte';
-	import Button from '$lib/ui/Button.svelte';
+	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import DeleteDialog from '../../DeleteDialog.svelte';
@@ -38,19 +38,12 @@
 	>
 		{#snippet action()}
 			{#if custom}
-				<Button
-					href="/config/heating-profiles/{profile.id}/edit"
-					icon="edit"
-					ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
-					testid="heating-profile-edit-button">{m.buildings_edit()}</Button
-				>
-				<Button
-					variant="danger-ghost"
-					icon="delete"
-					onclick={() => (deleting = true)}
-					ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
-					testid="heating-profile-delete-button">{m.buildings_delete()}</Button
-				>
+				<EditDeleteActions
+					editHref="/config/heating-profiles/{profile.id}/edit"
+					record={name}
+					ondelete={() => (deleting = true)}
+					testid="heating-profile"
+				/>
 			{/if}
 		{/snippet}
 	</PageHeader>

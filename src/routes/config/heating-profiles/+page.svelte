@@ -24,7 +24,7 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			<Button
+			<Button changes
 				href="/config/heating-profiles/new"
 				variant="primary"
 				icon="add"
@@ -38,6 +38,7 @@
 			title={m.profiles_empty()}
 			text={m.profiles_empty_text()}
 			actionLabel={m.profiles_add()}
+			changes
 			actionHref="/config/heating-profiles/new"
 			illustration="meter"
 		/>

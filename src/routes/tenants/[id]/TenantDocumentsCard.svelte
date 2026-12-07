@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -61,6 +62,8 @@
 	};
 	// a checked notice no longer reads as an open task (Fachreview #459 V-5)
 	const formerTone = $derived(former?.checkedOn ? 'info' : 'caution');
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <Panel title={m.nav_documents()}>
@@ -86,7 +89,7 @@
 					<p class="font-semibold" data-testid="tenant-former-documents-checked">
 						{m.tenants_former_documents_checked({ date: formatDate(former.checkedOn) })}
 					</p>
-				{:else}
+				{:else if !viewer()}
 					<!-- what the button does (persona Helga #459 A P-1) -->
 					<p
 						id="tenant-former-documents-check-help"
@@ -137,11 +140,13 @@
 			{/each}
 		</ul>
 
-		<TenantDocumentUpload
-			{form}
-			{demo}
-			uploads={numberedUploads(documents).filter((d) => d.type === 'upload')}
-		/>
+		{#if !viewer()}
+			<TenantDocumentUpload
+				{form}
+				{demo}
+				uploads={numberedUploads(documents).filter((d) => d.type === 'upload')}
+			/>
+		{/if}
 	</div>
 </Panel>
 

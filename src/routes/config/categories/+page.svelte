@@ -39,7 +39,7 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			<Button
+			<Button changes
 				href="/config/categories/new"
 				variant="primary"
 				icon="add"

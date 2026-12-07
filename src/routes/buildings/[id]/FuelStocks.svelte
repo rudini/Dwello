@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -36,6 +37,8 @@
 	// one tank per building: new readings go to the category of the earlier ones
 	const choice = $derived(categories ?? []);
 	const category = $derived(stocks?.at(-1)?.categoryId ?? choice[0]?.id ?? '');
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <Panel title={m.buildings_fuel_title()} testid="fuel-stocks">
@@ -51,62 +54,64 @@
 		<FuelStockList {stocks} {deleteError} />
 	{/if}
 
-	<form method="POST" action="?/addFuelStock" use:enhance class="flex flex-col gap-4">
-		<div class="grid gap-4 sm:grid-cols-2">
-			<DateInput
-				id="fuelStockDate"
-				name="readingDate"
-				label={m.buildings_fuel_date()}
-				error={errors.readingDate}
-				example={formatDate(stockPeriods.ended.end)}
-				testid="fuel-stock-date-input"
+	{#if !viewer()}
+		<form method="POST" action="?/addFuelStock" use:enhance class="flex flex-col gap-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<DateInput
+					id="fuelStockDate"
+					name="readingDate"
+					label={m.buildings_fuel_date()}
+					error={errors.readingDate}
+					example={formatDate(stockPeriods.ended.end)}
+					testid="fuel-stock-date-input"
+				/>
+				<MoneyInput
+					id="fuelStockAmount"
+					name="amount"
+					label={m.buildings_fuel_amount()}
+					example="2650.00"
+					error={errors.amount}
+					testid="fuel-stock-amount-input"
+				/>
+			</div>
+			{#if categories === null}
+				<Alert tone="critical" title={m.buildings_not_loaded()} testid="fuel-stock-categories-error">
+					<p>{m.buildings_categories_load_failed()}</p>
+				</Alert>
+			{:else if categories.length === 0}
+				<Alert tone="caution" title={m.buildings_no_category()} testid="fuel-stock-no-category">
+					<p>
+						{m.buildings_no_category_text()}
+						<a
+							href="/config/categories"
+							class="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
+							data-testid="fuel-stock-categories-link">{m.buildings_view_categories()}</a
+						>
+					</p>
+				</Alert>
+			{/if}
+			<Select
+				id="fuelStockCategory"
+				name="categoryId"
+				label={m.buildings_category()}
+				help={m.buildings_fuel_category_help()}
+				options={choice.map((c) => ({ value: c.id, label: c.name }))}
+				value={category}
+				testid="fuel-stock-category-select"
 			/>
-			<MoneyInput
-				id="fuelStockAmount"
-				name="amount"
-				label={m.buildings_fuel_amount()}
-				example="2650.00"
-				error={errors.amount}
-				testid="fuel-stock-amount-input"
-			/>
-		</div>
-		{#if categories === null}
-			<Alert tone="critical" title={m.buildings_not_loaded()} testid="fuel-stock-categories-error">
-				<p>{m.buildings_categories_load_failed()}</p>
-			</Alert>
-		{:else if categories.length === 0}
-			<Alert tone="caution" title={m.buildings_no_category()} testid="fuel-stock-no-category">
-				<p>
-					{m.buildings_no_category_text()}
-					<a
-						href="/config/categories"
-						class="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
-						data-testid="fuel-stock-categories-link">{m.buildings_view_categories()}</a
-					>
-				</p>
-			</Alert>
-		{/if}
-		<Select
-			id="fuelStockCategory"
-			name="categoryId"
-			label={m.buildings_category()}
-			help={m.buildings_fuel_category_help()}
-			options={choice.map((c) => ({ value: c.id, label: c.name }))}
-			value={category}
-			testid="fuel-stock-category-select"
-		/>
-		{#if errors.form}
-			<Alert tone="critical" title={m.buildings_not_saved()} testid="fuel-stock-error">
-				<p>{errors.form}</p>
-			</Alert>
-		{/if}
-		<p role="status" class="text-ink" data-testid="fuel-stock-status">
-			{saved ? m.buildings_fuel_saved() : ''}
-		</p>
-		<div>
-			<Button type="submit" icon="add" testid="fuel-stock-save-button"
-				>{m.buildings_fuel_save()}</Button
-			>
-		</div>
-	</form>
+			{#if errors.form}
+				<Alert tone="critical" title={m.buildings_not_saved()} testid="fuel-stock-error">
+					<p>{errors.form}</p>
+				</Alert>
+			{/if}
+			<p role="status" class="text-ink" data-testid="fuel-stock-status">
+				{saved ? m.buildings_fuel_saved() : ''}
+			</p>
+			<div>
+				<Button type="submit" icon="add" testid="fuel-stock-save-button"
+					>{m.buildings_fuel_save()}</Button
+				>
+			</div>
+		</form>
+	{/if}
 </Panel>

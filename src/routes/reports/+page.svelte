@@ -20,6 +20,7 @@
 			title={m.reports_empty_title()}
 			text={m.reports_empty_text()}
 			actionLabel={m.dashboard_create_statements()}
+			changes
 			actionHref="/statements/generate"
 		/>
 	{:else}

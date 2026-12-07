@@ -8,9 +8,12 @@ import {
 	focusedText,
 	newInvitationOffered,
 	newUserRoleChosen,
+	apiAnswer,
+	pageOffers,
 	removeOffered,
 	roleChoiceOf,
 	settingsHint,
+	overviewHint,
 	errorPageHint,
 	invitationRefusalText,
 	lastAdministratorText,
@@ -24,6 +27,9 @@ import {
 } from '../questions/users';
 import { signInWithPassword } from '../tasks/authentication';
 import { openPage } from '../tasks/navigation';
+import { downloadStatementPdf, openStatementDetail } from '../tasks/statement-detail';
+import { downloadedFileHeader, downloadedFileName } from '../questions/download';
+import { statementPath } from '../questions/statements';
 import {
 	addUser,
 	createInvitation,
@@ -34,6 +40,7 @@ import {
 	setPassword,
 	signInFromInvitation,
 	confirmRemoving,
+	renameBuildingThroughTheApi,
 	signedInWithPassword,
 	startRemoving,
 	toggleActive
@@ -42,7 +49,7 @@ import {
 const { Given, When, Then } = createBdd(test);
 
 // #1527: the signed-in Liegenschaftsverwalter is an Administrator; «der Benutzer» is the one the scenario added
-const ROLE: Record<string, 'administrator' | 'manager'> = { Administrator: 'administrator', Verwalter: 'manager' };
+const ROLE: Record<string, 'administrator' | 'manager' | 'viewer'> = { Administrator: 'administrator', Verwalter: 'manager', Betrachter: 'viewer' };
 const SELF = 'verwalter@example.com'; // fixtures/session.ts
 const userEmail = (names: Map<string, string>) => names.get('E-Mail Benutzer')!;
 
@@ -250,4 +257,47 @@ Then('bieten die Benutzer beim Benutzer «Benutzer entfernen» an, aber keinen n
 Then('erklären die Einstellungen dem Besucher {string}', async ({ besucher }, text: string) => {
 	await besucher.sees(settingsEntries).toContain('Kategorien'); // the overview is shown
 	await besucher.sees(settingsHint).toBe(text);
+});
+
+Then('erklärt die Übersicht dem Besucher {string}', async ({ besucher }, text: string) => {
+	await besucher.sees(overviewHint).toBe(text);
+});
+
+// #1528: the Betrachter
+When('der Besucher die Detailseite des Gebäudes {string} öffnet', async ({ besucher, seed }, building: string) => {
+	await besucher.attemptsTo(openPage(`/buildings/${seed.idOf(building)}`));
+});
+
+When('der Besucher Dwello die Umbenennung des Gebäudes {string} direkt schickt, ohne eine Seite zu benutzen', async ({ besucher, seed }, building: string) => {
+	await besucher.attemptsTo(renameBuildingThroughTheApi(seed.idOf(building)!));
+});
+
+Then('zeigt die Detailseite dem Besucher das Gebäude {string}', async ({ besucher, names }, building: string) => {
+	await besucher.sees(pageTitle).toBe(names.get(building));
+});
+
+Then('bietet die Detailseite des Gebäudes dem Besucher nur {string} an', async ({ besucher }, action: string) => {
+	await besucher.sees(pageTitle).not.toBeNull(); // the page is shown
+	await besucher.sees(pageOffers).toEqual([action]);
+});
+
+Then('lehnt Dwello die Änderung ab, weil der Besucher die Rolle «Betrachter» hat', async ({ besucher }) => {
+	await besucher.sees(apiAnswer).toEqual({ status: 403, code: 'VIEWER_READ_ONLY' });
+});
+
+Then('heisst das Gebäude {string} weiterhin so', async ({ besucher, seed, names }, building: string) => {
+	await besucher.attemptsTo(openPage(`/buildings/${seed.idOf(building)}`));
+	await besucher.sees(pageTitle).toBe(names.get(building));
+});
+
+When(
+	'der Besucher auf der Detailseite der Abrechnung {int} von {string} das PDF herunterlädt',
+	async ({ besucher, seed }, year: number, tenant: string) => {
+		await besucher.attemptsTo(openStatementDetail(statementPath(seed, tenant, year)), downloadStatementPdf);
+	}
+);
+
+Then('erhält der Besucher die Abrechnung als PDF', async ({ besucher }) => {
+	await besucher.sees(downloadedFileName).toMatch(/\.pdf$/);
+	await besucher.sees(downloadedFileHeader).toBe('%PDF-');
 });

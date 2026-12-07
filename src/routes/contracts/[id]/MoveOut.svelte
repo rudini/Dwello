@@ -17,7 +17,7 @@
 	>
 		{#if moveOut.href}
 			<div>
-				<Button href={moveOut.href} icon="calculate" testid="contract-move-out-link"
+				<Button changes href={moveOut.href} icon="calculate" testid="contract-move-out-link"
 					>{m.contracts_move_out_create()}</Button
 				>
 			</div>

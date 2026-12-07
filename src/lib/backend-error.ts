@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import { monthName } from '$lib/heating-profile';
 import { m } from '$lib/paraglide/messages';
 import { formatDate } from '$lib/utils/format';
@@ -80,4 +81,12 @@ export function refusedFields(refused: BackendError, rows: string[] = []): Recor
 			return [field, backendMessage(cause, '')];
 		})
 	);
+}
+
+// #1528: the pages that only serve to add or change a record, by their last part
+const CHANGE_PAGE = /\/(new|edit|generate|payment-import|move-in|move-out)$/;
+
+/** #1528: a Betrachter does not open a page that only serves to add or change a record, as the backend refuses its changes (`viewer-pages.test.ts`) */
+export function requireChanging(locals: App.Locals, url: URL) {
+	if (locals?.user?.role === 'viewer' && CHANGE_PAGE.test(url.pathname)) error(403, m.viewer_only_page());
 }

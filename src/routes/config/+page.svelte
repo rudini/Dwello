@@ -47,8 +47,10 @@
 	{:else}
 		<!-- personas Anna, Dr. Weber (#1527): what is missing here, and whom to ask; in the demo nobody gave access -->
 		<div class="flex flex-col gap-2 text-ink-muted" data-testid="config-administrator-hint">
-			<p>{m.settings_administrator_hint()}</p>
-			{#if !data.demo}<p>{m.settings_administrator_ask()}</p>{/if}
+			<!-- #1528: a Betrachter reads what his role allows, not what he would open as Verwalter -->
+			{#if data.user?.role === 'viewer'}<p>{m.viewer_hint()}</p>
+			{:else}<p>{m.settings_administrator_hint()}</p>
+				{#if !data.demo}<p>{m.settings_administrator_ask()}</p>{/if}{/if}
 		</div>
 	{/if}
 </div>

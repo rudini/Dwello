@@ -40,7 +40,12 @@ export const settingsEntryNames = target('Einträge der Einstellungen', (page) =
 export const pageActionNames = target('Knöpfe und Links der Seite', (page) =>
 	page.getByRole('main').getByRole('button').or(page.getByRole('main').getByRole('link'))
 );
+// #1528: the trail back to the pages above, which is no action of the page
+export const trailLinks = target('Brotkrumen der Seite', (page) => page.getByTestId('breadcrumb-link'));
 export const settingsRoleHint = target('Hinweis zu den Einstellungen der Administratoren', (page) =>
 	page.getByTestId('config-administrator-hint')
+);
+export const overviewRoleHint = target('Hinweis zur Rolle auf der Übersicht', (page) =>
+	page.getByTestId('dashboard-viewer-hint')
 );
 export const pageHeading = target('Titel der Seite', (page) => page.getByRole('heading', { level: 1 }));

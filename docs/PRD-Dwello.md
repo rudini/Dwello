@@ -53,7 +53,7 @@ Dwello provides:
 - **Primary:** Private landlords in Switzerland who manage their own property and use Dwello a few times a year
 - **Portfolio Size:** 1-5 residential buildings
 - **Tenant Base:** Up to 50 apartments
-- **User Type:** The landlord and the people they give access, each with a role: Administrator or Verwalter (#1527); a read-only role follows (#1528)
+- **User Type:** The landlord and the people they give access, each with a role: Administrator, Verwalter (#1527) or Betrachter, who only reads (#1528)
 
 ---
 
@@ -1247,7 +1247,7 @@ The Abrechnungsperiode is no setting: it belongs to each building (building form
 - HTTPS/TLS 1.2+ for all communication
 
 **Authorization:**
-- Roles (#1527): Administrator and Verwalter. The Administrator manages users under «Einstellungen» › «Benutzer» (add by e-mail with a role, change the role, deactivate, reactivate, remove a deactivated one; an Einladungslink to set a password, valid 7 days and once) and alone opens «Absender und Konto», «KI», «Zugangsschlüssel für KI-Programme», the Sicherung, «Updates», «Protokoll», updates Dwello and downloads the exports (all data, a tenant's). The Verwalter does the daily work. The backend refuses every Administrator route to a Verwalter (`ADMINISTRATOR_ONLY`); there is always one active Administrator; a deactivated user's sessions end at the next request
+- Roles (#1527): Administrator and Verwalter. The Administrator manages users under «Einstellungen» › «Benutzer» (add by e-mail with a role, change the role, deactivate, reactivate, remove a deactivated one; an Einladungslink to set a password, valid 7 days and once) and alone opens «Absender und Konto», «KI», «Zugangsschlüssel für KI-Programme», the Sicherung, «Updates», «Protokoll», updates Dwello and downloads the exports (all data, a tenant's). The Verwalter does the daily work. The Betrachter (#1528) reads every page and downloads PDFs, sees no control that changes data and does not open the pages that only add or change a record; the backend refuses him every change (`VIEWER_READ_ONLY`) and the Administrator routes. The backend refuses every Administrator route to a Verwalter (`ADMINISTRATOR_ONLY`); there is always one active Administrator; a deactivated user's sessions end at the next request
 - An AI program with a Zugangsschlüssel reads with a Verwalter's rights
 - Session: the session JWT expires after `JWT_EXPIRY` (default 7 days); the open app refreshes it periodically (every 50 minutes). No inactivity timeout is implemented
 - Each login goes into the Protokoll with its time and provider (#357)

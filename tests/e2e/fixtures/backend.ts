@@ -813,7 +813,7 @@ export function testData(api: CallTheApi) {
 
 		// #1527: a user the signed-in Administrator added, with its Einladungslink; `password`: set through the link,
 		// `deactivated`: by the Administrator. Afterwards deactivated and removed with its Konto mit Passwort (#1533)
-		async user(role: 'administrator' | 'manager', { password = false, deactivated = false } = {}) {
+		async user(role: 'administrator' | 'manager' | 'viewer', { password = false, deactivated = false } = {}) {
 			// no German word in it: the language check reads the address on the page (#1527)
 			const email = `user-${randomUUID().replaceAll('-', '').slice(0, 12)}@dwello.test`;
 			const { id, invitation } = await post('users', { email, role });

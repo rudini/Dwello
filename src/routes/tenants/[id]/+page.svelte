@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
 	import { addToast } from '$lib/stores';
@@ -24,6 +25,8 @@
 	const hasUploads = $derived(data.documents.some((document) => document.type === 'upload'));
 	// a refused delete (also without JavaScript) shows the dialog with its reason
 	let deleting = $state(untrack(() => !!form?.error));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -37,26 +40,28 @@
 		trail={[{ href: '/tenants', label: m.nav_tenants() }]}
 	>
 		{#snippet action()}
-			<Button
-				href="/tenants/{tenant.id}/edit"
-				icon="edit"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
-				testid="tenant-edit-button">{m.buildings_edit()}</Button
-			>
-			<Button
-				href="/contracts/new?tenant={tenant.id}"
-				variant="primary"
-				icon="contract"
-				ariaLabel={m.common_action_of_aria({ action: m.dashboard_add_contract(), record: name })}
-				testid="tenant-new-contract-button">{m.dashboard_add_contract()}</Button
-			>
-			<Button
-				variant="danger-ghost"
-				onclick={() => (deleting = true)}
-				icon="delete"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
-				testid="tenant-delete-button">{m.buildings_delete()}</Button
-			>
+			{#if !viewer()}
+				<Button
+					href="/tenants/{tenant.id}/edit"
+					icon="edit"
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
+					testid="tenant-edit-button">{m.buildings_edit()}</Button
+				>
+				<Button
+					href="/contracts/new?tenant={tenant.id}"
+					variant="primary"
+					icon="contract"
+					ariaLabel={m.common_action_of_aria({ action: m.dashboard_add_contract(), record: name })}
+					testid="tenant-new-contract-button">{m.dashboard_add_contract()}</Button
+				>
+				<Button
+					variant="danger-ghost"
+					onclick={() => (deleting = true)}
+					icon="delete"
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
+					testid="tenant-delete-button">{m.buildings_delete()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -68,7 +73,7 @@
 			{#if data.user?.role === 'administrator'}
 				<TenantExportCard id={tenant.id} />
 			{/if}
-			{#if tenant.anonymisableFrom}
+			{#if tenant.anonymisableFrom && !viewer()}
 				<TenantAnonymiseCard
 					from={tenant.anonymisableFrom}
 					allowed={!!tenant.anonymisable}

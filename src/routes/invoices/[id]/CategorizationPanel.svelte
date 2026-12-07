@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { InvoiceWithDetails } from '$lib/types';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -31,6 +32,8 @@
 	$effect(() => {
 		if (error) focusFirstError(feedback);
 	});
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <Panel title={m.invoices_categorisation()}>
@@ -88,13 +91,15 @@
 	{/if}
 
 	<div class="flex flex-col items-start gap-4" bind:this={feedback}>
-		<Button
-			icon="ai-suggestion"
-			onclick={onrecategorize}
-			{busy}
-			busyLabel={m.invoices_categorising()}
-			testid="invoice-recategorize-button">{m.invoices_recategorise()}</Button
-		>
+		{#if !viewer()}
+			<Button
+				icon="ai-suggestion"
+				onclick={onrecategorize}
+				{busy}
+				busyLabel={m.invoices_categorising()}
+				testid="invoice-recategorize-button">{m.invoices_recategorise()}</Button
+			>
+		{/if}
 		{#if error}
 			<Alert tone="critical" title={m.invoices_categorisation_failed()}>
 				<p data-testid="invoice-recategorize-error">{error}</p>

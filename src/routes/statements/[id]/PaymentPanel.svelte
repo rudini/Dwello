@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import Button from '$lib/ui/Button.svelte';
@@ -61,6 +62,8 @@
 			{ label: m.statements_last_reminder(), date: statement.lastReminderDate, testid: 'statement-last-reminder' }
 		].filter((row) => row.date)
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <Panel title={m.statements_payment()}>
@@ -68,7 +71,7 @@
 	{#if partPaid(statement)}<p class="text-ink" data-testid="statement-open-rest">
 			{partPaid(statement)}
 		</p>{/if}
-	{#if statement.openCarry && !replaced && onsettle}
+	{#if statement.openCarry && !replaced && onsettle && !viewer()}
 		<div>
 			<Button variant="secondary" icon="check" onclick={onsettle} testid="statement-carry-settle"
 				>{m.statements_carry_settle()}</Button

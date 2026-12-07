@@ -11,6 +11,7 @@
 		actionHref,
 		actionTestid,
 		illustration,
+		changes = false,
 		testid
 	}: {
 		title: string;
@@ -19,6 +20,7 @@
 		actionHref?: string;
 		actionTestid?: string;
 		illustration?: IllustrationName;
+		changes?: boolean; // the action adds data: not shown to a Betrachter (#1528)
 		testid?: string;
 	} = $props();
 </script>
@@ -29,6 +31,6 @@
 	<h2 tabindex="-1" data-results data-testid="list-results" class="text-xl font-bold text-ink">{title}</h2>
 	<p class="max-w-prose text-ink-muted">{text}</p>
 	{#if actionLabel && actionHref}
-		<Button variant="primary" href={actionHref} testid={actionTestid}>{actionLabel}</Button>
+		<Button variant="primary" href={actionHref} {changes} testid={actionTestid}>{actionLabel}</Button>
 	{/if}
 </div>

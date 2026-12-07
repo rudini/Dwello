@@ -94,7 +94,7 @@ describe('Übersicht während das KI-Modell lädt', () => {
 
 	// #1527 (fach review 1527-1 V-2): the page «KI» is the Administrators'; a Verwalter learns who chooses one
 	it('sagt einem Verwalter, dass ein Administrator die KI wählt, statt ihn zur Seite KI zu führen', () => {
-		const text = hint(page({ kiModel: { state: 'none' }, user: { role: 'manager' } }));
+		const text = hint(page({ kiModel: { state: 'none' }, verwalter: true }));
 
 		expect(text).toContain('Eine KI wählt ein Administrator unter «Einstellungen» › «KI».');
 		expect(text).not.toContain('/config/ki');

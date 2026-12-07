@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { InvoiceWithDetails } from '$lib/types';
 	import type { Tone } from '$lib/ui/tone';
@@ -18,6 +19,8 @@
 		{ tone: Tone; label: string }
 	>;
 	const status = $derived(statusBadges[invoice.categorizationStatus]);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <!-- Stacked while the column is narrower than 56rem (#658); side by side only where all columns fit, "Bearbeiten" never shrinks -->
@@ -62,13 +65,15 @@
 		<Badge tone={status.tone} label={status.label} testid="invoice-status" />
 	</div>
 	<!-- Above the row link, so it stays a button of its own -->
-	<div class="relative @4xl:shrink-0">
-		<Button
-			href="/invoices/{invoice.id}/edit"
-			variant="ghost"
-			icon="edit"
-			ariaLabel={m.invoices_edit_aria({ name: invoice.billingEntity })}
-			testid="invoice-edit-button">{m.buildings_edit()}</Button
-		>
-	</div>
+	{#if !viewer()}
+		<div class="relative @4xl:shrink-0">
+			<Button
+				href="/invoices/{invoice.id}/edit"
+				variant="ghost"
+				icon="edit"
+				ariaLabel={m.invoices_edit_aria({ name: invoice.billingEntity })}
+				testid="invoice-edit-button">{m.buildings_edit()}</Button
+			>
+		</div>
+	{/if}
 </li>

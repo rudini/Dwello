@@ -56,10 +56,12 @@ Funktionalität: Barrierefreiheit
       | dashboard              | language-changed    |
       | dashboard              | language-menu-open  |
       | dashboard              | demo                |
+      | dashboard              | betrachter          |
       | buildings              | default             |
       | buildings              | empty               |
       | buildings              | filtered-empty      |
       | buildings              | paged               |
+      | buildings              | betrachter          |
       | building-new           | default             |
       | building-new           | submit-empty        |
       | building-new           | register-preview    |
@@ -67,9 +69,11 @@ Funktionalität: Barrierefreiheit
       | building-new           | register-no-apartments |
       | building-new           | register-no-hit     |
       | building-new           | register-unreachable |
+      | building-new           | betrachter           |
       | building-detail        | default             |
       | building-detail        | delete-dialog       |
       | building-detail        | fuel-stock-dialog   |
+      | building-detail        | betrachter          |
       | building-detail-other-period | default       |
       | building-edit          | default             |
       | building-edit          | submit-cleared      |
@@ -80,10 +84,12 @@ Funktionalität: Barrierefreiheit
       | apartments             | empty               |
       | apartments             | filtered-empty      |
       | apartments             | paged               |
+      | apartments             | betrachter          |
       | apartment-new          | default             |
       | apartment-new          | submit-empty        |
       | apartment-detail       | default             |
       | apartment-detail       | delete-dialog       |
+      | apartment-detail       | betrachter          |
       | apartment-detail-vacant | default            |
       | apartment-detail-free  | default             |
       | apartment-detail-free  | delete-dialog       |
@@ -98,6 +104,7 @@ Funktionalität: Barrierefreiheit
       | tenants                | empty               |
       | tenants                | filtered-empty      |
       | tenants                | paged               |
+      | tenants                | betrachter          |
       | tenant-new             | default             |
       | tenant-new             | submit-empty        |
       | tenant-detail          | default             |
@@ -108,6 +115,7 @@ Funktionalität: Barrierefreiheit
       | tenant-detail          | upload-busy         |
       | tenant-detail          | demo                |
       | tenant-detail          | verwalter           |
+      | tenant-detail          | betrachter          |
       | tenant-detail-former   | default             |
       | tenant-detail-former   | anonymise-dialog    |
       | tenant-detail-recent   | default             |
@@ -118,6 +126,7 @@ Funktionalität: Barrierefreiheit
       | contracts              | empty               |
       | contracts              | filtered-empty      |
       | contracts              | paged               |
+      | contracts              | betrachter          |
       | contract-new           | default             |
       | contract-new           | submit-empty        |
       | contract-new           | every-wizard-step   |
@@ -155,6 +164,7 @@ Funktionalität: Barrierefreiheit
       | contract-detail        | deposit-dialog      |
       | contract-detail        | deposit-recorded    |
       | contract-detail        | deposit-remove-dialog |
+      | contract-detail        | betrachter            |
       | contract-moved-out-detail | default          |
       | contract-final-due-detail | default          |
       | contract-edit          | default             |
@@ -205,10 +215,12 @@ Funktionalität: Barrierefreiheit
       | invoices               | upload-ki-none      |
       | invoices               | upload-no-building  |
       | invoices               | paged               |
+      | invoices               | betrachter          |
       | invoice-new            | default             |
       | invoice-new            | submit-empty        |
       | invoice-detail         | default             |
       | invoice-detail         | delete-dialog       |
+      | invoice-detail         | betrachter          |
       | invoice-tank-detail    | default             |
       | invoice-edit           | default             |
       | invoice-edit           | submit-cleared      |
@@ -225,6 +237,7 @@ Funktionalität: Barrierefreiheit
       | statements             | pdf-missing         |
       | statements             | status-empty        |
       | statements             | paged               |
+      | statements             | betrachter          |
       | statements-period      | default             |
       | statements-period      | list-scoped         |
       | statement-payment-import | default             |
@@ -269,6 +282,7 @@ Funktionalität: Barrierefreiheit
       | statement-detail       | delete-dialog       |
       | statement-detail       | recalculate-dialog  |
       | statement-detail       | cost-table          |
+      | statement-detail       | betrachter          |
       | statement-detail-undelivered | default |
       | statement-detail-undelivered | reminder-undelivered |
       | statement-old-address-detail | default       |
@@ -325,6 +339,7 @@ Funktionalität: Barrierefreiheit
       | documents              | marked-sent         |
       | documents              | mark-sent-dialog    |
       | documents              | tenant-filtered     |
+      | documents              | betrachter          |
       | config                 | default             |
       | config                 | backup-links        |
       | config                 | update-check-saved  |
@@ -380,6 +395,7 @@ Funktionalität: Barrierefreiheit
       | category-edit-fuel     | fuel-refused        |
       | categories             | delete-dialog       |
       | categories             | category-delete-refused |
+      | categories             | betrachter              |
       | distribution-keys      | default             |
       | distribution-key-new   | default             |
       | distribution-key-new   | submit-empty        |
@@ -390,11 +406,14 @@ Funktionalität: Barrierefreiheit
       | distribution-key-edit  | formula-test-failed |
       | distribution-keys      | delete-dialog       |
       | distribution-keys      | distribution-key-delete-refused |
+      | distribution-keys      | betrachter                      |
       | heating-profiles       | default             |
+      | heating-profiles       | betrachter          |
       | heating-profile-new    | default             |
       | heating-profile-new    | profile-sum-invalid |
       | heating-profile-detail | default             |
       | heating-profile-detail | delete-dialog       |
+      | heating-profile-detail | betrachter          |
       | heating-profile-edit   | default             |
       | heating-profile-edit   | submit-cleared      |
       | help                   | default             |
@@ -422,6 +441,7 @@ Funktionalität: Barrierefreiheit
       | Bildschirm             | Zustand             |
       | config                 | creditor-missing    |
       | config                 | verwalter           |
+      | config                 | betrachter          |
       | config-users           | default             |
       | config-users           | users-link          |
       | config-users           | users-confirm       |

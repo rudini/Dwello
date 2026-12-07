@@ -1,5 +1,5 @@
 import type { Activity } from '../screenplay/actor';
-import { Click, Enter, Navigate, Select, Wait } from '../screenplay/interactions';
+import { Click, Enter, Navigate, Select, SendToTheApi, Wait } from '../screenplay/interactions';
 import { signInWithPassword } from './authentication';
 import {
 	addUserButton,
@@ -19,7 +19,7 @@ import {
 } from '../targets/users';
 
 // #1527: the roles as the page names them
-const ROLES: Record<string, string> = { Administrator: 'administrator', Verwalter: 'manager' };
+const ROLES: Record<string, string> = { Administrator: 'administrator', Verwalter: 'manager', Betrachter: 'viewer' };
 
 export const openUsers = Click.on(usersLink);
 export const goToUsers = Navigate.to('/config/users');
@@ -47,3 +47,6 @@ export const setPassword = (password: string): Activity => (actor) =>
 		Enter.theValue(password).into(invitationRepeat),
 		Click.on(setPasswordButton)
 	);
+// #1528: a Betrachter renames a building through the web app's API, past the page that offers no such control
+export const renameBuildingThroughTheApi = (buildingId: string) =>
+	SendToTheApi('PUT', `/api/buildings/${buildingId}`, { name: 'Umbenannt' });

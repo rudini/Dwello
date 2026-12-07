@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
+	import { roleName as nameOf, roleOptions } from '$lib/roles';
 	import Button from '$lib/ui/Button.svelte';
 	import Select from '$lib/ui/Select.svelte';
 
@@ -24,17 +25,11 @@
 		onremove: () => void;
 	} = $props();
 
-	const roles = () => [
-		{ value: 'manager', label: m.role_verwalter() },
-		{ value: 'administrator', label: m.role_administrator() }
-	];
-	const roleName = $derived(
-		user.role === 'administrator' ? m.role_administrator() : m.role_verwalter()
-	);
+	const roleName = $derived(nameOf(user.role));
 	const status = $derived(user.active ? m.state_active() : m.state_inactive());
 	let chosen = $state<string | null>(null);
 	const choice = $derived(chosen ?? user.role);
-	const givesUpRole = $derived(self && choice === 'manager' && user.role === 'administrator');
+	const givesUpRole = $derived(self && choice !== 'administrator' && user.role === 'administrator');
 	const deactivatesSelf = $derived(self && user.active);
 
 	// SvelteKit puts the focus on the page after the action (personas Sven, Helga, Marco): back to the pressed button,
@@ -77,7 +72,7 @@
 				use:enhance={({ cancel, submitter }) => {
 					if (!givesUpRole) return refocus(() => submitter as HTMLElement | null);
 					cancel();
-					onownchange({ id: user.id, role: 'manager' });
+					onownchange({ id: user.id, role: choice });
 				}}
 			>
 				<input type="hidden" name="id" value={user.id} />
@@ -85,7 +80,7 @@
 					id="role-{user.id}"
 					name="role"
 					label={m.users_role_of({ email: user.email })}
-					options={roles()}
+					options={roleOptions()}
 					bind:value={() => choice, (value) => (chosen = value)}
 					testid="user-role-select"
 				/>

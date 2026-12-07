@@ -306,6 +306,18 @@ describe('Übersicht laden', () => {
 		expect((await load({ fetch } as never)).kiModel).toEqual({ state: 'loading', percent: 40 });
 	});
 
+	// #1527, #1528: whom the overview asks to have an Administrator complete it, and who has nothing to do there
+	it.each([
+		['manager', { viewer: false, verwalter: true }],
+		['viewer', { viewer: true, verwalter: true }],
+		['administrator', { viewer: false, verwalter: false }]
+	])('liest aus der Rolle %s, was die Übersicht zeigt', async (role, shown) => {
+		vi.useFakeTimers({ now: new Date('2026-10-10T08:00:00') });
+		const data = await load({ fetch: backend(200, []), locals: { user: { role } } } as never);
+
+		expect({ viewer: data.viewer, verwalter: data.verwalter }).toEqual(shown);
+	});
+
 	it('zeigt die Übersicht auch, wenn der Stand des KI-Modells nicht zu laden ist', async () => {
 		vi.useFakeTimers({ now: new Date('2026-10-10T08:00:00') });
 		const answers = backend(200, []);

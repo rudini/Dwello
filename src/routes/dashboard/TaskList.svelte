@@ -5,13 +5,16 @@
 	import type { Task } from '$lib/overview';
 	import TaskCard from './TaskCard.svelte';
 
-	// The work of today, in order; the first task is the one main action of the overview
-	let { tasks }: { tasks: Task[] } = $props();
+	// The work of today, in order; the first task is the one main action of the overview. A Betrachter has none: where
+	// every visit starts, what the role allows and whom to ask (#1528, persona Anna 1528 P-1, P-2)
+	let { tasks, viewer = false }: { tasks: Task[]; viewer?: boolean } = $props();
 </script>
 
 <section aria-labelledby="tasks-heading" class="flex flex-col gap-4">
 	<h2 id="tasks-heading" class="text-2xl font-bold text-ink">{m.dashboard_tasks_heading()}</h2>
-	{#if tasks.length}
+	{#if viewer}
+		<p class="text-ink" data-testid="dashboard-viewer-hint">{m.viewer_hint()}</p>
+	{:else if tasks.length}
 		<ol class="flex flex-col gap-4">
 			{#each tasks as task, i (task.id)}
 				<TaskCard {task} next={i === 0} />

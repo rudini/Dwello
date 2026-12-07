@@ -25,7 +25,7 @@
 <div class="flex flex-col gap-8" data-testid="apartments-page">
 	<PageHeader title={m.nav_apartments()} purpose={m.apartments_purpose()}>
 		{#snippet action()}
-			<Button href="/apartments/new" variant="primary" icon="add" testid="apartments-new-button"
+			<Button changes href="/apartments/new" variant="primary" icon="add" testid="apartments-new-button"
 				>{m.buildings_add_apartment()}</Button
 			>
 		{/snippet}
@@ -53,6 +53,7 @@
 					text={m.apartments_none_yet_text()}
 					illustration="apartment"
 					actionLabel={m.buildings_add_apartment()}
+					changes
 					actionHref="/apartments/new"
 					testid="apartments-empty"
 				/>

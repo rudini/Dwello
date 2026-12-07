@@ -26,7 +26,7 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			<Button
+			<Button changes
 				href="/config/distribution-keys/new"
 				variant="primary"
 				icon="add"
@@ -41,7 +41,11 @@
 		</p>
 		<ul class="flex flex-col gap-4">
 			{#each data.keys as key (key.id)}
-				<DistributionKeyRow {key} ondelete={() => (toDelete = key)} />
+				<DistributionKeyRow
+					{key}
+					editable={data.user?.role !== 'viewer'}
+					ondelete={() => (toDelete = key)}
+				/>
 			{/each}
 		</ul>
 	</div>

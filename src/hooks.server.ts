@@ -124,6 +124,9 @@ export const handle: Handle = ({ event, resolve }) =>
 				response.headers.set('Cache-Control', 'no-store');
 				// a file (a Beleg, an export) is shown only as the kind it is sent with (#1377)
 				response.headers.set('X-Content-Type-Options', 'nosniff');
+				// The page names the modules to preload itself; as a header, over 16 KB on a large page, a client of Node and
+				// a reverse proxy refuse the whole answer
+				response.headers.delete('link');
 				return response;
 			}
 		});
