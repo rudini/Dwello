@@ -265,6 +265,20 @@ describe('Dateien der App (#1377)', () => {
 
 		expect(response.headers.get('x-content-type-options')).toBe('nosniff');
 	});
+
+	// the page lists them itself; over 16 KB a client of Node and a reverse proxy refuse the answer
+	it('nennt die Module zum Vorladen nur in der Seite, nicht in einem Header', async () => {
+		const url = new URL('http://localhost/help');
+		const link = Array.from({ length: 240 }, (_, i) => `<./c${i}.js>; rel="modulepreload"`).join(
+			', '
+		);
+		const response = await handle({
+			event: { url, request: new Request(url), cookies: { get: () => undefined }, locals: {} },
+			resolve: async () => new Response('<p>', { headers: { link } })
+		} as never);
+
+		expect(response.headers.get('link')).toBeNull();
+	});
 });
 
 // #1377: a decoded «%2F» or «..» in an address would point the signed-in request at another path of the backend
