@@ -1,5 +1,5 @@
 import { m } from '$lib/paraglide/messages';
-import { backendMessage, refusedFields } from '$lib/backend-error';
+import { backendMessage, refusedFields, requireChanging } from '$lib/backend-error';
 import { error, redirect } from '@sveltejs/kit';
 import type { BuildingWithStats } from '$lib/types';
 import { toBuilding } from '$lib/server/building';
@@ -14,7 +14,8 @@ interface BuildingEditData {
 
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, fetch }): Promise<BuildingEditData> => {
+export const load: PageServerLoad = async ({ params, fetch, locals }): Promise<BuildingEditData> => {
+	requireChanging(locals);
 	try {
 		const response = await fetch(`${BACKEND_URL}/api/v1/buildings/${params.id}`);
 

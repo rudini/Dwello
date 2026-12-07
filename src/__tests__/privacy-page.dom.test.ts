@@ -277,7 +277,7 @@ describe('Datenschutzerklärung nach #82', () => {
 	it('sagt, dass weitere Benutzer die Daten sehen, und was Dwello über Benutzer speichert', () => {
 		page();
 
-		expect(section('Verantwortlich')?.textContent).toContain('Sie können weiteren Personen Zugang zu Dwello geben, etwa Mitarbeitenden, Miteigentümern oder einer Treuhand; wer welche Rolle hat, legt ein Administrator unter «Einstellungen» › «Benutzer» fest. Jeder Benutzer sieht und ändert die Daten in Dwello, auch die der Mieter. Er bearbeitet sie für Sie und nach Ihren Vorgaben.');
+		expect(section('Verantwortlich')?.textContent).toContain('Sie können weiteren Personen Zugang zu Dwello geben, etwa Mitarbeitenden, Miteigentümern oder einer Treuhand; wer welche Rolle hat, legt ein Administrator unter «Einstellungen» › «Benutzer» fest. Jeder Benutzer sieht die Daten in Dwello, auch die der Mieter; Administratoren und Verwalter ändern sie auch. Er bearbeitet sie für Sie und nach Ihren Vorgaben.');
 		expect(document.getElementById('login')?.textContent).toContain('Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle und ob sein Zugang aktiv oder deaktiviert ist. Diese Angaben gibt ein Administrator ein, wenn er den Benutzer hinzufügt; für das Konto der Einrichtung und für eine Adresse, die der Betreiber zugelassen hat, trägt Dwello sie bei der Einrichtung oder der ersten Anmeldung selbst ein. Alle Administratoren sehen diese Angaben. Einen Einladungslink speichert Dwello mit seinem Ablauf nur in umgerechneter Form (Hash); einen benutzten Link löscht Dwello sofort, einen abgelaufenen, sobald danach jemand Dwello verwendet. Ein deaktivierter Benutzer bleibt in der Liste, bis ein Administrator ihn entfernt.');
 	});
 
@@ -501,7 +501,7 @@ describe('Stand der Datenschutzerklärung', () => {
 	it('nennt den Stand in der Sprache der Oberfläche', () => {
 		show(PrivacyPage, { data: { recipient: null, providers: ['Google'] } } as never);
 
-		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 5. Dezember 2026');
+		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 7. Dezember 2026');
 	});
 });
 

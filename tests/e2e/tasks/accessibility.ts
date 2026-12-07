@@ -302,6 +302,8 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'users-confirm': (example) => (actor) => actor.attemptsTo(giveRole(example.user!.email, 'Verwalter'), Wait.until(confirmQuestion)),
 	'users-remove': (example) => (actor) => actor.attemptsTo(startRemoving(example.user!.email), Wait.until(confirmQuestion)),
 	verwalter: (example) => (example.path === '/config/users' ? Wait.until(errorHint) : async () => {}),
+	// #1528: a page that only adds a record refuses a Betrachter
+	betrachter: (example) => (example.path.endsWith('/new') ? Wait.until(errorHint) : async () => {}),
 	'invite-invalid': () => Wait.until(invitationRefusal),
 	// #576: the sign-in with a Konto mit Passwort, offered, refused and locked
 	'login-password': () => Wait.until(passwordSubmitButton),

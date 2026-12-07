@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { unzipSync } from 'fflate';
-import { backendMessage } from '$lib/backend-error';
+import { backendMessage, requireChanging } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 const MAX_UNPACKED = 10 * 1024 * 1024;
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/statements/payment-import`;
@@ -63,3 +63,6 @@ export const actions: Actions = {
 	read: ({ fetch, request }) => importBankStatement(fetch, request, false),
 	confirm: ({ fetch, request }) => importBankStatement(fetch, request, true)
 };
+
+// #1528: a page that only serves a change
+export const load: PageServerLoad = ({ locals }) => requireChanging(locals);

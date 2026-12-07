@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import Button from '$lib/ui/Button.svelte';
@@ -22,10 +23,12 @@
 		splitKeys: SplitKeyHint[]; // #528: what the recalculation would bill in a line of its own
 	} = $props();
 	let redelivering = $state(false);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <!-- what the statement allows the backend decides (#788) -->
-{#if statement.editable}
+{#if statement.editable && !viewer()}
 	<Panel title={m.statements_more_actions()}>
 		<div class="flex flex-col gap-4">
 			<Button href="/statements/{statement.id}/edit" icon="edit" testid="statement-edit-button"

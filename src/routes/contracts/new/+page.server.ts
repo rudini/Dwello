@@ -1,3 +1,4 @@
+import { requireChanging } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
@@ -28,7 +29,8 @@ async function agreedOf(fetch: typeof globalThis.fetch, contractId: string | nul
 	return response.ok ? ((await response.json()).agreedCategoryIds as string[]) : null;
 }
 
-export const load: PageServerLoad = async ({ fetch, url }) => {
+export const load: PageServerLoad = async ({ fetch, url, locals }) => {
+	requireChanging(locals);
 	// Fetch tenants and apartments in parallel
 	const [tenantsRes, apartmentsRes] = await Promise.all([
 		fetch(`${BACKEND_URL}/api/v1/tenants?limit=all`),

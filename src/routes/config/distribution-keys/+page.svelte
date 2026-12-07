@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import type { DistributionKey as Key } from '$lib/types';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
@@ -13,6 +14,8 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let toDelete = $state<Key | null>(null);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -26,12 +29,14 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			<Button
-				href="/config/distribution-keys/new"
-				variant="primary"
-				icon="add"
-				testid="new-distribution-key-button">{m.keys_add()}</Button
-			>
+			{#if !viewer()}
+				<Button
+					href="/config/distribution-keys/new"
+					variant="primary"
+					icon="add"
+					testid="new-distribution-key-button">{m.keys_add()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 

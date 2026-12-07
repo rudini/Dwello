@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import type { DistributionKey } from '$lib/types';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
@@ -12,6 +13,8 @@
 	const custom = $derived(key.type === 'custom');
 	const count = $derived(key.usageCount);
 	const name = $derived(localName(key));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <li
@@ -19,7 +22,7 @@
 	data-testid="distribution-key-row"
 >
 	<div class="flex min-w-0 flex-1 flex-col gap-1">
-		{#if custom}
+		{#if custom && !viewer()}
 			<!-- The whole row opens the key; its name is the link -->
 			<a
 				href="/config/distribution-keys/{key.id}/edit"
@@ -27,10 +30,13 @@
 				data-testid="distribution-key-edit-button"
 				><span data-testid="distribution-key-name">{name}</span></a
 			>
+		{:else}
+			<!-- #1528: also a Betrachter's, who does not open the form -->
+			<span class="font-semibold text-ink" data-testid="distribution-key-name">{name}</span>
+		{/if}
+		{#if custom}
 			{#if key.description}<p class="text-ink-muted">{key.description}</p>{/if}
 			<TranslationMarker names={key} testid="distribution-key-translations" />
-		{:else}
-			<span class="font-semibold text-ink" data-testid="distribution-key-name">{name}</span>
 		{/if}
 		<p class="text-ink-muted">
 			{m.keys_formula_label()}
@@ -47,7 +53,7 @@
 		<p class="text-ink-muted tabular-nums" data-testid="distribution-key-usage">
 			{count === 1 ? m.common_invoices_one({ count }) : m.invoices_count({ count })}
 		</p>
-		{#if custom}
+		{#if custom && !viewer()}
 			<!-- Above the row's link -->
 			<div class="relative">
 				<Button

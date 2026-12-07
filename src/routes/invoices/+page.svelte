@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { page } from '$app/stores';
 	import { invalidateAll } from '$app/navigation';
@@ -16,8 +17,11 @@
 
 	let { data, form = null }: { data: PageData; form?: { keepError?: string } | null } = $props();
 
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
+	const addLabel = $derived(viewer() ? undefined : m.dashboard_add_invoice());
+
 	// open at once when the Übersicht's «Rechnungen hochladen» led here
-	let uploading = $state($page.url.searchParams.has('upload'));
+	let uploading = $state($page.url.searchParams.has('upload') && !viewer());
 	const openUpload = (event: MouseEvent) => {
 		event.preventDefault();
 		uploading = true;
@@ -57,11 +61,13 @@
 <div class="@container flex flex-col gap-8">
 	<PageHeader title={m.nav_invoices()} purpose={m.invoices_purpose()}>
 		{#snippet action()}
-			<!-- a link to the address that opens the dialog: a click before the page's scripts run works too (#268) -->
-			<Button variant="primary" icon="document" href="?upload" onclick={openUpload} testid="invoice-upload-button"
-				>{m.invoices_upload_open()}</Button
-			>
-			<Button href="/invoices/new" icon="add" testid="invoice-new-button">{m.dashboard_add_invoice()}</Button>
+			{#if !viewer()}
+				<!-- a link to the address that opens the dialog: a click before the page's scripts run works too (#268) -->
+				<Button variant="primary" icon="document" href="?upload" onclick={openUpload} testid="invoice-upload-button"
+					>{m.invoices_upload_open()}</Button
+				>
+				<Button href="/invoices/new" icon="add" testid="invoice-new-button">{m.dashboard_add_invoice()}</Button>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -99,7 +105,7 @@
 					illustration="receipts"
 					title={m.invoices_empty_year_title({ year: onlyYear })}
 					text={m.invoices_empty_year_text()}
-					actionLabel={m.dashboard_add_invoice()}
+					actionLabel={addLabel}
 					actionHref="/invoices/new"
 				/>
 				<!-- persona Sven S-4 (#662): the way back from a year chosen in the filter, as for the other filters -->
@@ -122,7 +128,7 @@
 					illustration="receipts"
 					title={m.invoices_empty_title()}
 					text={m.invoices_empty_text()}
-					actionLabel={m.dashboard_add_invoice()}
+					actionLabel={addLabel}
 					actionHref="/invoices/new"
 				/>
 			{/if}

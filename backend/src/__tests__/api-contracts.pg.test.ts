@@ -1401,6 +1401,19 @@ describe('API-Verträge der Berichtigung', () => {
 		}
 	});
 
+	// #1528: every change of a Betrachter
+	it('eine Änderung eines Betrachters liefert die Felder von viewer-read-only.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		await db.insert(users).values({ email, role: 'viewer' });
+		try {
+			const refused = await callApiAs(email, '/api/v1/buildings', { method: 'POST', body: JSON.stringify({ name: 'x' }) });
+			expect(refused.status).toBe(403);
+			expect(drift(await sample('viewer-read-only'), await refused.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
 	// #1527: the users page and the page of an Einladungslink
 	it('/users und /invitations liefern die Felder von users.json, user-added.json, invitation*.json', async () => {
 		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;

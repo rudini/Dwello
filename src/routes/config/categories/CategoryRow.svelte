@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
 	import type { CategoryWithUsage } from '$lib/types';
@@ -14,6 +15,8 @@
 		count === 1 ? m.common_invoices_one({ count }) : m.invoices_count({ count })
 	);
 	const name = $derived(localName(category));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <!-- The whole row opens the category; its name is the link -->
@@ -22,11 +25,16 @@
 	data-testid="category-row"
 >
 	<div class="flex min-w-0 flex-1 flex-col gap-1">
-		<a
-			href="/config/categories/{category.id}/edit"
-			class="font-semibold text-accent underline underline-offset-4 after:absolute after:inset-0"
-			data-testid="category-edit-button"><span data-testid="category-name">{name}</span></a
-		>
+		<!-- #1528: a Betrachter does not open the form; he reads the category here -->
+		{#if viewer()}
+			<span class="font-semibold text-ink" data-testid="category-name">{name}</span>
+		{:else}
+			<a
+				href="/config/categories/{category.id}/edit"
+				class="font-semibold text-accent underline underline-offset-4 after:absolute after:inset-0"
+				data-testid="category-edit-button"><span data-testid="category-name">{name}</span></a
+			>
+		{/if}
 		<!-- The predefined categories' descriptions are English; only own ones are shown -->
 		{#if category.description && !category.predefined}
 			<p class="text-ink-muted" data-testid="category-description">{category.description}</p>
@@ -51,16 +59,18 @@
 		/>
 		<p class="text-ink-muted tabular-nums" data-testid="category-usage">{usage}</p>
 		<!-- Above the row's link -->
-		<div class="relative">
-			<Button
-				variant="danger-ghost"
-				icon="delete"
-				onclick={ondelete}
-				disabled={count > 0 || category.predefined}
-				describedby={category.predefined ? 'category-predefined-note' : undefined}
-				ariaLabel={m.categories_delete_aria({ name })}
-				testid="category-delete-button">{m.buildings_delete()}</Button
-			>
-		</div>
+		{#if !viewer()}
+			<div class="relative">
+				<Button
+					variant="danger-ghost"
+					icon="delete"
+					onclick={ondelete}
+					disabled={count > 0 || category.predefined}
+					describedby={category.predefined ? 'category-predefined-note' : undefined}
+					ariaLabel={m.categories_delete_aria({ name })}
+					testid="category-delete-button">{m.buildings_delete()}</Button
+				>
+			</div>
+		{/if}
 	</div>
 </li>

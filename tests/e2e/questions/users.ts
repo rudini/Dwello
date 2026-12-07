@@ -1,4 +1,5 @@
 import { ApiAnswer, Checked, Count, FocusedElement, FocusedText, HoldsFocus, Text, Value } from '../screenplay/questions';
+import { question } from '../screenplay/actor';
 import {
 	changeRoleButton,
 	confirmQuestion,
@@ -15,6 +16,7 @@ import {
 	pageActionNames,
 	pageHeading,
 	settingsEntryNames,
+	trailLinks,
 	userControls,
 	userRole,
 	userStatus
@@ -45,3 +47,8 @@ export const removeOffered = (email: string) => Count.of(removeUserButton(email)
 export const newInvitationOffered = (email: string) => Count.of(newInvitationButton(email));
 // #1528
 export const apiAnswer = ApiAnswer;
+/** What the page offers to do: its buttons and links, without its trail */
+export const pageOffers = question('what the page offers to do', async (actor) => {
+	const trail = await actor.answer(Text.ofAll(trailLinks));
+	return (await actor.answer(pageActions)).filter((action) => !trail.includes(action));
+});

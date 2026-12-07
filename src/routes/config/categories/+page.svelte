@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
 	import type { CategoryWithUsage } from '$lib/types';
@@ -26,6 +27,8 @@
 		{ key: 'allowed', label: m.glossary_allocable_term() },
 		{ key: 'disallowed', label: m.invoices_not_allocable() }
 	];
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -39,12 +42,14 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			<Button
-				href="/config/categories/new"
-				variant="primary"
-				icon="add"
-				testid="new-category-button">{m.categories_add()}</Button
-			>
+			{#if !viewer()}
+				<Button
+					href="/config/categories/new"
+					variant="primary"
+					icon="add"
+					testid="new-category-button">{m.categories_add()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 

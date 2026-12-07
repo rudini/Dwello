@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
@@ -50,6 +51,8 @@
 	const deleteError = $derived(
 		advanceDelete?.validFrom === deleting ? advanceDelete.error : undefined
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 {#if advancePeriods.length}
@@ -62,7 +65,7 @@
 					data-testid="contract-advance-period"
 				>
 					<span>{period.text}</span>
-					{#if period.before && !readonly}
+					{#if period.before && !readonly && !viewer()}
 						<Button
 							variant="danger-ghost"
 							icon="delete"

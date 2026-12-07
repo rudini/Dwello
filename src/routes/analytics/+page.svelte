@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -16,6 +17,8 @@
 	const shown = $derived(
 		building === (data.buildingId ?? '') && year === String(data.report?.year ?? '')
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -30,7 +33,7 @@
 			illustration="building"
 			title={m.buildings_none_yet()}
 			text={m.buildings_none_yet_text()}
-			actionLabel={m.buildings_add()}
+			actionLabel={viewer() ? undefined : m.buildings_add()}
 			actionHref="/buildings/new"
 		/>
 	{:else}

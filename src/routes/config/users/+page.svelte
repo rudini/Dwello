@@ -13,15 +13,12 @@
 	import UserRow from '$lib/users/UserRow.svelte';
 	import CopyButton from '../access-keys/CopyButton.svelte';
 	import type { ActionData, PageData } from './$types';
+	import { ownRoleConsequence, roleOptions } from '$lib/roles';
 
 	// #1527: the users of this Dwello with their role and state; only Administrators open this page
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	type User = PageData['users'][number];
-	const roles = () => [
-		{ value: 'manager', label: m.role_verwalter() },
-		{ value: 'administrator', label: m.role_administrator() }
-	];
 
 	let email = $state('');
 	let role = $state('manager');
@@ -121,7 +118,7 @@
 			<RadioGroup
 				name="role"
 				legend={m.users_role_label()}
-				options={roles()}
+				options={roleOptions()}
 				bind:value={role}
 				help={m.users_role_help()}
 				testid="users-role"
@@ -163,7 +160,7 @@
 	fields={ownFields}
 >
 	<p data-testid="users-confirm-message">
-		{ownRole ? m.users_confirm_self_role() : m.users_confirm_self_deactivate()}
+		{ownRole ? ownRoleConsequence(ownChange?.role) : m.users_confirm_self_deactivate()}
 	</p>
 </ActionDialog>
 

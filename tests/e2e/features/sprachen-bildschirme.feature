@@ -68,9 +68,11 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | building-new           | register-no-apartments |
       | building-new           | register-no-hit     |
       | building-new           | register-unreachable |
+      | building-new           | betrachter           |
       | building-detail        | default             |
       | building-detail        | delete-dialog       |
       | building-detail        | fuel-stock-dialog   |
+      | building-detail        | betrachter          |
       | building-detail-other-period | default       |
       | building-edit          | default             |
       | building-edit          | submit-cleared      |
@@ -109,6 +111,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | tenant-detail          | upload-busy         |
       | tenant-detail          | demo                |
       | tenant-detail          | verwalter           |
+      | tenant-detail          | betrachter          |
       | tenant-detail-former   | default             |
       | tenant-detail-former   | anonymise-dialog    |
       | tenant-detail-recent   | default             |
@@ -270,6 +273,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | statement-detail       | delete-dialog       |
       | statement-detail       | recalculate-dialog  |
       | statement-detail       | cost-table          |
+      | statement-detail       | betrachter          |
       | statement-detail-undelivered | default |
       | statement-detail-undelivered | reminder-undelivered |
       | statement-old-address-detail | default       |
@@ -423,6 +427,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | Bildschirm             | Zustand             |
       | config                 | creditor-missing    |
       | config                 | verwalter           |
+      | config                 | betrachter          |
       | config-users           | default             |
       | config-users           | users-link          |
       | config-users           | users-confirm       |

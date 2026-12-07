@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api } from '$lib/api';
@@ -72,6 +73,8 @@
 		else await invalidateAll();
 		recategorizing = false;
 	}
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -89,14 +92,16 @@
 		]}
 	>
 		{#snippet action()}
-			<Button
-				href="/invoices/{invoice.id}/edit{data.returnTo
-					? `?returnTo=${encodeURIComponent(data.returnTo)}`
-					: ''}"
-				variant="primary"
-				icon="edit"
-				testid="invoice-edit-button">{m.invoices_edit_title()}</Button
-			>
+			{#if !viewer()}
+				<Button
+					href="/invoices/{invoice.id}/edit{data.returnTo
+						? `?returnTo=${encodeURIComponent(data.returnTo)}`
+						: ''}"
+					variant="primary"
+					icon="edit"
+					testid="invoice-edit-button">{m.invoices_edit_title()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -127,14 +132,16 @@
 				</div>
 			{/if}
 			<InvoiceBeleg {invoice} billed={!!data.billedIn?.length} />
-			<Panel title={m.invoices_more_actions()}>
-				<Button
-					variant="danger-ghost"
-					icon="delete"
-					onclick={() => (showDelete = true)}
-					testid="invoice-delete-button">{m.invoices_delete()}</Button
-				>
-			</Panel>
+			{#if !viewer()}
+				<Panel title={m.invoices_more_actions()}>
+					<Button
+						variant="danger-ghost"
+						icon="delete"
+						onclick={() => (showDelete = true)}
+						testid="invoice-delete-button">{m.invoices_delete()}</Button
+					>
+				</Panel>
+			{/if}
 		</div>
 	</div>
 </div>

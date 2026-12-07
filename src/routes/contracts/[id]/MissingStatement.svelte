@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -27,6 +28,8 @@
 	// several: each label with its verb and period (#142 personas, code review C-8)
 	const createLabel = (period: Missing) =>
 		single ? m.dashboard_create_statements() : m.contracts_statement_create({ period: periodName(period) });
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 {#if missing.length}
@@ -39,12 +42,14 @@
 			{#each missing.toReversed() as period (period.start)}
 				<div class="flex flex-col gap-2" data-testid="contract-missing-statement-period-{period.start}">
 					{#if period.href}
-						<Button
-							href={period.href}
-							icon="calculate"
-							full
-							testid="contract-missing-statement-link-{period.start}">{createLabel(period)}</Button
-						>
+						{#if !viewer()}
+							<Button
+								href={period.href}
+								icon="calculate"
+								full
+								testid="contract-missing-statement-link-{period.start}">{createLabel(period)}</Button
+							>
+						{/if}
 					{:else}
 						<p data-testid="contract-missing-statement-outside-{period.start}">
 							{m.contracts_statement_missing_outside()}

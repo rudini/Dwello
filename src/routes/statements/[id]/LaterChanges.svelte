@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import { laterText } from '$lib/overview';
@@ -111,6 +112,8 @@
 	);
 	// «Abrechnung berichtigen» waits for a key that cannot be calculated (Fachreview 1309-1 V-1)
 	const correctable = $derived(statement.correctable && later.correctionDue && !keys.length);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 {#if shown}
@@ -127,7 +130,7 @@
 		{#if later.correctionLowers}<p>
 				{m.statements_later_lowers({ tenant: statement.tenantName })}
 			</p>{/if}
-		{#if correctable}
+		{#if correctable && !viewer()}
 			<div class="flex flex-wrap gap-4">
 				<Button icon="edit" onclick={oncorrect} testid="statement-later-correct-button"
 					>{m.statements_correct()}</Button

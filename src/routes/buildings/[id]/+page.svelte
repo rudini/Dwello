@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { ActionData, PageData } from './$types';
 	import Button from '$lib/ui/Button.svelte';
+	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import StatusLegend from '../../apartments/StatusLegend.svelte';
@@ -17,6 +19,8 @@
 	const newApartment = $derived(`/apartments/new?building=${building.id}`);
 
 	let deleting = $state(false);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -37,19 +41,14 @@
 				ariaLabel={m.common_action_of_aria({ action: m.dashboard_invoices(), record: name })}
 				testid="building-invoices-button">{m.dashboard_invoices()}</Button
 			>
-			<Button
-				href="/buildings/{building.id}/edit"
-				icon="edit"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
-				testid="building-edit-button">{m.buildings_edit()}</Button
-			>
-			<Button
-				variant="danger-ghost"
-				icon="delete"
-				onclick={() => (deleting = true)}
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
-				testid="building-delete-button">{m.buildings_delete()}</Button
-			>
+			{#if !viewer()}
+				<EditDeleteActions
+					editHref="/buildings/{building.id}/edit"
+					record={name}
+					ondelete={() => (deleting = true)}
+					testid="building"
+				/>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -58,7 +57,7 @@
 	<section aria-labelledby="apartments-heading" class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<h2 id="apartments-heading" class="text-2xl font-bold text-ink">{m.nav_apartments()}</h2>
-			{#if data.apartments.length}
+			{#if data.apartments.length && !viewer()}
 				<Button href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
 					>{m.buildings_add_apartment()}</Button
 				>
@@ -72,7 +71,7 @@
 					title={m.buildings_no_apartments()}
 					text={m.buildings_no_apartments_text()}
 					illustration="apartment"
-					actionLabel={m.buildings_add_apartment()}
+					actionLabel={viewer() ? undefined : m.buildings_add_apartment()}
 					actionHref={newApartment}
 					actionTestid="apartment-first-create-button"
 				/>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import DeliveryFailure from '../../documents/DeliveryFailure.svelte';
 	import { documentStatus } from '$lib/document-status';
@@ -30,6 +31,8 @@
 				: !d.status
 					? m.documents_pdf_before_change_made({ date: formatDate(d.createdAt) })
 					: `${formatDate(d.createdAt)} · ${d.channel === 'email' ? m.tenants_document_by_email() : m.tenants_document_by_letter()}`;
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <li class="flex flex-wrap items-center justify-between gap-4 py-4" data-testid="document-row">
@@ -55,14 +58,16 @@
 				: m.documents_download_aria({ title: heading(document) })}
 			testid="document-pdf-link">{upload ? m.documents_download_file() : m.documents_download()}</Button
 		>
-		{#if upload}
-			<Button
-				variant="danger-ghost"
-				icon="delete"
-				ariaLabel={m.tenants_document_delete_aria({ title: document.title })}
-				onclick={ondelete}
-				testid="document-delete-button">{m.tenants_document_delete()}</Button
-			>
+		{#if !viewer()}
+			{#if upload}
+				<Button
+					variant="danger-ghost"
+					icon="delete"
+					ariaLabel={m.tenants_document_delete_aria({ title: document.title })}
+					onclick={ondelete}
+					testid="document-delete-button">{m.tenants_document_delete()}</Button
+				>
+			{/if}
 		{/if}
 	</div>
 </li>

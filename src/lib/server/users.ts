@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { m } from '$lib/paraglide/messages';
 import { backendMessage } from '$lib/backend-error';
+import { roleName } from '$lib/roles';
 import type { Role } from '../../../backend/src/api/user';
 
 // #1527: the roles of a user; what a Verwalter may not do, the backend refuses as well
@@ -33,8 +34,9 @@ const send = (fetch: Fetch, method: string, path: string, body?: object) =>
 		body: body && JSON.stringify(body)
 	});
 
-const role = (form: FormData) =>
-	(form.get('role') === 'administrator' ? 'administrator' : 'manager') as Role;
+// #1528: a value the page does not offer gives the default, Verwalter
+const role = (form: FormData): Role =>
+	(['administrator', 'viewer'] as const).find((name) => name === form.get('role')) ?? 'manager';
 const invitation = (origin: string, token: string) =>
 	`${origin}/invite?token=${encodeURIComponent(token)}`;
 
@@ -95,8 +97,6 @@ export async function removeUser(fetch: Fetch, form: FormData) {
 	return { changed: m.users_removed({ email: String(form.get('email') ?? '') }) };
 }
 
-const roleName = (role: Role) =>
-	role === 'administrator' ? m.role_administrator() : m.role_verwalter();
 
 /** The signed-in person's role, asked of the backend on every page; `ended`: the backend no longer takes the session
  * (`deactivated`: by an Administrator). A backend that does not answer gives the fewest rights, and the page says it */

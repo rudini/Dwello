@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { page } from '$app/stores';
 	import type { TenantsListData } from '$lib/types';
@@ -16,6 +17,8 @@
 		status: $page.url.searchParams.get('status') ?? ''
 	});
 	const filtered = $derived(!!(filters.search || filters.status));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -25,9 +28,11 @@
 <div class="flex flex-col gap-8" data-testid="tenants-page">
 	<PageHeader title={m.nav_tenants()} purpose={m.tenants_purpose()}>
 		{#snippet action()}
-			<Button href="/tenants/new" variant="primary" icon="user-add" testid="tenants-new-button"
-				>{m.dashboard_add_tenant()}</Button
-			>
+			{#if !viewer()}
+				<Button href="/tenants/new" variant="primary" icon="user-add" testid="tenants-new-button"
+					>{m.dashboard_add_tenant()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -49,7 +54,7 @@
 					title={m.tenants_none_yet()}
 					text={m.tenants_none_yet_text()}
 					illustration="apartment"
-					actionLabel={m.dashboard_add_tenant()}
+					actionLabel={viewer() ? undefined : m.dashboard_add_tenant()}
 					actionHref="/tenants/new"
 					testid="tenants-empty"
 				/>

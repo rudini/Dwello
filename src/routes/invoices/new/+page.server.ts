@@ -1,3 +1,4 @@
+import { requireChanging } from '$lib/backend-error';
 /**
  * Invoice New Page Server
  * Loads buildings, categories, and distribution keys for the form
@@ -17,7 +18,8 @@ async function get(fetch: typeof globalThis.fetch, path: string) {
 
 const isoDate = (value: string | null) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '');
 
-export const load: PageServerLoad = async ({ fetch, url }) => {
+export const load: PageServerLoad = async ({ fetch, url, locals }) => {
+	requireChanging(locals);
 	const [buildingsData, choices, llmStatus] = await Promise.all([
 		get(fetch, 'buildings?limit=all'),
 		invoiceChoices(fetch),

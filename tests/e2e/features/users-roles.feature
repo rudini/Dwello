@@ -165,23 +165,20 @@ Funktionalität: Benutzer und Rollen
     Und bietet die Detailseite des Mieters dem Besucher nicht "Daten exportieren" an
 
   # #1528: ein Betrachter sieht alle Daten und lädt PDF herunter, ändert aber nichts
-  @wip
   Szenario: Einem Benutzer die Rolle Betrachter geben
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter dem Benutzer die Rolle "Betrachter" gibt
     Dann führen die Benutzer den Benutzer mit der Rolle "Betrachter" und dem Status "aktiv"
 
-  @wip
   Szenario: Ein Betrachter sieht ein Gebäude, kann es aber nicht ändern
     Angenommen das Gebäude "Erlenhof" in "Winterthur" existiert
     Und ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
     Wenn der Besucher die Detailseite des Gebäudes "Erlenhof" öffnet
     Dann zeigt die Detailseite dem Besucher das Gebäude "Erlenhof"
-    Und bietet die Detailseite des Gebäudes dem Besucher nur "Rechnungen" an
+    Und bietet die Detailseite des Gebäudes dem Besucher nur "Rechnungen ansehen" an
 
   # Das Backend lehnt die Änderung selbst ab, nicht nur die Oberfläche
-  @wip
   Szenario: Dwello lehnt die Änderung eines Betrachters auch über die Schnittstelle ab
     Angenommen das Gebäude "Erlenhof" in "Winterthur" existiert
     Und ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
@@ -190,7 +187,6 @@ Funktionalität: Benutzer und Rollen
     Und heisst das Gebäude "Erlenhof" weiterhin so
 
   # Fachreview 1528-1 V-2: das PDF bleibt, auch wenn alle Knöpfe zum Ändern fehlen
-  @wip
   Szenario: Ein Betrachter lädt das PDF einer Abrechnung herunter
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
     Und das Gebäude "Lindenhof" in "Winterthur" existiert
@@ -203,7 +199,6 @@ Funktionalität: Benutzer und Rollen
     Wenn der Besucher auf der Detailseite der Abrechnung 2025 von "Eva Frei" das PDF herunterlädt
     Dann erhält der Besucher die Abrechnung als PDF
 
-  @wip
   Szenariogrundriss: Ein Betrachter kann die Seiten zum Erfassen und Ändern nicht öffnen
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
     Wenn der Besucher die Seite "<Seite>" aufruft
@@ -219,13 +214,11 @@ Funktionalität: Benutzer und Rollen
       | /statements/payment-import    |
       | /config/categories/new        |
 
-  @wip
   Szenario: Ein Betrachter erfährt in den Einstellungen, was seine Rolle erlaubt
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
     Wenn der Besucher die Einstellungen öffnet
     Dann erklären die Einstellungen dem Besucher "Mit der Rolle «Betrachter» sehen Sie die Daten in Dwello und laden PDF herunter, ändern aber nichts. Brauchen Sie eine Änderung, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 
-  @wip
   Szenario: Ein Betrachter exportiert keine Daten eines Mieters
     Angenommen der Mieter "Anna Muster" existiert
     Und ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
@@ -234,7 +227,6 @@ Funktionalität: Benutzer und Rollen
     Und bietet die Detailseite des Mieters dem Besucher nicht "Daten exportieren" an
 
   # Fachreview 1528-1 V-3: die Bestätigung nennt die Folge der gewählten Rolle
-  @wip
   Szenario: Sich selbst die Rolle Betrachter geben verlangt eine Bestätigung mit der Folge
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Administrator" angemeldet
     Wenn der Besucher sich selbst auf der Seite "Benutzer" die Rolle "Betrachter" geben will

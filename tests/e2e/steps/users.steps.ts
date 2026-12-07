@@ -9,6 +9,7 @@ import {
 	newInvitationOffered,
 	newUserRoleChosen,
 	apiAnswer,
+	pageOffers,
 	removeOffered,
 	roleChoiceOf,
 	settingsHint,
@@ -272,7 +273,7 @@ Then('zeigt die Detailseite dem Besucher das Gebäude {string}', async ({ besuch
 
 Then('bietet die Detailseite des Gebäudes dem Besucher nur {string} an', async ({ besucher }, action: string) => {
 	await besucher.sees(pageTitle).not.toBeNull(); // the page is shown
-	await besucher.sees(pageActions).toEqual([action]);
+	await besucher.sees(pageOffers).toEqual([action]);
 });
 
 Then('lehnt Dwello die Änderung ab, weil der Besucher die Rolle «Betrachter» hat', async ({ besucher }) => {

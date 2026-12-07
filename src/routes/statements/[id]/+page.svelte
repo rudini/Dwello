@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { flushSync } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -71,7 +72,7 @@
 	const statement = $derived(data.statement);
 	// #690: its PDF or a Mahnung gets a Zahlteil, and the settings lack an address it or the letterhead needs
 	const creditorWarning = $derived((statement.paymentPart && data.creditorWarning) || null);
-	const verwalter = $derived(data.user?.role === 'manager'); // #1527: asked to have an Administrator complete it
+	const verwalter = $derived(['manager', 'viewer'].includes(data.user?.role ?? '')); // #1527: asked to have an Administrator complete it
 	let showMarkPaid = $state(false);
 	let showReminder = $state(false);
 	let showDelete = $state(false);
@@ -162,6 +163,8 @@
 	const pdfAdvice = $derived(
 		data.pdfChange && Object.hasOwn(pdfChanged, data.pdfChange) ? pdfChanged[data.pdfChange] : undefined
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -183,23 +186,25 @@
 				language={statement.tenantLanguage}
 				{list}
 			/>
-			<StatusActions
-				status={statement.status}
-				{byEmail}
-				owes={statement.claimed}
-				waiting={!!statement.reminderWaitsUntil || !!statement.reminderToSend}
-				partPaid={!!statement.payments?.length}
-				onremind={() => (showReminder = true)}
-				onmarkpaid={() => (
-					(paidDate = localToday()),
-					(paidAmount = openAmount(statement).toFixed(2)),
-					(paidError = ''),
-					(earlyFor = ''),
-					(showMarkPaid = true)
-				)}
-				onsend={() => ((sendByLetter = false), (showSend = true))}
-				onresetpayment={() => (showResetPayment = true)}
-			/>
+			{#if !viewer()}
+				<StatusActions
+					status={statement.status}
+					{byEmail}
+					owes={statement.claimed}
+					waiting={!!statement.reminderWaitsUntil || !!statement.reminderToSend}
+					partPaid={!!statement.payments?.length}
+					onremind={() => (showReminder = true)}
+					onmarkpaid={() => (
+						(paidDate = localToday()),
+						(paidAmount = openAmount(statement).toFixed(2)),
+						(paidError = ''),
+						(earlyFor = ''),
+						(showMarkPaid = true)
+					)}
+					onsend={() => ((sendByLetter = false), (showSend = true))}
+					onresetpayment={() => (showResetPayment = true)}
+				/>
+			{/if}
 		{/snippet}
 	</PageHeader>
 

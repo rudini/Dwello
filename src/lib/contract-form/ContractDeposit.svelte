@@ -9,7 +9,7 @@
 	import { focusFirstError } from '$lib/ui/focus-error';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
-	import Button from '$lib/ui/Button.svelte';
+	import DepositActions from './DepositActions.svelte';
 	import DateInput from '$lib/ui/DateInput.svelte';
 	import MoneyInput from '$lib/ui/MoneyInput.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
@@ -137,27 +137,10 @@
 		{#if savedLimit}
 			<Alert tone="caution" title={warning(savedLimit)} testid="contract-deposit-warning" />
 		{/if}
-		<div class="flex flex-wrap gap-4">
-			<Button onclick={edit} icon="edit" testid="contract-deposit-button">
-				{m.contracts_deposit_edit()}
-			</Button>
-			<Button
-				variant="danger-ghost"
-				onclick={() => (removing = true)}
-				icon="delete"
-				testid="contract-deposit-remove"
-			>
-				{m.contracts_deposit_remove()}
-			</Button>
-		</div>
 	{:else}
 		<p class="text-ink-muted" data-testid="contract-deposit-empty">{m.contracts_deposit_empty()}</p>
-		<div>
-			<Button onclick={edit} icon="add" testid="contract-deposit-button">
-				{m.contracts_deposit_add()}
-			</Button>
-		</div>
 	{/if}
+	<DepositActions added={!!deposit} onedit={edit} onremove={() => (removing = true)} />
 </Panel>
 
 <ActionDialog

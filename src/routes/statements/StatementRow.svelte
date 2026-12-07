@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import {
@@ -24,6 +25,8 @@
 	);
 	const open = $derived(statement.status === 'sent' || statement.status === 'overdue');
 	const nextReminder = $derived(statement.reminderWaitsUntil);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <!-- Stacked while the column is narrower than 56rem (#658); side by side only where all columns fit, the actions never shrink -->
@@ -108,7 +111,7 @@
 				data-testid="statement-pdf-missing">{m.statements_pdf_missing()}</a
 			>
 		{/if}
-		{#if open}
+		{#if open && !viewer()}
 			<!-- An action with a verb and a border, so it does not read like the status badge "Bezahlt" -->
 			<Button
 				icon="success"

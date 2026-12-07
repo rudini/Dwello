@@ -14,10 +14,13 @@
 	import LanguageSwitcher from '$lib/ui/LanguageSwitcher.svelte';
 	import UpdateNotice from '$lib/ui/UpdateNotice.svelte';
 	import { isListNavigation } from '$lib/list-url';
+	import { provideReadOnly } from '$lib/ui/read-only';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+	provideReadOnly(() => data.user?.role === 'viewer'); // #1528
 
 	// Pages without the app frame; hooks.server.ts lets only signed-in users reach the others
 	const publicPaths = ['/login', '/auth'];

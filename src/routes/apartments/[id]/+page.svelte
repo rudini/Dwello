@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import CurrentTenantCard from './CurrentTenantCard.svelte';
 	import MonthlyCostsCard from './MonthlyCostsCard.svelte';
@@ -19,6 +20,8 @@
 	const building = $derived(apartment.building);
 	const next = $derived(data.nextContract);
 	const title = $derived(m.buildings_apartment_number({ number: apartment.number }));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -35,30 +38,32 @@
 		]}
 	>
 		{#snippet action()}
-			<Button
-				href="/apartments/{apartment.id}/edit"
-				icon="edit"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: title })}
-				testid="apartment-edit-button">{m.buildings_edit()}</Button
-			>
-			<!-- an apartment that no longer exists cannot be let (#1311) -->
-			{#if !data.currentContract && apartment.status !== 'discontinued'}
-				<!-- a relet apartment is rented from a date on: another contract is no longer the next step -->
+			{#if !viewer()}
 				<Button
-					href="/contracts/new?apartment={apartment.id}"
-					variant={next ? 'secondary' : 'primary'}
-					icon="contract"
-					ariaLabel={m.common_action_of_aria({ action: m.dashboard_add_contract(), record: title })}
-					testid="apartment-new-contract">{m.dashboard_add_contract()}</Button
+					href="/apartments/{apartment.id}/edit"
+					icon="edit"
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: title })}
+					testid="apartment-edit-button">{m.buildings_edit()}</Button
+				>
+				<!-- an apartment that no longer exists cannot be let (#1311) -->
+				{#if !data.currentContract && apartment.status !== 'discontinued'}
+					<!-- a relet apartment is rented from a date on: another contract is no longer the next step -->
+					<Button
+						href="/contracts/new?apartment={apartment.id}"
+						variant={next ? 'secondary' : 'primary'}
+						icon="contract"
+						ariaLabel={m.common_action_of_aria({ action: m.dashboard_add_contract(), record: title })}
+						testid="apartment-new-contract">{m.dashboard_add_contract()}</Button
+					>
+				{/if}
+				<Button
+					variant="danger-ghost"
+					icon="delete"
+					onclick={() => (deleting = true)}
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: title })}
+					testid="apartment-delete-button">{m.buildings_delete()}</Button
 				>
 			{/if}
-			<Button
-				variant="danger-ghost"
-				icon="delete"
-				onclick={() => (deleting = true)}
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: title })}
-				testid="apartment-delete-button">{m.buildings_delete()}</Button
-			>
 		{/snippet}
 	</PageHeader>
 

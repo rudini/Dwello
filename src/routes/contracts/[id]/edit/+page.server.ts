@@ -1,3 +1,4 @@
+import { requireChanging } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
 import type { Json, RentalContract } from '$lib/types';
 import type { ContractResponse } from '../../../../../backend/src/api/contract';
@@ -15,7 +16,8 @@ interface ContractEditData {
 	categories: { id: string; name: string }[]; // the umlagefähige ones it can agree (#91)
 }
 
-export const load: PageServerLoad = async ({ params, fetch }): Promise<ContractEditData> => {
+export const load: PageServerLoad = async ({ params, fetch, locals }): Promise<ContractEditData> => {
+	requireChanging(locals);
 	try {
 		const contractRes = await fetch(`${BACKEND_URL}/api/v1/contracts/${params.id}`);
 

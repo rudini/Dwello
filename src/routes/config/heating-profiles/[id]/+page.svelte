@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { untrack } from 'svelte';
 	import HeatingProfileChart from '$lib/ui/HeatingProfileChart.svelte';
 	import { profileTotal } from '$lib/heating-profile';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
 	import Badge from '$lib/ui/Badge.svelte';
-	import Button from '$lib/ui/Button.svelte';
+	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import DeleteDialog from '../../DeleteDialog.svelte';
@@ -21,6 +22,8 @@
 	const custom = $derived(profile.type === 'custom');
 	// Without JavaScript the refusal comes with a new page: the question stays open to show it
 	let deleting = $state(untrack(() => Boolean(form?.error)));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -37,20 +40,13 @@
 		]}
 	>
 		{#snippet action()}
-			{#if custom}
-				<Button
-					href="/config/heating-profiles/{profile.id}/edit"
-					icon="edit"
-					ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
-					testid="heating-profile-edit-button">{m.buildings_edit()}</Button
-				>
-				<Button
-					variant="danger-ghost"
-					icon="delete"
-					onclick={() => (deleting = true)}
-					ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
-					testid="heating-profile-delete-button">{m.buildings_delete()}</Button
-				>
+			{#if custom && !viewer()}
+				<EditDeleteActions
+					editHref="/config/heating-profiles/{profile.id}/edit"
+					record={name}
+					ondelete={() => (deleting = true)}
+					testid="heating-profile"
+				/>
 			{/if}
 		{/snippet}
 	</PageHeader>

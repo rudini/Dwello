@@ -1,3 +1,4 @@
+import { requireChanging } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { isDay } from '$lib/contract-status';
@@ -81,10 +82,10 @@ async function startOf(
 
 /** The pages of an Einzug and an Auszug (each its own address: the app takes only ids as parameters, #1377) */
 export const handoverPage = (kind: Handover) => ({
-	load: (async ({ params, fetch }) => ({
-		contractId: params.id!,
-		start: await startOf(fetch, params.id!, kind)
-	})) satisfies ServerLoad,
+	load: (async ({ params, fetch, locals }) => {
+		requireChanging(locals); // #1528: the page makes a protocol
+		return { contractId: params.id!, start: await startOf(fetch, params.id!, kind) };
+	}) satisfies ServerLoad,
 	actions: {
 		// the PDF goes to the tenant's documents, where the landlord opens it to print
 		create: async ({ params, fetch, request }) => {
