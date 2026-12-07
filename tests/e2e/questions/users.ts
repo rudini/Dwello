@@ -1,4 +1,4 @@
-import { Checked, Count, FocusedElement, FocusedText, HoldsFocus, Text, Value } from '../screenplay/questions';
+import { ApiAnswer, Checked, Count, FocusedElement, FocusedText, HoldsFocus, Text, Value } from '../screenplay/questions';
 import {
 	changeRoleButton,
 	confirmQuestion,
@@ -43,3 +43,5 @@ export const roleChoiceOf = (email: string) => Value.of(userRoleChoice(email));
 export const newUserRoleChosen = (role: string) => Checked.of(newUserRole(role));
 export const removeOffered = (email: string) => Count.of(removeUserButton(email));
 export const newInvitationOffered = (email: string) => Count.of(newInvitationButton(email));
+// #1528
+export const apiAnswer = ApiAnswer;

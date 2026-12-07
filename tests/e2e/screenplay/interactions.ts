@@ -282,3 +282,24 @@ export const ListenToAnnouncements = (async (actor) =>
 			}
 		}).observe(document.body, { childList: true, subtree: true, characterData: true });
 	})) as Activity;
+
+/** #1528: a change sent from the signed-in page straight to the web app's API, as a program in the browser could;
+ * the answer's status and code are kept for `ApiAnswer` */
+export const SendToTheApi = (method: string, path: string, body: object): Activity => async (actor) =>
+	actor.remember(
+		API_ANSWER,
+		await pageOf(actor).evaluate(
+			async ({ method, path, body }) => {
+				const xsrf = document.cookie.match(/(?:^|; )dwello_xsrf=([^;]*)/)?.[1] ?? '';
+				const response = await fetch(path, {
+					method,
+					headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(xsrf) },
+					body: JSON.stringify(body)
+				});
+				const answer = (await response.json().catch(() => ({}))) as { code?: string };
+				return { status: response.status, code: answer.code ?? null };
+			},
+			{ method, path, body }
+		)
+	);
+export const API_ANSWER = 'api answer';

@@ -163,3 +163,28 @@ Funktionalität: Benutzer und Rollen
     Wenn der Besucher die Detailseite von "Anna Muster" öffnet
     Dann zeigt die Detailseite dem Besucher den Mieter "Anna Muster"
     Und bietet die Detailseite des Mieters dem Besucher nicht "Daten exportieren" an
+
+  # #1528: ein Betrachter sieht alle Daten und lädt PDF herunter, ändert aber nichts
+  @wip
+  Szenario: Einem Benutzer die Rolle Betrachter geben
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter dem Benutzer die Rolle "Betrachter" gibt
+    Dann führen die Benutzer den Benutzer mit der Rolle "Betrachter" und dem Status "aktiv"
+
+  @wip
+  Szenario: Ein Betrachter sieht ein Gebäude, kann es aber nicht ändern
+    Angenommen das Gebäude "Erlenhof" in "Winterthur" existiert
+    Und ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
+    Wenn der Besucher die Detailseite des Gebäudes "Erlenhof" öffnet
+    Dann zeigt die Detailseite dem Besucher das Gebäude "Erlenhof"
+    Und bietet die Detailseite des Gebäudes dem Besucher nur "Rechnungen" an
+
+  # Das Backend lehnt die Änderung selbst ab, nicht nur die Oberfläche
+  @wip
+  Szenario: Dwello lehnt die Änderung eines Betrachters auch über die Schnittstelle ab
+    Angenommen das Gebäude "Erlenhof" in "Winterthur" existiert
+    Und ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
+    Wenn der Besucher das Gebäude "Erlenhof" über die Schnittstelle von Dwello umbenennt
+    Dann lehnt Dwello die Änderung ab, weil der Besucher die Rolle «Betrachter» hat
+    Und heisst das Gebäude "Erlenhof" weiterhin so
