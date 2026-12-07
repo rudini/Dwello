@@ -25,6 +25,9 @@ import {
 } from '../questions/users';
 import { signInWithPassword } from '../tasks/authentication';
 import { openPage } from '../tasks/navigation';
+import { downloadStatementPdf, openStatementDetail } from '../tasks/statement-detail';
+import { downloadedFileHeader, downloadedFileName } from '../questions/download';
+import { statementPath } from '../questions/statements';
 import {
 	addUser,
 	createInvitation,
@@ -259,7 +262,7 @@ When('der Besucher die Detailseite des Gebäudes {string} öffnet', async ({ bes
 	await besucher.attemptsTo(openPage(`/buildings/${seed.idOf(building)}`));
 });
 
-When('der Besucher das Gebäude {string} über die Schnittstelle von Dwello umbenennt', async ({ besucher, seed }, building: string) => {
+When('der Besucher Dwello die Umbenennung des Gebäudes {string} direkt schickt, ohne eine Seite zu benutzen', async ({ besucher, seed }, building: string) => {
 	await besucher.attemptsTo(renameBuildingThroughTheApi(seed.idOf(building)!));
 });
 
@@ -279,4 +282,16 @@ Then('lehnt Dwello die Änderung ab, weil der Besucher die Rolle «Betrachter» 
 Then('heisst das Gebäude {string} weiterhin so', async ({ besucher, seed, names }, building: string) => {
 	await besucher.attemptsTo(openPage(`/buildings/${seed.idOf(building)}`));
 	await besucher.sees(pageTitle).toBe(names.get(building));
+});
+
+When(
+	'der Besucher auf der Detailseite der Abrechnung {int} von {string} das PDF herunterlädt',
+	async ({ besucher, seed }, year: number, tenant: string) => {
+		await besucher.attemptsTo(openStatementDetail(statementPath(seed, tenant, year)), downloadStatementPdf);
+	}
+);
+
+Then('erhält der Besucher die Abrechnung als PDF', async ({ besucher }) => {
+	await besucher.sees(downloadedFileName).toMatch(/\.pdf$/);
+	await besucher.sees(downloadedFileHeader).toBe('%PDF-');
 });
