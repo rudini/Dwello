@@ -32,6 +32,8 @@
 
 <div class="flex flex-col gap-10">
 	<PageHeader title={m.nav_overview()} purpose={m.dashboard_purpose()} />
+	<!-- persona Anna 1528 P-1, P-2: where every visit starts, what the role allows and whom to ask -->
+	{#if viewer()}<p class="text-ink" data-testid="dashboard-viewer-hint">{m.viewer_hint()}</p>{/if}
 	<BackupNotice state={data.backup} confirmed={data.backupConfirmed} />
 	<KiModelNotice model={data.kiModel} verwalter={['manager', 'viewer'].includes(data.user?.role ?? '')} />
 	{#if !viewer()}<TaskList tasks={data.tasks} />{/if}

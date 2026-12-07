@@ -220,7 +220,6 @@ Funktionalität: Benutzer und Rollen
     Dann erklären die Einstellungen dem Besucher "Mit der Rolle «Betrachter» sehen Sie die Daten in Dwello und laden PDF herunter, ändern aber nichts. Brauchen Sie eine Änderung, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat."
 
   # Persona Anna 1528 P-1, P-2: where a visit starts, not only in the settings
-  @wip
   Szenario: Ein Betrachter erfährt auf der Übersicht, was seine Rolle erlaubt
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Betrachter" angemeldet
     Wenn der Besucher die Übersicht öffnet
