@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { untrack } from 'svelte';
 	import HeatingProfileChart from '$lib/ui/HeatingProfileChart.svelte';
 	import { profileTotal } from '$lib/heating-profile';
@@ -22,8 +21,6 @@
 	const custom = $derived(profile.type === 'custom');
 	// Without JavaScript the refusal comes with a new page: the question stays open to show it
 	let deleting = $state(untrack(() => Boolean(form?.error)));
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -40,7 +37,7 @@
 		]}
 	>
 		{#snippet action()}
-			{#if custom && !viewer()}
+			{#if custom}
 				<EditDeleteActions
 					editHref="/config/heating-profiles/{profile.id}/edit"
 					record={name}

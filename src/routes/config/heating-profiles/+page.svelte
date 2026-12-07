@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import HeatingProfileChart from '$lib/ui/HeatingProfileChart.svelte';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
@@ -12,8 +11,6 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -27,14 +24,12 @@
 		trail={[{ href: '/config', label: m.nav_settings() }]}
 	>
 		{#snippet action()}
-			{#if !viewer()}
-				<Button
-					href="/config/heating-profiles/new"
-					variant="primary"
-					icon="add"
-					testid="heating-profiles-new-button">{m.profiles_add()}</Button
-				>
-			{/if}
+			<Button changes
+				href="/config/heating-profiles/new"
+				variant="primary"
+				icon="add"
+				testid="heating-profiles-new-button">{m.profiles_add()}</Button
+			>
 		{/snippet}
 	</PageHeader>
 
@@ -42,7 +37,8 @@
 		<EmptyState
 			title={m.profiles_empty()}
 			text={m.profiles_empty_text()}
-			actionLabel={viewer() ? undefined : m.profiles_add()}
+			actionLabel={m.profiles_add()}
+			changes
 			actionHref="/config/heating-profiles/new"
 			illustration="meter"
 		/>

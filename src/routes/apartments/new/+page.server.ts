@@ -1,11 +1,9 @@
-import { requireChanging } from '$lib/backend-error';
 import type { Actions, PageServerLoad } from './$types';
 import { saveApartment } from '$lib/server/apartment-form';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
-export const load: PageServerLoad = async ({ url, fetch, locals }) => {
-	requireChanging(locals);
+export const load: PageServerLoad = async ({ url, fetch }) => {
 	const response = await fetch(`${BACKEND_URL}/api/v1/buildings?limit=all`);
 	const data = await response.json();
 	const buildings: { id: string; name: string; address: string }[] = data.buildings.map(

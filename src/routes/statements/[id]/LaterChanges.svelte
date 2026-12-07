@@ -123,6 +123,7 @@
 			<HintedInvoices
 				invoices={keyInvoices}
 				back="/statements/{statement.id}"
+				edit={!viewer()}
 				testid="statement-later-key-invoice"
 			/>
 		{/if}

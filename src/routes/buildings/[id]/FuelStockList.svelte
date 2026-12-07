@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -15,8 +14,6 @@
 
 	let deleting = $state<FuelStock | null>(null);
 	let deleteForm = $state<HTMLFormElement>();
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <ul class="flex flex-col divide-y divide-line">
@@ -28,15 +25,13 @@
 			<span class="text-ink">{formatDate(stock.readingDate)}</span>
 			<span class="text-ink-muted">{stock.categoryName}</span>
 			<span class="tabular-nums text-ink">{formatCurrency(stock.amount)}</span>
-			{#if !viewer()}
-				<Button
-					variant="danger-ghost"
-					icon="delete"
-					ariaLabel={m.buildings_fuel_delete_label({ date: formatDate(stock.readingDate) })}
-					onclick={() => (deleting = stock)}
-					testid="fuel-stock-delete-{stock.id}">{m.buildings_delete()}</Button
-				>
-			{/if}
+			<Button changes
+				variant="danger-ghost"
+				icon="delete"
+				ariaLabel={m.buildings_fuel_delete_label({ date: formatDate(stock.readingDate) })}
+				onclick={() => (deleting = stock)}
+				testid="fuel-stock-delete-{stock.id}">{m.buildings_delete()}</Button
+			>
 		</li>
 	{/each}
 </ul>

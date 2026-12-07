@@ -7,22 +7,43 @@ import readOnly from '../../tests/contracts/viewer-read-only.json';
 import { backendMessage, requireChanging } from '$lib/backend-error';
 
 // #1528: the Betrachter reads; a page that only serves to add or change a record refuses them
-const PAGES = globSync('src/routes/**/{new,edit,generate,payment-import,move-in,move-out}/+page.server.ts');
+const PAGES = globSync(
+	'src/routes/**/{new,edit,generate,payment-import,move-in,move-out}/+page.server.ts'
+);
 const locals = (role: string) => ({ user: { role } }) as unknown as App.Locals;
+const url = (page: string) =>
+	new URL(`http://localhost/${page.replace(/^src\/routes\/|\/\+page\.server\.ts$/g, '')}`);
+// the layout of the page's area, e.g. src/routes/config/categories/+layout.server.ts
+const layoutOf = (page: string) =>
+	page.replace(/^(src\/routes\/(config\/)?[^/]+)\/.*$/, '$1/+layout.server.ts');
 
 describe('Seiten zum Erfassen und Ändern (#1528)', () => {
 	it('findet die Seiten', () => {
 		expect(PAGES.length).toBeGreaterThan(20);
 	});
 
-	// a new page of that kind is in the list by itself
+	// a new page of that kind is in the list by itself and refused by the layout of its area
 	it.each(PAGES)('verweigert %s einem Betrachter', (page) => {
-		const source = readFileSync(page, 'utf8');
-		expect(source.includes('requireChanging(locals)') || source.includes('handoverPage(')).toBe(true);
+		expect(readFileSync(layoutOf(page), 'utf8')).toContain('requireChanging(locals, url)');
+		expect(() => requireChanging(locals('viewer'), url(page))).toThrow(
+			expect.objectContaining({ status: 403 })
+		);
+	});
+
+	it.each([
+		'/buildings',
+		'/buildings/b1',
+		'/statements/s1',
+		'/config/categories',
+		'/contracts/c1/newer'
+	])('öffnet einem Betrachter die Seite %s zum Ansehen', (path) => {
+		expect(() =>
+			requireChanging(locals('viewer'), new URL(`http://localhost${path}`))
+		).not.toThrow();
 	});
 
 	it('verweigert einem Betrachter mit 403 und sagt warum', () => {
-		expect(() => requireChanging(locals('viewer'))).toThrow(
+		expect(() => requireChanging(locals('viewer'), url('buildings/new'))).toThrow(
 			expect.objectContaining({
 				status: 403,
 				body: {
@@ -34,7 +55,7 @@ describe('Seiten zum Erfassen und Ändern (#1528)', () => {
 	});
 
 	it.each(['manager', 'administrator'])('öffnet sie einem Benutzer mit der Rolle %s', (role) => {
-		expect(() => requireChanging(locals(role))).not.toThrow();
+		expect(() => requireChanging(locals(role), url('buildings/new'))).not.toThrow();
 	});
 });
 
@@ -56,7 +77,9 @@ describe('Rolle Betrachter auf der Seite «Benutzer» (#1528)', () => {
 		const data = new FormData();
 		data.set('id', changed.id);
 		data.set('role', 'viewer');
-		expect(await changeUser(fetch, data)).toEqual({ changed: `${changed.email} hat jetzt die Rolle «Betrachter».` });
+		expect(await changeUser(fetch, data)).toEqual({
+			changed: `${changed.email} hat jetzt die Rolle «Betrachter».`
+		});
 		expect(JSON.parse(String(calls[0].body))).toEqual({ role: 'viewer' });
 	});
 

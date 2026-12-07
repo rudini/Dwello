@@ -180,9 +180,10 @@
 		{trail}
 	>
 		{#snippet action()}
+			<!-- #1528: a Betrachter downloads the PDF the tenant gets; the download makes a draft's afresh, as for every role -->
 			<PdfAction
 				id={statement.id}
-				generated={!!pdfGeneratedAt}
+				generated={!!pdfGeneratedAt || viewer()}
 				language={statement.tenantLanguage}
 				{list}
 			/>
@@ -225,7 +226,7 @@
 	</p>
 
 	<Correction {statement} bind:open={showCorrect} />
-	<OldAddressWarning {statement} testid="statement-old-address" />
+	<OldAddressWarning {statement} editable={!viewer()} testid="statement-old-address" />
 	<CreditorAddressWarning code={creditorWarning} {verwalter} />
 
 	<!-- a replaced statement is corrected by its berichtigte Abrechnung: no hint on it (#120) -->

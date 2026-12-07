@@ -68,6 +68,8 @@ type OverviewData = Omit<DashboardData, 'deadlines'> & {
 	kiModel: KiModel;
 	backup: BackupState;
 	backupConfirmed: boolean; // just after «Sicherung einrichten» (#718)
+	viewer: boolean; // a Betrachter: nothing to do, no control that changes data (#1528)
+	verwalter: boolean; // asked to have an Administrator complete what only one may (#1527)
 };
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
@@ -87,11 +89,14 @@ const tenantOf = (statement: Row) => {
 
 export const load = async ({
 	fetch,
-	url
+	url,
+	locals
 }: {
 	fetch: typeof globalThis.fetch;
 	url?: URL;
+	locals?: App.Locals;
 }): Promise<OverviewData> => {
+	const role = locals?.user?.role;
 	const answer = (path: string) =>
 		fetch(`${BACKEND_URL}/api/v1/${path}`)
 			.then((response) => (response.ok ? response.json() : null))
@@ -160,6 +165,8 @@ export const load = async ({
 		deadlines: overviewDeadlines(figures.deadlines ?? []),
 		kiModel: await kiModel,
 		backup: await backup,
-		backupConfirmed: url?.searchParams.get('backup') === 'confirmed'
+		backupConfirmed: url?.searchParams.get('backup') === 'confirmed',
+		viewer: role === 'viewer',
+		verwalter: role === 'manager' || role === 'viewer'
 	};
 };

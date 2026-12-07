@@ -1,4 +1,3 @@
-import { requireChanging } from '$lib/backend-error';
 import type { SkippedContract } from '$lib/statement-wizard';
 import { periodQuery } from '$lib/accounting-period';
 import { error, fail } from '@sveltejs/kit';
@@ -56,8 +55,7 @@ async function defaults(
 	return response.json();
 }
 
-export const load = async ({ fetch, url, locals }: { fetch: typeof globalThis.fetch; url: URL; locals: App.Locals }) => {
-	requireChanging(locals);
+export const load = async ({ fetch, url }: { fetch: typeof globalThis.fetch; url: URL }) => {
 	const [buildings, heatingProfiles] = await Promise.all([
 		json(fetch, 'buildings?limit=all'),
 		json(fetch, 'heating-profiles?limit=all') // all of them (#588)

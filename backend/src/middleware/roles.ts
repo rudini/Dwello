@@ -34,11 +34,9 @@ const ADMINISTRATOR_ONLY = [
 	/^(PUT|DELETE) \/api\/v1\/config(\/|$)/ // «Absender und Konto» and «Updates»; every page reads the settings
 ];
 
-// #1528: the requests that are no GET and still only read, which a Betrachter may make; every other one he may not
-// (viewer.pg lists the routes)
-const READS_OF_A_VIEWER = [/^POST \/api\/v1\/audit-log\/logins\/?$/, /^POST \/api\/v1\/reports\/pdf\/?$/];
-const changes = (request: string) =>
-	!/^(GET|HEAD|OPTIONS) /.test(request) && !READS_OF_A_VIEWER.some((route) => route.test(request));
+// #1528: the requests a Betrachter may make: those that read, also the two that are no GET (a login's entry in the log, a
+// report's PDF); every other one they may not (viewer.pg lists the routes)
+const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/logins|reports\/pdf)\/?$)/;
 
 /** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
  * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
@@ -68,6 +66,6 @@ export async function roleFor(session: { email: string; provider: string }, requ
 	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
 	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(request)))
 		return [403, refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this')];
-	if (person.role === 'viewer' && changes(request)) return [403, refusal('VIEWER_READ_ONLY', 'A Betrachter only reads')];
+	if (person.role === 'viewer' && !READS_OF_A_VIEWER.test(request)) return [403, refusal('VIEWER_READ_ONLY', 'A Betrachter only reads')];
 	return person.role;
 }

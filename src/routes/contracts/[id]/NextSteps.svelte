@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import Button from '$lib/ui/Button.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
@@ -33,29 +32,25 @@
 			? m.contracts_next_steps_text_successor({ name })
 			: m.contracts_next_steps_text({ name });
 	});
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 {#if shown}
 	<Panel title={m.contracts_next_steps()}>
 		<div class="flex flex-col gap-4" data-testid="contract-next-steps">
 			<p class="text-ink">{text}</p>
-			{#if !viewer()}
-				<div class="flex flex-wrap gap-4">
-					{#if !shown.successor && !shown.ended}
-						<Button href="/contracts/new?apartment={apartmentId}" icon="contract"
-							>{m.contracts_next_successor()}</Button
-						>
-					{/if}
-					{#if !shown.ended}
-						<Button href="/contracts/new?tenant={tenantId}&from={contractId}" icon="contract"
-							>{m.contracts_new_for_tenant({ name })}</Button
-						>
-					{/if}
-					<Button href="/tenants/{tenantId}/edit" icon="edit">{m.contracts_next_address()}</Button>
-				</div>
-			{/if}
+			<div class="flex flex-wrap gap-4">
+				{#if !shown.successor && !shown.ended}
+					<Button changes href="/contracts/new?apartment={apartmentId}" icon="contract"
+						>{m.contracts_next_successor()}</Button
+					>
+				{/if}
+				{#if !shown.ended}
+					<Button changes href="/contracts/new?tenant={tenantId}&from={contractId}" icon="contract"
+						>{m.contracts_new_for_tenant({ name })}</Button
+					>
+				{/if}
+				<Button changes href="/tenants/{tenantId}/edit" icon="edit">{m.contracts_next_address()}</Button>
+			</div>
 		</div>
 	</Panel>
 {/if}

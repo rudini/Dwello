@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -22,7 +19,8 @@
 			illustration="statement"
 			title={m.reports_empty_title()}
 			text={m.reports_empty_text()}
-			actionLabel={viewer() ? undefined : m.dashboard_create_statements()}
+			actionLabel={m.dashboard_create_statements()}
+			changes
 			actionHref="/statements/generate"
 		/>
 	{:else}

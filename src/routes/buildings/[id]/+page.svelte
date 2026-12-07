@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import type { ActionData, PageData } from './$types';
 	import Button from '$lib/ui/Button.svelte';
@@ -19,8 +18,6 @@
 	const newApartment = $derived(`/apartments/new?building=${building.id}`);
 
 	let deleting = $state(false);
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -41,14 +38,12 @@
 				ariaLabel={m.common_action_of_aria({ action: m.dashboard_invoices(), record: name })}
 				testid="building-invoices-button">{m.dashboard_invoices()}</Button
 			>
-			{#if !viewer()}
-				<EditDeleteActions
-					editHref="/buildings/{building.id}/edit"
-					record={name}
-					ondelete={() => (deleting = true)}
-					testid="building"
-				/>
-			{/if}
+			<EditDeleteActions
+				editHref="/buildings/{building.id}/edit"
+				record={name}
+				ondelete={() => (deleting = true)}
+				testid="building"
+			/>
 		{/snippet}
 	</PageHeader>
 
@@ -57,8 +52,8 @@
 	<section aria-labelledby="apartments-heading" class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<h2 id="apartments-heading" class="text-2xl font-bold text-ink">{m.nav_apartments()}</h2>
-			{#if data.apartments.length && !viewer()}
-				<Button href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
+			{#if data.apartments.length}
+				<Button changes href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
 					>{m.buildings_add_apartment()}</Button
 				>
 			{/if}
@@ -71,7 +66,8 @@
 					title={m.buildings_no_apartments()}
 					text={m.buildings_no_apartments_text()}
 					illustration="apartment"
-					actionLabel={viewer() ? undefined : m.buildings_add_apartment()}
+					actionLabel={m.buildings_add_apartment()}
+					changes
 					actionHref={newApartment}
 					actionTestid="apartment-first-create-button"
 				/>

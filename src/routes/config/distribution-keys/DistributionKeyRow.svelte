@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import type { DistributionKey } from '$lib/types';
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
@@ -7,14 +6,17 @@
 	import Button from '$lib/ui/Button.svelte';
 	import TranslationMarker from '$lib/TranslationMarker.svelte';
 
-	let { key, ondelete }: { key: DistributionKey; ondelete: () => void } = $props();
+	// `editable`: the row opens the key's form, not for a Betrachter (#1528)
+	let {
+		key,
+		editable = true,
+		ondelete
+	}: { key: DistributionKey; editable?: boolean; ondelete: () => void } = $props();
 
 	// Predefined keys follow Swiss practice: not editable, and their descriptions are English
 	const custom = $derived(key.type === 'custom');
 	const count = $derived(key.usageCount);
 	const name = $derived(localName(key));
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <li
@@ -22,7 +24,7 @@
 	data-testid="distribution-key-row"
 >
 	<div class="flex min-w-0 flex-1 flex-col gap-1">
-		{#if custom && !viewer()}
+		{#if custom && editable}
 			<!-- The whole row opens the key; its name is the link -->
 			<a
 				href="/config/distribution-keys/{key.id}/edit"
@@ -53,10 +55,11 @@
 		<p class="text-ink-muted tabular-nums" data-testid="distribution-key-usage">
 			{count === 1 ? m.common_invoices_one({ count }) : m.invoices_count({ count })}
 		</p>
-		{#if custom && !viewer()}
+		{#if custom}
 			<!-- Above the row's link -->
 			<div class="relative">
 				<Button
+					changes
 					variant="danger-ghost"
 					icon="delete"
 					onclick={ondelete}

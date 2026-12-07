@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import Icon from '$lib/ui/Icon.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
@@ -22,8 +21,6 @@
 		{ label: m.invoices_upload_open(), href: '/invoices?upload', icon: 'document' },
 		{ label: m.dashboard_create_statements(), href: '/statements/generate', icon: 'statement' }
 	];
-
-	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -32,14 +29,13 @@
 
 <div class="flex flex-col gap-10">
 	<PageHeader title={m.nav_overview()} purpose={m.dashboard_purpose()} />
-	<!-- persona Anna 1528 P-1, P-2: where every visit starts, what the role allows and whom to ask -->
-	{#if viewer()}<p class="text-ink" data-testid="dashboard-viewer-hint">{m.viewer_hint()}</p>{/if}
 	<BackupNotice state={data.backup} confirmed={data.backupConfirmed} />
-	<KiModelNotice model={data.kiModel} verwalter={['manager', 'viewer'].includes(data.user?.role ?? '')} />
-	{#if !viewer()}<TaskList tasks={data.tasks} />{/if}
+	<KiModelNotice model={data.kiModel} verwalter={data.verwalter} />
+	<TaskList tasks={data.tasks} viewer={data.viewer} />
 	<DeadlineList deadlines={data.deadlines} />
 
-	{#if !viewer()}
+	<!-- #1528: no control that changes data for a Betrachter -->
+	{#if !data.viewer}
 		<section aria-labelledby="quick-heading" class="flex flex-col gap-4">
 			<h2 id="quick-heading" class="text-2xl font-bold text-ink">{m.dashboard_quick_heading()}</h2>
 			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
