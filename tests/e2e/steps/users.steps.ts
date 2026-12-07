@@ -13,6 +13,7 @@ import {
 	removeOffered,
 	roleChoiceOf,
 	settingsHint,
+	overviewHint,
 	errorPageHint,
 	invitationRefusalText,
 	lastAdministratorText,
@@ -256,6 +257,10 @@ Then('bieten die Benutzer beim Benutzer «Benutzer entfernen» an, aber keinen n
 Then('erklären die Einstellungen dem Besucher {string}', async ({ besucher }, text: string) => {
 	await besucher.sees(settingsEntries).toContain('Kategorien'); // the overview is shown
 	await besucher.sees(settingsHint).toBe(text);
+});
+
+Then('erklärt die Übersicht dem Besucher {string}', async ({ besucher }, text: string) => {
+	await besucher.sees(overviewHint).toBe(text);
 });
 
 // #1528: the Betrachter

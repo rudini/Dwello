@@ -45,4 +45,7 @@ export const trailLinks = target('Brotkrumen der Seite', (page) => page.getByTes
 export const settingsRoleHint = target('Hinweis zu den Einstellungen der Administratoren', (page) =>
 	page.getByTestId('config-administrator-hint')
 );
+export const overviewRoleHint = target('Hinweis zur Rolle auf der Übersicht', (page) =>
+	page.getByTestId('dashboard-viewer-hint')
+);
 export const pageHeading = target('Titel der Seite', (page) => page.getByRole('heading', { level: 1 }));

@@ -12,6 +12,7 @@ import {
 	newUserRole,
 	removeUserButton,
 	settingsRoleHint,
+	overviewRoleHint,
 	userRoleChoice,
 	pageActionNames,
 	pageHeading,
@@ -36,6 +37,7 @@ export const settingsEntries = Text.ofAll(settingsEntryNames);
 export const pageActions = Text.ofAll(pageActionNames);
 export const pageTitle = Text.of(pageHeading);
 export const settingsHint = Text.of(settingsRoleHint);
+export const overviewHint = Text.of(overviewRoleHint);
 // persona Sven (#1527): where the focus is after an action of the page, by its element and text
 export const focusedPlace = FocusedElement;
 export const focusedText = FocusedText;
