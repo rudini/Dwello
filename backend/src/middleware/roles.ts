@@ -34,6 +34,12 @@ const ADMINISTRATOR_ONLY = [
 	/^(PUT|DELETE) \/api\/v1\/config(\/|$)/ // «Absender und Konto» and «Updates»; every page reads the settings
 ];
 
+// #1528: the requests that are no GET and still only read, which a Betrachter may make; every other one he may not
+// (viewer.pg lists the routes)
+const READS_OF_A_VIEWER = [/^POST \/api\/v1\/audit-log\/logins\/?$/, /^POST \/api\/v1\/reports\/pdf\/?$/];
+const changes = (request: string) =>
+	!/^(GET|HEAD|OPTIONS) /.test(request) && !READS_OF_A_VIEWER.some((route) => route.test(request));
+
 /** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
  * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
  * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
@@ -55,11 +61,13 @@ async function sessionUser(email: string, provider: string): Promise<{ role: Rol
 }
 
 /** The role for the request (`METHOD /route`), or its refusal: a deactivated user's session ends (401), a Verwalter is
- * refused an Administrator's route (403). An AI program with a Zugangsschlüssel only reads, with a Verwalter's rights */
+ * refused an Administrator's route (403), a Betrachter every change (403, #1528). An AI program with a Zugangsschlüssel
+ * only reads, with a Verwalter's rights */
 export async function roleFor(session: { email: string; provider: string }, request: string): Promise<Role | [401 | 403, Refusal]> {
 	const person = session.provider === 'access-key' ? { role: 'manager' as const, active: true } : await sessionUser(session.email, session.provider);
 	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
 	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(request)))
 		return [403, refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this')];
+	if (person.role === 'viewer' && changes(request)) return [403, refusal('VIEWER_READ_ONLY', 'A Betrachter only reads')];
 	return person.role;
 }
