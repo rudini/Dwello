@@ -158,7 +158,7 @@
 		"users-link": "Users page after «Neuen Einladungslink erstellen»: the link shown once, with its copy button (#1527).",
 		"users-confirm": "Users page of a seeded Administrator who gives himself the role Verwalter: the confirmation with its consequence (#1527).",
 		"verwalter": "The screen as a seeded Verwalter sees it, signed in with his own password: fewer controls, or the refusal of an Administrator page (#1527).",
-		"betrachter": "The screen as a seeded Betrachter sees it, signed in with his own password: no control that changes data, the hint of his role, or the refusal of a page that only adds or changes a record (#1528).",
+		"betrachter": "The screen as a seeded Betrachter sees it, signed in with their own password: no control that changes data, the hint of their role, or the refusal of a page that only adds or changes a record (#1528).",
 		"invite-invalid": "The page of an Einladungslink that no longer holds (#1527).",
 		"users-remove": "Users page with a deactivated user and its dialog «Benutzer entfernen» open (#1533).",
 		"login-password": "Login page with a Konto mit Passwort: the form for e-mail address and password next to Google (#576).",
@@ -298,7 +298,8 @@
 				"other-language",
 				"language-changed",
 				"language-menu-open",
-				"demo"
+				"demo",
+				"betrachter"
 			]
 		},
 		{
@@ -308,7 +309,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -366,7 +368,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -382,7 +385,8 @@
 			"path": "/apartments/{apartment}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -438,7 +442,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -501,7 +506,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -571,7 +577,8 @@
 				"missing-statements",
 				"deposit-dialog",
 				"deposit-recorded",
-				"deposit-remove-dialog"
+				"deposit-remove-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -697,7 +704,8 @@
 				"upload-discard-created",
 				"upload-unreadable",
 				"upload-ki-none",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -713,7 +721,8 @@
 			"path": "/invoices/{invoice}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -777,7 +786,8 @@
 				"list-scoped",
 				"pdf-missing",
 				"status-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -1095,7 +1105,8 @@
 				"empty",
 				"marked-sent",
 				"mark-sent-dialog",
-				"tenant-filtered"
+				"tenant-filtered",
+				"betrachter"
 			],
 			"queries": {
 				"marked-sent": "?letter={remindedLetter}",
@@ -1206,7 +1217,8 @@
 			"states": [
 				"default",
 				"delete-dialog",
-				"category-delete-refused"
+				"category-delete-refused",
+				"betrachter"
 			]
 		},
 		{
@@ -1266,7 +1278,8 @@
 			"states": [
 				"default",
 				"delete-dialog",
-				"distribution-key-delete-refused"
+				"distribution-key-delete-refused",
+				"betrachter"
 			]
 		},
 		{
@@ -1292,7 +1305,8 @@
 			"name": "heating-profiles",
 			"path": "/config/heating-profiles",
 			"states": [
-				"default"
+				"default",
+				"betrachter"
 			]
 		},
 		{
@@ -1308,7 +1322,8 @@
 			"path": "/config/heating-profiles/{heatingProfile}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
 			]
 		},
 		{

@@ -31,7 +31,7 @@
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
-<!-- #1528: a Betrachter downloads the PDF the tenant gets, made when he asks for it, but does not make one to keep -->
+<!-- #1528: a Betrachter downloads the PDF the tenant gets; the download makes a draft's afresh, as for every role (getStatementPdf) -->
 {#if generated || viewer()}
 	<Button
 		href="/statements/{id}/pdf{list ? `?${new URLSearchParams({ list })}` : ''}"
