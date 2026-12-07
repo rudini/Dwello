@@ -22,4 +22,4 @@ export const changeUser = (id: string, change: { role?: Role; active?: boolean }
 
 /** Whether changing user `id` would leave Dwello without an active Administrator (`activeAdministrators`: their ids) */
 export const leavesNoAdministrator = (activeAdministrators: string[], id: string, change: { role?: Role; active?: boolean }) =>
-	activeAdministrators.length === 1 && activeAdministrators[0] === id && (change.role === 'manager' || change.active === false);
+	activeAdministrators.length === 1 && activeAdministrators[0] === id && ((change.role ?? 'administrator') !== 'administrator' || change.active === false);

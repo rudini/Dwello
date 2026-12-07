@@ -148,7 +148,7 @@ describe('Benutzer verwalten', () => {
 			.where(and(eq(users.role, 'administrator'), eq(users.active, true), ne(users.id, id)))
 			.returning({ id: users.id });
 		try {
-			for (const change of [{ role: 'manager' }, { active: false }]) {
+			for (const change of [{ role: 'manager' }, { role: 'viewer' }, { active: false }]) {
 				const { status, body } = await send(admin, 'PATCH', `/api/v1/users/${id}`, change);
 				expect(status).toBe(409);
 				expect(body.code).toBe('LAST_ADMINISTRATOR');
@@ -341,6 +341,11 @@ describe('Einstellungen des Administrators', () => {
 describe('Letzter Administrator', () => {
 	it('verweigert dem einzigen aktiven Administrator die Rolle Verwalter', () => {
 		expect(leavesNoAdministrator(['a'], 'a', { role: 'manager' })).toBe(true);
+	});
+
+	// #1528, security review: a Betrachter is no Administrator either
+	it('verweigert dem einzigen aktiven Administrator die Rolle Betrachter', () => {
+		expect(leavesNoAdministrator(['a'], 'a', { role: 'viewer' })).toBe(true);
 	});
 
 	it('verweigert, den einzigen aktiven Administrator zu deaktivieren', () => {
