@@ -1,6 +1,6 @@
 # Dwello
 
-Web app for Swiss private landlords (Liegenschaftsverwalter): buildings, tenants, contracts, LLM-categorized invoices, Nebenkostenabrechnungen with QR-bills. Roles Administrator, Verwalter; under 50 apartments.
+Web app for Swiss private landlords (Liegenschaftsverwalter): buildings, tenants, contracts, LLM-categorized invoices, Nebenkostenabrechnungen with QR-bills. Roles Administrator, Verwalter, Betrachter; under 50 apartments.
 
 Stack: SvelteKit + TypeScript + Tailwind | Elysia on Bun + Drizzle + PostgreSQL | OpenAI-compatible LLM.
 

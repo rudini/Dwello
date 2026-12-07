@@ -174,6 +174,7 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Benutzer entfernen (#1533) | retirer l’utilisateur (nicht «supprimer»: die Datenschutzerklärung sagt «retirer») | rimuovere l’utente | remove user |
 | Administrator / Verwalter (Rollen, #1527, #1533) | Administrateur / Gestionnaire (nicht «gérant», das ist der Liegenschaftsverwalter) | Amministratore / Operatore (nicht «gestore», das ist der Betreiber) | Administrator / Manager |
 | aktiv / deaktiviert / deaktivieren / wieder aktivieren (Benutzer, #1527) | actif / désactivé / désactiver / réactiver | attivo / disattivato / disattivare / riattivare | active / deactivated / deactivate / reactivate |
+| Betrachter (Rolle, #1528) | Lecteur | Lettore | Viewer |
 | Einladungslink (#1527) | lien d’invitation | link d’invito | invitation link |
 
 Names of master data (categories, distribution keys, heating profiles) come from the database columns `name_fr`, `name_it`, `name_en`, not from the message files.
