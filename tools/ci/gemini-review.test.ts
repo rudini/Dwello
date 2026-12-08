@@ -65,6 +65,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 	tool('curl', `#!/bin/bash\necho "$*" >> "$LOG.curl"\n${answer}\n`);
 	const log = join(dir, 'gh.log');
 	writeFileSync(log, '');
+	writeFileSync(`${log}.curl`, '');
 	spawnSync('bash', ['-e', '-c', script()], {
 		cwd: dir,
 		env: {
@@ -87,7 +88,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			REVIEWS: JSON.stringify(reviews)
 		}
 	});
-	const curl = spawnSync('cat', [`${log}.curl`], { encoding: 'utf8' }).stdout;
+	const curl = readFileSync(`${log}.curl`, 'utf8');
 	const tries = curl.split('\n').length - 1;
 	return { dir, tries, curl, calls: readFileSync(log, 'utf8').split('\n') };
 }
