@@ -183,7 +183,8 @@ jobs:
             run() { sudo -u helper -H DWELLO_SOURCE="$DWELLO_SOURCE" bash /install/linux.sh 2>&1 | tee /tmp/out; }
             run
             grep -E "Einrichtungscode for .*: [A-Z0-9]{4}-[A-Z0-9]{4}" /tmp/out
-            curl -fsSL http://localhost:3000/ | grep -q "Dwello einrichten"
+            # -c reads the whole page: -q stops early, then curl fails with 23 under pipefail (#1575)
+            curl -fsSL http://localhost:3000/ | grep -c "Dwello einrichten" >/dev/null
             before=$(docker ps --format "{{.ID}} {{.Names}} {{.Status}}" | sort)
             run
             after=$(docker ps --format "{{.ID}} {{.Names}} {{.Status}}" | sort)
