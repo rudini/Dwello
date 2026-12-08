@@ -37,9 +37,12 @@ Funktionalität: Datenschutz
   Szenario: Ehemalige Mieter nach Ablauf der Aufbewahrung anonymisieren
     Dann nennt die Datenschutzerklärung unter "Aufbewahrung" "Ist ein Mieter ehemalig und sind seit dem Ende des Jahres, in dem das Letzte davon geschah (sein letzter Mietvertrag endete, die letzte Abrechnung oder Mahnung ging an ihn), 10 Jahre vergangen, können Sie ihn anonymisieren: Dwello entfernt dann Name, Kontaktdaten und Dokumente; die Beträge der Abrechnungen bleiben."
 
-  # Protokoll unter den Einstellungen (#357, Fachprüfung R-1, R-2): Zweck, Inhalt und Aufbewahrung, getrennt vom Protokoll des Servers
+  # Protokoll unter den Einstellungen (#357, Fachprüfung R-1, R-2): Zweck, Inhalt und Aufbewahrung, getrennt vom Protokoll des Servers;
+  # #1529: jeder Eintrag nennt den Benutzer
+  @wip
   Szenario: Anmeldungen und Änderungen im Protokoll unter den Einstellungen
-    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "jede Anmeldung mit dem gewählten Anbieter oder mit Passwort (ohne Namen und E-Mail-Adresse)"
+    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "jede Anmeldung mit dem gewählten Anbieter oder mit Passwort,"
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Jeder Eintrag nennt die E-Mail-Adresse des Benutzers, der sich angemeldet oder die Änderung gemacht hat. Dazu hält Dwello fest, wenn ein Benutzer hinzugefügt, in seiner Rolle geändert, deaktiviert, wieder aktiviert oder entfernt wird, mit seiner E-Mail-Adresse und Rolle. Die E-Mail-Adresse bleibt in diesen Einträgen, auch wenn der Benutzer entfernt wird, bis Sie den Eintrag löschen."
     Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Die Einträge bleiben, auch wenn Sie die Rechnung löschen, bis Sie sie im Protokoll löschen."
 
   Szenario: Anmeldung nur über die eingerichteten Anbieter
@@ -134,9 +137,10 @@ Funktionalität: Datenschutz
   Szenario: Cookies im Browser ablehnen
     Dann erfährt der Liegenschaftsverwalter unter "Cookies", dass er Cookies im Browser ablehnen kann, sich dann aber nicht anmelden kann
 
-  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter
+  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll
+  @wip
   Szenario: Stand der Datenschutzerklärung
-    Dann nennt die Seite den Stand "7. Dezember 2026"
+    Dann nennt die Seite den Stand "8. Dezember 2026"
 
   # Gebäuderegister (#479): der Server von Dwello fragt geo.admin.ch, nicht der Browser
   Szenario: Die Adresssuche fragt das Gebäuderegister des Bundes

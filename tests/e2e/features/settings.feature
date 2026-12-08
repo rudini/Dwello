@@ -54,6 +54,16 @@ Funktionalität: Einstellungen
     Dann nennt das Protokoll mit heutigem Datum "Kategorie «Gartenpflege Nord»: von umlagefähig auf nicht umlagefähig geändert"
     Und nennt das Protokoll mit heutigem Datum "Rechnung «Treppenhausreinigung» von Hauswart Meier vom 31.03.2026 über CHF 450.00 (Lindenhof): als nicht umlagefähig markiert"
 
+  # #1529: jeder Eintrag nennt den Benutzer, der sich angemeldet oder die Änderung gemacht hat (seine E-Mail-Adresse);
+  # Einträge von vor der Benutzerverwaltung nennen keinen (audit-log-mapping.test.ts)
+  @wip
+  Szenario: Das Protokoll nennt, wer eine Änderung gemacht hat
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und es gibt die umlagefähige Kategorie "Gartenpflege Ost"
+    Und der Benutzer hat die Kategorie "Gartenpflege Ost" inzwischen auf nicht umlagefähig gesetzt
+    Wenn der Liegenschaftsverwalter das Protokoll öffnet
+    Dann nennt das Protokoll beim Eintrag "Kategorie «Gartenpflege Ost»: von umlagefähig auf nicht umlagefähig geändert" den Benutzer "Benutzer: E-Mail Benutzer"
+
   Szenario: Eintrag im Protokoll löschen
     Angenommen es gibt die umlagefähige Kategorie "Gartenpflege Süd"
     Und die Kategorie "Gartenpflege Süd" ist inzwischen nicht umlagefähig

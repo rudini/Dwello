@@ -59,6 +59,17 @@ Funktionalität: Benutzer und Rollen
     Wenn der Liegenschaftsverwalter für den Benutzer einen neuen Einladungslink erstellt
     Dann steht der Fokus auf dem Einladungslink für den Benutzer
 
+  # #1529: Hinzufügen, Ändern, Deaktivieren, wieder Aktivieren und Entfernen eines Benutzers sind eigene Einträge im
+  # Protokoll; die übrigen prüft audit-log.pg.test.ts
+  @wip
+  Szenario: Hinzufügen und Deaktivieren eines Benutzers stehen im Protokoll
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der Benutzer wurde inzwischen deaktiviert
+    Und der Liegenschaftsverwalter ist auf den Einstellungen
+    Wenn der Liegenschaftsverwalter das Protokoll öffnet
+    Dann nennt das Protokoll mit heutigem Datum "Benutzer «E-Mail Benutzer» mit der Rolle «Verwalter» hinzugefügt"
+    Und nennt das Protokoll mit heutigem Datum "Benutzer «E-Mail Benutzer» deaktiviert"
+
   Szenario: Rolle eines Benutzers ändern
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"

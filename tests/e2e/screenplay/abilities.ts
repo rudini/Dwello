@@ -34,6 +34,11 @@ export class CallTheApi {
 		this.headers = { Authorization: `Bearer ${token}` };
 	}
 
+	/** The same backend with another person's session (#1529: a change the Protokoll names that person for) */
+	as(token: string) {
+		return new CallTheApi(this.request, token, this.api);
+	}
+
 	get(path: string) {
 		return this.request.get(`${this.api}/${path}`, { headers: this.headers }).then(body);
 	}
