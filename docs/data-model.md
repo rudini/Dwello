@@ -516,7 +516,8 @@ action      VARCHAR(50) NOT NULL   -- login, management_fee_changed, category_al
                                    -- invoice_allocability_changed, payment_reset, statement_corrected,
                                    -- ki_setting_changed (#580: mode, provider, country),
                                    -- access_key_created, access_key_revoked, access_key_expired, mcp_call (#817),
-                                   -- user_added, user_role_changed, user_deactivated, user_reactivated, user_removed (#1529)
+                                   -- user_added, user_added_sign_in, user_added_setup, user_role_changed,
+                                   -- user_deactivated, user_reactivated, user_removed (#1529)
 details     JSONB NOT NULL         -- snapshot of what the entry names (API: docs/api-specification.md, 11a)
 user_email  VARCHAR(255)           -- #1529: who signed in or made the change; NULL before the user management
                                    -- and for Dwello's own entries (access_key_expired, mcp_call)

@@ -40,6 +40,18 @@ describe('Benutzer eines Eintrags', () => {
 		expect(entry.user).toBe(verwalter);
 	});
 
+	// code review 1529-1 C-1: each request keeps its own user, also while another one waits (services/acting-user.ts)
+	it('nennt bei gleichzeitigen Anfragen jeden Benutzer bei seinem eigenen Eintrag', async () => {
+		const senders = Array.from({ length: 6 }, (_, n) => `gleichzeitig-${n}-${token}@example.com`);
+		await Promise.all(senders.map((email) => send(admin, 'POST', '/api/v1/users', { email, role: 'manager' })));
+
+		await Promise.all(senders.map((email) => send(email, 'POST', '/api/v1/audit-log/logins', { provider: 'local' })));
+
+		const logins = (await entries()).filter((entry) => entry.action === 'login' && senders.includes(entry.user ?? ''));
+		expect(logins.map((entry) => entry.user).sort()).toEqual([...senders].sort());
+		await db.delete(users).where(inArray(users.email, senders));
+	});
+
 	it('nennt bei einer Anmeldung den Benutzer, der sich angemeldet hat', async () => {
 		await send(verwalter, 'POST', '/api/v1/audit-log/logins', { provider: 'google' });
 

@@ -237,9 +237,10 @@ Logins and changes that affect statements (#357), each `{ id, occurredAt, action
 | `mcp_call` | each `tools/call` at `/mcp` (#817), without contents | `tool`, `name` (of the key) |
 | `data_exported` | the BFF once it made the ZIP of all data (#496) | none |
 | `user_added` | `POST /users` (#1529) | `email`, `role` |
+| `user_added_sign_in`, `user_added_setup` | Dwello itself: the first request of an address the operator allows, the setup (#1529); `user` is that person | `email`, `role` |
 | `user_role_changed` | `PATCH /users/:id` with another role | `email`, `from`, `to` |
-| `user_deactivated`, `user_reactivated` | `PATCH /users/:id` with another `active` | `email` |
-| `user_removed` | `DELETE /users/:id` | `email` |
+| `user_deactivated`, `user_reactivated` | `PATCH /users/:id` with another `active` | `email`, `role` |
+| `user_removed` | `DELETE /users/:id` | `email`, `role` |
 
 | Method | Path | Notes |
 |---|---|---|
