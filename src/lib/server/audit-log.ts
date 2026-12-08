@@ -1,5 +1,5 @@
 import { localName } from '$lib/names';
-import { roleName } from '$lib/roles';
+import { USER_TEXTS, userLine } from './audit-log-users';
 import { m } from '$lib/paraglide/messages';
 import { formatCurrency, formatDate, formatDateTime, normalizeDecimal } from '$lib/utils/format';
 
@@ -14,9 +14,6 @@ type BackendEntry = {
 type Details = Record<string, string | number | boolean | null | undefined>;
 
 type AuditEntry = { id: string; when: string; text: string; user: string };
-
-// #1529: entries Dwello writes itself name no user; every other entry without one is older than the user it records
-const WITHOUT_USER = new Set(['access_key_expired', 'mcp_call']);
 
 const PROVIDERS: Record<string, string> = { google: 'Google', microsoft: 'Microsoft' };
 
@@ -80,19 +77,8 @@ const TEXTS: Record<string, (d: Details) => string> = {
 	access_key_revoked: (d) => m.audit_ai_key_revoked({ name: String(d.name) }),
 	access_key_expired: (d) => m.audit_ai_key_expired({ name: String(d.name) }),
 	mcp_call: (d) => m.audit_ai_key_query({ name: String(d.name), kind: KINDS[String(d.tool)]() }),
-	// #1529: the user management, the role in the UI language (wording Fachprüfung 1529-1)
-	user_added: (d) => m.audit_user_added({ email: String(d.email), role: roleName(String(d.role)) }),
-	user_added_sign_in: (d) => m.audit_user_added_sign_in({ email: String(d.email), role: roleName(String(d.role)) }),
-	user_added_setup: (d) => m.audit_user_added_setup({ email: String(d.email), role: roleName(String(d.role)) }),
-	user_role_changed: (d) =>
-		m.audit_user_role_changed({ email: String(d.email), from: roleName(String(d.from)), to: roleName(String(d.to)) }),
-	user_deactivated: (d) => m.audit_user_deactivated({ email: String(d.email) }),
-	user_reactivated: (d) => m.audit_user_reactivated({ email: String(d.email) }),
-	user_removed: (d) => m.audit_user_removed({ email: String(d.email) })
+	...USER_TEXTS
 };
-
-const userLine = (action: string, user: string | null) =>
-	user ? m.audit_user({ email: user }) : WITHOUT_USER.has(action) ? '' : m.audit_user_unknown();
 
 export const toAuditEntries = (entries: BackendEntry[]): AuditEntry[] =>
 	entries.map(({ id, occurredAt, action, user, details }) => ({

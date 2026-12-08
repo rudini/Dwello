@@ -7,8 +7,8 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { auditLog, categories, localAccounts, users } from '../db/schema';
-import { resetSetupAttempts, setUpFirstAccount } from '../services/setup.service';
-import { callApiAs } from './helpers/auth';
+import { resetSetupAttempts } from '../services/setup.service';
+import { callApiAs, callPublic } from './helpers/auth';
 
 type Entry = { id: string; action: string; user: string | null; details: Record<string, unknown> };
 
@@ -102,7 +102,7 @@ describe('Benutzer, die Dwello selbst einträgt', () => {
 		process.env.SETUP_CODE = 'AUDI-T152';
 		await db.delete(localAccounts);
 		try {
-			await setUpFirstAccount('AUDI-T152', setup, 'Einrichtungs-Passwort');
+			expect((await callPublic('POST', '/api/v1/setup', { code: 'AUDI-T152', email: setup, password: 'Einrichtungs-Passwort' })).status).toBe(201);
 
 			expect((await naming(setup)).map(({ action, user, details }) => ({ action, user, details }))).toEqual([
 				{ action: 'user_added_setup', user: setup, details: { email: setup, role: 'administrator' } }

@@ -7,7 +7,6 @@ import { db } from '../db/connection';
 import { users, type Role } from '../db/schema';
 import { CodedError } from './coded-error';
 import { updateUserRecorded } from './user-audit';
-import { shown } from './user.service';
 
 /** Role or state of a user; never the last active Administrator's (refused with LAST_ADMINISTRATOR) */
 export const changeUser = (id: string, change: { role?: Role; active?: boolean }) =>
@@ -17,8 +16,7 @@ export const changeUser = (id: string, change: { role?: Role; active?: boolean }
 		const admins = await tx.select({ id: users.id }).from(users).where(and(eq(users.role, 'administrator'), eq(users.active, true)));
 		if (leavesNoAdministrator(admins.map((admin) => admin.id), id, change))
 			throw new CodedError('LAST_ADMINISTRATOR', 'Dwello needs at least one active Administrator');
-		// #1529: the Protokoll names each change
-		return updateUserRecorded(tx, id, async () => (await tx.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, id)).returning(shown))[0]);
+		return updateUserRecorded(tx, id, change); // #1529: with its Protokoll entries
 	});
 
 /** Whether changing user `id` would leave Dwello without an active Administrator (`activeAdministrators`: their ids) */

@@ -7,6 +7,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
+import { actFor } from './acting-user';
 import { recordAudit } from './audit-log.service';
 import { CodedError } from './coded-error';
 import { hasLocalAccount, setLocalAccount } from './local-account.service';
@@ -74,7 +75,8 @@ async function createFirstAccount(code: string, email: string, password: string)
 		// #1527: the account of the setup is the first Administrator, whatever ALLOWED_EMAILS says
 		const address = email.trim().toLowerCase();
 		await tx.insert(users).values({ email: address, role: 'administrator' }).onConflictDoUpdate({ target: users.email, set: { role: 'administrator', active: true } });
-		await recordAudit('user_added_setup', { email: address, role: 'administrator' }, tx, address); // #1529, Fachprüfung 1529-1 V-1
+		actFor(address); // #1529 (Fachprüfung 1529-1 V-1): the entry names the person who set Dwello up
+		await recordAudit('user_added_setup', { email: address, role: 'administrator' }, tx);
 		const [account] = await tx.select({ id: localAccounts.id, email: localAccounts.email }).from(localAccounts).where(eq(localAccounts.email, email.trim().toLowerCase()));
 		return { sub: `local:${account.id}`, email: account.email, name: account.email };
 	});

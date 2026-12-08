@@ -9,7 +9,7 @@ import { db } from '../db/connection';
 import type { Role } from '../api/user';
 import { localAccounts, users } from '../db/schema';
 import { actFor } from '../services/acting-user';
-import { recordAudit } from '../services/audit-log.service';
+import { enterAtSignIn } from '../services/user-audit';
 import { refusal, type Refusal } from '../services/coded-error';
 
 /** A session of a Konto mit Passwort holds while the account exists and its password was not set again after it began */
@@ -56,10 +56,7 @@ async function sessionUser(email: string, provider: string): Promise<{ role: Rol
 	).rows as { role: Role; active: boolean }[];
 	if (found) return found;
 	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
-	const role = demoVisitor ? 'manager' : 'administrator';
-	const [entered] = await db.insert(users).values({ email: address, role }).onConflictDoNothing().returning({ id: users.id });
-	// #1529 (Fachprüfung 1529-1 V-1): entered by Dwello at the person's first sign-in, so the entry names that person
-	if (entered) await recordAudit('user_added_sign_in', { email: address, role }, db, address);
+	await enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator');
 	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
 	return user;
 }
