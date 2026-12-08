@@ -7,7 +7,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import type { Role } from '../api/user';
-import { localAccounts, users } from '../db/schema';
+import { localAccounts } from '../db/schema';
 import { actingAs } from '../services/acting-user';
 import { enterAtSignIn } from '../services/user-audit';
 import { refusal, type Refusal } from '../services/coded-error';
@@ -55,9 +55,7 @@ async function sessionUser(email: string, provider: string): Promise<{ role: Rol
 	).rows as { role: Role; active: boolean }[];
 	if (found) return found;
 	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
-	await enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator');
-	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
-	return user;
+	return enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator');
 }
 
 /** The role for the request (`METHOD /route`), or its refusal: a deactivated user's session ends (401), a Verwalter is

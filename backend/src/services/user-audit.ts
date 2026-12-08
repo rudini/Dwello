@@ -30,8 +30,11 @@ export async function updateUserRecorded(tx: Tx, id: string, change: { role?: Ro
 	return user;
 }
 
-/** Fachprüfung 1529-1 V-1: a user Dwello enters at the person's first sign-in; the entry names that person, who acts */
+/** Fachprüfung 1529-1 V-1: a user Dwello enters at the person's first sign-in, its entry naming that person, who acts;
+ * the user's role and state (a row another request entered meanwhile stays as it is) */
 export async function enterAtSignIn(email: string, role: Role) {
 	const [entered] = await db.insert(users).values({ email, role }).onConflictDoNothing().returning({ id: users.id });
 	if (entered) await recordAudit('user_added_sign_in', { email, role });
+	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, email));
+	return user;
 }
