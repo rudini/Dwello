@@ -1,5 +1,5 @@
 import type { Activity } from '../screenplay/actor';
-import { Check, Click, Enter, FailRequests } from '../screenplay/interactions';
+import { Check, Click, DownloadFrom, Enter, FailRequests } from '../screenplay/interactions';
 import {
 	handoverButton,
 	handoverCreateButton,
@@ -7,7 +7,8 @@ import {
 	handoverItemState,
 	handoverKeys,
 	handoverLiability,
-	handoverMeter
+	handoverMeter,
+	handoverPreviousLink
 } from '../targets/handover-protocol';
 
 // the rooms, items and meters as the form names them (Fachreview 1521-1 a), by their keys
@@ -32,3 +33,5 @@ export const createHandover = Click.on(handoverCreateButton);
 // the page's form action that makes the protocol answers with an error
 export const handoverFails = (contractId: string, kind: 'move_in' | 'move_out') =>
 	FailRequests.to(`/handover/${contractId}/${kind === 'move_in' ? 'move-in' : 'move-out'}`, { '/create': '' });
+// #1523: the previous tenant's move-out protocol, from the Einzug form
+export const openPreviousMoveOut = DownloadFrom(handoverPreviousLink);

@@ -195,6 +195,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | contract-handover-move-in | default          |
       | contract-handover-move-in | handover-defect  |
       | contract-handover-move-in | handover-create-failed |
+      | contract-handover-move-in-previous | default |
       | contract-handover-move-out | default         |
       | contract-handover-move-out | handover-defect-errors |
       | contract-edit-earlier  | default             |

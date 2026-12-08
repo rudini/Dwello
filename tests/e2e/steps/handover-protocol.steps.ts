@@ -2,9 +2,17 @@ import { createBdd } from 'playwright-bdd';
 import { inDays, swissDate } from '../fixtures/dates';
 import { test } from '../fixtures/test';
 import { documentFor } from '../questions/documents';
-import { handoverOffered, proposedHandoverDay, recordedDefect } from '../questions/handover-protocol';
+import { handoverOffered, previousMoveOut, proposedHandoverDay, recordedDefect } from '../questions/handover-protocol';
 import { pagePath } from '../questions/navigation';
-import { createHandover, handoverFails, recordDefect, recordKeys, recordMeter, startHandover } from '../tasks/handover-protocol';
+import {
+	createHandover,
+	handoverFails,
+	openPreviousMoveOut,
+	recordDefect,
+	recordKeys,
+	recordMeter,
+	startHandover
+} from '../tasks/handover-protocol';
 import { openDocument } from '../tasks/tenant-documents';
 
 const { Given, When, Then } = createBdd(test);
@@ -82,3 +90,15 @@ Then(
 		await verwalter.sees(recordedDefect(room, item)).toBe(note);
 	}
 );
+
+Given('zum Auszug von {string} am {string} gibt es ein Übergabeprotokoll', async ({ seed }, tenant: string, day: string) => {
+	await seed.handover(tenant, 'move_out', day);
+});
+
+When('der Liegenschaftsverwalter das Protokoll zum Auszug des Vormieters herunterlädt', async ({ verwalter }) => {
+	await verwalter.attemptsTo(openPreviousMoveOut);
+});
+
+Then('steht beim Vormieter {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(previousMoveOut).toBe(text);
+});

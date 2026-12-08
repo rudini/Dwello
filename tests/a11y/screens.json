@@ -653,6 +653,13 @@
 			]
 		},
 		{
+			"name": "contract-handover-move-in-previous",
+			"path": "/handover/{followingContract}/move-in",
+			"states": [
+				"default"
+			]
+		},
+		{
 			"name": "contract-handover-move-out",
 			"path": "/handover/{endedContract}/move-out",
 			"states": [

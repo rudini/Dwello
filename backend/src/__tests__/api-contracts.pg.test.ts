@@ -919,6 +919,24 @@ describe('API-Verträge des Frontends', () => {
 		expect(drift(await sample('handover-start'), actual)).toEqual([]);
 	});
 
+	it('GET /contracts/:id/handover/move_in liefert mit Vormieter die Felder von handover-start-move-in.json (#1523)', async () => {
+		const own = await createRental(`${token}-previous`, { startDate: '2025-04-01', endDate: '2026-03-31', monthlyAdvancePayment: '150' });
+		const tenant = await createTenant({ firstName: 'Paul', lastName: `Graf ${token}` });
+		const next = await createContract({ apartmentId: own.apartment, tenantId: tenant.id, baseRent: '1000', startDate: '2026-04-01', monthlyAdvancePayment: '150' });
+		try {
+			const meters = { electricity: '', water: '', heating: '' };
+			await sendJson('POST', `/api/v1/contracts/${own.contract}/handover`, { kind: 'move_out', handoverDate: '2026-03-31', present: '', entries: [], meters, keys: null, remarks: '' });
+			const actual = (await (await callApi(`/api/v1/contracts/${next.id}/handover/move_in`)).json()) as { previous: unknown };
+			expect(actual.previous).not.toBeNull();
+			expect(drift(await sample('handover-start-move-in'), actual)).toEqual([]);
+		} finally {
+			await db.delete(documents).where(eq(documents.tenantId, own.tenant));
+			await deleteContract(next.id, true);
+			await deleteTenant(tenant.id);
+			await own.remove();
+		}
+	});
+
 	it('POST /statements/payment-import liefert die Felder von payment-import.json, schon übernommen die von payment-import-imported.json, abgelehnt die von payment-import-refused.json', async () => {
 		const own = await createRental(`${token}-import`, { startDate: '2024-01-01', monthlyAdvancePayment: '150' });
 		const generated = await sendJson('POST', '/api/v1/statements/generate', { contractId: own.contract, buildingId: own.building, ...period });
