@@ -139,6 +139,15 @@ describe('gemini-review: Status «Outside review»', () => {
 		expect(calls.join('\n')).toContain('OpenRouter answered with an error: Provider returned error');
 	});
 
+	it('setzt den Status auf fehlgeschlagen, wenn Gemini zweimal ohne Prüfung antwortet', () => {
+		const { calls, tries } = run({
+			answer: `echo 'data: {"choices":[{"delta":{"content":"<tool_call>read_file</tool_call>"}}]}'`
+		});
+		expect(tries).toBe(2);
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([failed]);
+		expect(calls.join('\n')).toContain('Gemini answered without a review');
+	});
+
 	it('prüft ein zweites Mal, wenn der erste Versuch abgelehnt wird', () => {
 		const answer = `if [ "$(wc -l < "$LOG.curl")" = 1 ]; then exit 22; fi
 echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'`;
