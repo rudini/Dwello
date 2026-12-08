@@ -2800,7 +2800,7 @@
 	"handover_create": "Protokoll erstellen",
 	"handover_create_help": "Dwello erstellt das PDF und legt es beim Mieter ab. Drucken Sie es zweimal aus und unterschreiben Sie beide Exemplare mit dem Mieter.",
 	"handover_previous_title": "Protokoll zum Auszug des Vormieters",
-	"handover_previous_hint": "Verlangt der Mieter bei der Übergabe, das Protokoll zum Auszug des Vormieters zu sehen, müssen Sie es ihm zeigen (Art. 256a Abs. 1 OR). Eine Kopie müssen Sie ihm nicht geben: Das Protokoll enthält Angaben über den Vormieter.",
+	"handover_previous_hint": "Verlangt der Mieter bei der Übergabe, das Protokoll zum Auszug des Vormieters zu sehen, müssen Sie es ihm zeigen (Art. 256a Abs. 1 OR). Eine Kopie müssen Sie ihm nicht geben: Das Protokoll enthält Angaben über den Vormieter.",
 	"handover_previous_found": "Protokoll zum Auszug von {tenant}, erstellt am {date}",
 	"handover_previous_download": "PDF herunterladen",
 	"handover_previous_download_aria": "PDF herunterladen: Protokoll zum Auszug von {tenant}",

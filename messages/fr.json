@@ -2800,7 +2800,7 @@
 	"handover_create": "Créer le procès-verbal",
 	"handover_create_help": "Dwello crée le PDF et le classe chez le locataire. Imprimez-le en deux exemplaires et signez-les tous les deux avec le locataire.",
 	"handover_previous_title": "Procès-verbal de sortie de l’ancien locataire",
-	"handover_previous_hint": "Si le locataire demande, lors de la remise, à voir le procès-verbal de sortie de l’ancien locataire, vous devez le lui présenter (art. 256a, al. 1, CO). Vous n’avez pas à lui en remettre une copie : le procès-verbal contient des données sur l’ancien locataire.",
+	"handover_previous_hint": "Si le locataire demande, lors de la remise, à voir le procès-verbal de sortie de l’ancien locataire, vous devez le lui présenter (art. 256a, al. 1, CO). Vous n’avez pas à lui en remettre une copie : le procès-verbal contient des données sur l’ancien locataire.",
 	"handover_previous_found": "Procès-verbal de sortie de {tenant}, établi le {date}",
 	"handover_previous_download": "Télécharger le PDF",
 	"handover_previous_download_aria": "Télécharger le PDF : procès-verbal de sortie de {tenant}",

@@ -2800,7 +2800,7 @@
 	"handover_create": "Create report",
 	"handover_create_help": "Dwello creates the PDF and files it with the tenant. Print it twice and sign both copies with the tenant.",
 	"handover_previous_title": "Move-out report of the previous tenant",
-	"handover_previous_hint": "If the tenant asks at the handover to see the move-out report of the previous tenant, you must show it (Art. 256a para. 1 CO). You do not have to give the tenant a copy: the report contains information about the previous tenant.",
+	"handover_previous_hint": "If the tenant asks at the handover to see the move-out report of the previous tenant, you must show it (Art. 256a para. 1 CO). You do not have to give the tenant a copy: the report contains information about the previous tenant.",
 	"handover_previous_found": "Move-out report of {tenant}, created on {date}",
 	"handover_previous_download": "Download PDF",
 	"handover_previous_download_aria": "Download PDF: move-out report of {tenant}",

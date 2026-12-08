@@ -2800,7 +2800,7 @@
 	"handover_create": "Creare il verbale",
 	"handover_create_help": "Dwello crea il PDF e lo archivia presso l’inquilino. Lo stampi in due esemplari e li firmi entrambi con l’inquilino.",
 	"handover_previous_title": "Verbale di uscita dell’inquilino precedente",
-	"handover_previous_hint": "Se al momento della consegna l’inquilino chiede di vedere il verbale di uscita dell’inquilino precedente, deve mostrarglielo (art. 256a cpv. 1 CO). Non è obbligatorio dargliene una copia: il verbale contiene dati sull’inquilino precedente.",
+	"handover_previous_hint": "Se al momento della consegna l’inquilino chiede di vedere il verbale di uscita dell’inquilino precedente, deve mostrarglielo (art. 256a cpv. 1 CO). Non è obbligatorio dargliene una copia: il verbale contiene dati sull’inquilino precedente.",
 	"handover_previous_found": "Verbale di uscita di {tenant}, redatto il {date}",
 	"handover_previous_download": "Scaricare il PDF",
 	"handover_previous_download_aria": "Scaricare il PDF: verbale di uscita di {tenant}",
