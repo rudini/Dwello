@@ -154,6 +154,8 @@ export async function exampleOf(seed: TestData, name: string, state: string): Pr
 	if (state === 'key-revoke-dialog') await seed.accessKey('Claude Desktop');
 	// #746: more entries than one page holds; a key's name, not a German word the language check would flag
 	if (name === 'audit-log' && state.startsWith('paged')) await seed.oldAuditEntries('Claude Desktop', 50);
+	// #1529: the signed-in user's first request on the empty instance is an entry: the empty Protokoll has had them deleted
+	if (name === 'audit-log' && state === 'empty') await seed.emptyInstanceAuditLog();
 	if (state === 'bank-statement-review') return { ...example, imported: await bankStatementFor(seed) };
 	if (state === 'reminder-undelivered') return { ...example, undeliveredStatements: await undeliveredStatements(seed) };
 	if (state === 'category-delete-refused') return { ...example, billed: await billedRecord(seed, 'category') };

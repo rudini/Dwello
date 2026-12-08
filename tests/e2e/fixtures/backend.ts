@@ -6,6 +6,9 @@ import type { CallTheApi } from '../screenplay/abilities';
 import { inDays } from './dates';
 import { sessionToken } from './session';
 
+// the empty instance's backend (playwright.config.ts)
+const EMPTY_INSTANCE_API = 'http://localhost:3103/api/v1';
+
 // The backend deletes draft statements only; a sent one would keep its tenant, apartment and building (O-38).
 // The URL is always set: `bun run` would read the development database's from backend/.env
 const e2eScript = (script: string, args: string[]) =>
@@ -839,6 +842,12 @@ export function testData(api: CallTheApi) {
 			const password = `Passwort-${randomUUID()}`;
 			names.set('Passwort Benutzer', password);
 			await withLock('local-accounts', () => post(`invitations/${names.get('Einladungslink Benutzer')}`, { password }));
+		},
+		/** #1529: the empty instance's Protokoll without entries: the signed-in user's first request there enters them as a
+		 * user, with an entry of its own */
+		async emptyInstanceAuditLog() {
+			const empty = api.at(EMPTY_INSTANCE_API);
+			for (const entry of (await empty.get('audit-log')).data) await empty.remove(`audit-log/${entry.id}`);
 		},
 		/** #1529: the added user (`user`) changes whether the category counts as allocable, with their own session */
 		async categoryAllowanceByUser(title: string, isAllowedUtilityCost: boolean) {
