@@ -13,7 +13,7 @@ import { callApi, sendJson, signToken } from './helpers/auth';
 import { idOf } from './helpers/records';
 import { createRental } from './helpers/rental';
 
-type Entry = { id: string; occurredAt: string; action: string; details: Record<string, unknown> };
+type Entry = { id: string; occurredAt: string; action: string; user: string | null; details: Record<string, unknown> };
 type Key = { id: string; name: string; key?: string; createdAt: string; lastUsedAt: string | null; expiresOn: string; expired: boolean };
 
 const token = crypto.randomUUID().slice(0, 8);
@@ -229,6 +229,19 @@ describe('MCP-Server', () => {
 		expect((await auditEntries('mcp_call')).map((entry) => entry.details)).toContainEqual({ tool: 'overview', name: `Abruf ${token}` });
 		const listed = (await listKeys()).find((key) => key.id === created.id)!;
 		expect(zurichDay(listed.lastUsedAt!)).toBe(today());
+	});
+
+	// #1529 (code review 1529-1 C-2): what Dwello writes itself names no user; the key's creation the Administrator
+	it('nennt beim Abruf und beim Ablauf keinen Benutzer, beim Erstellen den Administrator', async () => {
+		const created = await createKey('Benutzer');
+		await callTool(created.key, 'overview');
+		await expire(created.id);
+		await listKeys();
+
+		const named = async (action: string) => (await auditEntries(action)).filter((entry) => entry.details.name === `Benutzer ${token}`).map((entry) => entry.user);
+		expect(await named('access_key_created')).toEqual(['verwalter@example.com']);
+		expect(await named('mcp_call')).toEqual([null]);
+		expect(await named('access_key_expired')).toEqual([null]);
 	});
 
 	it('gibt dieselbe Ablehnung wie die API für dieselbe ungültige Eingabe', async () => {

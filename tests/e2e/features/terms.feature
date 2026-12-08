@@ -38,5 +38,10 @@ Funktionalität: Nutzungsbedingungen
     Wenn der Liegenschaftsverwalter in den Nutzungsbedingungen den Abschnitt "Verantwortlich" der Datenschutzerklärung wählt
     Dann ist der Liegenschaftsverwalter auf der Seite "Datenschutz"
 
+  # #1529 (Fachprüfung 1529-1 R-8): das Protokoll nennt Personen; es dient nicht der Überwachung (Art. 26 ArGV 3)
+  Szenario: Das Protokoll dient nicht der Überwachung
+    Dann nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Das Protokoll unter «Einstellungen» nennt, wer sich angemeldet oder etwas geändert hat; verwenden Sie es, um Änderungen nachzuvollziehen, nicht um das Verhalten von Mitarbeitenden zu überwachen (Art. 26 ArGV 3)."
+
+  # #1529: Stand der Ergänzung zum Protokoll
   Szenario: Stand der Nutzungsbedingungen
-    Dann nennt die Seite den Stand "5. Dezember 2026"
+    Dann nennt die Seite den Stand "8. Dezember 2026"

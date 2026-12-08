@@ -38,10 +38,13 @@ import { invitationRoutes, userRoutes } from './routes/users';
 import { updateRoutes } from './routes/update';
 import { updateChecks } from './services/update.service';
 import { DATABASE_URL } from './db/connection';
+import { startRequest } from './services/acting-user';
 
 restoreElysiaFormats();
 
 export const app = new Elysia()
+	// #1529: a store per request for the user its Protokoll entries name (services/acting-user.ts)
+	.onRequest(startRequest)
 	.use(
 		cors({
 			origin: process.env.CORS_ORIGIN || 'http://localhost:3000',

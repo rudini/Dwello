@@ -515,12 +515,17 @@ occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
 action      VARCHAR(50) NOT NULL   -- login, management_fee_changed, category_allocability_changed,
                                    -- invoice_allocability_changed, payment_reset, statement_corrected,
                                    -- ki_setting_changed (#580: mode, provider, country),
-                                   -- access_key_created, access_key_revoked, access_key_expired, mcp_call (#817)
+                                   -- access_key_created, access_key_revoked, access_key_expired, mcp_call (#817),
+                                   -- user_added, user_added_sign_in, user_added_setup, user_role_changed,
+                                   -- user_deactivated, user_reactivated, user_removed (#1529)
 details     JSONB NOT NULL         -- snapshot of what the entry names (API: docs/api-specification.md, 11a)
+user_email  VARCHAR(255)           -- #1529: who signed in or made the change; NULL before the user management
+                                   -- and for Dwello's own entries (access_key_expired, mcp_call)
 ```
 
 No foreign keys: an entry stays readable after its record changed or was deleted, and stays until the landlord
-deletes it under «Einstellungen» › «Protokoll». A login stores only the provider. Migration `0019_audit_log.sql`.
+deletes it under «Einstellungen» › «Protokoll». A login stores the provider and the user. Migrations `0019_audit_log.sql`,
+`0053_audit_log_user.sql`.
 
 ### access_keys (Zugangsschlüssel für KI-Programme, #817)
 

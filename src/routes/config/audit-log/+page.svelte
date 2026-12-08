@@ -12,7 +12,7 @@
 
 	let toDelete = $state<PageData['entries'][number] | null>(null);
 	// what the dialog names; empty while it is closed
-	const shown = $derived(toDelete ?? { id: '', when: '', text: '' });
+	const shown = $derived(toDelete ?? { id: '', when: '', text: '', user: '' });
 </script>
 
 <svelte:head>
@@ -43,6 +43,9 @@
 					<div class="flex min-w-0 flex-1 flex-col gap-1">
 						<p class="text-ink-muted tabular-nums" data-testid="audit-entry-date">{entry.when}</p>
 						<p class="break-words text-ink" data-testid="audit-entry-text">{entry.text}</p>
+						{#if entry.user}
+							<p class="break-words text-ink-muted" data-testid="audit-entry-user">{entry.user}</p>
+						{/if}
 					</div>
 					<Button
 						variant="danger-ghost"

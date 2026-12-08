@@ -28,10 +28,20 @@ export class CallTheApi {
 
 	constructor(
 		private readonly request: APIRequestContext,
-		token: string,
+		private readonly token: string,
 		private readonly api = BACKEND_API // the fresh installation's backend (fixtures/fresh-installation.ts) is another
 	) {
 		this.headers = { Authorization: `Bearer ${token}` };
+	}
+
+	/** The same session at another backend of the stack (#1529: the empty instance) */
+	at(api: string) {
+		return new CallTheApi(this.request, this.token, api);
+	}
+
+	/** The same backend with another person's session (#1529: a change the Protokoll names that person for) */
+	as(token: string) {
+		return new CallTheApi(this.request, token, this.api);
 	}
 
 	get(path: string) {

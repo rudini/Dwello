@@ -225,10 +225,13 @@ describe('Alle Daten exportieren', () => {
 			expect(exported.logTable).toBe('tabellen/protokoll.csv');
 			expect(exported.data.auditLog).toContainEqual(expect.objectContaining({ id: entry.id, action: 'statement_corrected' }));
 			// no column with the code: «Eintrag» names it in words (Persona 496b P-1)
-			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toEqual({
+			// «Eintrag» stays the third column: the BFF fills it in by its place (src/routes/config/export/+server.ts)
+		expect(exported.tables.find((table) => table.path === 'tabellen/protokoll.csv')?.rows[0]).toEqual(['ID', 'Datum und Uhrzeit', 'Eintrag', 'Benutzer', 'Angaben (JSON)']);
+		expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toEqual({
 				ID: entry.id,
 				'Datum und Uhrzeit': expect.any(String),
 				Eintrag: null,
+				Benutzer: null, // #1529: an entry from before the user management
 				'Angaben (JSON)': JSON.stringify({ number: `NK-${token}` })
 			});
 		} finally {
@@ -339,6 +342,19 @@ describe('Alle Daten exportieren', () => {
 			await db.delete(categories).where(eq(categories.id, category.id));
 			await db.delete(distributionKeys).where(eq(distributionKeys.id, key.id));
 			await db.delete(heatingProfiles).where(eq(heatingProfiles.id, profile.id));
+		}
+	});
+
+	// #1529: the Protokoll names the user of each entry, also in the export
+	it('nennt im Protokoll den Benutzer jedes Eintrags', async () => {
+		const [entry] = await db.insert(auditLog).values({ action: 'statement_corrected', details: {}, userEmail: `export-${token}@example.com` }).returning();
+		try {
+			const exported = await exportIn();
+
+			expect(exported.data.auditLog).toContainEqual(expect.objectContaining({ id: entry.id, user: `export-${token}@example.com` }));
+			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toMatchObject({ Benutzer: `export-${token}@example.com` });
+		} finally {
+			await db.delete(auditLog).where(eq(auditLog.id, entry.id));
 		}
 	});
 

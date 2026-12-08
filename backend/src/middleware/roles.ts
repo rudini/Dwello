@@ -1,22 +1,16 @@
 /**
  * #1527: the role of the signed-in person, and the routes only an Administrator may call (the settings decided in
- * #1515 and #1533, the exports, the users); checked for every request with a session (auth.ts), before its body.
- * Also whether the session of a Konto mit Passwort still holds (#576)
+ * #1515 and #1533, the exports, the users); checked for every request with a session (auth.ts), before its body
  */
 
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import type { Role } from '../api/user';
-import { localAccounts, users } from '../db/schema';
+import { actingAs } from '../services/acting-user';
+import { enterAtSignIn } from './first-sign-in';
 import { refusal, type Refusal } from '../services/coded-error';
 
-/** A session of a Konto mit Passwort holds while the account exists and its password was not set again after it began */
-export async function localSessionHolds(sub: string, issuedAt: number): Promise<boolean> {
-	const id = sub.replace(/^local:/, '');
-	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
-	const [account] = await db.select({ changed: localAccounts.passwordChangedAt }).from(localAccounts).where(eq(localAccounts.id, id));
-	return !!account && Math.floor(account.changed.getTime() / 1000) <= issuedAt;
-}
+export { localSessionHolds } from './local-session'; // #576, for auth.ts
 
 // `METHOD /route` (the route Elysia matched, so a slash at the end or an encoded path changes nothing, code review
 // 1527-2 C-7) of every request a Verwalter may not make; api-contracts and users.pg list them route by route
@@ -43,7 +37,7 @@ const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/log
  * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
  * development, with no list) */
 async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean }> {
-	const address = email.trim().toLowerCase();
+	const address = actingAs(email); // #1529: the user the Protokoll names (an AI program's key is named by mcp.ts)
 	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
 	const [found] = (
 		await db.execute(
@@ -53,9 +47,7 @@ async function sessionUser(email: string, provider: string): Promise<{ role: Rol
 	).rows as { role: Role; active: boolean }[];
 	if (found) return found;
 	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
-	await db.insert(users).values({ email: address, role: demoVisitor ? 'manager' : 'administrator' }).onConflictDoNothing();
-	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, address));
-	return user;
+	return enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator');
 }
 
 /** The role for the request (`METHOD /route`), or its refusal: a deactivated user's session ends (401), a Verwalter is

@@ -7,12 +7,13 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { auditLog } from '../db/schema';
+import { actingUser } from './acting-user';
 
 type Writer = Pick<typeof db, 'insert'>;
 
-/** Writes one entry, inside the transaction of the change when one is given */
+/** Writes one entry, inside the transaction of the change when one is given, with the signed-in user (#1529) */
 export async function recordAudit(action: string, details: Record<string, unknown>, tx: Writer = db) {
-	await tx.insert(auditLog).values({ action, details });
+	await tx.insert(auditLog).values({ action, details, userEmail: actingUser() });
 }
 
 /** False when there is no such entry */

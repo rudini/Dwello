@@ -181,7 +181,7 @@
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-8">
-	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-07" />
+	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-08" />
 
 	{#if data.demo}
 		<Panel title={m.demo_notice_title()} testid="page-section">
