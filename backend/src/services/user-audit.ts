@@ -1,6 +1,6 @@
 /**
- * #1529: the user management with its Protokoll entries: adding, changing the role, deactivating, reactivating, and a
- * user Dwello enters itself at the first sign-in; each with the user's e-mail address and role
+ * #1529: the user management with its Protokoll entries: adding, changing the role, deactivating, reactivating; each
+ * with the user's e-mail address and role
  */
 
 import { eq } from 'drizzle-orm';
@@ -27,14 +27,5 @@ export async function updateUserRecorded(tx: Tx, id: string, change: { role?: Ro
 	if (!user) return user;
 	if (before.role !== user.role) await recordAudit('user_role_changed', { email: user.email, from: before.role, to: user.role }, tx);
 	if (before.active !== user.active) await recordAudit(user.active ? 'user_reactivated' : 'user_deactivated', { email: user.email, role: user.role }, tx);
-	return user;
-}
-
-/** Fachprüfung 1529-1 V-1: a user Dwello enters at the person's first sign-in, its entry naming that person, who acts;
- * the user's role and state (a row another request entered meanwhile stays as it is) */
-export async function enterAtSignIn(email: string, role: Role) {
-	const [entered] = await db.insert(users).values({ email, role }).onConflictDoNothing().returning({ id: users.id });
-	if (entered) await recordAudit('user_added_sign_in', { email, role });
-	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, email));
 	return user;
 }
