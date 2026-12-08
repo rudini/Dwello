@@ -168,5 +168,38 @@ describe('Übergabeprotokoll', () => {
 				await own.remove();
 			}
 		});
+
+		// Gemini review on #1578: an older tenant's protocol is never reached past the contract just before, whether that
+		// contract has no protocol or the same tenant has it
+		it('nimmt nie das Protokoll eines älteren Mietvertrags', async () => {
+			const rentals = await Promise.all(
+				['without', 'same'].map((what) =>
+					createRental(`${token}-${what}`, { startDate: '2023-04-01', endDate: '2024-03-31', monthlyAdvancePayment: '150' })
+				)
+			);
+			const tenants = await Promise.all(
+				['Mia', 'Tom'].map((firstName) => createTenant({ firstName, lastName: `${token}-older` }))
+			);
+			const contract = (apartmentId: string, tenantId: string, startDate: string, endDate?: string) =>
+				createContract({ apartmentId, tenantId, baseRent: '1000', startDate, endDate, monthlyAdvancePayment: '150' });
+			try {
+				for (const { contract: older } of rentals)
+					await handover({ kind: 'move_out', handoverDate: '2024-03-31', present: '', entries: [] }, older);
+				const [without, same] = rentals;
+				const [mia, tom] = tenants;
+				// a Vormieter without a protocol
+				await contract(without.apartment, mia.id, '2024-04-01', '2025-03-31');
+				expect(await previousOf((await contract(without.apartment, tom.id, '2025-04-01')).id)).toBeNull();
+				// a follow-up contract of the same tenant
+				await contract(same.apartment, tom.id, '2024-04-01', '2025-03-31');
+				expect(await previousOf((await contract(same.apartment, tom.id, '2025-04-01')).id)).toBeNull();
+			} finally {
+				for (const rental of rentals) {
+					for (const { id } of await documentsOf(rental.tenant)) await callApi(`/api/v1/documents/${id}`, { method: 'DELETE' });
+					await rental.remove();
+				}
+				for (const { id } of tenants) await deleteTenant(id);
+			}
+		});
 	});
 });
