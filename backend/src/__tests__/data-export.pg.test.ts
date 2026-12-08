@@ -228,6 +228,7 @@ describe('Alle Daten exportieren', () => {
 			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toEqual({
 				ID: entry.id,
 				'Datum und Uhrzeit': expect.any(String),
+				Benutzer: null, // #1529: an entry from before the user management
 				Eintrag: null,
 				'Angaben (JSON)': JSON.stringify({ number: `NK-${token}` })
 			});
@@ -339,6 +340,19 @@ describe('Alle Daten exportieren', () => {
 			await db.delete(categories).where(eq(categories.id, category.id));
 			await db.delete(distributionKeys).where(eq(distributionKeys.id, key.id));
 			await db.delete(heatingProfiles).where(eq(heatingProfiles.id, profile.id));
+		}
+	});
+
+	// #1529: the Protokoll names the user of each entry, also in the export
+	it('nennt im Protokoll den Benutzer jedes Eintrags', async () => {
+		const [entry] = await db.insert(auditLog).values({ action: 'statement_corrected', details: {}, userEmail: `export-${token}@example.com` }).returning();
+		try {
+			const exported = await exportIn();
+
+			expect(exported.data.auditLog).toContainEqual(expect.objectContaining({ id: entry.id, user: `export-${token}@example.com` }));
+			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toMatchObject({ Benutzer: `export-${token}@example.com` });
+		} finally {
+			await db.delete(auditLog).where(eq(auditLog.id, entry.id));
 		}
 	});
 

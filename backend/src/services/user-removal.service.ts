@@ -5,6 +5,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
+import { recordAudit } from './audit-log.service';
 import { CodedError } from './coded-error';
 
 const normal = (email: string) => email.trim().toLowerCase();
@@ -23,5 +24,6 @@ export const removeUser = (id: string) =>
 		if (listedByOperator(user.email)) throw new CodedError('USER_LISTED', 'The operator lists this address in ALLOWED_EMAILS');
 		await tx.delete(localAccounts).where(eq(localAccounts.email, user.email));
 		await tx.delete(users).where(eq(users.id, id));
+		await recordAudit('user_removed', { email: user.email }, tx); // #1529
 		return true;
 	});

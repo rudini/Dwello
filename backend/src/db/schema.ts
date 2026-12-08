@@ -626,7 +626,9 @@ export const auditLog = pgTable('audit_log', {
 	id: uuid('id').defaultRandom().primaryKey(),
 	occurredAt: timestamp('occurred_at', { withTimezone: true }).defaultNow().notNull(),
 	action: varchar('action', { length: 50 }).notNull(),
-	details: jsonb('details').$type<Record<string, unknown>>().notNull()
+	details: jsonb('details').$type<Record<string, unknown>>().notNull(),
+	// #1529: who signed in or made the change; null before the user management and for Dwello's own entries
+	userEmail: varchar('user_email', { length: 255 })
 });
 
 // Zugangsschlüssel für KI-Programme (#817, ADR 0007): the key only as SHA-256 hash, valid through expires_on
