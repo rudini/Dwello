@@ -33,5 +33,5 @@ export const createHandover = Click.on(handoverCreateButton);
 // the page's form action that makes the protocol answers with an error
 export const handoverFails = (contractId: string, kind: 'move_in' | 'move_out') =>
 	FailRequests.to(`/handover/${contractId}/${kind === 'move_in' ? 'move-in' : 'move-out'}`, { '/create': '' });
-// #1523: the previous tenant's Auszugsprotokoll, from the Einzug form
+// #1523: the previous tenant's move-out protocol, from the Einzug form
 export const openPreviousMoveOut = DownloadFrom(handoverPreviousLink);

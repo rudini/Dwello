@@ -95,7 +95,7 @@ Given('zum Auszug von {string} am {string} gibt es ein Übergabeprotokoll', asyn
 	await seed.handover(tenant, 'move_out', day);
 });
 
-When('der Liegenschaftsverwalter das Auszugsprotokoll des Vormieters herunterlädt', async ({ verwalter }) => {
+When('der Liegenschaftsverwalter das Protokoll zum Auszug des Vormieters herunterlädt', async ({ verwalter }) => {
 	await verwalter.attemptsTo(openPreviousMoveOut);
 });
 

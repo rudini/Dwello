@@ -411,6 +411,14 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	// #100: a fuel category with a Tankbestand stays Brennstoff; «Pellets» reads alike in every language
 	await seed.building('Holzhof', 'Winterthur');
 	await seed.fuelCategoryWithStock('Holzhof', 'Pellets');
+	// #1523: Uma moves in after Otto, whose Übergabeprotokoll Auszug the Einzug form offers; both in 2098/2099, outside
+	// every statement period
+	await seed.apartment('Holzhof', '9.01', 'vacant');
+	await seed.tenant('Otto');
+	await seed.tenant('Uma');
+	await seed.contract('Otto', '9.01', { startDate: '2098-01-01', endDate: '2098-12-31', baseRent: '1200.00' });
+	await seed.contract('Uma', '9.01', { startDate: '2099-01-01', baseRent: '1200.00' });
+	await seed.handover('Otto', 'move_out', '2098-12-31');
 	// #91: own categories created after the contracts, with costs in 2025: the wizard asks for Hanna's, names Ines' as not
 	// agreed; names alike in every language, so the language check sees only the wizard's texts
 	await seed.building('Waldblick', 'Winterthur');
@@ -442,6 +450,7 @@ async function seedFor(seed: TestData, path: string, state: string) {
 		agreedContract: seed.idOf('Mietvertrag Lea'),
 		vacantApartment: seed.idOf('2.02'),
 		endedContract: seed.idOf('Mietvertrag Emil'),
+		followingContract: seed.idOf('Mietvertrag Uma'), // #1523: the Vormieter Otto's Übergabeprotokoll Auszug
 		endedTenant: seed.idOf('Emil'), // ended 2014: «Mieter anonymisieren» is offered (#459)
 		expiredTenant: seed.idOf('Gina'), // ended 2025: the page names the first day (#459)
 		expiredContract: seed.idOf('Mietvertrag Gina'),
