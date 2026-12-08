@@ -149,5 +149,24 @@ describe('Übergabeprotokoll', () => {
 				await deleteTenant(tenant.id);
 			}
 		});
+
+		// Fachreview 1523-1 V-4: a follow-up contract of the same tenant has no Vormieter, and older contracts do not count
+		it('gibt es beim Folgevertrag desselben Mieters nicht', async () => {
+			const own = await createRental(`${token}-own`, { startDate: '2024-04-01', endDate: '2025-03-31', monthlyAdvancePayment: '150' });
+			const followUp = await createContract({
+				apartmentId: own.apartment,
+				tenantId: own.tenant,
+				baseRent: '1000',
+				startDate: '2025-04-01',
+				monthlyAdvancePayment: '150'
+			});
+			try {
+				await handover({ kind: 'move_out', handoverDate: '2025-03-31', present: '', entries: [] }, own.contract);
+				expect(await previousOf(followUp.id)).toBeNull();
+			} finally {
+				for (const { id } of await documentsOf(own.tenant)) await callApi(`/api/v1/documents/${id}`, { method: 'DELETE' });
+				await own.remove();
+			}
+		});
 	});
 });

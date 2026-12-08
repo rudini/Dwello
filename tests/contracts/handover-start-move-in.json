@@ -1,0 +1,15 @@
+{
+	"kind": "move_in",
+	"tenantId": "a0000001-0001-0001-0001-000000000008",
+	"tenant": "Paul Graf",
+	"language": "de",
+	"landlord": "Muster Immobilien AG",
+	"handoverDate": "2026-04-01",
+	"present": "Paul Graf, Muster Immobilien AG",
+	"rooms": [{ "id": "kitchen", "kind": "kitchen", "items": ["floor", "dishwasher"] }],
+	"previous": {
+		"documentId": "a0000001-0001-0001-0001-000000000009",
+		"tenant": "Nina Roth",
+		"createdAt": "2026-03-31T14:05:00.000Z"
+	}
+}

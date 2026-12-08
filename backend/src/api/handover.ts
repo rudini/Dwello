@@ -17,4 +17,6 @@ export interface HandoverStart {
 	handoverDate: string; // proposed: Vertragsbeginn or Vertragsende
 	present: string;
 	rooms: HandoverRoom[];
+	// Einzug only: the Vormieter's Übergabeprotokoll Auszug to show the new tenant (#1523), null without one
+	previous?: { documentId: string; tenant: string; createdAt: string } | null;
 }
