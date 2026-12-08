@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const WORKFLOW = fileURLToPath(new URL('../../.github/workflows/minimax-review.yml', import.meta.url));
+const WORKFLOW = fileURLToPath(new URL('../../.github/workflows/gemini-review.yml', import.meta.url));
 
 /** The script of the step «Review the diff», as the runner gets it */
 function script() {
@@ -45,9 +45,11 @@ function run({
 	reviews = [] as { user: { login: string; type: string }; body: string }[],
 	apiKey = 'key',
 	reportCall = 1,
-	reportAt = '2026-11-09T10:02:00Z'
+	reportAt = '2026-11-09T10:02:00Z',
+	answer = `echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'
+echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_tokens":300,"cost":0.0081}}'`
 } = {}) {
-	const dir = mkdtempSync(join(tmpdir(), 'minimax-review-'));
+	const dir = mkdtempSync(join(tmpdir(), 'gemini-review-'));
 	const bin = join(dir, 'bin');
 	mkdirSync(bin);
 	const tool = (name: string, body: string) => {
@@ -56,7 +58,7 @@ function run({
 	};
 	tool('gh', gh);
 	tool('sleep', '#!/bin/bash\n');
-	tool('curl', `#!/bin/bash\necho 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'\n`);
+	tool('curl', `#!/bin/bash\necho x >> "$LOG.curl"\n${answer}\n`);
 	const log = join(dir, 'gh.log');
 	writeFileSync(log, '');
 	spawnSync('bash', ['-e', '-c', script()], {
@@ -70,9 +72,9 @@ function run({
 			GITHUB_SERVER_URL: 'https://github.com',
 			GITHUB_REPOSITORY: 'rudini/Dwello',
 			GITHUB_RUN_ID: '1',
-			MINIMAX_API_KEY: apiKey,
-			MODEL: 'MiniMax',
-			REASONING_EFFORT: 'high',
+			OPENROUTER_API_KEY: apiKey,
+			MODEL: 'google/gemini-4-neon',
+			REASONING_EFFORT: 'medium',
 			MAX_DIFF_BYTES: '400000',
 			MAX_FILES_BYTES: '200000',
 			CI_DONE: '2026-11-09T10:00:00Z',
@@ -81,7 +83,8 @@ function run({
 			REVIEWS: JSON.stringify(reviews)
 		}
 	});
-	return { dir, calls: readFileSync(log, 'utf8').split('\n') };
+	const tries = spawnSync('cat', [`${log}.curl`], { encoding: 'utf8' }).stdout.split('\n').length - 1;
+	return { dir, tries, calls: readFileSync(log, 'utf8').split('\n') };
 }
 
 /** The commit statuses the step set */
@@ -91,39 +94,80 @@ const statuses = (options?: Parameters<typeof run>[0]) =>
 const passed = expect.stringMatching(
 	/statuses\/headsha -f state=success -f context=Outside review -f description=/
 );
+const failed = expect.stringMatching(
+	/statuses\/headsha -f state=failure -f context=Outside review -f description=No review/
+);
 
 // #1121: the ruleset of main requires «Outside review», so a pull request merges only after its review
-describe('minimax-review: Status «Outside review»', () => {
+describe('gemini-review: Status «Outside review»', () => {
 	// #1557: the body the step posts, not a hand-written one, so the marker it writes is the one it searches for
-	it('setzt den Status, wenn MiniMax schon geprüft hat, ohne erneut zu prüfen', () => {
+	it('setzt den Status, wenn Gemini schon geprüft hat, ohne erneut zu prüfen', () => {
 		const body = readFileSync(join(run().dir, 'body.md'), 'utf8');
 		const { calls } = run({ reviews: [{ user: { login: 'github-actions[bot]', type: 'Bot' }, body }] });
 		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
 		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
 	});
 
-	it('setzt den Status, nachdem MiniMax geprüft hat', () => {
+	it('setzt den Status, nachdem Gemini geprüft hat', () => {
 		expect(statuses()).toEqual([passed]);
 	});
 
-	// #1495: MiniMax is the only outside reviewer; a Copilot review no longer replaces it
-	it('prüft mit MiniMax, auch wenn Copilot schon geprüft hat', () => {
+	// #1495, #1571: Gemini is the only outside reviewer; a Copilot review does not replace it
+	it('prüft mit Gemini, auch wenn Copilot schon geprüft hat', () => {
 		const reviews = [{ user: { login: 'copilot-pull-request-reviewer[bot]', type: 'Bot' }, body: '## Pull request overview' }];
 		const { calls } = run({ reviews });
 		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
 	});
 
-	it('setzt den Status, wenn die Prüfung mit «No review» endet', () => {
-		expect(statuses({ apiKey: '' })).toEqual([passed]);
+	// #1571: without a review the status is not green, so the pull request cannot merge
+	it('setzt den Status auf fehlgeschlagen, wenn der Schlüssel fehlt', () => {
+		expect(statuses({ apiKey: '' })).toEqual([failed]);
+	});
+
+	it('setzt den Status auf fehlgeschlagen und sagt, wie man freigibt, wenn OpenRouter zweimal ablehnt', () => {
+		const { calls, tries } = run({
+			answer: `echo '{"error":{"code":429,"message":"Rate limit exceeded"}}'\nexit 22`
+		});
+		expect(tries).toBe(2);
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([failed]);
+		expect(calls.join('\n')).toMatch(/No review: OpenRouter refused the request: .*Rate limit exceeded[\s\S]*re-run this workflow/);
+	});
+
+	it('setzt den Status auf fehlgeschlagen, wenn der Strom mit einem Fehler endet', () => {
+		const { calls } = run({ answer: `echo 'data: {"error":{"message":"Provider returned error"}}'` });
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([failed]);
+		expect(calls.join('\n')).toContain('OpenRouter answered with an error: Provider returned error');
+	});
+
+	it('prüft ein zweites Mal, wenn der erste Versuch abgelehnt wird', () => {
+		const answer = `if [ "$(wc -l < "$LOG.curl")" = 1 ]; then exit 22; fi
+echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'`;
+		const { calls, tries } = run({ answer });
+		expect(tries).toBe(2);
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
 	});
 });
 
-// #1275: MiniMax compares the explanation (reviewer report, Type, Decisions, Risks) with the diff
-describe('minimax-review: Erklärung gegen den Diff', () => {
+describe('gemini-review: Modell und Kommentar', () => {
+	it('fragt Gemini 4 Neon über OpenRouter mit mittlerer Denkstufe', () => {
+		const request = JSON.parse(readFileSync(join(run().dir, 'request.json'), 'utf8'));
+		expect(request.model).toBe('google/gemini-4-neon');
+		expect(request.reasoning.effort).toBe('medium');
+	});
+
+	it('nennt im Kommentar das Modell und die Kosten', () => {
+		const body = readFileSync(join(run().dir, 'body.md'), 'utf8');
+		expect(body).toContain('### Gemini review (google/gemini-4-neon, reasoning medium)');
+		expect(body).toContain('Cost: 0.0081 USD (1200 prompt, 300 completion tokens).');
+	});
+});
+
+// #1275: the outside reviewer compares the explanation (reviewer report, Type, Decisions, Risks) with the diff
+describe('gemini-review: Erklärung gegen den Diff', () => {
 	const request = (options?: Parameters<typeof run>[0]) =>
 		JSON.parse(readFileSync(join(run(options).dir, 'request.json'), 'utf8'));
 
-	it('gibt MiniMax den Prüfbericht des Pull Requests mit', () => {
+	it('gibt Gemini den Prüfbericht des Pull Requests mit', () => {
 		expect(request().messages[1].content).toContain('## Reviewer report\nNeue Tabelle: mieter');
 	});
 
@@ -131,17 +175,17 @@ describe('minimax-review: Erklärung gegen den Diff', () => {
 		expect(request({ reportCall: 3 }).messages[1].content).toContain('Neue Tabelle: mieter');
 	});
 
-	it('gibt MiniMax keinen Prüfbericht eines früheren CI-Laufs mit', () => {
+	it('gibt Gemini keinen Prüfbericht eines früheren CI-Laufs mit', () => {
 		const content = request({ reportAt: '2026-11-09T09:00:00Z' }).messages[1].content;
 		expect(content).not.toContain('Neue Tabelle: mieter');
 		expect(content).toContain('(no reviewer report)');
 	});
 
-	it('gibt MiniMax die Abschnitte Type, Decisions und Risks des PR-Textes mit', () => {
+	it('gibt Gemini die Abschnitte Type, Decisions und Risks des PR-Textes mit', () => {
 		expect(request().messages[1].content).toContain('## Type\nfix\n## Decisions\nKeine\n## Risks\nKeine');
 	});
 
-	it('lässt MiniMax Änderungen melden, die die Erklärung nicht nennt', () => {
+	it('lässt Gemini Änderungen melden, die die Erklärung nicht nennt', () => {
 		expect(request().messages[0].content).toMatch(/changes? (that )?the explanation does not name/);
 	});
 });
