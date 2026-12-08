@@ -8,7 +8,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import type { Role } from '../api/user';
 import { localAccounts, users } from '../db/schema';
-import { actFor } from '../services/acting-user';
+import { actingAs } from '../services/acting-user';
 import { enterAtSignIn } from '../services/user-audit';
 import { refusal, type Refusal } from '../services/coded-error';
 
@@ -45,8 +45,7 @@ const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/log
  * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
  * development, with no list) */
 async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean }> {
-	const address = email.trim().toLowerCase();
-	actFor(address); // #1529: the Protokoll names the user; an AI program's call names its Zugangsschlüssel itself (mcp.ts)
+	const address = actingAs(email); // #1529: the user the Protokoll names (an AI program's key is named by mcp.ts)
 	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
 	const [found] = (
 		await db.execute(

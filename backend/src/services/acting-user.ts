@@ -15,5 +15,12 @@ export function actFor(email: string) {
 	if (current) current.email = email;
 }
 
+/** The signed-in person's address as stored, now the user the request acts for */
+export function actingAs(email: string) {
+	const address = email.trim().toLowerCase();
+	actFor(address);
+	return address;
+}
+
 /** The e-mail address of the signed-in user, or null outside a request with a session */
 export const actingUser = () => store.getStore()?.email ?? null;
