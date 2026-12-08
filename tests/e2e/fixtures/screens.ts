@@ -418,6 +418,8 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	await seed.tenant('Uma');
 	await seed.contract('Otto', '9.01', { startDate: '2098-01-01', endDate: '2098-12-31', baseRent: '1200.00' });
 	await seed.contract('Uma', '9.01', { startDate: '2099-01-01', baseRent: '1200.00' });
+	// in English: the document list shows the protocol's title in the tenant's language, and no language check flags it
+	await seed.language('Otto', 'en');
 	await seed.handover('Otto', 'move_out', '2098-12-31');
 	// #91: own categories created after the contracts, with costs in 2025: the wizard asks for Hanna's, names Ines' as not
 	// agreed; names alike in every language, so the language check sees only the wizard's texts
