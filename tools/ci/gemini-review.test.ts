@@ -18,6 +18,10 @@ function script() {
 		.join('\n');
 }
 
+/** A value of the job's env, as the workflow sets it */
+const env = (name: string) =>
+	readFileSync(WORKFLOW, 'utf8').match(new RegExp(`^ {6}${name}: (.+)$`, 'm'))?.[1] ?? '';
+
 // gh answers pull request 7 with head «headsha»; `reviews` are REVIEWS, filtered by the call's --jq; the comments hold
 // the reviewer report, updated at REPORT_AT, from the REPORT_CALL-th call on
 const gh = `#!/bin/bash
@@ -58,7 +62,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 	};
 	tool('gh', gh);
 	tool('sleep', '#!/bin/bash\n');
-	tool('curl', `#!/bin/bash\necho x >> "$LOG.curl"\n${answer}\n`);
+	tool('curl', `#!/bin/bash\necho "$*" >> "$LOG.curl"\n${answer}\n`);
 	const log = join(dir, 'gh.log');
 	writeFileSync(log, '');
 	spawnSync('bash', ['-e', '-c', script()], {
@@ -73,8 +77,8 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			GITHUB_REPOSITORY: 'rudini/Dwello',
 			GITHUB_RUN_ID: '1',
 			OPENROUTER_API_KEY: apiKey,
-			MODEL: 'google/gemini-4-neon',
-			REASONING_EFFORT: 'medium',
+			MODEL: env('MODEL'),
+			REASONING_EFFORT: env('REASONING_EFFORT'),
 			MAX_DIFF_BYTES: '400000',
 			MAX_FILES_BYTES: '200000',
 			CI_DONE: '2026-11-09T10:00:00Z',
@@ -83,8 +87,9 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			REVIEWS: JSON.stringify(reviews)
 		}
 	});
-	const tries = spawnSync('cat', [`${log}.curl`], { encoding: 'utf8' }).stdout.split('\n').length - 1;
-	return { dir, tries, calls: readFileSync(log, 'utf8').split('\n') };
+	const curl = spawnSync('cat', [`${log}.curl`], { encoding: 'utf8' }).stdout;
+	const tries = curl.split('\n').length - 1;
+	return { dir, tries, curl, calls: readFileSync(log, 'utf8').split('\n') };
 }
 
 /** The commit statuses the step set */
@@ -159,9 +164,11 @@ echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'`;
 
 describe('gemini-review: Modell und Kommentar', () => {
 	it('fragt Gemini 4 Neon über OpenRouter mit mittlerer Denkstufe', () => {
-		const request = JSON.parse(readFileSync(join(run().dir, 'request.json'), 'utf8'));
+		const { dir, curl } = run();
+		const request = JSON.parse(readFileSync(join(dir, 'request.json'), 'utf8'));
 		expect(request.model).toBe('google/gemini-4-neon');
-		expect(request.reasoning.effort).toBe('medium');
+		expect(request.reasoning).toEqual({ effort: 'medium', exclude: true });
+		expect(curl).toContain('https://openrouter.ai/api/v1/chat/completions');
 	});
 
 	it('nennt im Kommentar das Modell und die Kosten', () => {
