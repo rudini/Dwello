@@ -9,6 +9,7 @@
 	import { focusFirstError } from '$lib/ui/focus-error';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import HandoverFields from './HandoverFields.svelte';
+	import HandoverPrevious from './HandoverPrevious.svelte';
 	import type { HandoverStart } from '../../../backend/src/api/handover';
 
 	// An Übergabeprotokoll filled at the apartment on the phone: every item «in Ordnung» until chosen otherwise, then
@@ -62,6 +63,8 @@
 			{ href: `/contracts/${data.contractId}`, label: contract }
 		]}
 	/>
+
+	{#if start.previous !== undefined}<HandoverPrevious previous={start.previous} />{/if}
 
 	<form
 		method="POST"
