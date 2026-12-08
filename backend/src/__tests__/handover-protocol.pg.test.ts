@@ -7,6 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { callApi, sendJson } from './helpers/auth';
 import { createRental } from './helpers/rental';
 import { readPdf } from './helpers/pdf-text';
+import { createTenant, deleteTenant } from '../services/tenant.service';
+import { createContract, deleteContract } from '../services/contract.service';
 
 const token = crypto.randomUUID();
 let rental: Awaited<ReturnType<typeof createRental>>;
@@ -113,5 +115,39 @@ describe('Übergabeprotokoll', () => {
 		} finally {
 			await other.remove();
 		}
+	});
+
+	// #1523, Art. 256a Abs. 1 OR: the new tenant can ask to see the protocol of the previous return
+	describe('Auszugsprotokoll des Vormieters', () => {
+		const previousOf = async (contract: string, kind = 'move_in') =>
+			((await (await callApi(`/api/v1/contracts/${contract}/handover/${kind}`)).json()) as { previous: unknown }).previous;
+
+		it('zeigt beim Einzug das neuste Auszugsprotokoll des vorangehenden Mietvertrags derselben Wohnung', async () => {
+			const tenant = await createTenant({ firstName: 'Nina', lastName: `Roth ${token}` });
+			const next = await createContract({
+				apartmentId: rental.apartment,
+				tenantId: tenant.id,
+				baseRent: '1000',
+				startDate: '2026-04-01',
+				monthlyAdvancePayment: '150'
+			});
+			const elsewhere = await createRental(`${token}-elsewhere`, { startDate: '2024-04-01', endDate: '2026-03-31', monthlyAdvancePayment: '150' });
+			try {
+				const made = async (kind: string, contract = rental.contract) =>
+					((await (await handover({ kind, handoverDate: '2026-03-31', present: '', entries: [] }, contract)).json()) as { id: string; createdAt: string });
+				const moveOut = await made('move_out');
+				await made('move_in'); // newer, but no return
+				await made('move_out', elsewhere.contract); // another apartment
+				expect(await previousOf(next.id)).toEqual({ documentId: moveOut.id, tenant: `Anna Keller ${token}`, createdAt: moveOut.createdAt });
+				// the Auszug has no previous protocol, the first contract of the apartment none
+				expect(await previousOf(next.id, 'move_out')).toBeUndefined();
+				expect(await previousOf(rental.contract)).toBeNull();
+			} finally {
+				for (const { id } of await documentsOf(elsewhere.tenant)) await callApi(`/api/v1/documents/${id}`, { method: 'DELETE' });
+				await elsewhere.remove();
+				await deleteContract(next.id, true);
+				await deleteTenant(tenant.id);
+			}
+		});
 	});
 });
