@@ -66,3 +66,25 @@ Funktionalität: Übergabeprotokoll
     Und der Liegenschaftsverwalter das Übergabeprotokoll erstellt
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Das Übergabeprotokoll wurde nicht erstellt, weil Dwello nicht geantwortet hat. Wählen Sie noch einmal «Protokoll erstellen»."
     Und ist in "Küche" bei "Boden" weiterhin der Mangel "Kratzer vor dem Herd" erfasst
+
+  # #1523: Art. 256a Abs. 1 OR, the new tenant can ask to see the protocol of the previous return
+  @wip
+  Szenario: Beim Einzug ist das Auszugsprotokoll des Vormieters erreichbar
+    Angenommen der Mieter "Paul Graf" existiert
+    Und "Paul Graf" mietete die Wohnung "1.01" von "2023-04-01" bis "2025-03-31" für "1100" Franken
+    Und zum Auszug von "Paul Graf" am "2025-03-31" gibt es ein Übergabeprotokoll
+    Und "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
+    Wenn der Liegenschaftsverwalter das Übergabeprotokoll zum Einzug beginnt
+    Und der Liegenschaftsverwalter das Auszugsprotokoll des Vormieters herunterlädt
+    Dann steht im PDF "Übergabeprotokoll Auszug"
+    Und steht im PDF "Paul Graf"
+
+  @wip
+  Szenario: Ohne Auszugsprotokoll des Vormieters sagt das Einzugsprotokoll es
+    Angenommen der Mieter "Paul Graf" existiert
+    Und "Paul Graf" mietete die Wohnung "1.01" von "2023-04-01" bis "2025-03-31" für "1100" Franken
+    Und "Nina Roth" mietet die Wohnung "1.01" seit "2025-04-01" für "1200" Franken
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Nina Roth"
+    Wenn der Liegenschaftsverwalter das Übergabeprotokoll zum Einzug beginnt
+    Dann steht beim Vormieter "Für diese Wohnung gibt es in Dwello kein Auszugsprotokoll des Vormieters."

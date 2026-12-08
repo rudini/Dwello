@@ -15,3 +15,8 @@ export const handoverLiability = (room: string, item: string, liability: 'tenant
 export const handoverMeter = (meter: string) => target(`Zählerstand ${meter}`, (page) => page.getByTestId(`handover-meter-${meter}`));
 export const handoverKeys = target('Übergebene Schlüssel', (page) => page.getByTestId('handover-keys-input'));
 export const handoverCreateButton = target('Protokoll erstellen', (page) => page.getByTestId('handover-create-button'));
+// #1523: the Auszugsprotokoll of the previous tenant, on the Einzug form
+export const handoverPrevious = target('Auszugsprotokoll des Vormieters', (page) => page.getByTestId('handover-previous'));
+export const handoverPreviousLink = target('Auszugsprotokoll des Vormieters herunterladen', (page) =>
+	page.getByTestId('handover-previous-link')
+);

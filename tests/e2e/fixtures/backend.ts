@@ -358,6 +358,19 @@ export function testData(api: CallTheApi) {
 			ids.set(`Dokument ${tenantTitle} ${title}`, id);
 		},
 
+		// an Übergabeprotokoll without entries, stored with the tenant's documents (#1521)
+		async handover(tenantTitle: string, kind: 'move_in' | 'move_out', handoverDate: string) {
+			await post(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}/handover`, {
+				kind,
+				handoverDate,
+				present: '',
+				entries: [],
+				meters: { electricity: '', water: '', heating: '' },
+				keys: null,
+				remarks: ''
+			});
+		},
+
 		async removeDocument(tenantTitle: string, title: string) {
 			await remove(`documents/${ids.get(`Dokument ${tenantTitle} ${title}`)}`);
 		},
