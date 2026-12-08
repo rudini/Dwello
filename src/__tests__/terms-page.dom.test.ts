@@ -171,6 +171,6 @@ describe('Nutzungsbedingungen ohne Vertrag', () => {
 	it('nennt den Stand', () => {
 		show(TermsPage, { data: { operator: null } } as never);
 
-		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 5. Dezember 2026');
+		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 8. Dezember 2026');
 	});
 });

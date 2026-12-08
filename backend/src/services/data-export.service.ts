@@ -557,7 +557,7 @@ export async function exportAllData(language: Language) {
 	// the entry's text is the UI's: the BFF fills it in (column «Eintrag»)
 	table(
 		'log',
-		['id', 'occurredAt', 'user', 'entry', 'details'],
+		['id', 'occurredAt', 'entry', 'user', 'details'], // «Eintrag» third: the BFF fills it (config/export)
 		// the raw query answers the time as text in UTC, not as a Date (C-6): in Swiss time like every other column
 		auditLog.map((entry) => ({ ...entry, occurredAt: new Date(entry.occurredAt), details: JSON.stringify(entry.details) }))
 	);

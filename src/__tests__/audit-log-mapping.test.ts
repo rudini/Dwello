@@ -16,7 +16,8 @@ describe('Protokoll aus dem Backend', () => {
 		expect(entries[0]).toEqual({
 			id: 'a1',
 			when: '17.10.2026, 14:05',
-			text: 'Anmeldung mit Google'
+			text: 'Anmeldung mit Google',
+			user: 'Benutzer: verwalter@example.com'
 		});
 	});
 
@@ -130,5 +131,49 @@ describe('Zugangsschlüssel im Protokoll', () => {
 			'KI-Programm mit Zugangsschlüssel «Claude Desktop Büro»: Mieter abgefragt'
 		);
 		expect(keyText('mcp_call', { tool: 'overview', name: 'Büro' })).toBe('KI-Programm mit Zugangsschlüssel «Büro»: Übersicht abgefragt');
+	});
+});
+
+// #1529: jeder Eintrag nennt den Benutzer, der sich angemeldet oder etwas geändert hat
+describe('Benutzer im Protokoll', () => {
+	const userOf = (action: string, user: string | null) => toAuditEntries([{ ...login, action, user }])[0].user;
+
+	it('nennt die E-Mail-Adresse des Benutzers', () => {
+		expect(userOf('login', 'anna@example.ch')).toBe('Benutzer: anna@example.ch');
+	});
+
+	// Entscheid des Product Owners 2026-12-08 (Fachprüfung 1529-1 V-6)
+	it('sagt bei einem älteren Eintrag ohne Benutzer, dass keiner erfasst ist', () => {
+		expect(userOf('login', null)).toBe('Benutzer: nicht erfasst (älterer Eintrag)');
+	});
+
+	it('nennt keinen Benutzer, wo Dwello selbst den Eintrag schreibt', () => {
+		expect(userOf('access_key_expired', null)).toBe('');
+		expect(toAuditEntries([{ ...login, action: 'mcp_call', user: null, details: { tool: 'tenants', name: 'Büro' } }])[0].user).toBe('');
+	});
+});
+
+// #1529: Hinzufügen, Ändern, Deaktivieren, wieder Aktivieren und Entfernen eines Benutzers (Wortlaut Fachprüfung 1529-1)
+describe('Benutzerverwaltung im Protokoll', () => {
+	const userText = (action: string, details: object) => textOf({ ...login, action }, details as never);
+
+	it('nennt den Benutzer mit seiner Rolle in der Sprache der Oberfläche', () => {
+		expect(userText('user_added', { email: 'anna@example.ch', role: 'manager' })).toBe('Benutzer «anna@example.ch» mit der Rolle «Verwalter» hinzugefügt');
+		expect(userText('user_role_changed', { email: 'anna@example.ch', from: 'manager', to: 'viewer' })).toBe(
+			'Benutzer «anna@example.ch»: Rolle von «Verwalter» auf «Betrachter» geändert'
+		);
+		expect(userText('user_deactivated', { email: 'anna@example.ch', role: 'viewer' })).toBe('Benutzer «anna@example.ch» deaktiviert');
+		expect(userText('user_reactivated', { email: 'anna@example.ch', role: 'viewer' })).toBe('Benutzer «anna@example.ch» wieder aktiviert');
+		expect(userText('user_removed', { email: 'anna@example.ch', role: 'viewer' })).toBe('Benutzer «anna@example.ch» entfernt');
+	});
+
+	// Fachprüfung 1529-1 V-1: Benutzer, die Dwello selbst einträgt
+	it('nennt Benutzer, die Dwello bei der ersten Anmeldung oder der Einrichtung einträgt', () => {
+		expect(userText('user_added_sign_in', { email: 'anna@example.ch', role: 'administrator' })).toBe(
+			'Benutzer «anna@example.ch» bei der ersten Anmeldung mit der Rolle «Administrator» eingetragen'
+		);
+		expect(userText('user_added_setup', { email: 'anna@example.ch', role: 'administrator' })).toBe(
+			'Benutzer «anna@example.ch» bei der Einrichtung mit der Rolle «Administrator» eingetragen'
+		);
 	});
 });

@@ -6,7 +6,8 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
-import { auditLog, categories, users } from '../db/schema';
+import { auditLog, categories, localAccounts, users } from '../db/schema';
+import { resetSetupAttempts, setUpFirstAccount } from '../services/setup.service';
 import { callApiAs } from './helpers/auth';
 
 type Entry = { id: string; action: string; user: string | null; details: Record<string, unknown> };
@@ -66,10 +67,10 @@ describe('Einträge der Benutzerverwaltung', () => {
 		expect(recorded).toEqual([
 			{ action: 'user_added', user: admin, details: { email: added, role: 'manager' } },
 			{ action: 'user_role_changed', user: admin, details: { email: added, from: 'manager', to: 'viewer' } },
-			{ action: 'user_deactivated', user: admin, details: { email: added } },
-			{ action: 'user_reactivated', user: admin, details: { email: added } },
-			{ action: 'user_deactivated', user: admin, details: { email: added } },
-			{ action: 'user_removed', user: admin, details: { email: added } }
+			{ action: 'user_deactivated', user: admin, details: { email: added, role: 'viewer' } },
+			{ action: 'user_reactivated', user: admin, details: { email: added, role: 'viewer' } },
+			{ action: 'user_deactivated', user: admin, details: { email: added, role: 'viewer' } },
+			{ action: 'user_removed', user: admin, details: { email: added, role: 'viewer' } }
 		]);
 	});
 
@@ -80,5 +81,37 @@ describe('Einträge der Benutzerverwaltung', () => {
 
 		expect((await naming(`gleich-${token}`)).map((entry) => entry.action)).toEqual(['user_added']);
 		await db.delete(users).where(eq(users.id, user.id));
+	});
+});
+
+// Fachprüfung 1529-1 V-1 (product owner 2026-12-08): a user Dwello enters itself gets an entry naming that person
+describe('Benutzer, die Dwello selbst einträgt', () => {
+	it('hält die erste Anmeldung einer zugelassenen Adresse fest, mit der Person als Benutzer', async () => {
+		const first = `erste-${token}@example.com`;
+		await send(first, 'GET', '/api/v1/users/me');
+		await send(first, 'GET', '/api/v1/users/me');
+
+		expect((await naming(first)).map(({ action, user, details }) => ({ action, user, details }))).toEqual([
+			{ action: 'user_added_sign_in', user: first, details: { email: first, role: 'administrator' } }
+		]);
+		await db.delete(users).where(eq(users.email, first));
+	});
+
+	it('hält den ersten Administrator der Einrichtung fest, mit ihm als Benutzer', async () => {
+		const setup = `einrichtung-${token}@example.com`;
+		process.env.SETUP_CODE = 'AUDI-T152';
+		await db.delete(localAccounts);
+		try {
+			await setUpFirstAccount('AUDI-T152', setup, 'Einrichtungs-Passwort');
+
+			expect((await naming(setup)).map(({ action, user, details }) => ({ action, user, details }))).toEqual([
+				{ action: 'user_added_setup', user: setup, details: { email: setup, role: 'administrator' } }
+			]);
+		} finally {
+			resetSetupAttempts();
+			delete process.env.SETUP_CODE;
+			await db.delete(localAccounts);
+			await db.delete(users).where(eq(users.email, setup));
+		}
 	});
 });

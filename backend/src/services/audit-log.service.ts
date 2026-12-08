@@ -11,9 +11,10 @@ import { actingUser } from './acting-user';
 
 type Writer = Pick<typeof db, 'insert'>;
 
-/** Writes one entry, inside the transaction of the change when one is given, with the signed-in user (#1529) */
-export async function recordAudit(action: string, details: Record<string, unknown>, tx: Writer = db) {
-	await tx.insert(auditLog).values({ action, details, userEmail: actingUser() });
+/** Writes one entry, inside the transaction of the change when one is given, with the signed-in user or the person
+ * Dwello entered itself (#1529) */
+export async function recordAudit(action: string, details: Record<string, unknown>, tx: Writer = db, user = actingUser()) {
+	await tx.insert(auditLog).values({ action, details, userEmail: user });
 }
 
 /** False when there is no such entry */

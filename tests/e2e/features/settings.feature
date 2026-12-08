@@ -56,7 +56,6 @@ Funktionalität: Einstellungen
 
   # #1529: jeder Eintrag nennt den Benutzer, der sich angemeldet oder die Änderung gemacht hat (seine E-Mail-Adresse);
   # Einträge von vor der Benutzerverwaltung nennen keinen (audit-log-mapping.test.ts)
-  @wip
   Szenario: Das Protokoll nennt, wer eine Änderung gemacht hat
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und es gibt die umlagefähige Kategorie "Gartenpflege Ost"

@@ -6,7 +6,6 @@
 import { Elysia } from 'elysia';
 import * as jose from 'jose';
 import { z } from 'zod';
-import { actFor } from '../services/acting-user';
 import { localSessionHolds, roleFor } from './roles';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
@@ -81,8 +80,6 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 		// #1527: the role, or the end of a deactivated user's session, or the refusal of an Administrator's route
 		const role = await roleFor(payload, `${request.method} ${route}`);
 		if (Array.isArray(role)) return status(role[0], role[1]);
-		// #1529: the Protokoll names the user; an AI program's call names its Zugangsschlüssel itself (mcp.ts)
-		if (payload.provider !== 'access-key') actFor(payload.email.trim().toLowerCase());
 
 		return {
 			user: {

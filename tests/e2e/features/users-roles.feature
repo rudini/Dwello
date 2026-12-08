@@ -61,7 +61,6 @@ Funktionalität: Benutzer und Rollen
 
   # #1529: Hinzufügen, Ändern, Deaktivieren, wieder Aktivieren und Entfernen eines Benutzers sind eigene Einträge im
   # Protokoll; die übrigen prüft audit-log.pg.test.ts
-  @wip
   Szenario: Hinzufügen und Deaktivieren eines Benutzers stehen im Protokoll
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Benutzer wurde inzwischen deaktiviert

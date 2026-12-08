@@ -39,10 +39,11 @@ Funktionalität: Datenschutz
 
   # Protokoll unter den Einstellungen (#357, Fachprüfung R-1, R-2): Zweck, Inhalt und Aufbewahrung, getrennt vom Protokoll des Servers;
   # #1529: jeder Eintrag nennt den Benutzer
-  @wip
   Szenario: Anmeldungen und Änderungen im Protokoll unter den Einstellungen
     Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "jede Anmeldung mit dem gewählten Anbieter oder mit Passwort,"
-    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Jeder Eintrag nennt die E-Mail-Adresse des Benutzers, der sich angemeldet oder die Änderung gemacht hat. Dazu hält Dwello fest, wenn ein Benutzer hinzugefügt, in seiner Rolle geändert, deaktiviert, wieder aktiviert oder entfernt wird, mit seiner E-Mail-Adresse und Rolle. Die E-Mail-Adresse bleibt in diesen Einträgen, auch wenn der Benutzer entfernt wird, bis Sie den Eintrag löschen."
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Damit Sie später nachvollziehen können, wer sich angemeldet und wer was geändert hat, hält Dwello im Protokoll"
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Jeder Eintrag nennt die E-Mail-Adresse des Benutzers, der sich angemeldet, etwas geändert oder die Daten exportiert hat; keinen Benutzer nennen nur das Ablaufen eines Zugangsschlüssels und die Abrufe eines KI-Programms. Dazu hält Dwello fest, wenn ein Benutzer hinzugefügt, in seiner Rolle geändert, deaktiviert, wieder aktiviert oder entfernt wird, mit seiner E-Mail-Adresse und Rolle. Die E-Mail-Adresse bleibt in allen Einträgen, auch wenn der Benutzer entfernt wird, bis Sie den Eintrag löschen."
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Das Protokoll sehen nur Administratoren."
     Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Die Einträge bleiben, auch wenn Sie die Rechnung löschen, bis Sie sie im Protokoll löschen."
 
   Szenario: Anmeldung nur über die eingerichteten Anbieter
@@ -138,7 +139,6 @@ Funktionalität: Datenschutz
     Dann erfährt der Liegenschaftsverwalter unter "Cookies", dass er Cookies im Browser ablehnen kann, sich dann aber nicht anmelden kann
 
   # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll
-  @wip
   Szenario: Stand der Datenschutzerklärung
     Dann nennt die Seite den Stand "8. Dezember 2026"
 
