@@ -8,6 +8,7 @@ type Of = { number: string; tenant: string; rest: string; excess: string; date: 
 const texts: Record<Reason['code'], (of: Of) => string> = {
 	above_rest: m.statements_import_reason_above_rest,
 	paid: m.statements_import_reason_paid,
+	paid_in_file: m.statements_import_reason_paid_in_file,
 	replaced: m.statements_import_reason_replaced,
 	not_open: m.statements_import_reason_not_open,
 	before_period_end: m.statements_import_reason_before_period_end,
@@ -21,12 +22,18 @@ const texts: Record<Reason['code'], (of: Of) => string> = {
 	batch: () => m.statements_import_reason_batch()
 };
 
+// another amount than the open one, more than it with how much more (fach-review 1517-2 V-11)
+const textOf = ({ code, excess }: Reason) =>
+	code === 'other_amount' && excess ? m.statements_import_reason_other_amount_above : texts[code];
+
 /** Why Dwello did not assign a credit, with the statement it points to (#1517, fach-review 1517-1 V-3) */
-export const reasonText = ({ code, statementNumber, tenant, rest, excess, periodEnd }: Reason) =>
-	texts[code]({
+export const reasonText = (reason: Reason) => {
+	const { statementNumber, tenant, rest, excess, periodEnd } = reason;
+	return textOf(reason)({
 		number: statementNumber ?? '',
 		tenant: tenant ?? '',
 		rest: formatCurrency(Number(rest)),
 		excess: formatCurrency(Number(excess)),
 		date: periodEnd ? formatDate(periodEnd) : ''
 	});
+};

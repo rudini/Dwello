@@ -73,12 +73,14 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann nennt Dwello die Gutschrift über "CHF 100.00" für "Eva Frei" als bereits übernommen
     Und schlägt Dwello keine Zahlung vor
+    Und sagt Dwello zu den Vorschlägen "Im Bankauszug ist keine Zahlung, die Dwello übernehmen kann."
 
   Szenario: Eine Gutschrift ohne passende QR-Referenz zählt Dwello als nicht zugeordnet
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "80.00" Franken ohne QR-Referenz gebucht
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann sagt Dwello zum Bankauszug "1 Gutschrift nicht zugeordnet"
     Und schlägt Dwello keine Zahlung vor
+    Und sagt Dwello zu den Vorschlägen "Ordnen Sie die Gutschriften unten selbst zu"
 
   Szenario: Eine Datei, die kein Bankauszug ist, weist Dwello zurück
     Wenn der Liegenschaftsverwalter eine PDF-Datei als Bankauszug hochlädt
@@ -124,6 +126,7 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken von "Eva Frei" ohne QR-Referenz gebucht
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann nennt Dwello die nicht zugeordnete Gutschrift über "CHF 500.00" mit dem Grund "Der Betrag ist nicht der offene Betrag"
+    Und nennt Dwello die nicht zugeordnete Gutschrift über "CHF 500.00" mit dem Grund "CHF 57.10 mehr"
     Und nennt Dwello zur Gutschrift über "CHF 500.00" den Auftraggeber "Eva Frei" und die Mitteilung "Nebenkosten 2024"
     Und schlägt Dwello keine Zahlung vor
 

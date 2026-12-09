@@ -4,6 +4,7 @@ import { test } from '../fixtures/test';
 import {
 	alreadyImportedPaymentOf,
 	ignoredCreditsText,
+	noProposalText,
 	paymentImportResultText,
 	proposedPaymentCount,
 	proposedPaymentOf,
@@ -105,6 +106,10 @@ Then(
 		await verwalter.sees(alreadyImportedPaymentOf(names.get(tenant) ?? tenant)).toContain(amount);
 	}
 );
+
+Then('sagt Dwello zu den Vorschlägen {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(noProposalText).toContain(text);
+});
 
 Then('sagt Dwello zum Bankauszug {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(unassignedCreditsText).toContain(text);

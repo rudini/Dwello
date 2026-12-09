@@ -42,6 +42,7 @@ const refusals: [ReasonCode, Check][] = [
 	['future', (_, booking, _rest, today) => booking.bookingDate > today],
 	['recorded', (statement, booking) => !!sameDay(statement.payments, booking)],
 	['twice_in_file', (_, booking, _rest, _today, chosen) => !!sameDay(chosen, booking)],
+	['paid_in_file', (_statement, _booking, rest) => rest <= 0],
 	['above_rest', (_, booking, rest) => Number(booking.amount) > rest]
 ];
 export const refusal = (...args: Parameters<Check>) => refusals.find(([, applies]) => applies(...args))?.[0];
@@ -85,11 +86,12 @@ function propose<S extends MatchedStatement>(run: Run<S>, booking: Booking, stat
 	run.proposals.push({ booking, statement, rest: rest.toFixed(2), early: booking.bookingDate < statement.statementDate!, byName });
 }
 
-// not assigned, with the statement it points to and that one's rest; an overpayment with how much too much
+// not assigned, with the statement it points to and that one's rest; an overpayment with how much too much (1517-2 V-11)
 function notOn<S extends MatchedStatement>(run: Run<S>, booking: Booking, statement: S, code: ReasonCode) {
 	const rest = run.rests.get(statement.id)!;
+	const over = ['above_rest', 'other_amount'].includes(code) && Number(booking.amount) > rest;
 	const excess = roundToRappen(Number(booking.amount) - rest).toFixed(2);
-	run.notAssigned.push({ booking, reason: { code, statement, rest: rest.toFixed(2), ...(code === 'above_rest' && { excess }) } });
+	run.notAssigned.push({ booking, reason: { code, statement, rest: rest.toFixed(2), ...(over && { excess }) } });
 }
 
 // by the QR reference of a statement (#1516)

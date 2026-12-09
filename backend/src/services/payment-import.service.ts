@@ -11,7 +11,7 @@ import { db } from '../db/connection';
 import { tenants, utilityStatements } from '../db/schema';
 import { bookingsOf } from './camt';
 import { CodedError } from './coded-error';
-import { ignore, ignoredBefore, withKey } from './ignored-credits';
+import { ignore, ignoredBefore, withKeys } from './ignored-credits';
 import { choose, optionsOf, type Option } from './payment-choice';
 import { matchBookings } from './payment-match';
 import { updateStatementStatus } from './statement.service';
@@ -105,7 +105,7 @@ async function record(payments: { statementId: string; bookingDate: string; amou
 // `today`: the Swiss day, from the caller; `choices`: what becomes of each credit not assigned (payment-choice.ts)
 export async function importPayments(files: string[], today: string, confirm = false, choices: Record<string, string> = {}): Promise<PaymentImportReview> {
 	if (!files.length) throw new CodedError('BANK_STATEMENT_ZIP_EMPTY', 'No camt file in the upload');
-	const bookings = files.flatMap(bookingsOf).map(withKey);
+	const bookings = files.flatMap((xml) => withKeys(bookingsOf(xml)));
 	const ignored = await ignoredBefore(bookings);
 	const all = await statements();
 	const match = matchBookings(bookings, all, today, (booking) => ignored.has(booking.id!));

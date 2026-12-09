@@ -5,6 +5,7 @@
 /** Why Dwello did not assign a credit (#1517, fach-review 1517-1 V-3) */
 export type ReasonCode =
 	| 'above_rest'
+	| 'paid_in_file'
 	| 'paid'
 	| 'replaced'
 	| 'not_open'

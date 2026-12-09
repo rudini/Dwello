@@ -11,13 +11,19 @@ import { JWT_SECRET } from '../middleware/auth';
 import type { Booking } from './camt';
 
 // A credit without the bank's reference is found again by a key of the server: the same file gives the same key, the
-// stored key does not give away the payer's name
-export const withKey = (booking: Booking) => ({
-	...booking,
-	id:
-		booking.id ??
-		`h:${createHmac('sha256', `bank-credit:${JWT_SECRET}`).update([booking.bookingDate, booking.amount, booking.payer, booking.text].join('\n')).digest('hex')}`
-});
+// stored key does not give away the payer's name; equal credits of one file are numbered, so each counts (1517-2 V-14)
+const keyOf = (booking: Booking) =>
+	`h:${createHmac('sha256', `bank-credit:${JWT_SECRET}`).update([booking.bookingDate, booking.amount, booking.payer, booking.text].join('\n')).digest('hex')}`;
+export function withKeys(bookings: Booking[]) {
+	const seen = new Map<string, number>();
+	return bookings.map((booking) => {
+		if (booking.id) return booking;
+		const key = keyOf(booking);
+		const nth = (seen.get(key) ?? 0) + 1;
+		seen.set(key, nth);
+		return { ...booking, id: nth > 1 ? `${key}:${nth}` : key };
+	});
+}
 
 // the bank references of these credits that were ignored before
 export async function ignoredBefore(bookings: Booking[]) {

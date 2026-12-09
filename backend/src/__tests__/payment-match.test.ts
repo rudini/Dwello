@@ -174,7 +174,16 @@ describe('Zuordnung ohne QR-Referenz', () => {
 
 	it('nennt eine Gutschrift mit dem Namen und einem anderen Betrag mit der Abrechnung und ihrem offenen Betrag', () => {
 		const [unassigned] = match([byName({ amount: '1200.00' })]).unassigned;
-		expect(unassigned.reason).toEqual({ code: 'other_amount', statement: expect.objectContaining({ id: S1 }), rest: '442.90' });
+		expect(unassigned.reason).toEqual({ code: 'other_amount', statement: expect.objectContaining({ id: S1 }), rest: '442.90', excess: '757.10' });
+		expect(match([byName({ amount: '100.00' })]).unassigned[0].reason).not.toHaveProperty('excess');
+	});
+
+	it('nennt eine zweite Gutschrift auf eine im selben Bankauszug schon bezahlte Abrechnung als dort bezahlt (fach-review 1517-2 V-12)', () => {
+		const second = credit({ id: 'B-2', bookingDate: '2025-03-11' });
+		const byQR = match([credit(), second]).unassigned;
+		expect(byQR.map((u) => [u.booking.id, u.reason.code, u.reason.rest])).toEqual([['B-2', 'paid_in_file', '0.00']]);
+		const named = match([credit(), byName({ id: 'B-2', amount: '50.00', bookingDate: '2025-03-11' })]).unassigned;
+		expect(named.map((u) => u.reason.code)).toEqual(['paid_in_file']);
 	});
 
 	it('ordnet eine Gutschrift, deren Betrag und Name zu zwei offenen Abrechnungen passen, nicht zu', () => {

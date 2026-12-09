@@ -172,6 +172,7 @@ Funktionalität: Datenschutz
     Und nennt die Datenschutzerklärung unter "Weitergabe an Dritte" "GitHub" in "USA" mit seiner Datenschutzerklärung "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
     Und nennt die Datenschutzerklärung unter "Cookies" "dwello_update_later"
 
-  # #1517 (Fachprüfung 1517-1 R-1, Product Owner 2026-12-09): was vom Bankauszug bleibt
+  # #1517 (Fachprüfung 1517-1 R-1 und 1517-2 R-3, Product Owner 2026-12-09): was vom Bankauszug bleibt
   Szenario: Was vom hochgeladenen Bankauszug gespeichert bleibt
-    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Von Gutschriften, die Sie ignorieren, bleiben die Referenz der Bank (fehlt sie, ein daraus berechneter Schlüssel), der Buchungstag und der Betrag, damit Dwello sie beim nächsten Hochladen nicht wieder nennt."
+    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Es bleiben die Zahlungen, die Sie daraus übernehmen, mit der Referenz der Bank (fehlt sie, einem daraus berechneten Schlüssel)."
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Von Gutschriften, die Sie ignorieren, bleiben die Referenz der Bank (fehlt sie, ein daraus berechneter Schlüssel), der Buchungstag und der Betrag, damit Dwello sie beim nächsten Hochladen nicht wieder nennt."

@@ -37,7 +37,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="text-ink" data-testid="payment-import-empty">{m.statements_import_empty()}</p>
+		<p class="text-ink" data-testid="payment-import-empty">{review.unassigned.length ? m.statements_import_empty() : m.statements_import_empty_none()}</p>
 	{/if}
 
 	<UnassignedList {review} />

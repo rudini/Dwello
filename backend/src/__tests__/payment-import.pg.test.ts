@@ -145,6 +145,14 @@ ${bankRef ? `<AcctSvcrRef>${bankRef}</AcctSvcrRef>` : ''}<NtryDtls><TxDtls><Rltd
 		expect(again.body.imported).toContainEqual(expect.objectContaining({ statementId, amount: '40.00' }));
 	});
 
+	it('zählt zwei gleiche Gutschriften ohne Bankreferenz in einer Datei einzeln, dieselbe aus zwei Dateien einmal (fach-review 1517-2 V-14)', async () => {
+		const twice = file(credit('40.00', null, `Max Muster ${run}`), credit('40.00', null, `Max Muster ${run}`));
+		const response = await sendJson('POST', '/api/v1/statements/payment-import', { files: [twice, twice] });
+		const { unassigned } = (await response.json()) as PaymentImportReview;
+		const keys = unassigned.filter((u) => u.payer === `Max Muster ${run}`).map((u) => u.key);
+		expect(keys).toEqual([expect.stringMatching(/^h:[0-9a-f]{64}$/), `${keys[0]}:2`]);
+	});
+
 	it('hält bei einer Überzahlung mit dem Namen den offenen Betrag fest, und die Abrechnung ist bezahlt', async () => {
 		const { body } = await read(file(credit('500.00', ref('NAME-OVER'), tenant())));
 		const [over] = body.unassigned;

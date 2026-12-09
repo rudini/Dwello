@@ -2,6 +2,7 @@ import { Count, Enabled, Text } from '../screenplay/questions';
 import { successToast } from '../targets/form';
 import {
 	ignoredCredits,
+	noProposal,
 	importedPaymentOf,
 	paymentProposalOf,
 	paymentProposals,
@@ -13,6 +14,8 @@ import {
 
 export const proposedPaymentOf = (tenant: string) => Text.of(paymentProposalOf(tenant));
 export const proposedPaymentCount = Count.of(paymentProposals);
+// what Dwello says when it proposes nothing, by whether credits wait below (fach-review 1517-2 V-13)
+export const noProposalText = Text.of(noProposal);
 export const alreadyImportedPaymentOf = (tenant: string) => Text.of(importedPaymentOf(tenant));
 export const unassignedCreditsText = Text.of(unassignedCredits);
 // after taking over, the statements list confirms it (fach-review 1516-1 V-7)
