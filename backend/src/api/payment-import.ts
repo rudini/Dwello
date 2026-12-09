@@ -6,6 +6,7 @@
 export type ReasonCode =
 	| 'above_rest'
 	| 'paid_in_file'
+	| 'paid_in_file_by_name'
 	| 'paid'
 	| 'replaced'
 	| 'not_open'

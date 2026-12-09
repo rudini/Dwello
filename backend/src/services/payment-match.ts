@@ -101,6 +101,9 @@ function byReference<S extends MatchedStatement>(run: Run<S>, booking: Booking, 
 	return code ? notOn(run, booking, statement, code) : propose(run, booking, statement, false);
 }
 
+// by name, more than the open amount may be the rent, as may a credit on a statement paid in the file (1517-3 V-15)
+const byNameCodes: Partial<Record<ReasonCode, ReasonCode>> = { above_rest: 'other_amount', paid_in_file: 'paid_in_file_by_name' };
+
 // by the exact open amount and the tenant's name, when exactly one open statement fits (1517 R1 to R3)
 function byName<S extends MatchedStatement>(run: Run<S>, booking: Booking) {
 	const named = run.statements.filter((statement) => open(statement) && namesTenant(booking.payer, statement));
@@ -110,8 +113,8 @@ function byName<S extends MatchedStatement>(run: Run<S>, booking: Booking) {
 	if (exact.length === 1) return propose(run, booking, exact[0], true);
 	if (exact.length > 1) return run.notAssigned.push({ booking, reason: { code: 'several' } });
 	if (named.length !== 1) return run.notAssigned.push({ booking, reason: { code: booking.reference ? 'unknown_reference' : 'none' } });
-	const code = check(run, booking, named[0]);
-	notOn(run, booking, named[0], code === 'above_rest' ? 'other_amount' : (code ?? 'other_amount'));
+	const code = check(run, booking, named[0]) ?? 'other_amount';
+	notOn(run, booking, named[0], byNameCodes[code] ?? code);
 }
 
 function place<S extends MatchedStatement>(run: Run<S>, booking: Booking, statement: S | undefined) {

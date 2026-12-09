@@ -2725,6 +2725,7 @@
 	"statements_import_reason_above_rest": "Più dell’importo dovuto del conteggio {number} di {tenant} (dovuto: {rest}), {excess} in più. Registri l’importo dovuto e chiarisca con l’inquilino se rimborsare l’eccedenza o compensarla.",
 	"statements_import_reason_paid": "Il conteggio {number} di {tenant} è già pagato. Se l’inquilino ha pagato due volte, chiarisca con lui se rimborsare l’importo o compensarlo.",
 	"statements_import_reason_paid_in_file": "Il conteggio {number} di {tenant} è già pagato con un altro accredito di questo estratto bancario. Se l’inquilino ha pagato due volte, chiarisca con lui se rimborsare l’importo o compensarlo.",
+	"statements_import_reason_paid_in_file_by_name": "Il conteggio {number} di {tenant} è già pagato con un altro accredito di questo estratto bancario. Se si tratta per esempio della pigione, scelga «Ignorare». Se l’inquilino ha pagato due volte, chiarisca con lui se rimborsare l’importo o compensarlo.",
 	"statements_import_reason_replaced": "Il conteggio {number} di {tenant} è sostituito. Attribuisca l’accredito al conteggio rettificato.",
 	"statements_import_reason_not_open": "Il conteggio {number} di {tenant} non è aperto.",
 	"statements_import_reason_before_period_end": "Registrato prima della fine del periodo di conteggio del conteggio {number} ({date}).",

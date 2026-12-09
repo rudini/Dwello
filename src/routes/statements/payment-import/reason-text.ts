@@ -9,6 +9,7 @@ const texts: Record<Reason['code'], (of: Of) => string> = {
 	above_rest: m.statements_import_reason_above_rest,
 	paid: m.statements_import_reason_paid,
 	paid_in_file: m.statements_import_reason_paid_in_file,
+	paid_in_file_by_name: m.statements_import_reason_paid_in_file_by_name,
 	replaced: m.statements_import_reason_replaced,
 	not_open: m.statements_import_reason_not_open,
 	before_period_end: m.statements_import_reason_before_period_end,

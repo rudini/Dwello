@@ -2725,6 +2725,7 @@
 	"statements_import_reason_above_rest": "Mehr als der offene Betrag der Abrechnung {number} von {tenant} (offen {rest}), {excess} zu viel. Halten Sie den offenen Betrag fest, und klären Sie mit dem Mieter, ob Sie den Rest zurückzahlen oder verrechnen.",
 	"statements_import_reason_paid": "Die Abrechnung {number} von {tenant} ist schon bezahlt. Hat der Mieter doppelt bezahlt, klären Sie mit ihm, ob Sie den Betrag zurückzahlen oder verrechnen.",
 	"statements_import_reason_paid_in_file": "Die Abrechnung {number} von {tenant} ist mit einer anderen Gutschrift in diesem Bankauszug schon bezahlt. Hat der Mieter doppelt bezahlt, klären Sie mit ihm, ob Sie den Betrag zurückzahlen oder verrechnen.",
+	"statements_import_reason_paid_in_file_by_name": "Die Abrechnung {number} von {tenant} ist mit einer anderen Gutschrift in diesem Bankauszug schon bezahlt. Ist es etwa die Miete, wählen Sie «Ignorieren». Hat der Mieter doppelt bezahlt, klären Sie mit ihm, ob Sie den Betrag zurückzahlen oder verrechnen.",
 	"statements_import_reason_replaced": "Die Abrechnung {number} von {tenant} ist ersetzt. Ordnen Sie die Gutschrift der berichtigten Abrechnung zu.",
 	"statements_import_reason_not_open": "Die Abrechnung {number} von {tenant} ist nicht offen.",
 	"statements_import_reason_before_period_end": "Gebucht vor dem Ende der Abrechnungsperiode der Abrechnung {number} ({date}).",

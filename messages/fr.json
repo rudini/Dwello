@@ -2725,6 +2725,7 @@
 	"statements_import_reason_above_rest": "Plus que le montant dû du décompte {number} de {tenant} (dû : {rest}), {excess} de trop. Enregistrez le montant dû et convenez avec le locataire si vous remboursez le surplus ou le compensez.",
 	"statements_import_reason_paid": "Le décompte {number} de {tenant} est déjà payé. Si le locataire a payé deux fois, convenez avec lui si vous remboursez le montant ou le compensez.",
 	"statements_import_reason_paid_in_file": "Le décompte {number} de {tenant} est déjà payé par un autre crédit de ce relevé bancaire. Si le locataire a payé deux fois, convenez avec lui si vous remboursez le montant ou le compensez.",
+	"statements_import_reason_paid_in_file_by_name": "Le décompte {number} de {tenant} est déjà payé par un autre crédit de ce relevé bancaire. S’il s’agit par exemple du loyer, choisissez « Ignorer ». Si le locataire a payé deux fois, convenez avec lui si vous remboursez le montant ou le compensez.",
 	"statements_import_reason_replaced": "Le décompte {number} de {tenant} est remplacé. Attribuez le crédit au décompte rectifié.",
 	"statements_import_reason_not_open": "Le décompte {number} de {tenant} n’est pas ouvert.",
 	"statements_import_reason_before_period_end": "Comptabilisé avant la fin de la période de décompte du décompte {number} ({date}).",

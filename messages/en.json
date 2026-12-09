@@ -2725,6 +2725,7 @@
 	"statements_import_reason_above_rest": "More than the amount outstanding on statement {number} of {tenant} ({rest} outstanding), {excess} too much. Record the amount outstanding, and agree with the tenant whether you refund the rest or set it off.",
 	"statements_import_reason_paid": "Statement {number} of {tenant} is already paid. If the tenant paid twice, agree with them whether you refund the amount or set it off.",
 	"statements_import_reason_paid_in_file": "Statement {number} of {tenant} is already paid by another credit in this bank statement. If the tenant paid twice, agree with them whether you refund the amount or set it off.",
+	"statements_import_reason_paid_in_file_by_name": "Statement {number} of {tenant} is already paid by another credit in this bank statement. If it is the rent, for example, choose «Ignore». If the tenant paid twice, agree with them whether you refund the amount or set it off.",
 	"statements_import_reason_replaced": "Statement {number} of {tenant} has been replaced. Assign the credit to the corrected statement.",
 	"statements_import_reason_not_open": "Statement {number} of {tenant} is not open.",
 	"statements_import_reason_before_period_end": "Booked before the end of the billing period of statement {number} ({date}).",

@@ -183,7 +183,7 @@ describe('Zuordnung ohne QR-Referenz', () => {
 		const byQR = match([credit(), second]).unassigned;
 		expect(byQR.map((u) => [u.booking.id, u.reason.code, u.reason.rest])).toEqual([['B-2', 'paid_in_file', '0.00']]);
 		const named = match([credit(), byName({ id: 'B-2', amount: '50.00', bookingDate: '2025-03-11' })]).unassigned;
-		expect(named.map((u) => u.reason.code)).toEqual(['paid_in_file']);
+		expect(named.map((u) => u.reason.code)).toEqual(['paid_in_file_by_name']);
 	});
 
 	it('ordnet eine Gutschrift, deren Betrag und Name zu zwei offenen Abrechnungen passen, nicht zu', () => {
