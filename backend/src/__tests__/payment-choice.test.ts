@@ -61,6 +61,13 @@ describe('Zuordnen von Hand', () => {
 		expect(options(match([credit({ reference: null, payer: 'Eva Frei', amount: '500.00' })]))).toEqual([['rest', S1, '442.90']]);
 	});
 
+	// Gemini review of #1592: the open amount after all proposals, also those booked after the overpayment
+	it('bietet bei einer Überzahlung den offenen Betrag nach allen Vorschlägen an', () => {
+		const result = match([credit({ amount: '500.00' }), credit({ id: 'B-2', amount: '400.00', bookingDate: '2025-03-12' })]);
+		expect(options(result)).toEqual([['rest', S1, '42.90']]);
+		expect(optionsIn(result)[0].amount).toBe('42.90');
+	});
+
 	it('bietet keinen offenen Betrag an, den ein Vorschlag schon ganz deckt', () => {
 		const rent = credit({ id: 'B-7', reference: null, payer: 'Eva Frei', amount: '1850.00', bookingDate: '2025-03-12' });
 		const result = match([credit(), rent]);

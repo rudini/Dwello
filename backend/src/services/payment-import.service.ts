@@ -54,27 +54,27 @@ type Statement = Awaited<ReturnType<typeof statements>>[number];
 type Match = ReturnType<typeof matchBookings<Statement>>;
 type Unassigned = Match['unassigned'][number] & { options: Option<Statement>[] };
 
-// the statement a reason points to, by its number, tenant and period end
-async function pointsTo(id: string) {
-	const { statementNumber, tenant, periodEnd } = await named(id);
-	return { statementNumber, tenant, periodEnd };
-}
+// the statement a reason or a choice points to, by its number, tenant and period end, from the statements already read
+// (Gemini review of #1592: no query per credit and option)
+const pointsTo = ({ statementNumber, firstName, lastName, periodEnd }: Statement) => ({
+	statementNumber,
+	tenant: `${firstName} ${lastName}`,
+	periodEnd
+});
 
 // a credit not assigned as the review shows it: why, with the statement it points to, and what can be chosen
-async function shown({ booking, reason: { statement, ...reason }, options }: Unassigned) {
+function shown({ booking, reason: { statement, ...reason }, options }: Unassigned) {
 	return {
 		key: booking.id!,
 		amount: booking.amount,
 		bookingDate: booking.bookingDate,
 		payer: booking.payer,
 		text: booking.text,
-		reason: { ...reason, ...(statement && (await pointsTo(statement.id))) },
-		options: await Promise.all(
-			options.map(async ({ value, kind, statement, rest }) => {
-				const { statementNumber, tenant } = await pointsTo(statement.id);
-				return { value, kind, statementNumber, tenant, rest };
-			})
-		)
+		reason: { ...reason, ...(statement && pointsTo(statement)) },
+		options: options.map(({ value, kind, statement, rest }) => {
+			const { statementNumber, tenant } = pointsTo(statement);
+			return { value, kind, statementNumber, tenant, rest };
+		})
 	};
 }
 
@@ -89,7 +89,7 @@ async function reviewOf(match: Match, unassigned: Unassigned[]) {
 	const imported = await Promise.all(
 		match.imported.map(async ({ booking, statement }) => ({ ...(await named(statement.id)), amount: booking.amount, bookingDate: booking.bookingDate }))
 	);
-	return { proposals, imported, unassigned: await Promise.all(unassigned.map(shown)), ignored: match.ignored, batch: match.batch };
+	return { proposals, imported, unassigned: unassigned.map(shown), ignored: match.ignored, batch: match.batch };
 }
 
 // ponytail: one payment after the other, no transaction: a payment recorded before a failure carries its bank

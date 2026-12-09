@@ -178,6 +178,17 @@ describe('Zuordnung ohne QR-Referenz', () => {
 		expect(match([byName({ amount: '100.00' })]).unassigned[0].reason).not.toHaveProperty('excess');
 	});
 
+	// Gemini review of #1592: a refused credit booked before a proposed one names what stays open after all proposals
+	it('nennt bei einer früher gebuchten Überzahlung den Rest nach den späteren Vorschlägen', () => {
+		const over = credit({ id: 'B-1', amount: '500.00', bookingDate: '2025-03-10' });
+		const part = match([over, credit({ id: 'B-2', amount: '400.00', bookingDate: '2025-03-12' })]);
+		expect(part.unassigned.map((u) => [u.reason.code, u.reason.rest, u.reason.excess])).toEqual([['above_rest', '42.90', '457.10']]);
+		const paid = match([over, credit({ id: 'B-2', bookingDate: '2025-03-12' })]);
+		expect(paid.unassigned.map((u) => [u.reason.code, u.reason.rest, u.reason.excess])).toEqual([['paid_in_file', '0.00', undefined]]);
+		const named = match([byName({ amount: '500.00' }), credit({ id: 'B-2', bookingDate: '2025-03-12' })]);
+		expect(named.unassigned.map((u) => u.reason.code)).toEqual(['paid_in_file_by_name']);
+	});
+
 	it('nennt eine zweite Gutschrift auf eine im selben Bankauszug schon bezahlte Abrechnung als dort bezahlt (fach-review 1517-2 V-12)', () => {
 		const second = credit({ id: 'B-2', bookingDate: '2025-03-11' });
 		const byQR = match([credit(), second]).unassigned;

@@ -86,12 +86,21 @@ function propose<S extends MatchedStatement>(run: Run<S>, booking: Booking, stat
 	run.proposals.push({ booking, statement, rest: rest.toFixed(2), early: booking.bookingDate < statement.statementDate!, byName });
 }
 
-// not assigned, with the statement it points to and that one's rest; an overpayment with how much too much (1517-2 V-11)
+// not assigned, with the statement it points to; its rest is named once all proposals are known (`settled`)
 function notOn<S extends MatchedStatement>(run: Run<S>, booking: Booking, statement: S, code: ReasonCode) {
-	const rest = run.rests.get(statement.id)!;
+	run.notAssigned.push({ booking, reason: { code, statement } });
+}
+
+// what stays open of the statement after all proposals of the file, also those booked later (Gemini review of #1592):
+// an overpayment with how much too much (1517-2 V-11), on a statement they pay in full as paid in the file (V-12)
+const paidBy: Partial<Record<ReasonCode, ReasonCode>> = { above_rest: 'paid_in_file', other_amount: 'paid_in_file_by_name' };
+function settled<S extends MatchedStatement>(run: Run<S>, { booking, reason }: Run<S>['notAssigned'][number]) {
+	if (!reason.statement) return { booking, reason };
+	const rest = run.rests.get(reason.statement.id)!;
+	const code = (rest <= 0 && paidBy[reason.code]) || reason.code;
 	const over = ['above_rest', 'other_amount'].includes(code) && Number(booking.amount) > rest;
 	const excess = roundToRappen(Number(booking.amount) - rest).toFixed(2);
-	run.notAssigned.push({ booking, reason: { code, statement, rest: rest.toFixed(2), ...(over && { excess }) } });
+	return { booking, reason: { ...reason, code, rest: rest.toFixed(2), ...(over && { excess }) } };
 }
 
 // by the QR reference of a statement (#1516)
@@ -143,6 +152,7 @@ export function matchBookings<S extends MatchedStatement>(bookings: Booking[], s
 	const once = [...new Map(credits.map((booking, index) => [booking.id ?? index, booking])).values()];
 	const kept = once.filter((booking) => !ignored(booking));
 	for (const booking of kept.sort((a, b) => a.bookingDate.localeCompare(b.bookingDate))) place(run, booking, byQR.get(String(booking.reference)));
-	const { proposals, imported, notAssigned: unassigned, rests } = run;
+	const { proposals, imported, rests } = run;
+	const unassigned = run.notAssigned.map((credit) => settled(run, credit));
 	return { proposals, imported, unassigned, rests, ignored: once.length - kept.length, batch: credits.some((booking) => booking.batch) };
 }
