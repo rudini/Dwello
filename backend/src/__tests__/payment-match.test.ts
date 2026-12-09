@@ -28,6 +28,8 @@ const credit = (changes: Partial<Booking> = {}): Booking => ({
 	bookingDate: '2025-03-10',
 	reference: R1,
 	batch: false,
+	payer: null,
+	text: null,
 	...changes
 });
 const match = (bookings: Booking[], statements = [statement()]) =>
