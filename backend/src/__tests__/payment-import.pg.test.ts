@@ -108,7 +108,7 @@ ${bankRef ? `<AcctSvcrRef>${bankRef}</AcctSvcrRef>` : ''}<NtryDtls><TxDtls><Rltd
 	const ref = (name: string) => `${name}-${run}`;
 
 	afterAll(async () => {
-		await db.delete(ignoredBankCredits).where(inArray(ignoredBankCredits.bankRef, [ref('IGN'), ref('NAME-OVER')]));
+		await db.delete(ignoredBankCredits).where(inArray(ignoredBankCredits.bankRef, [ref('IGN'), ref('IGN-L'), ref('NAME-OVER')]));
 	});
 
 	it('nennt eine nicht zugeordnete Gutschrift mit Auftraggeber, Mitteilung, Grund und den Abrechnungen, auf die sie passt', async () => {
@@ -121,6 +121,17 @@ ${bankRef ? `<AcctSvcrRef>${bankRef}</AcctSvcrRef>` : ''}<NtryDtls><TxDtls><Rltd
 	it('schlägt eine Gutschrift mit dem offenen Betrag und dem Namen vor, mit Auftraggeber und Mitteilung', async () => {
 		const { body } = await read(file(credit('342.90', ref('NAME'), tenant())));
 		expect(body.proposals).toEqual([expect.objectContaining({ statementId, byName: true, payer: tenant(), text: 'Nebenkosten 2024', bankRef: ref('NAME') })]);
+	});
+
+	// #1590
+	it('hält einen Vorschlag nicht fest, den der Liegenschaftsverwalter für später offen lässt, und schlägt ihn wieder vor', async () => {
+		const xml = file(credit('342.90', ref('LATER'), tenant()), credit('80.00', ref('IGN-L'), 'Miete Muster'));
+		const before = (await statement()).payments.length;
+		const { status, body } = await read(xml, { [ref('LATER')]: 'later', [ref('IGN-L')]: 'ignore' });
+		expect(status).toBe(200);
+		expect(body).toMatchObject({ recorded: 0, ignoredNow: 1 });
+		expect((await statement()).payments).toHaveLength(before);
+		expect((await read(file(credit('342.90', ref('LATER'), tenant())))).body.proposals).toHaveLength(1);
 	});
 
 	it('weist Zuordnungen zurück, die zusammen mehr als den offenen Betrag ergeben, und hält nichts fest', async () => {

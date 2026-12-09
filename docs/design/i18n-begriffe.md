@@ -116,6 +116,8 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Gutschrift (im Bankauszug, #1516) | crédit | accredito | credit |
 | QR-IBAN (#1516) | QR-IBAN | QR-IBAN | QR-IBAN |
 | Zahlungen übernehmen (#1516) | Reprendre les paiements | Riprendere i pagamenti | Take over payments |
+| Übernehmen (Wahl je Vorschlag, #1590) | Reprendre | Riprendere | Take over |
+| Später entscheiden (#1517, #1590) | Décider plus tard | Decidere più tardi | Decide later |
 | Teilzahlung / Teilzahlung festhalten (#959) | paiement partiel / Enregistrer le paiement partiel | pagamento parziale / Registrare il pagamento parziale | part payment / Record part payment |
 | Offener Betrag (#959; in der Mahnung) | montant dû | importo dovuto | amount outstanding |
 | Offener Betrag (#1003; im PDF der Abrechnung, neben «Nachzahlung») | reste dû | importo ancora dovuto | amount still outstanding |

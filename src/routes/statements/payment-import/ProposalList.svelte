@@ -5,13 +5,21 @@
 
 	// The payments Dwello proposes to take over; without any, whether credits below wait for a choice (fach-review
 	// 1517-2 V-13)
-	let { review }: { review: PaymentImportReview } = $props();
+	let {
+		review,
+		choices,
+		choose
+	}: {
+		review: PaymentImportReview;
+		choices: Record<string, string>;
+		choose: (key: string, value: string) => void;
+	} = $props();
 </script>
 
 {#if review.proposals.length}
 	<ul class="flex flex-col gap-4">
-		{#each review.proposals as proposal (proposal.bankRef ?? `${proposal.statementId}-${proposal.bookingDate}-${proposal.amount}`)}
-			<ProposalRow {proposal} />
+		{#each review.proposals as proposal, index (proposal.bankRef ?? `${proposal.statementId}-${proposal.bookingDate}-${proposal.amount}`)}
+			<ProposalRow {proposal} {index} {choices} {choose} />
 		{/each}
 	</ul>
 {:else}

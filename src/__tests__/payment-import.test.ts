@@ -151,6 +151,7 @@ describe('Bankauszug hochladen', () => {
 	it('weist eine Übernahme ab, bei der nichts übernommen und nichts ignoriert ist', async () => {
 		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, {
 			...review,
+			proposals: [],
 			recorded: 0,
 			ignoredNow: 0
 		});
@@ -158,5 +159,26 @@ describe('Bankauszug hochladen', () => {
 			status: 400,
 			data: { error: de.statements_import_nothing_chosen }
 		});
+	});
+
+	// #1590, fach-review V-1: with proposals on the page, the refusal names the choice «Übernehmen» too
+	it('weist eine Übernahme ab, bei der alle Vorschläge für später offen sind, und nennt die Wahl «Übernehmen»', async () => {
+		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, {
+			...review,
+			recorded: 0,
+			ignoredNow: 0
+		});
+		expect(await result).toMatchObject({
+			status: 400,
+			data: { error: expect.stringContaining('Sie haben nichts zum Übernehmen gewählt.') }
+		});
+	});
+
+	it('schickt «Später entscheiden» eines Vorschlags mit', async () => {
+		const { calls, result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, review, {
+			'choice:B-1': 'later'
+		});
+		await result;
+		expect(calls[0].body).toMatchObject({ choices: { 'B-1': 'later' } });
 	});
 });

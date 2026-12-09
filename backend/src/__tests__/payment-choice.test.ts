@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 import type { Booking } from '../services/camt';
-import { choose, optionsOf } from '../services/payment-choice';
+import { choose, optionsOf, stillOpen, takenProposals } from '../services/payment-choice';
 import { matchBookings } from '../services/payment-match';
 import { statementQRReference } from '../services/qr-bill.service';
 
@@ -101,3 +101,39 @@ describe('Zuordnen von Hand', () => {
 	});
 });
 
+// #1590: a proposal left for «Später entscheiden» is not recorded, and what it would have paid is open again (fach-review 1590-1 V-2)
+describe('Vorschläge für später offen lassen', () => {
+	const result = matchBookings(
+		[credit({ id: 'B-1', amount: '200.00' }), credit({ id: 'B-2', amount: '242.90', bookingDate: '2025-03-11' })],
+		[statement()],
+		today
+	);
+	const proposed = result.proposals.map(({ booking, statement }) => ({ booking, statement }));
+
+	it('übernimmt jeden Vorschlag ausser dem, den der Liegenschaftsverwalter für später offen lässt, und gibt dessen Betrag zurück', () => {
+		expect(takenProposals(proposed, {}).taken.map((p) => p.booking.id)).toEqual(['B-1', 'B-2']);
+		const { taken, back } = takenProposals(proposed, { 'B-2': 'later', 'B-9': 'later' });
+		expect(taken.map((p) => p.booking.id)).toEqual(['B-1']);
+		expect([...back]).toEqual([[S1, 242.9]]);
+	});
+
+	it('meldet eine Abrechnung als offen, deren zweiter Vorschlag offen bleibt', () => {
+		expect(stillOpen([], result.rests, proposed)).toBe(false);
+		const { taken, back } = takenProposals(proposed, { 'B-2': 'later' });
+		expect(stillOpen([], result.rests, taken, back)).toBe(true);
+	});
+
+	it('lässt Zuordnungen bis zum Betrag zu, den ein offener Vorschlag freigibt', () => {
+		const stmt = { id: S1, statementNumber: 'NK-2024-0001' };
+		const option = { value: S1, kind: 'statement' as const, statement: stmt, rest: '100.00', amount: '100.00' };
+		const credits = ['B-8', 'B-9'].map((id) => ({ booking: credit({ id, amount: '100.00' }), options: [option] }));
+		const both = { 'B-8': S1, 'B-9': S1 };
+		expect(() => choose(credits, both)).toThrow();
+		expect(choose(credits, both, new Map([[S1, 100]])).assigned).toHaveLength(2);
+		// the refusal names the open amount including what the left-out proposal frees (Gemini review of #1596)
+		const three = [...credits, { booking: credit({ id: 'B-7', amount: '100.00' }), options: [option] }];
+		expect(() => choose(three, { ...both, 'B-7': S1 }, new Map([[S1, 100]]))).toThrow(
+			expect.objectContaining({ params: { number: 'NK-2024-0001', rest: 'CHF 200.00' } })
+		);
+	});
+});

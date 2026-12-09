@@ -33,9 +33,19 @@ const choicesOf = (form: FormData) =>
 	);
 
 // how many were taken over and ignored, and whether a part payment was; nothing chosen is refused (fach-review 1517-1 R7)
-function takenOver(review: { recorded: number; ignoredNow: number; partNow: boolean }) {
+function takenOver(review: {
+	recorded: number;
+	ignoredNow: number;
+	partNow: boolean;
+	proposals?: unknown[];
+}) {
+	// with proposals on the page, «Übernehmen» is a choice too (fach-review 1590-1 V-1)
 	if (!review.recorded && !review.ignoredNow)
-		return fail(400, { error: m.statements_import_nothing_chosen() });
+		return fail(400, {
+			error: review.proposals?.length
+				? m.statements_import_nothing_chosen_proposal()
+				: m.statements_import_nothing_chosen()
+		});
 	return { recorded: review.recorded, ignored: review.ignoredNow, part: review.partNow };
 }
 

@@ -5,6 +5,7 @@
 	import ProposalList from './ProposalList.svelte';
 	import UnassignedList from './UnassignedList.svelte';
 	import ImportedList from './ImportedList.svelte';
+	import { confirmLabel } from './payment-sum';
 
 	// What «Bankauszug lesen» found (#1516, #1517): the payments to take over, the credits not assigned to assign or ignore,
 	// those taken over and ignored before
@@ -13,6 +14,11 @@
 		busy,
 		heading = $bindable()
 	}: { review: PaymentImportReview; busy: boolean; heading?: HTMLElement } = $props();
+
+	// what is chosen per payment or credit, by its key; a proposal not in it is taken (#1590)
+	let choices = $state<Record<string, string>>({});
+	const choose = (key: string, value: string) => (choices[key] = value);
+	const confirm = $derived(confirmLabel(review, choices));
 </script>
 
 <section
@@ -28,9 +34,9 @@
 	>
 		{m.statements_import_review_title()}
 	</h2>
-	<ProposalList {review} />
+	<ProposalList {review} {choices} {choose} />
 
-	<UnassignedList {review} />
+	<UnassignedList {review} {choices} {choose} />
 
 	<ImportedList imported={review.imported} />
 
@@ -43,7 +49,7 @@
 				{busy}
 				testid="payment-import-confirm-button"
 			>
-				{m.statements_import_confirm()}
+				{confirm}
 			</Button>
 		</div>
 	{/if}

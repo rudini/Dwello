@@ -3,7 +3,7 @@ import ImportReview from '../routes/statements/payment-import/ImportReview.svelt
 import { reasonText } from '../routes/statements/payment-import/reason-text';
 import type { PaymentImportReview } from '../../backend/src/api/payment-import';
 import contract from '../../tests/contracts/payment-import.json';
-import { allByTestId, byTestId, show } from './helpers/dom';
+import { allByTestId, byTestId, fireEvent, show } from './helpers/dom';
 
 const base = contract as PaymentImportReview;
 const [proposal] = base.proposals;
@@ -129,5 +129,64 @@ describe('Gründe einer nicht zugeordneten Gutschrift', () => {
 			'CHF 57.10 mehr'
 		);
 		expect(reasonText({ code: 'other_amount', ...of })).not.toContain('mehr');
+	});
+});
+
+// #1590: each proposal can be left for later; the button names number and sum of what it records (fach-review 1590-1)
+describe('Vorschläge übernehmen oder für später offen lassen', () => {
+	const second = { ...proposal, bankRef: 'B-2', amount: '200.00' };
+	const rest = {
+		...credit,
+		key: 'B-3',
+		amount: '500.00',
+		options: [{ ...credit.options[0], kind: 'rest' as const, value: 'rest:s1', rest: '442.90' }]
+	};
+	const button = () => text('payment-import-confirm-button');
+	const choose = (testid: string, index: number, value: string) =>
+		fireEvent(allByTestId(testid)[index] as HTMLSelectElement, 'change', value);
+
+	it('bietet bei jedem Vorschlag «Übernehmen», vorgewählt, und «Später entscheiden» an', () => {
+		shown({ proposals: [proposal, second], unassigned: [] });
+		const choices = allByTestId('payment-import-proposal-choice') as HTMLSelectElement[];
+		expect(choices.map((choice) => choice.name)).toEqual([
+			`choice:${proposal.bankRef}`,
+			'choice:B-2'
+		]);
+		expect(choices.map((choice) => choice.value)).toEqual(['take', 'take']);
+		expect([...choices[0].options].map((option) => plain(option.textContent!))).toEqual([
+			'Übernehmen',
+			'Später entscheiden'
+		]);
+	});
+
+	it('nennt auf der Schaltfläche Anzahl und Summe, in der Mehrzahl mit «insgesamt»', () => {
+		shown({ proposals: [proposal], unassigned: [] });
+		expect(button()).toBe('1 Zahlung über CHF 100.00 übernehmen');
+		document.body.innerHTML = '';
+		shown({ proposals: [proposal, second], unassigned: [] });
+		expect(button()).toBe('2 Zahlungen über insgesamt CHF 300.00 übernehmen');
+	});
+
+	it('zählt einen Vorschlag für später nicht mit und nennt ohne Zahlung «Zahlungen übernehmen»', () => {
+		shown({ proposals: [proposal, second], unassigned: [] });
+		choose('payment-import-proposal-choice', 1, 'later');
+		expect(button()).toBe('1 Zahlung über CHF 100.00 übernehmen');
+		choose('payment-import-proposal-choice', 0, 'later');
+		expect(button()).toBe('Zahlungen übernehmen');
+	});
+
+	it('zählt eine von Hand zugeordnete Gutschrift mit, bei einer Überzahlung mit dem offenen Betrag', () => {
+		shown({ proposals: [proposal], unassigned: [credit, rest] });
+		choose('payment-import-assignment', 0, credit.options[0].value);
+		expect(button()).toBe('2 Zahlungen über insgesamt CHF 200.00 übernehmen');
+		choose('payment-import-assignment', 1, 'rest:s1');
+		expect(button()).toBe('3 Zahlungen über insgesamt CHF 642.90 übernehmen');
+		choose('payment-import-assignment', 1, 'ignore');
+		expect(button()).toBe('2 Zahlungen über insgesamt CHF 200.00 übernehmen');
+	});
+
+	it('sagt am Feld, dass die Abrechnung bei «Später entscheiden» offen bleibt', () => {
+		shown({ proposals: [proposal], unassigned: [] });
+		expect(text('payment-import-proposal')).toContain('schlägt sie beim nächsten Hochladen wieder vor');
 	});
 });
