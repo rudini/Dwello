@@ -208,3 +208,20 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Dann hat die Abrechnung den Status "Versendet"
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
+
+  # Fachprüfung 1590-1 V-1
+  @wip
+  Szenario: Lässt der Liegenschaftsverwalter alle Vorschläge für später offen, übernimmt Dwello nichts
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter die Zahlung für "Eva Frei" für später offen lässt
+    Und der Liegenschaftsverwalter die Zahlungen übernehmen will
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Sie haben nichts zum Übernehmen gewählt."
+
+  # Fachprüfung 1590-1 V-9: bei einer Überzahlung zählt der offene Betrag
+  @wip
+  Szenario: Bei einer Überzahlung nennt die Schaltfläche den offenen Betrag
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter für die Gutschrift über "CHF 500.00" den offenen Betrag der Abrechnung 2024 von "Eva Frei" festhält
+    Dann nennt die Schaltfläche zum Übernehmen "1 Zahlung über CHF 442.90 übernehmen"
