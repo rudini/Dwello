@@ -27,3 +27,11 @@
 		</ul>
 	</div>
 {/if}
+
+{#if review.ignored}
+	<p class="text-ink-muted" data-testid="payment-import-ignored">
+		{review.ignored === 1
+			? m.statements_import_ignored_before_one()
+			: m.statements_import_ignored_before_many({ count: review.ignored })}
+	</p>
+{/if}

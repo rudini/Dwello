@@ -42,14 +42,6 @@
 
 	<UnassignedList {review} />
 
-	{#if review.ignored}
-		<p class="text-ink-muted" data-testid="payment-import-ignored">
-			{review.ignored === 1
-				? m.statements_import_ignored_before_one()
-				: m.statements_import_ignored_before_many({ count: review.ignored })}
-		</p>
-	{/if}
-
 	{#if review.imported.length}
 		<div class="flex flex-col gap-2">
 			<h3 class="font-semibold text-ink">{m.statements_import_done_title()}</h3>

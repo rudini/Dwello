@@ -3,6 +3,7 @@
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import Select from '$lib/ui/Select.svelte';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import CreditDetails from './CreditDetails.svelte';
 	import { reasonText } from './reason-text';
 
 	// A credit Dwello did not assign (#1517): amount, day, payer, message and why; the Liegenschaftsverwalter assigns it
@@ -36,12 +37,7 @@
 			date: formatDate(credit.bookingDate)
 		})}
 	</span>
-	{#if credit.payer}
-		<span class="text-ink">{m.statements_import_credit_payer({ payer: credit.payer })}</span>
-	{/if}
-	{#if credit.text}
-		<span class="text-ink">{m.statements_import_credit_text({ text: credit.text })}</span>
-	{/if}
+	<CreditDetails payer={credit.payer} text={credit.text} />
 	<span class="text-ink-muted">{reasonText(credit.reason)}</span>
 	<Select
 		id={`payment-import-assign-${index}`}

@@ -2,6 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import CreditDetails from './CreditDetails.svelte';
 
 	// A payment «Zahlungen übernehmen» records (#1516): whose, which statement, how much and on which day; a part payment
 	// with the rest that stays open, one booked before the Abrechnungsdatum says so; one found by amount and name (#1517)
@@ -32,18 +33,10 @@
 			? m.statements_import_row_payment(paid)
 			: m.statements_import_row_part({ ...paid, rest: money(proposal.rest) })}
 	</span>
-	{#if proposal.byName}
-		{#if proposal.payer}
-			<span class="text-ink">{m.statements_import_credit_payer({ payer: proposal.payer })}</span>
-		{/if}
-		{#if proposal.text}
-			<span class="text-ink">{m.statements_import_credit_text({ text: proposal.text })}</span>
-		{/if}
-		<span class="text-ink">{m.statements_import_row_by_name()}</span>
-	{/if}
-	{#if proposal.early && proposal.statementDate}
+	<CreditDetails payer={proposal.payer} text={proposal.text} byName={proposal.byName} />
+	{#if proposal.early}
 		<span class="text-ink">
-			{m.statements_import_row_early({ date: formatDate(proposal.statementDate) })}
+			{m.statements_import_row_early({ date: formatDate(proposal.statementDate!) })}
 		</span>
 	{/if}
 </li>

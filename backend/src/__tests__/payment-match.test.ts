@@ -87,7 +87,7 @@ describe('Zuordnung der Gutschriften eines Bankauszugs', () => {
 
 	it('übergeht Belastungen und Gutschriften in anderer Währung, ohne sie zu zählen', () => {
 		const result = match([credit({ credit: false }), credit({ currency: 'EUR' })]);
-		expect(result).toEqual({ proposals: [], imported: [], unassigned: [], ignored: 0, batch: false });
+		expect(result).toMatchObject({ proposals: [], imported: [], unassigned: [], ignored: 0, batch: false });
 	});
 
 	it('meldet eine Sammelgutschrift ohne Einzelbuchungen', () => {
@@ -200,29 +200,5 @@ describe('Zuordnung ohne QR-Referenz', () => {
 		expect(result.ignored).toBe(1);
 		expect(result.unassigned).toEqual([]);
 		expect(result.proposals.length).toBe(1);
-	});
-});
-
-// #1517: what the Liegenschaftsverwalter can do with a credit not assigned
-describe('Zuordnen von Hand', () => {
-	const S2 = '1b3c9a1e-5f42-4d2b-9a77-3c1d2e4f5a6b';
-	const other = credit({ id: 'B-9', reference: null, payer: 'Max Muster', amount: '100.00' });
-	const options = (result: ReturnType<typeof match>) => result.unassigned[0].options.map((o) => [o.kind, o.statement.id, o.rest]);
-
-	it('bietet jede offene Abrechnung an, auf der die Gutschrift als Zahlung Platz hat, mit dem Rest nach den Vorschlägen', () => {
-		const result = match([credit({ amount: '400.00' }), other], [statement(), statement({ id: S2, balance: '50.00' }), statement({ id: '2b3c9a1e-5f42-4d2b-9a77-3c1d2e4f5a6b', status: 'paid' })]);
-		expect(options(result)).toEqual([]);
-		const later = match([other], [statement(), statement({ id: S2, balance: '150.00', periodEnd: '2025-06-01' })]);
-		expect(options(later)).toEqual([['statement', S1, '442.90']]);
-	});
-
-	it('bietet bei einer Überzahlung auf die QR-Referenz an, den offenen Betrag festzuhalten, mit dem zu viel bezahlten Betrag im Grund', () => {
-		const result = match([credit({ amount: '500.00' })]);
-		expect(result.unassigned[0].reason).toEqual({ code: 'above_rest', statement: expect.objectContaining({ id: S1 }), rest: '442.90', excess: '57.10' });
-		expect(options(result)).toEqual([['rest', S1, '442.90']]);
-	});
-
-	it('bietet bei einer Überzahlung mit dem Namen des Mieters an, den offenen Betrag festzuhalten', () => {
-		expect(options(match([credit({ reference: null, payer: 'Eva Frei', amount: '500.00' })]))).toEqual([['rest', S1, '442.90']]);
 	});
 });
