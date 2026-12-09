@@ -43,6 +43,9 @@ export function optionsOf<S extends MatchedStatement>(
 	return [{ value: `rest:${statement.id}`, kind: 'rest', statement, rest: open, amount: open }, ...options];
 }
 
+// a statement's amount in a map, rounded to the Rappen
+const add = (amounts: Map<string, number>, id: string, amount: number) => amounts.set(id, roundToRappen((amounts.get(id) ?? 0) + amount));
+
 // `choices`: per credit, by its bank reference, an option's value or «ignore»; one not offered counts as «Später
 // entscheiden». Several credits on one statement together at most its open amount (V-4)
 export function choose<S extends { id: string; statementNumber: string }>(
@@ -56,12 +59,12 @@ export function choose<S extends { id: string; statementNumber: string }>(
 		options.filter((option) => option.value === choiceOf(booking)).map((option) => ({ booking, ...option }))
 	);
 	const sums = new Map<string, number>();
-	for (const { statement, amount } of assigned)
-		sums.set(statement.id, roundToRappen((sums.get(statement.id) ?? 0) + Number(amount)));
-	const tooMuch = assigned.find(({ statement, rest }) => sums.get(statement.id)! > roundToRappen(Number(rest) + (back.get(statement.id) ?? 0)));
+	for (const { statement, amount } of assigned) add(sums, statement.id, Number(amount));
+	const open = ({ statement, rest }: { statement: { id: string }; rest: string }) => roundToRappen(Number(rest) + (back.get(statement.id) ?? 0));
+	const tooMuch = assigned.find((option) => sums.get(option.statement.id)! > open(option));
 	if (!tooMuch) return { assigned, ignored };
 	const { statementNumber: number } = tooMuch.statement;
-	const rest = `CHF ${formatCHF(Number(tooMuch.rest))}`;
+	const rest = `CHF ${formatCHF(open(tooMuch))}`;
 	throw new CodedError('BANK_STATEMENT_ASSIGN_TOO_MUCH', 'Credits above the open amount', { number, rest });
 }
 
@@ -74,8 +77,8 @@ export function stillOpen(
 	back = new Map<string, number>()
 ) {
 	const left = new Map(rests);
-	for (const [id, amount] of back) left.set(id, roundToRappen(left.get(id)! + amount));
-	for (const { statement, amount } of assigned) left.set(statement.id, roundToRappen(left.get(statement.id)! - Number(amount)));
+	for (const [id, amount] of back) add(left, id, amount);
+	for (const { statement, amount } of assigned) add(left, statement.id, -Number(amount));
 	return [...proposed, ...assigned].some(({ statement }) => left.get(statement.id)! > 0);
 }
 
@@ -84,7 +87,6 @@ export function stillOpen(
 export function takenProposals<P extends { booking: Booking; statement: { id: string } }>(proposals: P[], choices: Record<string, string>) {
 	const taken = proposals.filter(({ booking }) => choices[booking.id!] !== 'later');
 	const back = new Map<string, number>();
-	for (const { booking, statement } of proposals.filter((proposal) => !taken.includes(proposal)))
-		back.set(statement.id, roundToRappen((back.get(statement.id) ?? 0) + Number(booking.amount)));
+	for (const { booking, statement } of proposals.filter((proposal) => !taken.includes(proposal))) add(back, statement.id, Number(booking.amount));
 	return { taken, back };
 }

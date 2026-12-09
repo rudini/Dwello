@@ -130,5 +130,10 @@ describe('Vorschläge für später offen lassen', () => {
 		const both = { 'B-8': S1, 'B-9': S1 };
 		expect(() => choose(credits, both)).toThrow();
 		expect(choose(credits, both, new Map([[S1, 100]])).assigned).toHaveLength(2);
+		// the refusal names the open amount including what the left-out proposal frees (Gemini review of #1596)
+		const three = [...credits, { booking: credit({ id: 'B-7', amount: '100.00' }), options: [option] }];
+		expect(() => choose(three, { ...both, 'B-7': S1 }, new Map([[S1, 100]]))).toThrow(
+			expect.objectContaining({ params: { number: 'NK-2024-0001', rest: 'CHF 200.00' } })
+		);
 	});
 });
