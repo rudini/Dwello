@@ -1,5 +1,5 @@
 import type { Activity } from '../screenplay/actor';
-import { Click, Enter, EnterDate } from '../screenplay/interactions';
+import { Click, Enter, EnterDate, Wait } from '../screenplay/interactions';
 import {
 	confirmDepositButton,
 	confirmRemoveDepositButton,
@@ -7,6 +7,7 @@ import {
 	depositAccountInput,
 	depositAmountInput,
 	depositBankInput,
+	depositDialogWaiting,
 	depositButton,
 	depositPaidOnInput,
 	depositStatusChoice,
@@ -26,7 +27,8 @@ export const recordDeposit =
 			Click.on(confirmDepositButton)
 		);
 
-// its state with the day, «Freigabe beantragt» or «Freigegeben»
+// its state with the day, «Freigabe beantragt» or «Freigegeben»; done once the app answered, so a next step that
+// leaves the page does not race the reload after saving (#1583: WebKit)
 export const recordDepositStatus =
 	(status: string, isoDate: string): Activity =>
 	(actor) =>
@@ -34,7 +36,8 @@ export const recordDepositStatus =
 			Click.on(depositButton),
 			Click.on(depositStatusChoice(status)),
 			EnterDate.of(isoDate).into(depositStatusOnInput),
-			Click.on(confirmDepositButton)
+			Click.on(confirmDepositButton),
+			Wait.untilGone(depositDialogWaiting)
 		);
 
 // one recorded by mistake, removed after the confirmation (Fachreview 1518-1 V-5)
