@@ -163,3 +163,20 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Und der Liegenschaftsverwalter die Zahlungen übernimmt
     Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
     Dann hat die Abrechnung den Status "Bezahlt"
+
+  # Fachprüfung 1517-1 R7: ohne Wahl und ohne Vorschlag hält Dwello nichts fest
+  Szenario: Ohne Zuordnung und ohne Vorschlag übernimmt Dwello nichts
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "80.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter die Zahlungen übernehmen will
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Wählen Sie bei mindestens einer Gutschrift eine Abrechnung oder «Ignorieren»."
+
+  # Fachprüfung 1517-1 V-4: zusammen höchstens der offene Betrag
+  Szenario: Zwei Zuordnungen über dem offenen Betrag weist Dwello zurück
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "300.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Und im Bankauszug ist vor 4 Tagen eine Gutschrift über "200.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter die Gutschrift über "CHF 300.00" der Abrechnung 2024 von "Eva Frei" zuordnet
+    Und der Liegenschaftsverwalter die Gutschrift über "CHF 200.00" der Abrechnung 2024 von "Eva Frei" zuordnet
+    Und der Liegenschaftsverwalter die Zahlungen übernehmen will
+    Dann sieht der Liegenschaftsverwalter die Fehlermeldung "ergeben zusammen mehr als ihren offenen Betrag (CHF 442.90)"
