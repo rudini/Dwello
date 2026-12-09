@@ -56,6 +56,7 @@ interface DashboardData {
 			| 'oldAddresses'
 			| 'missingStatements'
 			| 'openCarryOvers'
+			| 'openDeposits'
 		>
 	>;
 	deadlines: BackendDeadline[]; // which and how far away, decided by the backend by the Swiss day (#815)
@@ -138,7 +139,8 @@ export const load = async ({
 		formerTenants,
 		oldAddresses,
 		missingStatements,
-		openCarryOvers
+		openCarryOvers,
+		openDeposits
 	} = figures.contractTasks;
 	const input = {
 		portfolio: figures.portfolio,
@@ -157,7 +159,8 @@ export const load = async ({
 		oldAddresses,
 		expiredContracts,
 		formerTenants,
-		openCarryOvers
+		openCarryOvers,
+		openDeposits
 	};
 	return {
 		...figures,

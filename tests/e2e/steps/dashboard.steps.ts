@@ -334,7 +334,7 @@ Given('der Mietvertrag von {string} endete vor {int} Tagen', async ({ seed }, te
 	await seed.notice(tenant, inDays(-days));
 });
 
-// #1519: one year after the end by calendar date; without that day in its month, its last day (Art. 77 Abs. 1 Ziff. 3 OR)
+// #1519: one year after the end by calendar date; without that day in its month, its last day (Art. 77 Abs. 1 Ziff. 3, Abs. 2 OR)
 Then(
 	'nennt die Aufgabe {string} als Frist den Tag ein Jahr nach dem Vertragsende vor {int} Tagen',
 	async ({ verwalter, seed }, title: string, days: number) => {

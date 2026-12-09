@@ -9,6 +9,7 @@ import { contractDeposits } from '../db/deposit-schema';
 import type { Deposit } from '../api/contract';
 import { CodedError } from './coded-error';
 import { isRealDate } from './real-date';
+import { swissToday } from './today';
 
 /** The contract's Mietzinsdepot, or null when none is recorded */
 export async function depositOf(contractId: string): Promise<Deposit | null> {
@@ -42,6 +43,29 @@ export async function setDeposit(contractId: string, deposit: Deposit): Promise<
 /** Removes one recorded by mistake; nothing changes at the bank */
 export async function removeDeposit(contractId: string): Promise<void> {
 	await db.delete(contractDeposits).where(eq(contractDeposits.contractId, contractId));
+}
+
+/**
+ * The day one year after the Vertragsende (Art. 257e Abs. 3 OR) by calendar date; without that day in its month, its
+ * last day (Art. 77 Abs. 1 Ziff. 3, Abs. 2 OR); not moved past a Sunday or holiday, so never too late (Fachreview 1519-1)
+ */
+export function releaseDeadline(endDate: string) {
+	const [year, month, day] = endDate.split('-').map(Number);
+	const deadline = new Date(Date.UTC(year + 1, month - 1, day));
+	if (deadline.getUTCMonth() !== month - 1) deadline.setUTCDate(0);
+	return deadline.toISOString().slice(0, 10);
+}
+
+/** #1519: of the ended contracts given, each Mietzinsdepot not yet released, with its deadline and whether it passed */
+export async function openDeposits(ended: { id: string; tenantName: string; endDate: string }[]) {
+	const deposits = await depositsIn(db);
+	return ended.flatMap(({ id, tenantName, endDate }) => {
+		const deposit = deposits.get(id);
+		if (!deposit || deposit.status === 'released') return [];
+		const releaseBy = releaseDeadline(endDate);
+		const requestedOn = deposit.status === 'release_requested' ? deposit.statusOn : null;
+		return [{ id, tenantName, endDate, releaseBy, passed: releaseBy < swissToday(), requestedOn }];
+	});
 }
 
 /** Its cells in a row of the data export, its Stand in words; none without one */

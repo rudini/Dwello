@@ -11,6 +11,8 @@ import { createApartment, deleteApartment } from '../services/apartment.service'
 import { createDocument } from '../services/document.service';
 import { createContract } from '../services/contract.service';
 import { createTenant } from '../services/tenant.service';
+import { releaseDeadline, setDeposit } from '../services/deposit.service';
+import type { Deposit } from '../api/contract';
 import { daysAfter, swissToday } from '../services/today';
 import { callApi } from './helpers/auth';
 import { createRental } from './helpers/rental';
@@ -194,5 +196,60 @@ describe('Fristen der Übersicht aus dem Backend', () => {
 		} finally {
 			await db.delete(rentalContracts).where(eq(rentalContracts.id, successor.id)); // review i815d C-2
 		}
+	});
+});
+
+// #1519: after the end, the Mietzinsdepot to release or claim from, with the day one year after the end (Art. 257e Abs. 3 OR)
+describe('Aufgabe zur Freigabe des Mietzinsdepots', () => {
+	type DepositTask = { id: string; tenantName: string; endDate: string; releaseBy: string; passed: boolean; requestedOn: string | null };
+	const depositTasks = async () => (await tasks()).openDeposits as unknown as DepositTask[];
+	const withDeposit = async (endDate: string, status: Deposit['status'] = 'held', flags?: { terminated: boolean; movedOut: boolean }) => {
+		const rental = await contractWith(endDate, flags);
+		await setDeposit(rental.contract, { amount: '2850.00', bank: null, account: null, paidOn: '2020-04-01', status, statusOn: status === 'held' ? null : '2025-07-15' });
+		return rental;
+	};
+
+	it('nennt ein Mietzinsdepot nach dem Vertragsende mit dem Tag ein Jahr danach, auch wenn die Freigabe beantragt ist', async () => {
+		const end = daysAfter(swissToday(), -30);
+		const held = await withDeposit(end);
+		const requested = await withDeposit('2025-06-30', 'release_requested');
+
+		const all = await depositTasks();
+		expect(all.find((t) => t.id === held.contract)).toEqual({
+			id: held.contract,
+			tenantName: expect.stringContaining('Anna Keller'),
+			endDate: end,
+			releaseBy: releaseDeadline(end),
+			passed: false,
+			requestedOn: null
+		});
+		// Fachreview 1519-1 V-1: the day the release was requested, for its own text
+		expect(all.find((t) => t.id === requested.contract)).toMatchObject({ releaseBy: '2026-06-30', passed: true, requestedOn: '2025-07-15' });
+	});
+
+	it('nennt kein freigegebenes, kein laufendes und kein fehlendes Mietzinsdepot', async () => {
+		const released = await withDeposit('2025-06-30', 'released');
+		const running = await withDeposit(daysAfter(swissToday(), 30));
+		const none = await contractWith('2025-06-30');
+
+		expect(ids(await depositTasks())).not.toContain(released.contract);
+		expect(ids(await depositTasks())).not.toContain(running.contract);
+		expect(ids(await depositTasks())).not.toContain(none.contract);
+	});
+
+	// A-6: while the overview asks whether the tenant stayed past the agreed end, the tenancy may go on
+	it('nennt kein Mietzinsdepot eines abgelaufenen befristeten Mietvertrags ohne bestätigten Auszug', async () => {
+		const open = await withDeposit('2025-06-30', 'held', { terminated: false, movedOut: false });
+		const left = await withDeposit('2025-06-30', 'held', { terminated: false, movedOut: true });
+
+		expect(ids(await depositTasks())).not.toContain(open.contract);
+		expect(ids(await depositTasks())).toContain(left.contract);
+	});
+
+	// Fachreview 1519-1: the year counts from the Vertragsende, also when the move-out is confirmed later
+	it('zählt das Jahr ab dem Vertragsende, nicht ab der Bestätigung des Auszugs', async () => {
+		const left = await withDeposit('2025-06-30', 'held', { terminated: false, movedOut: true });
+
+		expect((await depositTasks()).find((t) => t.id === left.contract)).toMatchObject({ endDate: '2025-06-30', releaseBy: '2026-06-30' });
 	});
 });
