@@ -1,0 +1,11 @@
+{
+	"voice": "German_PlayfulMan",
+	"language": "German",
+	"speed": 1,
+	"say": [
+		["ATDD", "A-T-D-D"],
+		["ADR", "A-D-R"],
+		["«", ""],
+		["»", ""]
+	]
+}

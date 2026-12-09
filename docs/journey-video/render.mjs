@@ -1,6 +1,7 @@
-// Renders a cut of the journey video as an animatic: every scene of scenes-<cut>.mjs drawn into one page, seeked
-// frame by frame in Chromium and piped into ffmpeg, with the English subtitles burned in.
-//   node docs/journey-video/render.mjs long             build/journey-video/long-animatic.mp4
+// Renders a cut of the journey video: every scene of scenes-<cut>.mjs drawn into one page, seeked frame by frame in
+// Chromium and piped into ffmpeg, with the English subtitles burned in.
+//   node docs/journey-video/render.mjs long             build/journey-video/long-animatic.mp4, without sound
+//   node docs/journey-video/render.mjs long --voice     with the narrator of voice.json: build/journey-video/long-video.mp4
 //   node docs/journey-video/render.mjs long --stills    one still per scene, as contact sheets (to check drawings)
 //   node docs/journey-video/render.mjs long --only 5-9  only these scenes (indices as --stills prints them)
 //   node docs/journey-video/render.mjs long --text      writes sprechtext-<cut>.md next to this file
@@ -25,32 +26,22 @@ const only = flag('--only') ? flags[flags.indexOf('--only') + 1] : undefined;
 const { SCENES } = await import(`./scenes-${cut}.mjs`);
 mkdirSync(BUILD, { recursive: true });
 
-// a scene lasts as long as its sentence takes to say, a title card 3.4 s
-let t = 0;
-const all = SCENES.map((s, i) => {
-	const length = s.card ? 3.4 : s.de.length / 13.5 + 1.6 + (s.extra || 0);
-	const scene = { ...s, i, start: t, end: t + length, length };
-	t += length;
-	return scene;
-});
-const [from, to] = only ? only.split('-').map(Number) : [0, all.length - 1];
-const TL = all.slice(from, (to ?? from) + 1);
-const offset = TL[0].start;
-const TOTAL = TL.at(-1).end - offset;
+// a scene lasts as long as its sentence takes to say (or the narrator says it), a title card 3.4 s
+const narrator = flag('--voice') ? await import('./voice.mjs') : null;
+const voices = narrator ? narrator.speak(SCENES, BUILD) : SCENES.map(() => null);
+const said = (s, i) => (voices[i] ? narrator.LEAD + voices[i].length + 0.8 : s.de.length / 13.5 + 1.6);
+let lengths = SCENES.map((s, i) => (s.card ? 3.4 : said(s, i) + (s.extra || 0)));
+const timeline = () => {
+	let t = 0;
+	return SCENES.map((s, i) => {
+		const scene = { ...s, i, voice: voices[i], start: t, end: t + lengths[i], length: lengths[i] };
+		t += lengths[i];
+		return scene;
+	});
+};
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-if (flag('--text')) {
-	const md = [`# Sprechtext (${cut})`, '', `Generiert aus \`scenes-${cut}.mjs\` (\`node docs/journey-video/render.mjs ${cut} --text\`). Länge ${clock(all.at(-1).end)}.`, ''];
-	for (const s of all) {
-		if (s.card) md.push(`## ${s.args.n ? s.args.n + '. ' : ''}${s.args.title} (${clock(s.start)})`, '');
-		else md.push(`> ${s.de}`, '>', `> *${s.en}*`, '');
-	}
-	writeFileSync(`${HERE}sprechtext-${cut}.md`, md.join('\n'));
-	console.log(`sprechtext-${cut}.md, ${clock(all.at(-1).end)}`);
-	process.exit(0);
-}
-
-const page = `<!doctype html><meta charset="utf-8"><style>
+const html = (TL, offset) => `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Hand;font-weight:700;src:url(file://${MODULES}@fontsource/kalam/files/kalam-latin-700-normal.woff2)}
 *{box-sizing:border-box;margin:0;animation-play-state:paused!important}
 body{width:1920px;height:1080px;overflow:hidden;background:#fdfcf9;font-family:Hand;font-weight:700}
@@ -71,19 +62,51 @@ const sc=DRAW.map((fn,i)=>window.makeScene(i,(d,T)=>fn(d,T,ARGS[i],ROOT),TL[i][1
 window.seek=(t)=>{sc.forEach((s,i)=>{const on=t>=TL[i][0]&&t<TL[i][1];s.style.visibility=on?'visible':'hidden';
  if(on)s.style.opacity=Math.min(1,(TL[i][1]-t)/0.3)});
  for(const a of document.getAnimations()){const i=sc.indexOf(a.effect.target.closest('.scene'));a.currentTime=Math.max(0,(t-TL[i][0])*1000)}};
+// when the last stroke or text of each scene is done, in seconds after its start
+window.drawEnds=()=>sc.map((s)=>Math.max(0,...s.getAnimations({subtree:true}).map((a)=>{const c=a.effect.getComputedTiming();return (c.delay+c.activeDuration)/1000})));
 </script>`;
-writeFileSync(`${BUILD}${cut}.html`, page);
-
-const ts = (s) => new Date(s * 1000).toISOString().slice(11, 23).replace('.', ',');
-const spoken = TL.filter((s) => !s.card);
-for (const k of ['de', 'en'])
-	writeFileSync(`${BUILD}${cut}.${k}.srt`, spoken.map((s, i) => `${i + 1}\n${ts(s.start - offset + 0.3)} --> ${ts(s.end - offset - 0.25)}\n${s[k]}\n`).join('\n'));
 
 const browser = await chromium.launch();
 const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 tab.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
-await tab.goto(`file://${BUILD}${cut}.html`);
-await tab.evaluate(() => window.document.fonts.load('700 40px Hand').then(() => window.document.fonts.ready));
+const load = async (TL) => {
+	writeFileSync(`${BUILD}${cut}.html`, html(TL, TL[0].start));
+	await tab.goto(`file://${BUILD}${cut}.html`);
+	await tab.evaluate(() => window.document.fonts.load('700 40px Hand').then(() => window.document.fonts.ready));
+};
+
+// with the narrator a scene can get shorter than its drawing: lengthen it until the drawing is done before its end
+for (let round = 0; narrator && round < 8; round++) {
+	await load(timeline());
+	const ends = await tab.evaluate(() => window.drawEnds());
+	const next = lengths.map((length, i) => Math.max(length, Math.round((ends[i] + 0.5) * 100) / 100));
+	if (next.every((length, i) => length === lengths[i])) break;
+	lengths = next;
+}
+
+const all = timeline();
+if (flag('--text')) {
+	const md = [`# Sprechtext (${cut})`, '', `Generiert aus \`scenes-${cut}.mjs\` (\`node docs/journey-video/render.mjs ${cut} --text\`). Länge ${clock(all.at(-1).end)}.`, ''];
+	for (const s of all) {
+		if (s.card) md.push(`## ${s.args.n ? s.args.n + '. ' : ''}${s.args.title} (${clock(s.start)})`, '');
+		else md.push(`> ${s.de}`, '>', `> *${s.en}*`, '');
+	}
+	writeFileSync(`${HERE}sprechtext-${cut}.md`, md.join('\n'));
+	console.log(`sprechtext-${cut}.md, ${clock(all.at(-1).end)}`);
+	await browser.close();
+	process.exit(0);
+}
+
+const [from, to] = only ? only.split('-').map(Number) : [0, all.length - 1];
+const TL = all.slice(from, (to ?? from) + 1);
+const offset = TL[0].start;
+const TOTAL = TL.at(-1).end - offset;
+await load(TL);
+
+const ts = (s) => new Date(s * 1000).toISOString().slice(11, 23).replace('.', ',');
+const spoken = TL.filter((s) => !s.card);
+const until = (s) => (s.voice ? s.start + narrator.LEAD + s.voice.length + 0.2 : s.end - 0.25) - offset;
+for (const k of ['de', 'en']) writeFileSync(`${BUILD}${cut}.${k}.srt`, spoken.map((s, i) => `${i + 1}\n${ts(s.start - offset + 0.3)} --> ${ts(until(s))}\n${s[k]}\n`).join('\n'));
 
 if (flag('--stills')) {
 	const dir = `${BUILD}stills-${cut}/`;
@@ -106,7 +129,8 @@ if (flag('--stills')) {
 	process.exit(0);
 }
 
-const out = `${BUILD}${cut}-animatic${only ? '-' + only : ''}.mp4`;
+const suffix = only ? '-' + only : '';
+const out = `${BUILD}${cut}-animatic${suffix}.mp4`;
 const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', '-vf',
 	`subtitles=${BUILD}${cut}.en.srt:force_style='FontName=DejaVu Sans,FontSize=14,Outline=0,Shadow=0,BorderStyle=4,BackColour=&H301D1816,PrimaryColour=&H00FFFFFF,MarginV=18',fps=24`,
 	'-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', out], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -118,3 +142,12 @@ ff.stdin.end();
 await browser.close();
 await new Promise((r) => ff.on('close', r));
 console.log(`${out}, ${clock(TOTAL)}`);
+
+// with the narrator: the soundtrack, and the video with it
+if (narrator) {
+	const track = `${BUILD}${cut}-voice${suffix}.wav`;
+	narrator.soundtrack(TL.map((s) => ({ ...s, start: s.start - offset })), TOTAL, track);
+	const video = `${BUILD}${cut}-video${suffix}.mp4`;
+	execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-i', track, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', video]);
+	console.log(`${video}, ${clock(TOTAL)}`);
+}
