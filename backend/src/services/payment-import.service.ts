@@ -12,7 +12,7 @@ import { tenants, utilityStatements } from '../db/schema';
 import { bookingsOf } from './camt';
 import { CodedError } from './coded-error';
 import { ignore, ignoredBefore, withKeys } from './ignored-credits';
-import { choose, optionsOf, type Option } from './payment-choice';
+import { choose, optionsOf, stillOpen, type Option } from './payment-choice';
 import { matchBookings } from './payment-match';
 import { updateStatementStatus } from './statement.service';
 import { getStatement } from './statement-query.service';
@@ -116,5 +116,6 @@ export async function importPayments(files: string[], today: string, confirm = f
 	const proposed = match.proposals.map(({ booking, statement }) => ({ statement, booking, amount: booking.amount }));
 	await record([...proposed, ...chosen.assigned].map(({ statement, booking, amount }) => ({ statementId: statement.id, bookingDate: booking.bookingDate, amount, bankRef: booking.id! })));
 	await ignore(chosen.ignored);
-	return { ...review, recorded: proposed.length + chosen.assigned.length, ignoredNow: chosen.ignored.length };
+	const partNow = stillOpen(chosen.assigned, match.rests, proposed);
+	return { ...review, recorded: proposed.length + chosen.assigned.length, ignoredNow: chosen.ignored.length, partNow };
 }

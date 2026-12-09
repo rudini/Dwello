@@ -48,4 +48,6 @@ export interface PaymentImportReview {
 	batch: boolean;
 	recorded?: number;
 	ignoredNow?: number;
+	// after taking over: a statement a payment was recorded on still owes something (code review 1517-1 C-2)
+	partNow?: boolean;
 }

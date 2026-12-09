@@ -41,5 +41,6 @@
 	"ignored": 0,
 	"batch": false,
 	"recorded": 1,
-	"ignoredNow": 0
+	"ignoredNow": 0,
+	"partNow": true
 }

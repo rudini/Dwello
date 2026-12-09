@@ -142,6 +142,7 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Wenn der Liegenschaftsverwalter die Gutschrift über "CHF 100.00" der Abrechnung 2024 von "Eva Frei" zuordnet
     Und der Liegenschaftsverwalter die Zahlungen übernimmt
     Dann bestätigt Dwello die Übernahme mit "1 Zahlung übernommen."
+    Und bestätigt Dwello die Übernahme mit "Eine Abrechnung mit einer Teilzahlung bleibt mit dem Rest offen."
     Wenn der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
     Dann nennt das Panel Zahlung "Bezahlt: CHF 100.00, offen: CHF 342.90"
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt

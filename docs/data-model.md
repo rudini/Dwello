@@ -553,6 +553,9 @@ ignored_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 A credit the Liegenschaftsverwalter ignored under «Bankauszug hochladen»; the next upload counts it as ignored and does
 not list it again. The payer's name is not stored; the privacy statement names the row (`privacy_stored_bank`). Kept
 until the retention period is decided (#1589). Migration `0054_ignored_bank_credits.sql`.
+The bank's reference is ISO 20022 `Max35Text`; the HMAC key (`h:` and 64 hex digits, equal credits of one file
+numbered `:2`, `:3`) is keyed with `JWT_SECRET`: when that secret changes, ignored credits without a bank reference
+are listed again, and payments taken over from them count as recorded on the same day.
 
 ### local_accounts (Konto mit Passwort, #576)
 

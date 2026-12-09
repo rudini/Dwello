@@ -80,9 +80,16 @@ describe('Bankauszug hochladen', () => {
 	// Copilot review of #1536: two credits that together pay the statement leave nothing open
 	it('sagt nach der Übernahme nur von einer Teilzahlung, wenn danach ein Rest offen bleibt', async () => {
 		const first = review.proposals[0];
-		const paid = { ...review, proposals: [first, { ...first, amount: '342.90', rest: '0.00' }] };
+		const paid = { ...review, proposals: [first, { ...first, amount: '342.90', rest: '0.00' }], partNow: false };
 		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, paid);
 		expect(await result).toEqual({ recorded: 1, ignored: 0, part: false });
+	});
+
+	// code review 1517-1 C-2: a credit assigned by hand below the open amount is a part payment too
+	it('sagt nach der Übernahme von einer Teilzahlung, auch wenn sie von Hand zugeordnet ist', async () => {
+		const byHand = { ...review, proposals: [], recorded: 1, partNow: true };
+		const { result } = run(actions.confirm, new File([xml], 'camt054.xml'), 200, byHand);
+		expect(await result).toEqual({ recorded: 1, ignored: 0, part: true });
 	});
 
 	it('hält die Zahlungen mit der Bestätigung fest und sagt, wie viele', async () => {

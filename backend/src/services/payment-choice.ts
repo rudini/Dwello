@@ -63,3 +63,11 @@ export function choose<S extends { id: string; statementNumber: string }>(
 	const rest = `CHF ${formatCHF(Number(tooMuch.rest))}`;
 	throw new CodedError('BANK_STATEMENT_ASSIGN_TOO_MUCH', 'Credits above the open amount', { number, rest });
 }
+
+// whether a statement a payment was recorded on still owes something: the rest after the proposals, less what was
+// assigned by hand (code review 1517-1 C-2)
+export function stillOpen(assigned: { statement: { id: string }; amount: string }[], rests: Map<string, number>, proposed: { statement: { id: string } }[]) {
+	const left = new Map(rests);
+	for (const { statement, amount } of assigned) left.set(statement.id, roundToRappen(left.get(statement.id)! - Number(amount)));
+	return [...proposed, ...assigned].some(({ statement }) => left.get(statement.id)! > 0);
+}

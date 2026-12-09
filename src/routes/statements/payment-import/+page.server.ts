@@ -33,20 +33,10 @@ const choicesOf = (form: FormData) =>
 	);
 
 // how many were taken over and ignored, and whether a part payment was; nothing chosen is refused (fach-review 1517-1 R7)
-function takenOver(review: {
-	proposals: { statementId: string; rest: string }[];
-	recorded: number;
-	ignoredNow: number;
-}) {
+function takenOver(review: { recorded: number; ignoredNow: number; partNow: boolean }) {
 	if (!review.recorded && !review.ignoredNow)
 		return fail(400, { error: m.statements_import_nothing_chosen() });
-	// what each statement still owes after its last credit of the file (Copilot review of #1536)
-	const rests = new Map(review.proposals.map((proposal) => [proposal.statementId, proposal.rest]));
-	return {
-		recorded: review.recorded,
-		ignored: review.ignoredNow,
-		part: [...rests.values()].some((rest) => rest !== '0.00')
-	};
+	return { recorded: review.recorded, ignored: review.ignoredNow, part: review.partNow };
 }
 
 /** «Bankauszug hochladen»: reads the chosen file and proposes the payments; with `confirm` records them */

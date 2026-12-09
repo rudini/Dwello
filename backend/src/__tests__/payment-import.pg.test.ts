@@ -135,7 +135,7 @@ ${bankRef ? `<AcctSvcrRef>${bankRef}</AcctSvcrRef>` : ''}<NtryDtls><TxDtls><Rltd
 		const xml = file(credit('40.00', ref('FREMD'), 'Max Muster'), credit('80.00', ref('IGN'), 'Miete Muster'));
 		const { status, body } = await read(xml, { [ref('FREMD')]: statementId, [ref('IGN')]: 'ignore' });
 		expect(status).toBe(200);
-		expect(body).toMatchObject({ recorded: 1, ignoredNow: 1 });
+		expect(body).toMatchObject({ recorded: 1, ignoredNow: 1, partNow: true });
 		expect((await statement()).payments.at(-1)).toMatchObject({ date: today, amount: '40.00', bankRef: ref('FREMD') });
 		expect(await db.select().from(ignoredBankCredits).where(eq(ignoredBankCredits.bankRef, ref('IGN')))).toEqual([
 			{ bankRef: ref('IGN'), bookingDate: today, amount: '80.00', ignoredAt: expect.any(Date) }
@@ -158,7 +158,7 @@ ${bankRef ? `<AcctSvcrRef>${bankRef}</AcctSvcrRef>` : ''}<NtryDtls><TxDtls><Rltd
 		const [over] = body.unassigned;
 		expect(over).toMatchObject({ reason: { code: 'other_amount', rest: '302.90' }, options: [{ value: `rest:${statementId}`, kind: 'rest', rest: '302.90' }] });
 		const { body: done } = await read(file(credit('500.00', ref('NAME-OVER'), tenant())), { [ref('NAME-OVER')]: `rest:${statementId}` });
-		expect(done).toMatchObject({ recorded: 1 });
+		expect(done).toMatchObject({ recorded: 1, partNow: false });
 		expect(await statement()).toMatchObject({ status: 'paid', paidAmount: '442.90' });
 		expect((await statement()).payments.at(-1)).toMatchObject({ amount: '302.90', bankRef: ref('NAME-OVER') });
 	});
