@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
 import { overviewTasks, type OverviewInput } from '$lib/overview';
 
-// #1519: after the Vertragsende a Mietzinsdepot not released, with the day one year after the end (Art. 257e Abs. 3 OR);
+// #1519: after the Vertragsende a Mietzinsdepot not released, with the day one year after the end (Art. 257e Abs. 3 OR);
 // the texts word for word from Fachreview 1519-1 in four languages
 const input = (openDeposits: OverviewInput['openDeposits']): OverviewInput => ({
 	portfolio: { totalBuildings: 1, totalApartments: 1, occupiedApartments: 1, reletApartments: 0 },
