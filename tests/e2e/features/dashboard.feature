@@ -410,3 +410,48 @@ Funktionalität: Übersicht
     Und der Liegenschaftsverwalter die Übersicht öffnet
     Dann sind im Gebäude "Seeblick" "1/2" Wohnungen vermietet
     Und nennt die Übersicht keine Aufgabe "Rechnungen 2014 von Seeblick können gelöscht werden"
+
+  # #1519 (#1512 Punkt 3): nach dem Vertragsende erinnert die Übersicht an die Freigabe des Mietzinsdepots und nennt den
+  # Tag ein Jahr nach dem Ende; bis dahin muss der Vermieter Forderungen rechtlich geltend machen, sonst kann der Mieter
+  # das Mietzinsdepot ohne ihn von der Bank zurückverlangen (Art. 257e Abs. 3 OR)
+  Szenario: Mietzinsdepot nach dem Vertragsende als Aufgabe
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2700" Franken
+    Und der Mietvertrag von "Anna Keller" endete vor 30 Tagen
+    Wenn der Liegenschaftsverwalter die Übersicht öffnet
+    Dann sagt die Aufgabe "Mietzinsdepot von Anna Keller freigeben" "Geben Sie das Mietzinsdepot frei, wenn Sie nichts mehr fordern."
+    Und nennt die Aufgabe "Mietzinsdepot von Anna Keller freigeben" als Frist den Tag ein Jahr nach dem Vertragsende vor 30 Tagen
+
+  # #1519: auch nach Ablauf des Jahres bleibt die Aufgabe, bis das Mietzinsdepot freigegeben ist
+  Szenario: Mietzinsdepot nach Ablauf der Jahresfrist als Aufgabe
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2700" Franken
+    Und der Mietvertrag von "Anna Keller" ist auf den "2025-06-30" gekündigt
+    Wenn der Liegenschaftsverwalter die Übersicht öffnet
+    Dann sagt die Aufgabe "Mietzinsdepot von Anna Keller freigeben" "Die Frist von einem Jahr für Ihre Forderungen endete am 30.06.2026."
+
+  # #1519 (Fachreview 1519-1 V-1): die beantragte Freigabe bleibt Aufgabe, bis die Bank das Mietzinsdepot herausgegeben hat
+  Szenario: Beantragte Freigabe des Mietzinsdepots bleibt eine Aufgabe
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2700" Franken
+    Und der Mietvertrag von "Anna Keller" ist auf den "2025-06-30" gekündigt
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Und der Liegenschaftsverwalter hat beim Mietzinsdepot den Stand "Freigabe beantragt" am "2025-07-10" festgehalten
+    Wenn der Liegenschaftsverwalter die Übersicht öffnet
+    Dann sagt die Aufgabe "Mietzinsdepot von Anna Keller freigeben" "Die Freigabe wurde am 10.07.2025 bei der Bank beantragt."
+
+  # #1519: die Aufgabe endet, sobald das Mietzinsdepot freigegeben ist
+  Szenario: Freigegebenes Mietzinsdepot ist keine Aufgabe mehr
+    Angenommen der Mietvertrag von "Anna Keller" hat ein Mietzinsdepot von "2700" Franken
+    Und der Mietvertrag von "Anna Keller" ist auf den "2025-06-30" gekündigt
+    Und der Liegenschaftsverwalter öffnet die Übersicht
+    Und sagt die Aufgabe "Mietzinsdepot von Anna Keller freigeben" "30.06.2026"
+    Und der Liegenschaftsverwalter ist auf der Detailseite des Mietvertrags von "Anna Keller"
+    Wenn der Liegenschaftsverwalter beim Mietzinsdepot den Stand "Freigegeben" am "2025-07-15" festhält
+    Und der Liegenschaftsverwalter die Übersicht öffnet
+    Dann nennt die Übersicht die Aufgabe "Nachmieter für Wohnung 1.01 suchen" für "Anna Keller"
+    Aber nennt die Übersicht keine Aufgabe "Mietzinsdepot von Anna Keller"
+
+  # #1519: ohne erfasstes Mietzinsdepot gibt es nichts freizugeben
+  Szenario: Ohne Mietzinsdepot keine Aufgabe zur Freigabe
+    Angenommen der Mietvertrag von "Anna Keller" ist auf den "2025-06-30" gekündigt
+    Wenn der Liegenschaftsverwalter die Übersicht öffnet
+    Dann nennt die Übersicht die Aufgabe "Nachmieter für Wohnung 1.01 suchen" für "Anna Keller"
+    Aber nennt die Übersicht keine Aufgabe "Mietzinsdepot von Anna Keller"

@@ -5,15 +5,17 @@ import { laterContract } from './later-contract';
 import { listStatements } from './statement-query.service';
 import { missingByContract } from './statement-run.service';
 import { openCarryOvers } from './carry-over';
+import { openDeposits } from './deposit-release.service';
 
 /**
  * The overview's tasks about contracts (#788), decided here by the Swiss day: a notice with no later contract for the
  * apartment, a next tenant is still to find, also after the end (A-4.1, review K-6); an agreed end passed with no
  * sign the tenant left, as the contract page asks it (A-6); a former tenant's uploads from before the last
- * Vertragsende, until «Als geprüft markieren» (#178, #459)
+ * Vertragsende, until «Als geprüft markieren» (#178, #459); after the end a Mietzinsdepot not released (#1519), not while
+ * the overview asks whether the tenant stayed (A-6, Art. 266 Abs. 2 OR); `contracts`: all of them, read once by the
+ * overview (P2)
  */
-export async function contractTasks() {
-	const { contracts } = await listContracts({ limit: null });
+export async function contractTasks(contracts: Awaited<ReturnType<typeof listContracts>>['contracts']) {
 	const noticedContracts = [];
 	const expiredContracts = [];
 	for (const c of contracts)
@@ -43,7 +45,8 @@ export async function contractTasks() {
 		formerTenants,
 		oldAddresses: await oldAddresses(),
 		missingStatements: await missingStatements(contracts),
-		openCarryOvers: await openCarryOvers() // #506: an Übertrag no statement counts any more
+		openCarryOvers: await openCarryOvers(), // #506: an Übertrag no statement counts any more
+		openDeposits: await openDeposits(contracts, expiredContracts)
 	};
 }
 

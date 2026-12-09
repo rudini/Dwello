@@ -5,6 +5,9 @@ import { formatDate } from './utils/format';
 import { periodName, periodQuery } from './accounting-period';
 import { m } from '$lib/paraglide/messages';
 
+// the overview's deadlines, in their own module (fitness Ä1)
+export { overviewDeadlines, type BackendDeadline, type Deadline } from './overview-deadlines';
+
 /** What the overview knows: the dashboard counts plus the statements, letters and contracts with a date ahead */
 export interface OverviewInput {
 	portfolio: {
@@ -58,6 +61,8 @@ export interface OverviewInput {
 	formerTenants?: { tenantId: string; tenantName: string; endDate: string; count: number }[];
 	// #506: an Übertrag no statement counts any more, settled by hand; the Saldo as the backend sends it
 	openCarryOvers?: { id: string; statementNumber: string; tenantName: string; balance: string }[];
+	// #1519: after the Vertragsende a Mietzinsdepot not released; its deadline and whether it passed, by the backend
+	openDeposits?: { id: string; tenantName: string; endDate: string; releaseBy: string; passed: boolean; requestedOn: string | null }[];
 }
 
 /** One thing the landlord should do now, with the page where it is done */
@@ -374,6 +379,22 @@ const carryTasks = ({ openCarryOvers = [] }: OverviewInput): Task[] =>
 		};
 	});
 
+// #1519: release it or claim by the deadline (Art. 257e Abs. 3 OR); once requested, only its recording (Fachreview 1519-1 V-1)
+const depositTasks = ({ openDeposits = [] }: OverviewInput): Task[] =>
+	openDeposits.map((d) => {
+		const values = { end: formatDate(d.endDate), deadline: formatDate(d.releaseBy) };
+		return {
+			id: `deposit-${d.id}`,
+			title: m.dashboard_task_deposit_title({ name: d.tenantName }),
+			text: d.requestedOn
+				? m.dashboard_task_deposit_text_requested({ end: values.end, requested: formatDate(d.requestedOn) })
+				: (d.passed ? m.dashboard_task_deposit_text_passed : m.dashboard_task_deposit_text_open)(values),
+			href: `/contracts/${d.id}`,
+			action: m.dashboard_task_deposit_action(),
+			icon: 'contract'
+		};
+	});
+
 /** Tasks in the order they should be done; set-up comes first */
 export function overviewTasks(input: OverviewInput): Task[] {
 	const step = setup.find(({ missing }) => missing(input.portfolio));
@@ -383,40 +404,9 @@ export function overviewTasks(input: OverviewInput): Task[] {
 		...addressTasks(input),
 		...successorTasks(input),
 		...fixedTermTasks(input),
+		...depositTasks(input),
 		...formerDocumentTasks(input),
 		...retentionTasks(input),
 		...carryTasks(input)
 	];
 }
-
-/** A date the landlord should not miss, with how far away it is in words; `kind` is an id, shown via a message */
-export interface Deadline {
-	id: string;
-	kind: 'Zahlungsfrist' | 'Vertragsende';
-	name: string;
-	date: string;
-	days: number;
-	when: string;
-	href: string;
-}
-
-function when(days: number) {
-	if (days < 0)
-		return (-days === 1 ? m.dashboard_passed_one : m.dashboard_passed_many)({ days: -days });
-	return days === 0
-		? m.dashboard_today()
-		: days === 1
-			? m.dashboard_tomorrow()
-			: m.dashboard_in_days({ days });
-}
-
-/** A deadline the backend lists for the overview, with its days from today (#815) */
-export type BackendDeadline = Omit<Deadline, 'when' | 'href'>;
-
-/** The backend's payment deadlines due soon or passed and contracts ending soon, in its order, worded and linked */
-export const overviewDeadlines = (deadlines: BackendDeadline[]): Deadline[] =>
-	deadlines.map((d) => ({
-		...d,
-		when: when(d.days),
-		href: d.kind === 'Zahlungsfrist' ? `/statements/${d.id}` : `/contracts/${d.id}`
-	}));

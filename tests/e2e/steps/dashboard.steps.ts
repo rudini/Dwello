@@ -33,7 +33,7 @@ import { pageAddress } from '../questions/navigation';
 import { statementPath } from '../questions/statements';
 import { openStatementDetail } from '../tasks/statement-detail';
 import type { TestData } from '../fixtures/backend';
-import { inDays } from '../fixtures/dates';
+import { inDays, swissDate } from '../fixtures/dates';
 
 const { Given, When, Then } = createBdd(test);
 
@@ -328,6 +328,22 @@ Then('sagt die Aufgabe {string} {string}', async ({ verwalter, seed }, title: st
 When('der Liegenschaftsverwalter die Rechnungen der Aufgabe {string} ansieht', async ({ verwalter, seed }, title: string) => {
 	await verwalter.attemptsTo(startOverviewTask(seed.withNames(title)));
 });
+
+// #1519: ended by notice some days ago, so the overview asks no question whether the tenant stayed
+Given('der Mietvertrag von {string} endete vor {int} Tagen', async ({ seed }, tenant: string, days: number) => {
+	await seed.notice(tenant, inDays(-days));
+});
+
+// #1519: one year after the end by calendar date; without that day in its month, its last day (Art. 77 Abs. 1 Ziff. 3, Abs. 2 OR)
+Then(
+	'nennt die Aufgabe {string} als Frist den Tag ein Jahr nach dem Vertragsende vor {int} Tagen',
+	async ({ verwalter, seed }, title: string, days: number) => {
+		const [year, month, date] = inDays(-days).split('-').map(Number);
+		const sameDay = new Date(Date.UTC(year + 1, month - 1, date));
+		const deadline = sameDay.getUTCMonth() === month - 1 ? sameDay : new Date(Date.UTC(year + 1, month, 0));
+		await verwalter.sees(overviewTaskText(seed.withNames(title))).toContain(swissDate(deadline.toISOString().slice(0, 10)));
+	}
+);
 
 // after a positive check on the overview: it has loaded its tasks
 Then('nennt die Übersicht keine Aufgabe {string}', async ({ verwalter, seed }, title: string) => {

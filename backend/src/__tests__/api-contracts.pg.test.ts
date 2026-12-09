@@ -27,6 +27,7 @@ import { openAiCompatible } from './helpers/llm';
 import { apiRecords, idOf, insertInvoice, invoicedBuilding } from './helpers/records';
 import { createRental } from './helpers/rental';
 import { statementQRReference } from '../services/qr-bill.service';
+import { setDeposit } from '../services/deposit.service';
 
 const contracts = join(import.meta.dir, '..', '..', '..', 'tests', 'contracts');
 const sample = (name: string) => Bun.file(join(contracts, `${name}.json`)).json();
@@ -631,6 +632,8 @@ describe('API-Verträge des Frontends', () => {
 		const ending = await createRental(`${token}-ending`, { startDate: '2020-04-01', endDate: daysAfter(swissToday(), 10), monthlyAdvancePayment: '0' });
 		try {
 			await db.update(rentalContracts).set({ terminated: true }).where(inArray(rentalContracts.id, [noticed.contract, former.contract]));
+			// #1519: a Mietzinsdepot of the ended contract, not released
+			await setDeposit(former.contract, { amount: '2850.00', bank: null, account: null, paidOn: null, status: 'held', statusOn: null });
 			await db.insert(documents).values({ tenantId: former.tenant, type: 'upload', title: 'Ausweis', fileName: 'a.pdf', content: 'JVBERi0=', createdAt: new Date('2024-06-10T09:00:00.000Z') });
 			// a draft to the apartment the former tenant left (A-5); the contracts' periods without a statement are missing
 			await db.update(tenants).set({ address: 'Testweg 1', postalCode: '8400' }).where(eq(tenants.id, former.tenant));
