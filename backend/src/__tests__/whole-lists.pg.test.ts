@@ -10,7 +10,7 @@ import { apartments, categories, heatingProfiles, invoices, rentalContracts, uti
 import { apartmentsOf, createApartment } from '../services/apartment.service';
 import { createBuilding } from '../services/building.service';
 import { contractTasks } from '../services/contract-tasks.service';
-import { createContract, getContract } from '../services/contract.service';
+import { createContract, getContract, listContracts } from '../services/contract.service';
 import { reportPeriods, reportReconciliation } from '../services/cost-reconciliation.service';
 import { categorizeInvoice, proposeAllocability } from '../services/llm.service';
 import { moveOutOf, moveOutsByApartment } from '../services/move-out';
@@ -190,7 +190,7 @@ describe('Fehlende Abrechnungen und Auszug mit über 1000 Mietverträgen und Abr
 	});
 
 	it('nennt in der Übersicht die Kündigung jedes Mietvertrags', async () => {
-		expect((await contractTasks()).noticedContracts.map((c) => c.id)).toContain(c1);
+		expect((await contractTasks((await listContracts({ limit: null })).contracts)).noticedContracts.map((c) => c.id)).toContain(c1);
 	}, 30_000);
 });
 
@@ -231,7 +231,7 @@ describe('Berichte und Übersicht mit über 1000 Abrechnungen', () => {
 	it('nennt in der Übersicht jeden Entwurf an eine alte Adresse', async () => {
 		const newer = await crowdStatements(OLD_LIMIT, { status: 'draft', periodStart: '2003-01-01', periodEnd: '2003-12-31' });
 		try {
-			expect((await contractTasks()).oldAddresses.map((a) => a.tenantId)).toContain(tenant.t2);
+			expect((await contractTasks((await listContracts({ limit: null })).contracts)).oldAddresses.map((a) => a.tenantId)).toContain(tenant.t2);
 		} finally {
 			await removeStatements(newer);
 		}

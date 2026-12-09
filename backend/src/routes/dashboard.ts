@@ -145,7 +145,9 @@ export const dashboardRoutes = new Elysia().get('/api/v1/dashboard', async () =>
 		settled: await countStatements(statusCondition('settled')), // «Erledigt» (#448)
 		overdue: await countStatements(statusCondition('overdue'))
 	};
-	const tasks = await contractTasks();
+	// every contract read once, for the tasks and the deadlines (P2 «Wartezeit nach einem Klick»)
+	const { contracts } = await listContracts({ limit: null });
+	const tasks = await contractTasks(contracts);
 
 	return {
 		portfolio: await portfolio(),
@@ -168,14 +170,14 @@ export const dashboardRoutes = new Elysia().get('/api/v1/dashboard', async () =>
 		recentActivity: await recentActivity(),
 		buildingOccupancy: await buildingOccupancy(),
 		contractTasks: tasks, // the overview's tasks about contracts (#788)
-		deadlines: await deadlines(tasks.noticedContracts) // #815
+		deadlines: await deadlines(tasks.noticedContracts, contracts) // #815
 	};
 });
 
 // The overview's Zahlungsfristen and Vertragsenden (#815): a contract with a task is named by it, not twice (A-4.4)
-async function deadlines(noticed: { id: string }[]) {
+async function deadlines(noticed: { id: string }[], all: Awaited<ReturnType<typeof listContracts>>['contracts']) {
 	const { statements } = await listStatements({ status: 'open', limit: null });
-	const { contracts } = await listContracts({ status: 'active', limit: null });
+	const contracts = all.filter((c) => c.status === 'active');
 	return deadlinesOf({
 		today: swissToday(),
 		dueStatements: statements.map((s) => ({
