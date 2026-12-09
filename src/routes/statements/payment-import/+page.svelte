@@ -50,12 +50,18 @@
 		reviewHeading?.focus();
 	}
 
-	// how many were taken over; with a part payment, that the statement stays open
-	const takenOverText = ({ recorded, part }: Record<string, unknown>) =>
+	// how many were taken over and ignored, without a part of none; with a part payment, that the statement stays open
+	// (fach-review 1517-1 V-8)
+	const count = (n: unknown, one: string, many: (count: number) => string) =>
+		n === 1 ? one : Number(n) ? many(Number(n)) : '';
+	const takenOverText = ({ recorded, ignored, part }: Record<string, unknown>) =>
 		[
-			recorded === 1
-				? m.statements_import_result_one()
-				: m.statements_import_result_many({ count: Number(recorded) }),
+			count(recorded, m.statements_import_result_one(), (n) =>
+				m.statements_import_result_many({ count: n })
+			),
+			count(ignored, m.statements_import_result_ignored_one(), (n) =>
+				m.statements_import_result_ignored_many({ count: n })
+			),
 			part ? m.statements_import_result_part() : ''
 		]
 			.join(' ')
@@ -122,7 +128,7 @@
 			<div>
 				<Button
 					type="submit"
-					variant={review?.proposals.length ? 'secondary' : 'primary'}
+					variant={review?.proposals.length || review?.unassigned.length ? 'secondary' : 'primary'}
 					busy={busy && !review}
 					disabled={busy}
 					testid="payment-import-read-button"

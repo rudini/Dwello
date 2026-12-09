@@ -631,6 +631,8 @@ export const auditLog = pgTable('audit_log', {
 	userEmail: varchar('user_email', { length: 255 })
 });
 
+export { ignoredBankCredits } from './ignored-bank-credits'; // #1517
+
 // Zugangsschlüssel für KI-Programme (#817, ADR 0007): the key only as SHA-256 hash, valid through expires_on
 export const accessKeys = pgTable('access_keys', {
 	id: uuid('id').defaultRandom().primaryKey(),

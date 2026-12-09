@@ -13,6 +13,7 @@
 			"bookingDate": "2025-03-10"
 		}
 	],
-	"unassigned": 0,
-	"batch": false
+	"unassigned": [],
+	"batch": false,
+	"ignored": 0
 }

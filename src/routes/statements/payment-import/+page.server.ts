@@ -24,19 +24,49 @@ function camtFiles(bytes: Uint8Array): string[] {
 	}
 }
 
+// per credit not assigned: a statement or «ignore»; «Später entscheiden» sends nothing (#1517)
+const choicesOf = (form: FormData) =>
+	Object.fromEntries(
+		[...form.entries()]
+			.filter(([name, value]) => name.startsWith('choice:') && value)
+			.map(([name, value]) => [name.slice('choice:'.length), String(value)])
+	);
+
+// how many were taken over and ignored, and whether a part payment was; nothing chosen is refused (fach-review 1517-1 R7)
+function takenOver(review: {
+	proposals: { statementId: string; rest: string }[];
+	recorded: number;
+	ignoredNow: number;
+}) {
+	if (!review.recorded && !review.ignoredNow)
+		return fail(400, { error: m.statements_import_nothing_chosen() });
+	// what each statement still owes after its last credit of the file (Copilot review of #1536)
+	const rests = new Map(review.proposals.map((proposal) => [proposal.statementId, proposal.rest]));
+	return {
+		recorded: review.recorded,
+		ignored: review.ignoredNow,
+		part: [...rests.values()].some((rest) => rest !== '0.00')
+	};
+}
+
 /** «Bankauszug hochladen»: reads the chosen file and proposes the payments; with `confirm` records them */
 async function importBankStatement(
 	fetch: typeof globalThis.fetch,
 	request: Request,
 	confirm: boolean
 ) {
-	const file = (await request.formData()).get('file');
+	const form = await request.formData();
+	const file = form.get('file');
 	if (!(file instanceof File) || !file.size)
 		return fail(400, { error: m.statements_import_file_missing() });
 	const response = await fetch(API, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ files: camtFiles(new Uint8Array(await file.arrayBuffer())), confirm })
+		body: JSON.stringify({
+			files: camtFiles(new Uint8Array(await file.arrayBuffer())),
+			confirm,
+			choices: choicesOf(form)
+		})
 	});
 	const body = await response.json().catch(() => null);
 	if (!response.ok)
@@ -47,16 +77,8 @@ async function importBankStatement(
 					? m.statements_import_confirm_failed()
 					: backendMessage(body, m.backend_bank_statement_import_failed())
 		});
-	// the page shows the review as the backend gives it; here only whether a part payment was taken over
-	const review = body as { proposals: { statementId: string; rest: string }[]; recorded?: number };
-	// what each statement still owes after its last credit of the file (Copilot review of #1536)
-	const rests = new Map(review.proposals.map((proposal) => [proposal.statementId, proposal.rest]));
-	return confirm
-		? {
-				recorded: review.recorded ?? 0,
-				part: [...rests.values()].some((rest) => rest !== '0.00')
-			}
-		: { review };
+	// the page shows the review as the backend gives it
+	return confirm ? takenOver(body) : { review: body };
 }
 
 export const actions: Actions = {

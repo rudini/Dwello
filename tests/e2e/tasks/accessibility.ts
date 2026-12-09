@@ -120,8 +120,8 @@ import { changeAdvancePaymentFrom, tickAllCategories, untickAllCategories } from
 import { discontinueApartment } from './apartment-form';
 import { advancePaymentFromInput, advancePaymentInput, agreedCategoryBoxes, flatRateInput } from '../targets/contract-form';
 import { chooseFile, pdfFile, uploadDocument, uploadsWait, wordFile } from './tenant-documents';
-import { noteCredit, uploadBankStatement, uploadPdfAsBankStatement } from './statement-payment-import';
-import { paymentProposals, unassignedCredits } from '../targets/statement-payment-import';
+import { noteCredit, noteCreditFrom, uploadBankStatement, uploadPdfAsBankStatement } from './statement-payment-import';
+import { paymentProposals, unassignedCreditRows, unassignedCredits } from '../targets/statement-payment-import';
 import { deleteDocumentButton, duplicateFileNote, uploadDocumentStatus } from '../targets/documents';
 import { anonymiseTenantButton } from '../targets/tenant-detail';
 import { chooseRegisterAddress, registerUnreachable, searchRegister } from './building-register';
@@ -488,6 +488,15 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 			noteCredit('80.00', inDays(-1), null),
 			uploadBankStatement(),
 			Wait.until(paymentProposals)
+		),
+	// #1517: an overpayment with the statement's QR reference (its open amount to record) and a credit of someone else
+	// to assign by hand or ignore; nothing is taken over, so each look shows the same
+	'bank-statement-assign': ({ imported }) => (actor) =>
+		actor.attemptsTo(
+			noteCredit('99999.00', inDays(-1), imported!.statement),
+			noteCreditFrom('1.00', inDays(-1), 'Jean Dupont'),
+			uploadBankStatement(),
+			Wait.until(unassignedCreditRows)
 		),
 	'bank-statement-nothing': () => (actor) =>
 		actor.attemptsTo(noteCredit('80.00', inDays(-1), null), uploadBankStatement(), Wait.until(unassignedCredits)),

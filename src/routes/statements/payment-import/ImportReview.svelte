@@ -3,9 +3,11 @@
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import Button from '$lib/ui/Button.svelte';
 	import ProposalRow from './ProposalRow.svelte';
+	import UnassignedList from './UnassignedList.svelte';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
 
-	// What «Bankauszug lesen» found (#1516): the payments to take over, the credits not assigned, those taken over before
+	// What «Bankauszug lesen» found (#1516, #1517): the payments to take over, the credits not assigned to assign or ignore,
+	// those taken over and ignored before
 	let {
 		review,
 		busy,
@@ -38,20 +40,14 @@
 		<p class="text-ink" data-testid="payment-import-empty">{m.statements_import_empty()}</p>
 	{/if}
 
-	{#if review.unassigned}
-		<div class="flex flex-col gap-2">
-			<p class="font-semibold text-ink" data-testid="payment-import-unassigned">
-				{review.unassigned === 1
-					? m.statements_import_unmatched_one()
-					: m.statements_import_unmatched_many({ count: review.unassigned })}
-			</p>
-			<p class="text-ink-muted">{m.statements_import_unmatched_help()}</p>
-			{#if review.batch}
-				<p class="text-ink-muted" data-testid="payment-import-batch">
-					{m.statements_import_batch_help()}
-				</p>
-			{/if}
-		</div>
+	<UnassignedList {review} />
+
+	{#if review.ignored}
+		<p class="text-ink-muted" data-testid="payment-import-ignored">
+			{review.ignored === 1
+				? m.statements_import_ignored_before_one()
+				: m.statements_import_ignored_before_many({ count: review.ignored })}
+		</p>
 	{/if}
 
 	{#if review.imported.length}
@@ -73,7 +69,7 @@
 		</div>
 	{/if}
 
-	{#if review.proposals.length}
+	{#if review.proposals.length || review.unassigned.length}
 		<div>
 			<Button
 				type="submit"

@@ -54,3 +54,5 @@ export const startTakingOver = Click.on(takeOverPaymentsButton);
 // what becomes of a credit not assigned (#1517): a statement, by its id, or «Ignorieren»
 export const assignCredit = (amount: string, statementId: string) => Select.option({ value: statementId }).from(assignmentOf(amount));
 export const ignoreCredit = (amount: string) => Select.option({ value: 'ignore' }).from(assignmentOf(amount));
+// an overpayment: only the statement's open amount (fach-review 1517-1 V-1)
+export const assignOpenAmount = (amount: string, statementId: string) => Select.option({ value: `rest:${statementId}` }).from(assignmentOf(amount));

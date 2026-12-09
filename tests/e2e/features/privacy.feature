@@ -138,9 +138,9 @@ Funktionalität: Datenschutz
   Szenario: Cookies im Browser ablehnen
     Dann erfährt der Liegenschaftsverwalter unter "Cookies", dass er Cookies im Browser ablehnen kann, sich dann aber nicht anmelden kann
 
-  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll
+  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll; #1517: ignorierte Gutschriften
   Szenario: Stand der Datenschutzerklärung
-    Dann nennt die Seite den Stand "8. Dezember 2026"
+    Dann nennt die Seite den Stand "9. Dezember 2026"
 
   # Gebäuderegister (#479): der Server von Dwello fragt geo.admin.ch, nicht der Browser
   Szenario: Die Adresssuche fragt das Gebäuderegister des Bundes
@@ -171,3 +171,7 @@ Funktionalität: Datenschutz
     Und nennt die Datenschutzerklärung unter "Weitergabe an Dritte" "GitHub erhält dabei die IP-Adresse des Servers, keine Daten, die Sie in Dwello erfassen"
     Und nennt die Datenschutzerklärung unter "Weitergabe an Dritte" "GitHub" in "USA" mit seiner Datenschutzerklärung "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
     Und nennt die Datenschutzerklärung unter "Cookies" "dwello_update_later"
+
+  # #1517 (Fachprüfung 1517-1 R-1, Product Owner 2026-12-09): was vom Bankauszug bleibt
+  Szenario: Was vom hochgeladenen Bankauszug gespeichert bleibt
+    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Von Gutschriften, die Sie ignorieren, bleiben die Referenz der Bank (fehlt sie, ein daraus berechneter Schlüssel), der Buchungstag und der Betrag, damit Dwello sie beim nächsten Hochladen nicht wieder nennt."

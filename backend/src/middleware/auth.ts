@@ -8,7 +8,7 @@ import * as jose from 'jose';
 import { z } from 'zod';
 import { localSessionHolds, roleFor } from './roles';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
+export const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
 
 /**
  * Zod schema for JWT payload validation

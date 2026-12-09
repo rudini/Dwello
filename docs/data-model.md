@@ -30,7 +30,7 @@ utility_statements ──> tenants, apartments, rental_contracts (contract_id)
 utility_statements 1─n utility_statement_line_items ──> categories, distribution_keys
 documents ──> tenants, utility_statements (optional), rental_contracts (optional, Übergabeprotokoll)
 
-heating_profiles, configuration, audit_log, ki_settings, access_keys: no foreign keys
+heating_profiles, configuration, audit_log, ki_settings, access_keys, ignored_bank_credits: no foreign keys
 ```
 
 | Foreign key | On delete |
@@ -540,6 +540,19 @@ expiry_recorded BOOLEAN NOT NULL DEFAULT false  -- its expiry is in audit_log
 ```
 
 Revoking deletes the row; the Protokoll keeps the entries. Migration `0039_access_keys.sql`, ADR 0007.
+
+### ignored_bank_credits (ignorierte Gutschriften des Bankauszugs, #1517)
+
+```sql
+bank_ref     VARCHAR(100) PRIMARY KEY   -- the bank's reference (AcctSvcrRef); without one an HMAC key of day, amount, payer and text
+booking_date DATE NOT NULL
+amount       DECIMAL(12,2) NOT NULL
+ignored_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+A credit the Liegenschaftsverwalter ignored under «Bankauszug hochladen»; the next upload counts it as ignored and does
+not list it again. The payer's name is not stored; the privacy statement names the row (`privacy_stored_bank`). Kept
+until the retention period is decided (#1589). Migration `0054_ignored_bank_credits.sql`.
 
 ### local_accounts (Konto mit Passwort, #576)
 

@@ -15,6 +15,7 @@ import {
 import { history } from '../questions/statement-detail';
 import {
 	assignCredit,
+	assignOpenAmount,
 	failTakingOver,
 	ignoreCredit,
 	holdTakingOver,
@@ -172,3 +173,18 @@ Then('sagt Dwello zu früher ignorierten Gutschriften {string}', async ({ verwal
 Then('nennt Dwello keine nicht zugeordnete Gutschrift', async ({ verwalter }) => {
 	await verwalter.sees(unassignedCreditCount).toBe(0);
 });
+
+Then(
+	'nennt Dwello zur Gutschrift über {string} den Auftraggeber {string} und die Mitteilung {string}',
+	async ({ verwalter, names }, amount: string, payer: string, text: string) => {
+		await verwalter.sees(unassignedCreditText(amount)).toContain(names.get(payer) ?? payer);
+		await verwalter.sees(unassignedCreditText(amount)).toContain(text);
+	}
+);
+
+When(
+	'der Liegenschaftsverwalter für die Gutschrift über {string} den offenen Betrag der Abrechnung {int} von {string} festhält',
+	async ({ verwalter, seed }, amount: string, year: number, tenant: string) => {
+		await verwalter.attemptsTo(assignOpenAmount(amount, seed.idOf(`Abrechnung ${tenant} ${year}`)!));
+	}
+);
