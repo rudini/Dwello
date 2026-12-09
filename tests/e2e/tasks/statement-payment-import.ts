@@ -1,9 +1,10 @@
 import { zipSync } from 'fflate';
 import { camt054, type Credit } from '../fixtures/camt';
 import type { Activity } from '../screenplay/actor';
-import { Click, FailRequests, HoldRequests, Navigate, Upload, Wait } from '../screenplay/interactions';
+import { Click, FailRequests, HoldRequests, Navigate, Select, Upload, Wait } from '../screenplay/interactions';
 import { successToast } from '../targets/form';
 import {
+	assignmentOf,
 	bankStatementFileInput,
 	paymentImportButton,
 	readBankStatementButton,
@@ -15,8 +16,11 @@ import { pdfFile } from './tenant-documents';
 const CREDITS = 'Gutschriften im Bankauszug';
 
 // A credit booked on the landlord's account; the bank's reference is unique per scenario unless given (#1516)
-export const noteCredit = (amount: string, bookingDate: string, statementId: string | null, id = `E2E-${crypto.randomUUID()}`): Activity => async (actor) =>
-	actor.remember(CREDITS, [...(actor.recall<Credit[]>(CREDITS) ?? []), { id, amount, bookingDate, statementId }]);
+export const noteCredit = (amount: string, bookingDate: string, statementId: string | null, id = `E2E-${crypto.randomUUID()}`, payer?: string): Activity => async (actor) =>
+	actor.remember(CREDITS, [...(actor.recall<Credit[]>(CREDITS) ?? []), { id, amount, bookingDate, statementId, payer }]);
+// a credit without a QR reference, paid by `payer` (#1517)
+export const noteCreditFrom = (amount: string, bookingDate: string, payer: string) =>
+	noteCredit(amount, bookingDate, null, undefined, payer);
 
 const uploadFile = (file: { name: string; mimeType: string; buffer: Buffer }): Activity => (actor) =>
 	actor.attemptsTo(
@@ -46,3 +50,7 @@ const CONFIRM = { '/confirm': '' };
 export const failTakingOver = FailRequests.to('/statements/payment-import', CONFIRM);
 export const holdTakingOver = HoldRequests.to('/statements/payment-import', CONFIRM);
 export const startTakingOver = Click.on(takeOverPaymentsButton);
+
+// what becomes of a credit not assigned (#1517): a statement, by its id, or «Ignorieren»
+export const assignCredit = (amount: string, statementId: string) => Select.option({ value: statementId }).from(assignmentOf(amount));
+export const ignoreCredit = (amount: string) => Select.option({ value: 'ignore' }).from(assignmentOf(amount));

@@ -110,3 +110,50 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Und die Übernahme der Zahlungen bekommt noch keine Antwort
     Wenn der Liegenschaftsverwalter die Zahlungen übernehmen will
     Dann lässt sich der Bankauszug nicht noch einmal lesen
+
+  # #1517: Zahlungen ohne QR-Referenz zuordnen
+  @wip
+  Szenario: Eine Gutschrift ohne QR-Referenz mit dem offenen Betrag und dem Namen des Mieters schlägt Dwello vor
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken von "Eva Frei" ohne QR-Referenz gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
+    Wenn der Liegenschaftsverwalter die Zahlungen übernimmt
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Dann hat die Abrechnung den Status "Bezahlt"
+
+  @wip
+  Szenario: Eine Gutschrift ohne QR-Referenz mit einem anderen Betrag nennt Dwello mit dem Grund
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken von "Eva Frei" ohne QR-Referenz gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann nennt Dwello die nicht zugeordnete Gutschrift über "CHF 500.00" mit dem Grund "Der Betrag ist nicht der offene Betrag"
+    Und schlägt Dwello keine Zahlung vor
+
+  @wip
+  Szenario: Eine Gutschrift über mehr als den offenen Betrag nennt Dwello mit dem Grund
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann nennt Dwello die nicht zugeordnete Gutschrift über "CHF 500.00" mit dem Grund "Mehr als der offene Betrag"
+
+  @wip
+  Szenario: Eine nicht zugeordnete Gutschrift ordnet der Liegenschaftsverwalter einer offenen Abrechnung zu
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "100.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann nennt Dwello die nicht zugeordnete Gutschrift über "CHF 100.00" mit dem Grund "Keine passende Abrechnung"
+    Wenn der Liegenschaftsverwalter die Gutschrift über "CHF 100.00" der Abrechnung 2024 von "Eva Frei" zuordnet
+    Und der Liegenschaftsverwalter die Zahlungen übernimmt
+    Dann bestätigt Dwello die Übernahme mit "1 Zahlung übernommen."
+    Wenn der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Dann nennt das Panel Zahlung "Bezahlt: CHF 100.00, offen: CHF 342.90"
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann nennt Dwello die Gutschrift über "CHF 100.00" für "Eva Frei" als bereits übernommen
+
+  @wip
+  Szenario: Eine ignorierte Gutschrift nennt Dwello beim nächsten Hochladen nicht mehr
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "80.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter die Gutschrift über "CHF 80.00" ignoriert
+    Und der Liegenschaftsverwalter die Zahlungen übernimmt
+    Dann bestätigt Dwello die Übernahme mit "1 Gutschrift ignoriert."
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann sagt Dwello zu früher ignorierten Gutschriften "1 Gutschrift früher ignoriert"
+    Und nennt Dwello keine nicht zugeordnete Gutschrift

@@ -14,3 +14,12 @@ export const unassignedCredits = target('nicht zugeordnete Gutschriften', (page)
 export const readResult = target('Ergebnis des Lesens', (page) =>
 	page.getByTestId('payment-import-review').or(page.getByTestId('form-error'))
 );
+// a credit not assigned, by its amount, and what becomes of it (#1517)
+export const unassignedCreditOf = (amount: string) =>
+	target(`nicht zugeordnete Gutschrift über ${amount}`, (page) => page.getByTestId('payment-import-unassigned-credit').filter({ hasText: amount }));
+export const unassignedCreditRows = target('nicht zugeordnete Gutschriften', (page) => page.getByTestId('payment-import-unassigned-credit'));
+export const assignmentOf = (amount: string) =>
+	target(`Zuordnung der Gutschrift über ${amount}`, (page) =>
+		page.getByTestId('payment-import-unassigned-credit').filter({ hasText: amount }).getByTestId('payment-import-assignment')
+	);
+export const ignoredCredits = target('früher ignorierte Gutschriften', (page) => page.getByTestId('payment-import-ignored'));

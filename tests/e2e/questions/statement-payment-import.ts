@@ -1,10 +1,13 @@
 import { Count, Enabled, Text } from '../screenplay/questions';
 import { successToast } from '../targets/form';
 import {
+	ignoredCredits,
 	importedPaymentOf,
 	paymentProposalOf,
 	paymentProposals,
 	readBankStatementButton,
+	unassignedCreditOf,
+	unassignedCreditRows,
 	unassignedCredits
 } from '../targets/statement-payment-import';
 
@@ -15,3 +18,7 @@ export const unassignedCreditsText = Text.of(unassignedCredits);
 // after taking over, the statements list confirms it (fach-review 1516-1 V-7)
 export const paymentImportResultText = Text.of(successToast);
 export const readingPossible = Enabled.of(readBankStatementButton);
+// a credit not assigned with its amount, payer, text and why (#1517)
+export const unassignedCreditText = (amount: string) => Text.of(unassignedCreditOf(amount));
+export const unassignedCreditCount = Count.of(unassignedCreditRows);
+export const ignoredCreditsText = Text.of(ignoredCredits);

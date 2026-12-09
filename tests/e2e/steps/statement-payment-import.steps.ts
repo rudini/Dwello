@@ -3,17 +3,23 @@ import { inDays, swissDate } from '../fixtures/dates';
 import { test } from '../fixtures/test';
 import {
 	alreadyImportedPaymentOf,
+	ignoredCreditsText,
 	paymentImportResultText,
 	proposedPaymentCount,
 	proposedPaymentOf,
 	readingPossible,
+	unassignedCreditCount,
+	unassignedCreditText,
 	unassignedCreditsText
 } from '../questions/statement-payment-import';
 import { history } from '../questions/statement-detail';
 import {
+	assignCredit,
 	failTakingOver,
+	ignoreCredit,
 	holdTakingOver,
 	noteCredit,
+	noteCreditFrom,
 	openPaymentImport,
 	startTakingOver,
 	takeOverPayments,
@@ -130,4 +136,39 @@ When('der Liegenschaftsverwalter die Zahlungen übernehmen will', async ({ verwa
 
 Then('lässt sich der Bankauszug nicht noch einmal lesen', async ({ verwalter }) => {
 	await verwalter.sees(readingPossible).toBe(false);
+});
+
+// #1517: Zahlungen ohne QR-Referenz zuordnen
+Given(
+	'im Bankauszug ist vor {int} Tagen eine Gutschrift über {string} Franken von {string} ohne QR-Referenz gebucht',
+	async ({ verwalter, names }, days: number, amount: string, payer: string) => {
+		await verwalter.attemptsTo(noteCreditFrom(amount, inDays(-days), names.get(payer) ?? payer));
+	}
+);
+
+Then(
+	'nennt Dwello die nicht zugeordnete Gutschrift über {string} mit dem Grund {string}',
+	async ({ verwalter }, amount: string, reason: string) => {
+		await verwalter.sees(unassignedCreditText(amount)).toContain(reason);
+	}
+);
+
+When(
+	'der Liegenschaftsverwalter die Gutschrift über {string} der Abrechnung {int} von {string} zuordnet',
+	async ({ verwalter, seed }, amount: string, year: number, tenant: string) => {
+		await verwalter.attemptsTo(assignCredit(amount, seed.idOf(`Abrechnung ${tenant} ${year}`)!));
+	}
+);
+
+When('der Liegenschaftsverwalter die Gutschrift über {string} ignoriert', async ({ verwalter }, amount: string) => {
+	await verwalter.attemptsTo(ignoreCredit(amount));
+});
+
+Then('sagt Dwello zu früher ignorierten Gutschriften {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(ignoredCreditsText).toContain(text);
+});
+
+// a negative check: the step before it names what the page shows instead
+Then('nennt Dwello keine nicht zugeordnete Gutschrift', async ({ verwalter }) => {
+	await verwalter.sees(unassignedCreditCount).toBe(0);
 });
