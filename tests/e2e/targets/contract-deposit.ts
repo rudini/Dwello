@@ -22,3 +22,7 @@ export const confirmRemoveDepositButton = target('Entfernen bestätigen', (page)
 // in any language, for the axe and language checks
 export const depositReleasedOption = target('Stand «Freigegeben»', (page) => page.getByTestId('contract-deposit-status-released'));
 export const depositPaidOn = target('Einbezahlt am des Mietzinsdepots', (page) => page.getByTestId('contract-deposit-paid-on'));
+// #1583: the dialog's answer, saved (its success message, after the page's data reloaded) or refused (its message)
+export const depositAnswered = target('Antwort auf das Speichern des Mietzinsdepots', (page) =>
+	page.getByTestId('toast-success').or(page.getByRole('dialog').getByTestId('form-error'))
+);
