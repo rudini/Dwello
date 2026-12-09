@@ -2,17 +2,17 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import Button from '$lib/ui/Button.svelte';
-	import ProposalRow from './ProposalRow.svelte';
-	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import ProposalList from './ProposalList.svelte';
+	import UnassignedList from './UnassignedList.svelte';
+	import ImportedList from './ImportedList.svelte';
 
-	// What «Bankauszug lesen» found (#1516): the payments to take over, the credits not assigned, those taken over before
+	// What «Bankauszug lesen» found (#1516, #1517): the payments to take over, the credits not assigned to assign or ignore,
+	// those taken over and ignored before
 	let {
 		review,
 		busy,
 		heading = $bindable()
 	}: { review: PaymentImportReview; busy: boolean; heading?: HTMLElement } = $props();
-
-	const money = (amount: string) => formatCurrency(Number(amount));
 </script>
 
 <section
@@ -28,52 +28,13 @@
 	>
 		{m.statements_import_review_title()}
 	</h2>
-	{#if review.proposals.length}
-		<ul class="flex flex-col gap-4">
-			{#each review.proposals as proposal (proposal.bankRef ?? `${proposal.statementId}-${proposal.bookingDate}-${proposal.amount}`)}
-				<ProposalRow {proposal} />
-			{/each}
-		</ul>
-	{:else}
-		<p class="text-ink" data-testid="payment-import-empty">{m.statements_import_empty()}</p>
-	{/if}
+	<ProposalList {review} />
 
-	{#if review.unassigned}
-		<div class="flex flex-col gap-2">
-			<p class="font-semibold text-ink" data-testid="payment-import-unassigned">
-				{review.unassigned === 1
-					? m.statements_import_unmatched_one()
-					: m.statements_import_unmatched_many({ count: review.unassigned })}
-			</p>
-			<p class="text-ink-muted">{m.statements_import_unmatched_help()}</p>
-			{#if review.batch}
-				<p class="text-ink-muted" data-testid="payment-import-batch">
-					{m.statements_import_batch_help()}
-				</p>
-			{/if}
-		</div>
-	{/if}
+	<UnassignedList {review} />
 
-	{#if review.imported.length}
-		<div class="flex flex-col gap-2">
-			<h3 class="font-semibold text-ink">{m.statements_import_done_title()}</h3>
-			<p class="text-ink-muted">{m.statements_import_done_help()}</p>
-			<ul class="flex flex-col gap-2">
-				{#each review.imported as done, index (index)}
-					<li class="text-ink" data-testid="payment-import-imported">
-						{m.statements_import_done_row({
-							amount: money(done.amount),
-							date: formatDate(done.bookingDate),
-							tenant: done.tenant,
-							number: done.statementNumber
-						})}
-					</li>
-				{/each}
-			</ul>
-		</div>
-	{/if}
+	<ImportedList imported={review.imported} />
 
-	{#if review.proposals.length}
+	{#if review.proposals.length || review.unassigned.length}
 		<div>
 			<Button
 				type="submit"

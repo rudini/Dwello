@@ -13,6 +13,8 @@ export interface Booking {
 	bookingDate: string;
 	reference: string | null; // the structured creditor reference (QR reference), without spaces
 	batch: boolean; // a collective credit without its single payments (V-3)
+	payer: string | null; // the name of who paid, as the bank gives it (#1517)
+	text: string | null; // the payer's message (unstructured), else the bank's note on the entry
 }
 
 // ponytail: camt is machine-written and flat enough for a few patterns; a real XML parser when a bank's file needs one
@@ -23,6 +25,10 @@ const blocks = (xml: string, name: string) =>
 const at = (xml: string, ...path: string[]) => path.reduce((inner, name) => blocks(inner, name)[0] ?? '', xml);
 // the text inside an element, also inside the one element it holds: <Sts>BOOK</Sts> or <Sts><Cd>BOOK</Cd></Sts>
 const textAt = (xml: string, name: string) => (/^\s*(?:<[^>]*>\s*)*([^<]*)/.exec(at(xml, name))?.[1] ?? '').trim();
+const unescape = (text: string) =>
+	text.replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[name]!);
+// a text of the bank or the payer, its entities read, spaces collapsed; null when there is none (#1517)
+const plain = (text: string) => unescape(text.replace(/\s+/g, ' ').trim()) || null;
 const amountIn = (xml: string) => /<(?:[\w-]+:)?Amt\s+Ccy="(\w+)"\s*>([\d.]+)</.exec(xml);
 
 const notCamt = () => new CodedError('BANK_STATEMENT_NOT_CAMT', 'Not a camt.053 or camt.054 file');
@@ -30,7 +36,7 @@ const notCamt = () => new CodedError('BANK_STATEMENT_NOT_CAMT', 'Not a camt.053 
 // only booked ones: no pending booking, no reversal (R1)
 const booked = (head: string) => ['', 'BOOK'].includes(textAt(head, 'Sts')) && !['true', '1'].includes(textAt(head, 'RvslInd'));
 
-type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'>;
+type Shared = Pick<Booking, 'credit' | 'bookingDate' | 'batch'> & { note: string };
 
 // the credited amount: the payment's own (it comes before the instructed amount and the charges), else the transaction
 // amount in its details, else the fallback (fach-review 1516-2 V-9)
@@ -46,7 +52,11 @@ function bookingOf(payment: string, entryId: string | null, fallback: string[], 
 	const reference = at(payment, 'CdtrRefInf', 'Ref').replace(/\s/g, '');
 	const sign = at(own(payment), 'CdtDbtInd'); // code review 1516-2 C-7
 	const credit = sign ? sign === 'CRDT' : shared.credit;
-	return { id: at(payment, 'Refs', 'AcctSvcrRef') || entryId, currency, amount, reference: reference || null, ...shared, credit };
+	const { note, ...common } = shared;
+	// the debtor's name: <Dbtr><Nm> (camt.054.001.04) or <Dbtr><Pty><Nm>
+	const payer = plain(textAt(at(payment, 'RltdPties', 'Dbtr'), 'Nm'));
+	const text = plain(blocks(at(payment, 'RmtInf'), 'Ustrd').join(' ')) ?? plain(note);
+	return { id: at(payment, 'Refs', 'AcctSvcrRef') || entryId, currency, amount, reference: reference || null, ...common, credit, payer, text };
 }
 
 // one booking per payment of an entry: a batch booking's single payments each on their own, numbered by their place
@@ -61,7 +71,8 @@ function bookingsOfEntry(entry: string): Booking[] {
 	const shared = {
 		credit: at(head, 'CdtDbtInd') === 'CRDT',
 		bookingDate: textAt(head, 'BookgDt').slice(0, 10), // a day (Dt) or a moment (DtTm)
-		batch: single && Number(at(entry, 'Btch', 'NbOfTxs')) > 1 // a collective credit without its single payments (V-3)
+		batch: single && Number(at(entry, 'Btch', 'NbOfTxs')) > 1, // a collective credit without its single payments (V-3)
+		note: at(entry, 'AddtlNtryInf') // after the entry's details
 	};
 	if (single) return [bookingOf(payments[0] ?? '', entryId, entryAmount, shared)];
 	// a batch booking's amount is no single payment's: one without its own counts as no amount

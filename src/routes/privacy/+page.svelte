@@ -91,6 +91,7 @@
 			title: m.privacy_stored_title(),
 			paragraphs: [
 				m.privacy_stored_1(),
+				m.privacy_stored_bank(), // #1517
 				m.privacy_stored_2() +
 					(data.serverCountry
 						? ` ${m.privacy_stored_country({ country: data.serverCountry })}`
@@ -181,7 +182,7 @@
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-8">
-	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-08" />
+	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-09" />
 
 	{#if data.demo}
 		<Panel title={m.demo_notice_title()} testid="page-section">

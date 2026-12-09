@@ -2,9 +2,11 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import CreditDetails from './CreditDetails.svelte';
 
 	// A payment «Zahlungen übernehmen» records (#1516): whose, which statement, how much and on which day; a part payment
-	// with the rest that stays open, one booked before the Abrechnungsdatum says so
+	// with the rest that stays open, one booked before the Abrechnungsdatum says so; one found by amount and name (#1517)
+	// names payer and message to check (fach-review 1517-1 V-5)
 	let { proposal }: { proposal: PaymentImportReview['proposals'][number] } = $props();
 
 	const money = (amount: string) => formatCurrency(Number(amount));
@@ -31,9 +33,10 @@
 			? m.statements_import_row_payment(paid)
 			: m.statements_import_row_part({ ...paid, rest: money(proposal.rest) })}
 	</span>
-	{#if proposal.early && proposal.statementDate}
+	<CreditDetails payer={proposal.payer} text={proposal.text} byName={proposal.byName} />
+	{#if proposal.early}
 		<span class="text-ink">
-			{m.statements_import_row_early({ date: formatDate(proposal.statementDate) })}
+			{m.statements_import_row_early({ date: formatDate(proposal.statementDate!) })}
 		</span>
 	{/if}
 </li>

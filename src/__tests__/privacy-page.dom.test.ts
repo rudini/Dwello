@@ -501,7 +501,7 @@ describe('Stand der Datenschutzerklärung', () => {
 	it('nennt den Stand in der Sprache der Oberfläche', () => {
 		show(PrivacyPage, { data: { recipient: null, providers: ['Google'] } } as never);
 
-		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 8. Dezember 2026');
+		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 9. Dezember 2026');
 	});
 });
 

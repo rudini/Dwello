@@ -245,6 +245,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | statement-payment-import | default             |
       | statement-payment-import | bank-statement-refused |
       | statement-payment-import | bank-statement-review |
+      | statement-payment-import | bank-statement-assign |
       | statement-payment-import | bank-statement-nothing |
       | statement-generate     | default             |
       | statement-generate     | every-wizard-step   |

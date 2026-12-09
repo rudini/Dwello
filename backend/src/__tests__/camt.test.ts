@@ -10,17 +10,17 @@ const sample = (name: string) => readFileSync(`${import.meta.dir}/fixtures/camt/
 describe('Buchungen eines Bankauszugs', () => {
 	it('liest aus der Sammelbuchung von PostFinance (camt.054) jede Gutschrift mit QR-Referenz einzeln und die Belastung', () => {
 		expect(bookingsOf(sample('postfinance-camt054.xml'))).toEqual([
-			{ id: '350100000000000001-1', credit: true, currency: 'CHF', amount: '442.90', bookingDate: '2025-03-10', reference: '210000000003139471430009017', batch: false },
-			{ id: '350100000000000001-2', credit: true, currency: 'CHF', amount: '100.00', bookingDate: '2025-03-10', reference: '110001234560000000033000095', batch: false },
-			{ id: '350100000000000002', credit: false, currency: 'CHF', amount: '35.00', bookingDate: '2025-03-10', reference: null, batch: false }
+			{ id: '350100000000000001-1', credit: true, currency: 'CHF', amount: '442.90', bookingDate: '2025-03-10', reference: '210000000003139471430009017', batch: false, payer: 'Eva Frei', text: null },
+			{ id: '350100000000000001-2', credit: true, currency: 'CHF', amount: '100.00', bookingDate: '2025-03-10', reference: '110001234560000000033000095', batch: false, payer: null, text: null },
+			{ id: '350100000000000002', credit: false, currency: 'CHF', amount: '35.00', bookingDate: '2025-03-10', reference: null, batch: false, payer: null, text: null }
 		]);
 	});
 
 	it('liest den Kontoauszug der UBS (camt.053) mit Namensraum-Präfix, Betrag nur in den Betragsdetails und Buchungszeitpunkt', () => {
 		expect(bookingsOf(sample('ubs-camt053.xml'))).toEqual([
-			{ id: 'UBS20250331-77', credit: true, currency: 'CHF', amount: '1000.00', bookingDate: '2025-03-31', reference: '000000000000000000000000016', batch: false },
-			{ id: 'UBS20250330-12', credit: true, currency: 'EUR', amount: '50.00', bookingDate: '2025-03-30', reference: null, batch: false },
-			{ id: 'UBS20250329-03', credit: true, currency: 'CHF', amount: '80.00', bookingDate: '2025-03-29', reference: null, batch: false }
+			{ id: 'UBS20250331-77', credit: true, currency: 'CHF', amount: '1000.00', bookingDate: '2025-03-31', reference: '000000000000000000000000016', batch: false, payer: null, text: null },
+			{ id: 'UBS20250330-12', credit: true, currency: 'EUR', amount: '50.00', bookingDate: '2025-03-30', reference: null, batch: false, payer: null, text: null },
+			{ id: 'UBS20250329-03', credit: true, currency: 'CHF', amount: '80.00', bookingDate: '2025-03-29', reference: null, batch: false, payer: null, text: 'Miete April' }
 		]);
 	});
 
@@ -99,5 +99,18 @@ describe('Buchungen eines Bankauszugs', () => {
 		['eine Buchung ohne Betrag', '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08"><Ntry><CdtDbtInd>CRDT</CdtDbtInd></Ntry></Document>']
 	])('weist %s als keinen Bankauszug zurück', (_, text) => {
 		expect(() => bookingsOf(text)).toThrow(expect.objectContaining({ code: 'BANK_STATEMENT_NOT_CAMT' }));
+	});
+
+	// #1517: who paid and what for, to assign a credit without QR reference
+	it('liest den Namen des Auftraggebers und die Mitteilung, auch ohne Pty und mit Zeichenreferenzen', () => {
+		const xml = camt(
+			entry(
+				'<AcctSvcrRef>N-1</AcctSvcrRef><NtryDtls><TxDtls><RltdPties><Dbtr><Nm> Frei &amp; Muster </Nm><PstlAdr><TwnNm>Bern</TwnNm></PstlAdr></Dbtr><Cdtr><Nm>Vermieter</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Nebenkosten</Ustrd><Ustrd>2024</Ustrd></RmtInf></TxDtls></NtryDtls>'
+			) + entry('<AcctSvcrRef>N-2</AcctSvcrRef><NtryDtls><TxDtls></TxDtls></NtryDtls><AddtlNtryInf>Gutschrift Eva Frei</AddtlNtryInf>')
+		);
+		expect(bookingsOf(xml).map((booking) => [booking.payer, booking.text])).toEqual([
+			['Frei & Muster', 'Nebenkosten 2024'],
+			[null, 'Gutschrift Eva Frei']
+		]);
 	});
 });
