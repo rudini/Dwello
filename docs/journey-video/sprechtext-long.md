@@ -1,6 +1,6 @@
 # Sprechtext (long)
 
-Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text`). Länge 15:33.
+Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text`). Länge 12:33.
 
 > Ende September öffne ich nach Monaten wieder meine eigene App und klicke mich durch. Sie sieht fertig aus.
 >
@@ -34,7 +34,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *I am Roger. This is the story of how I learned to trust code I did not write myself.*
 
-## 1. Der Glaube (1:00)
+## 1. Der Glaube (0:50)
 
 > Dwello ist eine Web-App für private Vermieter in der Schweiz.
 >
@@ -72,7 +72,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *After 93 commits I run out of time, and the project lies idle. Until September.*
 
-## 2. «Fertig» prüfbar machen (2:30)
+## 2. «Fertig» prüfbar machen (2:01)
 
 > Nach dem Durchklicken im September ist klar: Ich kann nicht jede Zeile lesen, die ein Agent schreibt.
 >
@@ -158,7 +158,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *My time is the bottleneck, so I bundle it at the start. On a single day 55 pull requests were merged this way.*
 
-## 3. Wer baut, prüft nicht (5:33)
+## 3. Wer baut, prüft nicht (4:30)
 
 > Ein Agent, der gerade etwas gebaut hat, findet es gut. Das ist bei Menschen nicht anders.
 >
@@ -192,7 +192,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *Each reviewer gets at most three rounds. Whatever is still open then lands with me.*
 
-## 4. Kunden, die es noch nicht gibt (6:52)
+## 4. Kunden, die es noch nicht gibt (5:31)
 
 > Tests sagen mir, ob die App tut, was im Szenario steht. Sie sagen mir nicht, ob ein Mensch damit zurechtkommt.
 >
@@ -246,7 +246,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *That does not fully replace real customers. But it finds much of what you would otherwise only learn in the first customer conversation.*
 
-## 5. Architektur erst, als sie gebraucht wurde (8:17)
+## 5. Architektur erst, als sie gebraucht wurde (6:39)
 
 > Ich habe keine Architektur im Voraus entworfen.
 >
@@ -348,7 +348,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *And every architecture decision is recorded in an ADR, with the metric before and after.*
 
-## 6. Regeln, die sich wehren (11:32)
+## 6. Regeln, die sich wehren (9:15)
 
 > Jetzt zurück zur Lektion aus dem Januar: Eine Regel im Text ist eine Bitte.
 >
@@ -406,7 +406,7 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *The rule file was changed 123 times. With every round the agents work more strictly by the process.*
 
-## Was bleibt (13:46)
+## Was bleibt (11:00)
 
 > Zurück zum Knopf vom Anfang. Heute hat er ein Szenario, einen Reviewer, eine Persona, die ihn bedient hat, und eine Schranke, die ihn schützt.
 >
@@ -440,4 +440,4 @@ Generiert aus `scenes-long.mjs` (`node docs/journey-video/render.mjs long --text
 >
 > *I hardly type code any more. I decide.*
 
-## Dwello (15:30)
+## Dwello (12:29)
