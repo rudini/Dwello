@@ -24,3 +24,8 @@ export const assignmentOf = (amount: string) =>
 		page.getByTestId('payment-import-unassigned-credit').filter({ hasText: amount }).getByTestId('payment-import-assignment')
 	);
 export const ignoredCredits = target('früher ignorierte Gutschriften', (page) => page.getByTestId('payment-import-ignored'));
+// what becomes of a proposed payment (#1590): taken over, or left for later
+export const proposalChoiceOf = (tenant: string) =>
+	target(`Auswahl der Zahlung von ${tenant}`, (page) =>
+		page.getByTestId('payment-import-proposal').filter({ hasText: tenant }).getByTestId('payment-import-proposal-choice')
+	);

@@ -5,6 +5,7 @@ import { Click, FailRequests, HoldRequests, Navigate, Select, Upload, Wait } fro
 import { successToast } from '../targets/form';
 import {
 	assignmentOf,
+	proposalChoiceOf,
 	bankStatementFileInput,
 	paymentImportButton,
 	readBankStatementButton,
@@ -56,3 +57,5 @@ export const assignCredit = (amount: string, statementId: string) => Select.opti
 export const ignoreCredit = (amount: string) => Select.option({ value: 'ignore' }).from(assignmentOf(amount));
 // an overpayment: only the statement's open amount (fach-review 1517-1 V-1)
 export const assignOpenAmount = (amount: string, statementId: string) => Select.option({ value: `rest:${statementId}` }).from(assignmentOf(amount));
+// a proposed payment is not taken over now (#1590)
+export const leaveProposalForLater = (tenant: string) => Select.option({ value: 'later' }).from(proposalChoiceOf(tenant));

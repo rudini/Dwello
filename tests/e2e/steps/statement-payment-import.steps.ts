@@ -8,6 +8,7 @@ import {
 	paymentImportResultText,
 	proposedPaymentCount,
 	proposedPaymentOf,
+	takeOverButtonText,
 	readingPossible,
 	unassignedCreditCount,
 	unassignedCreditText,
@@ -23,6 +24,7 @@ import {
 	noteCredit,
 	noteCreditFrom,
 	openPaymentImport,
+	leaveProposalForLater,
 	startTakingOver,
 	takeOverPayments,
 	uploadBankStatement,
@@ -193,3 +195,12 @@ When(
 		await verwalter.attemptsTo(assignOpenAmount(amount, seed.idOf(`Abrechnung ${tenant} ${year}`)!));
 	}
 );
+
+// #1590: einzelne Vorschläge nicht übernehmen
+When('der Liegenschaftsverwalter die Zahlung für {string} für später offen lässt', async ({ verwalter, names }, tenant: string) => {
+	await verwalter.attemptsTo(leaveProposalForLater(names.get(tenant) ?? tenant));
+});
+
+Then('nennt die Schaltfläche zum Übernehmen {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(takeOverButtonText).toBe(text);
+});

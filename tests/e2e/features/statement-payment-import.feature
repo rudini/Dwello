@@ -184,3 +184,27 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Und der Liegenschaftsverwalter die Gutschrift über "CHF 200.00" der Abrechnung 2024 von "Eva Frei" zuordnet
     Und der Liegenschaftsverwalter die Zahlungen übernehmen will
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "ergeben zusammen mehr als ihren offenen Betrag (CHF 442.90)"
+
+  # #1590: ein Vorschlag lässt sich auslassen, die Schaltfläche nennt Anzahl und Summe
+  @wip
+  Szenario: Die Schaltfläche nennt Anzahl und Summe der Zahlungen
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
+    Und nennt die Schaltfläche zum Übernehmen "1 Zahlung über CHF 442.90 übernehmen"
+
+  @wip
+  Szenario: Einen Vorschlag lässt der Liegenschaftsverwalter für später offen
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und im Bankauszug ist vor 4 Tagen eine Gutschrift über "80.00" Franken von "Max Muster" ohne QR-Referenz gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Dann nennt die Schaltfläche zum Übernehmen "1 Zahlung über CHF 442.90 übernehmen"
+    Wenn der Liegenschaftsverwalter die Zahlung für "Eva Frei" für später offen lässt
+    Und der Liegenschaftsverwalter die Gutschrift über "CHF 80.00" ignoriert
+    Dann nennt die Schaltfläche zum Übernehmen "Zahlungen übernehmen"
+    Wenn der Liegenschaftsverwalter die Zahlungen übernimmt
+    Dann bestätigt Dwello die Übernahme mit "1 Gutschrift ignoriert."
+    Wenn der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Dann hat die Abrechnung den Status "Versendet"
+    Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
+    Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor

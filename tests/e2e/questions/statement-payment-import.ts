@@ -7,6 +7,7 @@ import {
 	paymentProposalOf,
 	paymentProposals,
 	readBankStatementButton,
+	takeOverPaymentsButton,
 	unassignedCreditOf,
 	unassignedCreditRows,
 	unassignedCredits
@@ -25,3 +26,5 @@ export const readingPossible = Enabled.of(readBankStatementButton);
 export const unassignedCreditText = (amount: string) => Text.of(unassignedCreditOf(amount));
 export const unassignedCreditCount = Count.of(unassignedCreditRows);
 export const ignoredCreditsText = Text.of(ignoredCredits);
+// the label of «Zahlungen übernehmen»: with the number and sum of the payments it records (#1590)
+export const takeOverButtonText = Text.of(takeOverPaymentsButton);
