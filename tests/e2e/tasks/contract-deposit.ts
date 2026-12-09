@@ -7,7 +7,7 @@ import {
 	depositAccountInput,
 	depositAmountInput,
 	depositBankInput,
-	depositAnswered,
+	depositDialogWaiting,
 	depositButton,
 	depositPaidOnInput,
 	depositStatusChoice,
@@ -37,7 +37,7 @@ export const recordDepositStatus =
 			Click.on(depositStatusChoice(status)),
 			EnterDate.of(isoDate).into(depositStatusOnInput),
 			Click.on(confirmDepositButton),
-			Wait.until(depositAnswered)
+			Wait.untilGone(depositDialogWaiting)
 		);
 
 // one recorded by mistake, removed after the confirmation (Fachreview 1518-1 V-5)
