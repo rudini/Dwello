@@ -47,7 +47,8 @@ export function optionsOf<S extends MatchedStatement>(
 // entscheiden». Several credits on one statement together at most its open amount (V-4)
 export function choose<S extends { id: string; statementNumber: string }>(
 	credits: { booking: Booking; options: Option<S>[] }[],
-	choices: Record<string, string>
+	choices: Record<string, string>,
+	back = new Map<string, number>()
 ) {
 	const choiceOf = (booking: Booking) => choices[booking.id!];
 	const ignored = credits.map(({ booking }) => booking).filter((booking) => choiceOf(booking) === 'ignore');
@@ -57,7 +58,7 @@ export function choose<S extends { id: string; statementNumber: string }>(
 	const sums = new Map<string, number>();
 	for (const { statement, amount } of assigned)
 		sums.set(statement.id, roundToRappen((sums.get(statement.id) ?? 0) + Number(amount)));
-	const tooMuch = assigned.find(({ statement, rest }) => sums.get(statement.id)! > Number(rest));
+	const tooMuch = assigned.find(({ statement, rest }) => sums.get(statement.id)! > roundToRappen(Number(rest) + (back.get(statement.id) ?? 0)));
 	if (!tooMuch) return { assigned, ignored };
 	const { statementNumber: number } = tooMuch.statement;
 	const rest = `CHF ${formatCHF(Number(tooMuch.rest))}`;
@@ -66,8 +67,24 @@ export function choose<S extends { id: string; statementNumber: string }>(
 
 // whether a statement a payment was recorded on still owes something: the rest after the proposals, less what was
 // assigned by hand (code review 1517-1 C-2)
-export function stillOpen(assigned: { statement: { id: string }; amount: string }[], rests: Map<string, number>, proposed: { statement: { id: string } }[]) {
+export function stillOpen(
+	assigned: { statement: { id: string }; amount: string }[],
+	rests: Map<string, number>,
+	proposed: { statement: { id: string } }[],
+	back = new Map<string, number>()
+) {
 	const left = new Map(rests);
+	for (const [id, amount] of back) left.set(id, roundToRappen(left.get(id)! + amount));
 	for (const { statement, amount } of assigned) left.set(statement.id, roundToRappen(left.get(statement.id)! - Number(amount)));
 	return [...proposed, ...assigned].some(({ statement }) => left.get(statement.id)! > 0);
+}
+
+// #1590: a proposal whose choice is «later» is not recorded; `back`: what those would have paid per statement, open again
+// (the rests after the proposals count every proposal as taken)
+export function takenProposals<P extends { booking: Booking; statement: { id: string } }>(proposals: P[], choices: Record<string, string>) {
+	const taken = proposals.filter(({ booking }) => choices[booking.id!] !== 'later');
+	const back = new Map<string, number>();
+	for (const { booking, statement } of proposals.filter((proposal) => !taken.includes(proposal)))
+		back.set(statement.id, roundToRappen((back.get(statement.id) ?? 0) + Number(booking.amount)));
+	return { taken, back };
 }
