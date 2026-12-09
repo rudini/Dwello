@@ -61,6 +61,13 @@ describe('Zuordnen von Hand', () => {
 		expect(options(match([credit({ reference: null, payer: 'Eva Frei', amount: '500.00' })]))).toEqual([['rest', S1, '442.90']]);
 	});
 
+	it('bietet keinen offenen Betrag an, den ein Vorschlag schon ganz deckt', () => {
+		const rent = credit({ id: 'B-7', reference: null, payer: 'Eva Frei', amount: '1850.00', bookingDate: '2025-03-12' });
+		const result = match([credit(), rent]);
+		expect(result.unassigned.map((u) => u.reason.code)).toEqual(['other_amount']);
+		expect(options(result)).toEqual([]);
+	});
+
 	const choosing = (bookings: Booking[], choices: Record<string, string>) => {
 		const statements = [{ ...statement(), statementNumber: 'NK-2024-0001' }];
 		const result = matchBookings(bookings, statements, today);

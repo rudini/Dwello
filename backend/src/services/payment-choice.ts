@@ -35,10 +35,12 @@ export function optionsOf<S extends MatchedStatement>(
 			rest: rests.get(statement.id)!.toFixed(2),
 			amount: booking.amount
 		}));
-	const over = ['above_rest', 'other_amount'].includes(reason.code) && Number(booking.amount) > Number(reason.rest);
+	// an overpayment on a statement still open after the proposals
+	const rest = Number(reason.rest);
+	const over = ['above_rest', 'other_amount'].includes(reason.code) && 0 < rest && rest < Number(booking.amount);
 	if (!over) return booking.batch ? [] : options;
-	const { statement, rest } = reason as Required<Reason<S>>;
-	return [{ value: `rest:${statement.id}`, kind: 'rest', statement, rest, amount: rest }, ...options];
+	const { statement, rest: open } = reason as Required<Reason<S>>;
+	return [{ value: `rest:${statement.id}`, kind: 'rest', statement, rest: open, amount: open }, ...options];
 }
 
 // `choices`: per credit, by its bank reference, an option's value or «ignore»; one not offered counts as «Später
