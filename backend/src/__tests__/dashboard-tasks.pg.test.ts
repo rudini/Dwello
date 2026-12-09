@@ -11,7 +11,8 @@ import { createApartment, deleteApartment } from '../services/apartment.service'
 import { createDocument } from '../services/document.service';
 import { createContract } from '../services/contract.service';
 import { createTenant } from '../services/tenant.service';
-import { releaseDeadline, setDeposit } from '../services/deposit.service';
+import { setDeposit } from '../services/deposit.service';
+import { releaseDeadline } from '../services/deposit-release.service';
 import type { Deposit } from '../api/contract';
 import { daysAfter, swissToday } from '../services/today';
 import { callApi } from './helpers/auth';

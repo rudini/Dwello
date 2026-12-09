@@ -13,10 +13,18 @@ const input = (openDeposits: OverviewInput['openDeposits']): OverviewInput => ({
 	expiredContracts: [],
 	openDeposits
 });
-const open = { id: 'c1', tenantName: 'Anna Keller', endDate: '2026-11-09', releaseBy: '2027-11-09', passed: false, requestedOn: null };
+const open = {
+	id: 'c1',
+	tenantName: 'Anna Keller',
+	endDate: '2026-11-09',
+	releaseBy: '2027-11-09',
+	passed: false,
+	requestedOn: null
+};
 const passed = { ...open, endDate: '2025-06-30', releaseBy: '2026-06-30', passed: true };
 const requested = { ...passed, requestedOn: '2025-07-10' };
-const task = (deposit: typeof open | typeof requested) => overviewTasks(input([deposit])).find((t) => t.id === 'deposit-c1');
+const task = (deposit: typeof open | typeof requested) =>
+	overviewTasks(input([deposit])).find((t) => t.id === 'deposit-c1');
 
 afterEach(() => overwriteGetLocale(() => baseLocale));
 
@@ -70,10 +78,13 @@ describe('Aufgabe zur Freigabe des Mietzinsdepots', () => {
 			'The rental contract ended on 30.06.2025. The release was requested from the bank on 10.07.2025. Record it as soon as the bank has released the rent deposit.',
 			'View rent deposit'
 		]
-	] as const)('sagt es auf %s mit den Worten des Fachreviews', (locale, title, openText, passedText, requestedText, action) => {
-		overwriteGetLocale(() => locale);
-		expect(task(open)).toEqual(expect.objectContaining({ title, text: openText, action }));
-		expect(task(passed)?.text).toBe(passedText);
-		expect(task(requested)?.text).toBe(requestedText);
-	});
+	] as const)(
+		'sagt es auf %s mit den Worten des Fachreviews',
+		(locale, title, openText, passedText, requestedText, action) => {
+			overwriteGetLocale(() => locale);
+			expect(task(open)).toEqual(expect.objectContaining({ title, text: openText, action }));
+			expect(task(passed)?.text).toBe(passedText);
+			expect(task(requested)?.text).toBe(requestedText);
+		}
+	);
 });

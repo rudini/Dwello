@@ -1,7 +1,7 @@
 /** #1519: the day one year after the end of the tenancy (Art. 257e Abs. 3 OR), by calendar date (Art. 77 Abs. 1 Ziff. 3, Abs. 2 OR; Fachreview 1519-1) */
 
 import { describe, expect, it } from 'bun:test';
-import { releaseDeadline } from '../services/deposit.service';
+import { releaseDeadline } from '../services/deposit-release.service';
 
 describe('Frist zur Freigabe des Mietzinsdepots', () => {
 	it('ist der gleiche Tag ein Jahr nach dem Vertragsende', () => {

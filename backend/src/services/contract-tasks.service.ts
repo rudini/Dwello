@@ -5,8 +5,7 @@ import { laterContract } from './later-contract';
 import { listStatements } from './statement-query.service';
 import { missingByContract } from './statement-run.service';
 import { openCarryOvers } from './carry-over';
-import { openDeposits } from './deposit.service';
-import { swissToday } from './today';
+import { openDeposits } from './deposit-release.service';
 
 /**
  * The overview's tasks about contracts (#788), decided here by the Swiss day: a notice with no later contract for the
@@ -18,7 +17,7 @@ import { swissToday } from './today';
 export async function contractTasks() {
 	const { contracts } = await listContracts({ limit: null });
 	const noticedContracts = [];
-	const expiredContracts: { id: string; tenantName: string; endDate: string | null }[] = [];
+	const expiredContracts = [];
 	for (const c of contracts)
 		if (c.terminated && c.endDate && !(await laterContract(c.apartmentId, c.endDate)))
 			noticedContracts.push({
@@ -47,11 +46,7 @@ export async function contractTasks() {
 		oldAddresses: await oldAddresses(),
 		missingStatements: await missingStatements(contracts),
 		openCarryOvers: await openCarryOvers(), // #506: an Übertrag no statement counts any more
-		openDeposits: await openDeposits(
-			contracts.flatMap(({ id, tenantName, endDate }) =>
-				endDate && endDate < swissToday() && !expiredContracts.some((e) => e.id === id) ? [{ id, tenantName, endDate }] : []
-			)
-		)
+		openDeposits: await openDeposits(contracts, expiredContracts)
 	};
 }
 

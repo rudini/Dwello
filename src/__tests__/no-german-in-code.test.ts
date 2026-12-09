@@ -55,7 +55,7 @@ function texts(source: string, svelte: boolean) {
 
 // German words in the code that are identifiers, not texts: each is mapped to a message where it is shown
 const identifiers: Record<string, string[]> = {
-	'src/lib/overview.ts': ['Zahlungsfrist', 'Vertragsende'], // deadline kinds (DeadlineList.svelte)
+	'src/lib/overview-deadlines.ts': ['Zahlungsfrist', 'Vertragsende'], // deadline kinds (DeadlineList.svelte)
 	'src/lib/types.ts': ['beleg'], // the invoice field of the API, picked by name (#233)
 	'src/lib/utils/contract-availability.ts': ['Aktiv', 'Beendet'], // contract status of the API
 	'src/routes/gallery/+page.svelte': ['laufend', 'beendet', 'unbefristet', 'befristet'], // tab and option values
