@@ -30,7 +30,7 @@
 		{/if}
 		<ul class="flex flex-col gap-4">
 			{#each review.unassigned as credit, index (credit.key)}
-				<UnassignedRow {credit} {index} {choose} choice={choices[credit.key] ?? ''} />
+				<UnassignedRow {credit} {index} {choices} {choose} />
 			{/each}
 		</ul>
 	</div>

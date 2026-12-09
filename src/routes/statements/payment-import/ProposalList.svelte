@@ -19,7 +19,7 @@
 {#if review.proposals.length}
 	<ul class="flex flex-col gap-4">
 		{#each review.proposals as proposal, index (proposal.bankRef ?? `${proposal.statementId}-${proposal.bookingDate}-${proposal.amount}`)}
-			<ProposalRow {proposal} {index} {choose} choice={choices[proposal.bankRef ?? ''] ?? 'take'} />
+			<ProposalRow {proposal} {index} {choices} {choose} />
 		{/each}
 	</ul>
 {:else}

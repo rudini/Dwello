@@ -5,8 +5,7 @@
 	import ProposalList from './ProposalList.svelte';
 	import UnassignedList from './UnassignedList.svelte';
 	import ImportedList from './ImportedList.svelte';
-	import { formatCurrency } from '$lib/utils/format';
-	import { paymentsToRecord } from './payment-sum';
+	import { confirmLabel } from './payment-sum';
 
 	// What «Bankauszug lesen» found (#1516, #1517): the payments to take over, the credits not assigned to assign or ignore,
 	// those taken over and ignored before
@@ -19,14 +18,7 @@
 	// what is chosen per payment or credit, by its key; a proposal not in it is taken (#1590)
 	let choices = $state<Record<string, string>>({});
 	const choose = (key: string, value: string) => (choices[key] = value);
-	const record = $derived(paymentsToRecord(review, choices));
-	const confirm = $derived.by(() => {
-		const amount = formatCurrency(record.total);
-		if (record.count === 1) return m.statements_import_confirm_one({ amount });
-		return record.count
-			? m.statements_import_confirm_many({ count: record.count, amount })
-			: m.statements_import_confirm();
-	});
+	const confirm = $derived(confirmLabel(review, choices));
 </script>
 
 <section

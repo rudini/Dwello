@@ -11,12 +11,12 @@
 	let {
 		proposal,
 		index,
-		choice,
+		choices,
 		choose
 	}: {
 		proposal: PaymentImportReview['proposals'][number];
 		index: number;
-		choice: string;
+		choices: Record<string, string>;
 		choose: (key: string, value: string) => void;
 	} = $props();
 
@@ -56,7 +56,7 @@
 			name={`choice:${proposal.bankRef}`}
 			label={m.statements_import_proposal_label()}
 			help={m.statements_import_proposal_help()}
-			value={choice}
+			value={choices[proposal.bankRef] ?? 'take'}
 			onchange={(value) => choose(proposal.bankRef!, value)}
 			required={false}
 			options={[

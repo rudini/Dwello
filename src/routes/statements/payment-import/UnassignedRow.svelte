@@ -11,12 +11,12 @@
 	let {
 		credit,
 		index,
-		choice,
+		choices,
 		choose
 	}: {
 		credit: PaymentImportReview['unassigned'][number];
 		index: number;
-		choice: string;
+		choices: Record<string, string>;
 		choose: (key: string, value: string) => void;
 	} = $props();
 
@@ -55,7 +55,7 @@
 		placeholder={m.statements_import_assign_later()}
 		required={false}
 		{options}
-		value={choice}
+		value={choices[credit.key] ?? ''}
 		onchange={(value) => choose(credit.key, value)}
 		testid="payment-import-assignment"
 	/>
