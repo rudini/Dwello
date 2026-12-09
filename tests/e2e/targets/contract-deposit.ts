@@ -22,3 +22,8 @@ export const confirmRemoveDepositButton = target('Entfernen bestätigen', (page)
 // in any language, for the axe and language checks
 export const depositReleasedOption = target('Stand «Freigegeben»', (page) => page.getByTestId('contract-deposit-status-released'));
 export const depositPaidOn = target('Einbezahlt am des Mietzinsdepots', (page) => page.getByTestId('contract-deposit-paid-on'));
+// #1583: the dialog still waiting for its answer: open without a message; it closes once saved and the page's data
+// reloaded, or shows the refusal (Gemini review #1584: a success message of an earlier save would end the wait early)
+export const depositDialogWaiting = target('Dialog «Mietzinsdepot» ohne Antwort', (page) =>
+	page.getByRole('dialog').filter({ has: page.getByTestId('contract-deposit-confirm') }).filter({ hasNot: page.getByTestId('form-error') })
+);
