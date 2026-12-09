@@ -4,7 +4,15 @@
 	import UnassignedRow from './UnassignedRow.svelte';
 
 	// The credits Dwello did not assign, each to assign, ignore or leave for later (#1517)
-	let { review }: { review: PaymentImportReview } = $props();
+	let {
+		review,
+		choices,
+		choose
+	}: {
+		review: PaymentImportReview;
+		choices: Record<string, string>;
+		choose: (key: string, value: string) => void;
+	} = $props();
 </script>
 
 {#if review.unassigned.length}
@@ -22,7 +30,7 @@
 		{/if}
 		<ul class="flex flex-col gap-4">
 			{#each review.unassigned as credit, index (credit.key)}
-				<UnassignedRow {credit} {index} />
+				<UnassignedRow {credit} {index} {choose} choice={choices[credit.key] ?? ''} />
 			{/each}
 		</ul>
 	</div>

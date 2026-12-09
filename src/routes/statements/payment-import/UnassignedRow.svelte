@@ -8,8 +8,17 @@
 
 	// A credit Dwello did not assign (#1517): amount, day, payer, message and why; the Liegenschaftsverwalter assigns it
 	// to a statement, ignores it, or decides later (fach-review 1517-1)
-	let { credit, index }: { credit: PaymentImportReview['unassigned'][number]; index: number } =
-		$props();
+	let {
+		credit,
+		index,
+		choice,
+		choose
+	}: {
+		credit: PaymentImportReview['unassigned'][number];
+		index: number;
+		choice: string;
+		choose: (key: string, value: string) => void;
+	} = $props();
 
 	const money = (amount: string) => formatCurrency(Number(amount));
 
@@ -46,6 +55,8 @@
 		placeholder={m.statements_import_assign_later()}
 		required={false}
 		{options}
+		value={choice}
+		onchange={(value) => choose(credit.key, value)}
 		testid="payment-import-assignment"
 	/>
 </li>

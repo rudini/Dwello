@@ -186,14 +186,12 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "ergeben zusammen mehr als ihren offenen Betrag (CHF 442.90)"
 
   # #1590: ein Vorschlag lässt sich auslassen, die Schaltfläche nennt Anzahl und Summe
-  @wip
   Szenario: Die Schaltfläche nennt Anzahl und Summe der Zahlungen
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Wenn der Liegenschaftsverwalter den Bankauszug hochlädt
     Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
     Und nennt die Schaltfläche zum Übernehmen "1 Zahlung über CHF 442.90 übernehmen"
 
-  @wip
   Szenario: Einen Vorschlag lässt der Liegenschaftsverwalter für später offen
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Und im Bankauszug ist vor 4 Tagen eine Gutschrift über "80.00" Franken von "Max Muster" ohne QR-Referenz gebucht
@@ -210,7 +208,6 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Dann schlägt Dwello für "Eva Frei" die Zahlung über "CHF 442.90" von vor 5 Tagen vor
 
   # Fachprüfung 1590-1 V-1
-  @wip
   Szenario: Lässt der Liegenschaftsverwalter alle Vorschläge für später offen, übernimmt Dwello nichts
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
@@ -219,7 +216,6 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Dann sieht der Liegenschaftsverwalter die Fehlermeldung "Sie haben nichts zum Übernehmen gewählt."
 
   # Fachprüfung 1590-1 V-9: bei einer Überzahlung zählt der offene Betrag
-  @wip
   Szenario: Bei einer Überzahlung nennt die Schaltfläche den offenen Betrag
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "500.00" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen

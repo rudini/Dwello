@@ -2,12 +2,23 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import Select from '$lib/ui/Select.svelte';
 	import CreditDetails from './CreditDetails.svelte';
 
 	// A payment «Zahlungen übernehmen» records (#1516): whose, which statement, how much and on which day; a part payment
 	// with the rest that stays open, one booked before the Abrechnungsdatum says so; one found by amount and name (#1517)
 	// names payer and message to check (fach-review 1517-1 V-5)
-	let { proposal }: { proposal: PaymentImportReview['proposals'][number] } = $props();
+	let {
+		proposal,
+		index,
+		choice,
+		choose
+	}: {
+		proposal: PaymentImportReview['proposals'][number];
+		index: number;
+		choice: string;
+		choose: (key: string, value: string) => void;
+	} = $props();
 
 	const money = (amount: string) => formatCurrency(Number(amount));
 	const paid = $derived({ amount: money(proposal.amount), date: formatDate(proposal.bookingDate) });
@@ -38,5 +49,21 @@
 		<span class="text-ink">
 			{m.statements_import_row_early({ date: formatDate(proposal.statementDate!) })}
 		</span>
+	{/if}
+	{#if proposal.bankRef}
+		<Select
+			id={`payment-import-proposal-${index}`}
+			name={`choice:${proposal.bankRef}`}
+			label={m.statements_import_proposal_label()}
+			help={m.statements_import_proposal_help()}
+			value={choice}
+			onchange={(value) => choose(proposal.bankRef!, value)}
+			required={false}
+			options={[
+				{ value: 'take', label: m.statements_import_proposal_take() },
+				{ value: 'later', label: m.statements_import_assign_later() }
+			]}
+			testid="payment-import-proposal-choice"
+		/>
 	{/if}
 </li>
