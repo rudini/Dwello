@@ -17,6 +17,7 @@ const query: Record<string, string> = {
 	'filtered-empty': '?search=xq-a11y-0', // no German word: the apartment list repeats the term (#160)
 	'login-error': '?error=failed',
 	'login-not-allowed': '?error=not_allowed',
+	'login-deactivated': '?error=deactivated', // #1527
 	'empty-year': `?year=${new Date().getFullYear()}`, // a year of the invoices' year filter (#662, S-4)
 	'running-year': `?building={building}&year=${new Date().getFullYear()}`, // the Jahresbericht of this year (#1409)
 	// #1413: one record a page, so the records of seedFor fill more than one; the audit log and the statements keep their
@@ -74,12 +75,15 @@ export type Example = {
 	building: string;
 	tankBuilding: string;
 	splitBuilding: string; // #528: a Kategorie billed by two Verteilschlüssel
+	tankHintBuilding?: string; // #1469: a Tankrevision in the tank's category, which counts by its days
 	otherPeriodBuilding: string; // #1088: a building that bills November – October
 	heatingProfile: string;
 	accessKey?: string; // the name of a Zugangsschlüssel the key states create or revoke (#817)
 	account?: { email: string; password: string }; // a Konto mit Passwort for the login states (#576)
+	user?: { email: string; password?: string }; // #1527: a user of the look's own; with a password the look is his
 	undeliveredStatements?: string[]; // #736: overdue statements of Hugo, one per look of the feedback state
 	billed?: string; // #1160, #1255: the shown name of an own category or key a statement bills, without an invoice
+	imported?: { statement: string; credit: { id: string; amount: string; bookingDate: string } }; // #1516: a sent statement with a payment taken over from a bank statement
 };
 
 // #1160, #1255: an own category or key in a statement whose invoice was deleted afterwards; «Sauna» reads alike in
@@ -98,11 +102,8 @@ async function billedRecord(seed: TestData, record: 'category' | 'key') {
 	return seed.names.get('Sauna')!;
 }
 
-// #690: on the fresh installation (@frische-installation), an IBAN without Firmenadresse, and on the statement page a
-// Nachzahlung: its PDF would get a Zahlteil
-async function creditorMissingFor(seed: TestData, path: string) {
-	await seed.ibanWithoutCompanyAddress('CH93 0076 2011 6238 5295 7');
-	if (!path.includes('{statement}')) return path;
+// Anna's statement 2025 of Seeblick: a Nachzahlung of some thousand francs
+async function nachzahlung(seed: TestData) {
 	await seed.building('Seeblick', 'Winterthur');
 	await seed.apartment('Seeblick', '1.01', 'vacant');
 	await seed.tenant('Anna');
@@ -110,18 +111,53 @@ async function creditorMissingFor(seed: TestData, path: string) {
 	await seed.heatingProfile('Standard', [18, 16, 13, 8, 4, 1, 0, 0, 3, 9, 13, 15]);
 	await seed.heatingInvoice('Seeblick', '9000.00', 2025);
 	await seed.statement('Anna', 'Seeblick', 2025, 'Standard');
+}
+
+// #690: on the fresh installation (@frische-installation), an IBAN without Firmenadresse, and on the statement page a
+// Nachzahlung: its PDF would get a Zahlteil
+async function creditorMissingFor(seed: TestData, path: string) {
+	await seed.ibanWithoutCompanyAddress('CH93 0076 2011 6238 5295 7');
+	if (!path.includes('{statement}')) return path;
+	await nachzahlung(seed);
 	return path.replace('{statement}', seed.idOf('Abrechnung Anna 2025')!);
+}
+
+// #1527: the users page's own states and a Verwalter's look; an Administrator of its own for the confirmation, so the
+// signed-in one stays Administrator
+async function userFor(seed: TestData, path: string, state: string) {
+	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'users-remove', 'verwalter', 'betrachter'].includes(state)) return undefined;
+	const session = ['users-confirm', 'verwalter', 'betrachter'].includes(state);
+	const role = state === 'users-confirm' ? 'administrator' : state === 'betrachter' ? 'viewer' : 'manager'; // #1528
+	await seed.user(role, { password: session, deactivated: state === 'users-remove' });
+	const email = seed.names.get('E-Mail Benutzer')!;
+	return session ? { email, password: seed.names.get('Passwort Benutzer')! } : { email };
+}
+
+// #1516: a sent statement with an open Nachzahlung, and a payment of it already taken over from a bank statement
+async function bankStatementFor(seed: TestData) {
+	await nachzahlung(seed);
+	await seed.sendStatement('Anna', 2025);
+	const credit = { id: seed.unique('Bankreferenz'), amount: '100.00', bookingDate: inDays(0) };
+	await seed.paymentImported('Anna', 2025, credit);
+	return { statement: seed.idOf('Abrechnung Anna 2025')!, credit };
 }
 
 /** A screen in a state, with the records it needs */
 export async function exampleOf(seed: TestData, name: string, state: string): Promise<Example> {
 	const screen = screenList.screens.find((candidate) => candidate.name === name)!;
-	const path = state === 'creditor-missing' ? await creditorMissingFor(seed, address(screen, state)) : address(screen, state);
-	const example = { state, public: 'public' in screen && !!screen.public, ...(await seedFor(seed, path, state)) };
+	let path = state === 'creditor-missing' ? await creditorMissingFor(seed, address(screen, state)) : address(screen, state);
+	// #1527: a user of the look's own: its unused Einladungslink, a row to make a new one, or its session
+	const user = await userFor(seed, path, state);
+	if (user) path = path.replace('{invitation}', seed.names.get('Einladungslink Benutzer')!);
+	const example = { state, public: 'public' in screen && !!screen.public, user, ...(await seedFor(seed, path, state)) };
 	// #817: a key to revoke, and the name of the one the state creates (removed with the scenario's records)
 	if (state === 'key-revoke-dialog') await seed.accessKey('Claude Desktop');
 	// #746: more entries than one page holds; a key's name, not a German word the language check would flag
 	if (name === 'audit-log' && state.startsWith('paged')) await seed.oldAuditEntries('Claude Desktop', 50);
+	// #1529: the signed-in user's first request on the empty instance is an entry: the empty Protokoll has had them deleted
+	if (name === 'audit-log' && state === 'empty') await seed.emptyInstanceAuditLog();
+	if (state.startsWith('bank-statement-') && state !== 'bank-statement-refused' && state !== 'bank-statement-nothing')
+		return { ...example, imported: await bankStatementFor(seed) };
 	if (state === 'reminder-undelivered') return { ...example, undeliveredStatements: await undeliveredStatements(seed) };
 	if (state === 'category-delete-refused') return { ...example, billed: await billedRecord(seed, 'category') };
 	if (state === 'distribution-key-delete-refused') return { ...example, billed: await billedRecord(seed, 'key') };
@@ -147,7 +183,7 @@ export const UPLOADED = 'IMG_0412';
 async function seedFor(seed: TestData, path: string, state: string) {
 	// #1413: a paged list gets the records below; the audit log's would come before its old entries on its first page
 	const pagedList = state === 'paged' && !path.startsWith('/config/audit-log');
-	if (!path.includes('{') && !pagedList && !['delete-dialog', 'mark-paid-dialog', 'category-check', 'invoice-hints', 'preview-empty', 'fuel-stock-dialog', 'tank-question', 'every-wizard-step', 'preview-all-billed', 'preview-outdated', 'buildings-billed', 'buildings-other-period', 'generation-result', 'upload-dialog', 'upload-discard-dialog', 'upload-partial', 'upload-mixed-rest', 'upload-discard-created', 'upload-unreadable', 'old-address-task', 'discontinued-figure', 'old-address-preview', 'preview-skipped', 'heating-hints', 'draft-restored', 'draft-discard-dialog', 'uncategorized-invoices', 'split-keys', 'uncalculable-keys', 'mark-sent-dialog'].includes(state)) return { path, building: '', tankBuilding: '', splitBuilding: '', otherPeriodBuilding: '', heatingProfile: '' };
+	if (!path.includes('{') && !pagedList && !['delete-dialog', 'mark-paid-dialog', 'category-check', 'invoice-hints', 'preview-invoices-expanded', 'preview-empty', 'fuel-stock-dialog', 'tank-question', 'every-wizard-step', 'preview-all-billed', 'preview-outdated', 'buildings-billed', 'buildings-other-period', 'generation-result', 'upload-dialog', 'upload-discard-dialog', 'upload-partial', 'upload-mixed-rest', 'upload-discard-created', 'upload-unreadable', 'old-address-task', 'discontinued-figure', 'old-address-preview', 'preview-skipped', 'heating-hints', 'draft-restored', 'draft-discard-dialog', 'uncategorized-invoices', 'split-keys', 'uncalculable-keys', 'tank-not-delivery', 'mark-sent-dialog'].includes(state)) return { path, building: '', tankBuilding: '', splitBuilding: '', otherPeriodBuilding: '', heatingProfile: '' };
 	await seed.building('Seeblick', 'Winterthur');
 	await seed.apartment('Seeblick', '1.01', 'vacant');
 	await seed.apartment('Seeblick', '1.02', 'vacant');
@@ -167,6 +203,9 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	// a later Akonto her 2025 draft counts: her page lists both, deleting it is refused (#464)
 	await seed.advancePayment('Anna', '220.00', '2025-07-01');
 	await seed.advancePayment('Anna', '240.00', '2099-01-01'); // an end before it is refused (#464)
+	// #1518: a Mietzinsdepot above three times her Monatlich total (2000.00): the panel warns
+	if (['deposit-recorded', 'deposit-remove-dialog'].includes(state))
+		await seed.deposit('Anna', '6500.00', { paidOn: '2015-01-01', bank: 'UBS', account: 'CH93 0076 2011 6238 5295 7' });
 	await seed.contract('Bruno', '1.02', { startDate: '2015-01-01', baseRent: '1500.00', monthlyAdvancePayment: '150.00' });
 	await seed.contract('Carla', '1.04', { startDate: '2015-01-01', endDate: '2098-12-31', baseRent: '1400.00' });
 	// before Carla's: a later end overlaps hers, which the contract form refuses naming her contract (#667)
@@ -286,7 +325,8 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	await seed.contract('Greta', '3.01', { startDate: '2025-08-15', baseRent: '1300.00' });
 	await seed.invoiceOn('Talblick', 'Hauswart', '600.00', '2025-07-05', ['2025-04-01', '2025-06-30']);
 	await seed.invoiceOn('Talblick', 'Hauswart', '1200.00', '2025-10-05', ['2025-07-01', '2025-09-30']);
-	await seed.invoiceOn('Talblick', 'Heizung', '900.00', '2025-10-05', ['2025-07-01', '2025-09-30']);
+	// #1469: in the tank's category over several days: no delivery, its detail page says so
+	const tankInvoice = await seed.invoiceOn('Talblick', 'Heizung', '900.00', '2025-10-05', ['2025-07-01', '2025-09-30']);
 	await seed.fuelStock('Talblick', '2024-12-31', '600.00');
 	await seed.fuelStock('Talblick', '2025-12-31', '100.00');
 	await seed.statement('Greta', 'Talblick', 2025);
@@ -303,6 +343,14 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	// #1221: in 2025 a custom key divides by zero at K1's 3.5 rooms; the wizard's preview refuses
 	await seed.distributionKey('Zimmerformel', '1 / (({rooms} - 3.5) * ({rooms} - 3.5))');
 	await seed.invoiceOnByKey('Kreuzweg', 'Hauswart', '900.00', '2025-06-30', seed.names.get('Zimmerformel')!);
+	// #1469: a Tankrevision over ten years in the category of the tank: the preview of 2025 names it, no delivery
+	await seed.building('Tankhof', 'Winterthur');
+	await seed.apartment('Tankhof', 'T1', 'vacant');
+	await seed.tenant('Theo');
+	await seed.contract('Theo', 'T1', { startDate: '2025-01-01', baseRent: '1200.00' });
+	await seed.fuelStock('Tankhof', '2024-12-31', '600.00');
+	await seed.fuelStock('Tankhof', '2025-12-31', '100.00');
+	await seed.invoiceOn('Tankhof', 'Heizung', '700.00', '2025-03-11', ['2018-02-09', '2028-02-09']);
 	// #1309: a draft (2023) and a sent statement (2024) whose key divides by zero at L1's 3.5 rooms since it changed
 	await seed.building('Lärchenweg', 'Winterthur');
 	await seed.apartment('Lärchenweg', 'L1', 'vacant');
@@ -364,6 +412,16 @@ async function seedFor(seed: TestData, path: string, state: string) {
 	// #100: a fuel category with a Tankbestand stays Brennstoff; «Pellets» reads alike in every language
 	await seed.building('Holzhof', 'Winterthur');
 	await seed.fuelCategoryWithStock('Holzhof', 'Pellets');
+	// #1523: Uma moves in after Otto, whose Übergabeprotokoll Auszug the Einzug form offers; both in 2098/2099, outside
+	// every statement period
+	await seed.apartment('Holzhof', '9.01', 'vacant');
+	await seed.tenant('Otto');
+	await seed.tenant('Uma');
+	await seed.contract('Otto', '9.01', { startDate: '2098-01-01', endDate: '2098-12-31', baseRent: '1200.00' });
+	await seed.contract('Uma', '9.01', { startDate: '2099-01-01', baseRent: '1200.00' });
+	// in English: the document list shows the protocol's title in the tenant's language, and no language check flags it
+	await seed.language('Otto', 'en');
+	await seed.handover('Otto', 'move_out', '2098-12-31');
 	// #91: own categories created after the contracts, with costs in 2025: the wizard asks for Hanna's, names Ines' as not
 	// agreed; names alike in every language, so the language check sees only the wizard's texts
 	await seed.building('Waldblick', 'Winterthur');
@@ -395,6 +453,7 @@ async function seedFor(seed: TestData, path: string, state: string) {
 		agreedContract: seed.idOf('Mietvertrag Lea'),
 		vacantApartment: seed.idOf('2.02'),
 		endedContract: seed.idOf('Mietvertrag Emil'),
+		followingContract: seed.idOf('Mietvertrag Uma'), // #1523: the Vormieter Otto's Übergabeprotokoll Auszug
 		endedTenant: seed.idOf('Emil'), // ended 2014: «Mieter anonymisieren» is offered (#459)
 		expiredTenant: seed.idOf('Gina'), // ended 2025: the page names the first day (#459)
 		expiredContract: seed.idOf('Mietvertrag Gina'),
@@ -440,6 +499,7 @@ async function seedFor(seed: TestData, path: string, state: string) {
 		// with an allocable invoice in Waldblick: saving it as not allocable asks first (#309)
 		usedCategory: seed.idOf('Internet'),
 		keylessInvoice,
+		tankInvoice,
 		// a predefined category shows the reason of its allocability (#186)
 		predefinedCategory: await seed.predefinedCategoryId('Feuerlöscher-Wartung'),
 		distributionKey: seed.idOf('Nach Wohnungen'),
@@ -454,6 +514,7 @@ async function seedFor(seed: TestData, path: string, state: string) {
 		building: ids.building!,
 		tankBuilding: seed.idOf('Bergsicht')!,
 		splitBuilding: seed.idOf('Kreuzweg')!,
+		tankHintBuilding: seed.idOf('Tankhof')!,
 		otherPeriodBuilding: seed.idOf('Ahornweg')!,
 		heatingProfile: ids.heatingProfile!
 	};

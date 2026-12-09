@@ -655,7 +655,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
     Dann steht im PDF "43.00 % des Wohnungsanteils an den Heizkosten"
     Und steht im PDF "Jan 18.00 %, Feb 14.00 %, Mär 11.00 %"
-    Und steht im PDF "43.00 % 430.00"
+    Und steht im PDF "43.00 % nach Heizprofil 430.00"
 
   # #685 (Persona Dr. Weber P-1, P-3): der Satz zu den Heizkosten verweist auf den Abschnitt «Heiz- und
   # Warmwasserkosten», und die Monate von Eva Frei (Januar bis März) stehen als Anteile im Heizprofil
@@ -667,6 +667,18 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
     Dann steht im PDF "Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten)."
     Und steht im PDF "Anteile der Monate Ihres Mietverhältnisses im Heizprofil, das die Heizkosten eines Jahres auf die zwölf Monate verteilt: Jan 18.00 %, Feb 14.00 %, Mär 11.00 %"
+
+  # #1487 (PO 01.12.2026): der Zeitanteil der Heizkosten nennt in der Position selbst das Heizprofil; die Position
+  # «Hauswart» teilt nach den Mietstagen und zeigt ihren Zeitanteil wie bisher: 600.00 × 91/366 = 149.18
+  Szenario: Das PDF nennt beim Zeitanteil der Heizkosten das Heizprofil
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Hauswart" über "600" Franken vom "2024-06-30"
+    Und für "Eva Frei" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2024 mit dem Heizprofil "Winter"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "43.00 % nach Heizprofil 430.00"
+    Und steht im PDF "600.00 600.00 91/366 Tage 149.18"
 
   # #685: der Anteil steht wie im PDF immer mit zwei Stellen; Lea Graf trägt die Hälfte der Heizkosten
   Szenario: Die Abrechnung nennt den Anteil einer Position mit zwei Stellen
@@ -756,14 +768,14 @@ Funktionalität: Abrechnungsdetail
     Dann steht im PDF "Leistungszeitraum 01.10.2025 – 31.01.2026 (Rechnung CHF 765.00 für 123 Tage), davon 01.10.2025 – 31.12.2025 (92 Tage): CHF 572.20, Ihre Mietstage 92 von 92 Tagen"
 
   # Heizkosten ohne Heizprofil nach Tagen, mit Tank: abgerechnet wird der Verbrauch der ganzen Periode, 600 + 900 - 100
-  # = 1'400; auch die Lieferung mit Leistungszeitraum Juli bis September zählt nach den Mietstagen der Periode, 139 von
-  # 365 Tagen (#451, Punkt 2; #257)
-  Szenario: Heizöl aus dem Tank steht im PDF nach den Mietstagen der Periode, auch mit Leistungszeitraum der Lieferung
+  # = 1'400; auch die Lieferung mit eintägigem Leistungszeitraum zählt nach den Mietstagen der Periode, 139 von
+  # 365 Tagen (#451, Punkt 2; #257; #1469, PO 23.11.2026: nur ein eintägiger Leistungszeitraum ist eine Lieferung)
+  Szenario: Heizöl aus dem Tank steht im PDF nach den Mietstagen der Periode, auch mit eintägigem Leistungszeitraum der Lieferung
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
     Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
     Und der Mieter "Lea Graf" existiert
     Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
-    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-07-01" bis "2025-09-30"
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
     Und im Gebäude "Lindenhof" war am "2024-12-31" Heizöl für "600" Franken im Tank
     Und im Gebäude "Lindenhof" war am "2025-12-31" Heizöl für "100" Franken im Tank
     Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
@@ -772,7 +784,190 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
     Dann steht im PDF "Verbrauch CHF 1'400.00"
     Und steht im PDF "1'400.00 700.00 139/365 Tage 266.58"
-    Und steht im PDF nicht "Leistungszeitraum 01.07.2025"
+    Und steht im PDF nicht "Leistungszeitraum 30.09.2025"
+
+  # #1470 (PO 24.11.2026): ohne Anfangs- und Endbestand zählt eine Lieferung in den Tank über die ganze Periode ihres
+  # Lieferdatums, wie eine Rechnung ohne Leistungszeitraum; der letzte Tankbestand liegt vor der Periode. Nach Tagen:
+  # 900.00 / 2 Wohnungen = 450.00 × 139/365 = 171.37; nach Heizprofil ab 15.08.: Aug 0 + Sep 2 + Okt 8 + Nov 14 +
+  # Dez 26 = 50 % von 100 %, 450.00 × 50 % = 225.00
+  Szenario: Eine Lieferung in den Tank ohne Anfangs- und Endbestand zählt im PDF nach den Mietstagen der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2023-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 139/365 Tage 171.37"
+    Und steht im PDF "Für den Tank sind der Anfangs- und der Endbestand nicht beide erfasst. Die Lieferungen von Heizmaterial in den Tank in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat."
+
+  Szenario: Eine Lieferung in den Tank ohne Anfangs- und Endbestand zählt im PDF nach dem Heizprofil der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2023-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025 mit dem Heizprofil "Winter"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 50.00 % nach Heizprofil 225.00"
+
+  # #1474 (PO 25.11.2026, dritte Runde; Fachreview 1474-2 V-5): ohne jeden Tankbestand zählt eine Rechnung der
+  # Brennstoff-Kategorie mit eintägigem Leistungszeitraum als Lieferung über die ganze Periode ihres Liefertags, nicht nur
+  # an ihrem Tag; 900.00 / 2 Wohnungen = 450.00 × 139/365 = 171.37
+  Szenario: Eine Lieferung von Heizmaterial ohne jeden Tankbestand zählt im PDF nach den Mietstagen der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 139/365 Tage 171.37"
+
+  # #1480 (PO 26.11.2026, Option 1): in einem Gebäude ohne Tank zählt eine Rechnung einer Brennstoff-Kategorie mit
+  # eintägigem Leistungszeitraum in jeder Periode wie eine Lieferung über die ganze Periode ihres Liefertags, wie ohne
+  # jeden Tankbestand (#1474); 900.00 / 2 Wohnungen = 450.00 × 139/365 = 171.37; das PDF nennt keinen Tank
+  # (Fachreview 1480-1 V-1)
+  Szenario: Eine Lieferung von Heizmaterial in einem Gebäude ohne Tank zählt im PDF nach den Mietstagen der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und das Gebäude "Lindenhof" hat keinen Tank oder der Tank ist stillgelegt
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 139/365 Tage 171.37"
+    Und steht im PDF "Das Gebäude hat keinen Tank, oder der Tank ist stillgelegt; ein Bestand an Heizmaterial wird nicht geführt."
+    Und steht im PDF "also der Einkauf, nicht der Verbrauch"
+    Aber steht im PDF nicht "Lieferung in den Tank"
+    Und steht im PDF nicht "Für den Tank"
+
+  # #1480: nach dem Umstieg vom stillgelegten Öltank auf Holz aus einem Lager; die Ölbestände decken 2025 nicht mehr
+  Szenario: Nach dem Umstieg zählt eine Lieferung des neuen Heizmaterials im PDF nach den Mietstagen der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2022-12-31" Heizöl für "800" Franken im Tank
+    Und im Gebäude "Lindenhof" war am "2023-12-31" Heizöl für "0.00" Franken im Tank
+    Und das Gebäude "Lindenhof" hat keinen Tank oder der Tank ist stillgelegt
+    Und es gibt die umlagefähige Heizkosten-Kategorie "Holz" als Brennstoff
+    Und im Mietvertrag von "Lea Graf" ist "Holz" vereinbart
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Holz" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 139/365 Tage 171.37"
+    Und steht im PDF "Das Gebäude hat keinen Tank, oder der Tank ist stillgelegt; ein Bestand an Heizmaterial wird nicht geführt."
+    Und steht im PDF "also der Einkauf, nicht der Verbrauch"
+    Aber steht im PDF nicht "Lieferung in den Tank"
+    Und steht im PDF nicht "Für den Tank"
+
+  # #1478 (PO 25.11.2026): eine Rechnung mit eintägigem Leistungszeitraum in einer zweiten Brennstoff-Kategorie, nicht
+  # der des Tankbestands, zählt wie eine Lieferung über die ganze Periode ihres Liefertags, nicht nur an ihrem Tag; der
+  # Tank hat Anfangs- und Endbestand. Nach Tagen: 900.00 / 2 Wohnungen = 450.00 × 139/365 = 171.37; nach Heizprofil ab
+  # 15.08.: 450.00 × 50 % = 225.00; das PDF sagt, dass ihr Einkauf abgerechnet ist und nur aus dem Tank der Verbrauch (Fachreview
+  # 1478-1 M-1, 1478-2 V-6, V-7)
+  Szenario: Eine Lieferung einer zweiten Brennstoff-Kategorie zählt im PDF nach den Mietstagen der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" war am "2025-12-31" Heizöl für "600" Franken im Tank
+    Und es gibt die umlagefähige Heizkosten-Kategorie "Holz" als Brennstoff
+    Und im Mietvertrag von "Lea Graf" ist "Holz" vereinbart
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Holz" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 139/365 Tage 171.37"
+    Und steht im PDF "ist kein Tankbestand erfasst. Die Lieferungen in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet, getrennt vom Verbrauch aus dem Tank; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat."
+    Und steht im PDF "Aus dem Tank wird das verbrauchte Heizmaterial abgerechnet, nicht der Einkauf."
+
+  Szenario: Eine Lieferung einer zweiten Brennstoff-Kategorie zählt im PDF nach dem Heizprofil der ganzen Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" war am "2025-12-31" Heizöl für "600" Franken im Tank
+    Und es gibt die umlagefähige Heizkosten-Kategorie "Holz" als Brennstoff
+    Und im Mietvertrag von "Lea Graf" ist "Holz" vereinbart
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Holz" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025 mit dem Heizprofil "Winter"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "900.00 450.00 50.00 % nach Heizprofil 225.00"
+
+  # #1470 (Fachreview 1470-1 V-3): unter der Position nennt die Zeile der Lieferung ihre Rechnung, keinen
+  # Leistungszeitraum, den kein Beleg zeigt; 1'084.00 / 2 = 542.00; 900.00 × 139/365 + 184.00 × 139/184 = 342.74 +
+  # 139.00, Ihr Anteil 0.5 × 481.74 = 240.87
+  Szenario: Eine Lieferung in den Tank ohne Anfangs- und Endbestand steht im PDF unter ihrer Position mit ihrer Rechnung
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2023-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "184" Franken vom "2025-12-31" für die Zeit vom "2025-07-01" bis "2025-12-31"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "Rechnung vom 05.10.2025, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen"
+    Und steht im PDF "= 240.87"
+
+  # #1470 (Fachreview 1470-2 V-6, Code-Review 1470-2 C-2): nach Heizprofil zählt die Lieferung mit dem Anteil der Periode,
+  # ab 15.08. 50 % von 100 %; der Abschnitt zu den Heizkosten nennt ihn für eine Rechnung über die ganze Periode
+  Szenario: Eine Lieferung in den Tank ohne Anfangs- und Endbestand steht im PDF nach dem Heizprofil mit dem Anteil der Periode
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2023-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-10-05" für die Zeit vom "2025-09-30" bis "2025-09-30"
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "184" Franken vom "2025-12-31" für die Zeit vom "2025-07-01" bis "2025-12-31"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025 mit dem Heizprofil "Winter"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "Rechnung vom 05.10.2025, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Anteil nach Heizprofil: 50.00 % (siehe Heiz- und Warmwasserkosten)"
+    Und steht im PDF "»: 50.00 % für eine Rechnung, die für die ganze Abrechnungsperiode gilt. Bei einer anderen Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition."
+
+  # #1469 (PO 23.11.2026): eine Rechnung der Kategorie des Tanks mit einem Leistungszeitraum über mehr als einen Tag
+  # (Tankrevision) ist keine Lieferung: sie zählt wie jede Rechnung mit den Tagen ihres Leistungszeitraums in der
+  # Periode, auch mit Anfangs- und Endbestand; 700.00 × 365 / 3'653 Tage = 69.94 (#241); der Abschnitt zeigt sie
+  # nach dem Verbrauch 600 − 100 = 500.00 (Fachreview 1469-1 V-1)
+  Szenario: Eine Tankrevision steht im PDF mit den Tagen ihres Leistungszeitraums in der Periode, nicht als Lieferung
+    Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
+    Und im Gebäude "Lindenhof" gibt es die leere Wohnung "3.02"
+    Und der Mieter "Lea Graf" existiert
+    Und "Lea Graf" mietet die Wohnung "3.02" seit "2025-08-15" für "900" Franken
+    Und im Gebäude "Lindenhof" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Lindenhof" war am "2025-12-31" Heizöl für "100" Franken im Tank
+    Und im Gebäude "Lindenhof" gibt es eine Rechnung der Kategorie "Heizung" über "700" Franken vom "2018-02-09" für die Zeit vom "2018-02-09" bis "2028-02-09"
+    Und für "Lea Graf" im Gebäude "Lindenhof" gibt es die Nebenkostenabrechnung 2025
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2025 von "Lea Graf"
+    Wenn der Liegenschaftsverwalter das PDF der Abrechnung erstellt
+    Und der Liegenschaftsverwalter das PDF der Abrechnung herunterlädt
+    Dann steht im PDF "= Verbrauch CHF 500.00"
+    Und steht im PDF "+ weitere Rechnungen «Heizung» nach den Tagen ihres Leistungszeitraums CHF 69.94"
+    Und steht im PDF "= Kosten des Gebäudes «Heizung» CHF 569.94"
 
   Szenario: PDF in der Sprache des Mieters
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
@@ -1676,7 +1871,7 @@ Funktionalität: Abrechnungsdetail
     Und der Liegenschaftsverwalter die Abrechnung versendet
     Und hat die Abrechnung den Status "Versendet"
     Und der Liegenschaftsverwalter ist auf der Bearbeitungsseite der Abrechnung 2024 von "Eva Frei"
-    Wenn der Liegenschaftsverwalter die Zahlungsfrist auf "2026-12-31" verlängert mit der Bemerkung ""
+    Wenn der Liegenschaftsverwalter die Zahlungsfrist um 30 Tage verlängert
     Dann rät die Abrechnung "Im versendeten PDF steht die bisherige Zahlungsfrist. Damit der Mieter die neue kennt, senden Sie ihm das neue PDF. Das versendete PDF finden Sie im Verlauf."
 
   # #524: ohne Änderung nach dem Versand gilt das versendete PDF; der Verlauf bietet es an

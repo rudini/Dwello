@@ -1,0 +1,6 @@
+{
+	"data": [
+		{ "id": "6f1d2c3b-0000-4000-8000-000000000001", "email": "verwalter@example.com", "role": "administrator", "active": true },
+		{ "id": "6f1d2c3b-0000-4000-8000-000000000002", "email": "anna@example.ch", "role": "manager", "active": false }
+	]
+}

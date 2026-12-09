@@ -6,6 +6,10 @@ Closes #
 
 <!-- The changed scenario in tests/e2e/features/; an app change without one needs a line "No scenario" + ": <reason>" (CI checks it). -->
 
+## Checklist
+
+<!-- The task's checklist (CLAUDE.md, Workflow 8): one "- [x]" item per step done, with the files changed and one item per review round naming its report in the collected comment. -->
+
 ## Type
 
 <!-- Only the category, one of: domain, product, bug (functional), or one ISO 25010 category: nfr:security, nfr:reliability, nfr:performance, nfr:usability, nfr:maintainability, nfr:portability, nfr:compatibility. A pull request from a fork closes a ready issue (Closes #n) and names its label. -->

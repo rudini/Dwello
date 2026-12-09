@@ -175,6 +175,16 @@ describe('Dokumente', () => {
 		expect(byTestId('document-mark-sent')).toBeNull();
 	});
 
+	// #1521 (Fachreview 1521-1 V-4): Dwello made the Übergabeprotokoll, the landlord did not upload it
+	it('nennt ein Übergabeprotokoll erstellt, nicht hochgeladen, mit Mieter, Datum und Uhrzeit', () => {
+		documents([{ ...documentList.data[0], title: 'Übergabeprotokoll Einzug', fileName: 'Übergabeprotokoll Einzug 2026-10-14.pdf', handover: 'move_in' } as never]);
+
+		const row = byTestId('document-row')!.textContent;
+		expect(row).toMatch(/Zu Marco Bernasconi, erstellt am 14\.10\.2026 um \d\d:\d\d/);
+		expect(row).not.toContain('hochgeladen');
+		expect(byTestId('document-status')).toBeNull();
+	});
+
 	it('nennt hochgeladene Dokumente, wenn noch keine Dokumente da sind', () => {
 		documents([]);
 		expect(byTestId('documents-empty')!.textContent).toContain(

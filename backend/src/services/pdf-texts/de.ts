@@ -56,6 +56,7 @@ export const de: Record<string, string> = {
 	and: 'und',
 	heatingNote: 'Heizkosten nach Heizprofil «{profile}»: {percent}\u00a0% des Wohnungsanteils an den Heizkosten in der Abrechnungsperiode',
 	heatingNoteParts: 'Heizkosten nach Heizprofil «{profile}»: {percent} % für eine Rechnung ohne Leistungszeitraum. Bei einer Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition.',
+	heatingNoteDelivery: 'Heizkosten nach Heizprofil «{profile}»: {percent} % für eine Rechnung, die für die ganze Abrechnungsperiode gilt. Bei einer anderen Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition.', // #1470, Fachreview 1470-2 V-6
 	heatingNoteOwn: 'Heizkosten nach Heizprofil «{profile}»: Bei einer Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition.',
 	heatingMonths: 'Anteile der Monate Ihres Mietverhältnisses im Heizprofil, das die Heizkosten eines Jahres auf die zwölf Monate verteilt: {months}',
 	heatingMonthsBilled: 'Anteile der abgerechneten Monate Ihres Mietverhältnisses im Heizprofil, das die Heizkosten eines Jahres auf die zwölf Monate verteilt: {months}',
@@ -67,8 +68,11 @@ export const de: Record<string, string> = {
 	keyColumn: 'Verteilschlüssel',
 	apartmentShareColumn: 'Wohnungsanteil',
 	timeShareColumn: 'Zeitanteil',
+	timeShareProfile: 'nach Heizprofil', // #1487
 	days: '{days}/{total} Tage',
 	partNoPeriod: '{name} ohne Leistungszeitraum, gilt für die ganze Abrechnungsperiode{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen',
+	partDelivery: '{name}, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen', // #1470, Fachreview 1470-1 V-3
+	partDeliveryFuel: '{name}, Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen', // #1478, Fachreview 1478-1 V-1
 	partBeyond: 'Leistungszeitraum {wholeStart} – {wholeEnd} (Rechnung CHF {wholeAmount} für {wholeDays} Tage), davon {start} – {end} ({total} Tage){colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen',
 	partStock: 'Veränderung Tankbestand {start} – {end}{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen',
 	partLine: 'Leistungszeitraum {start} – {end}{colon}CHF {amount}, Ihre\u00a0Mietstage {days} von {total} Tagen',
@@ -128,12 +132,19 @@ export const de: Record<string, string> = {
 	sharesNoteHeating: ' Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten).',
 	sharesNoteHeatingParts: ' Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten); bei einer Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin. Haben diese Monate im Heizprofil zusammen 0\u00a0%, zählen stattdessen Ihre Mietstage darin.',
 	sharesNoteFuel: 'Kosten des Gebäudes bei Heizmaterial aus dem Tank: der Verbrauch (siehe Heiz- und Warmwasserkosten). Er zählt über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat.',
+	sharesNoteFuelOther: ' Weitere Rechnungen derselben Kategorie, zum Beispiel für die Tankrevision, sind keine Lieferung: Sie zählen mit den Tagen ihres Leistungszeitraums, die in die Periode fallen.', // #1469, Fachreview 1469-1 V-1
+	sharesNoteDelivery: ' Für den Tank sind der Anfangs- und der Endbestand nicht beide erfasst. Die Lieferungen von Heizmaterial in den Tank in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat.', // #1470, Fachreview 1470-1 V-2, 1470-2 V-7; #1477 (Fachreview 1474-3 V-8)
+	sharesNoteDeliveryFuel: ' Für «{categories}» ist kein Tankbestand erfasst. Die Lieferungen in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet, getrennt vom Verbrauch aus dem Tank; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat. Eine Rechnung mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Reinigung des Ofens, ist keine Lieferung: Sie zählt mit den Tagen, die in die Periode fallen.', // #1478, Fachreview 1478-1 M-1, 1478-2 V-7
+	sharesNoteDeliveryNoTank: ' Das Gebäude hat keinen Tank, oder der Tank ist stillgelegt; ein Bestand an Heizmaterial wird nicht geführt. Abgerechnet sind deshalb die Lieferungen von Heizmaterial («{categories}») in dieser Abrechnungsperiode, also der Einkauf, nicht der Verbrauch. Sie zählen über die ganze Abrechnungsperiode, auch für Mieter, die vor einer Lieferung ausgezogen sind. Eine Rechnung mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Reinigung des Ofens, ist keine Lieferung: Sie zählt mit den Tagen, die in die Periode fallen.', // #1480, Fachreview 1480-1 V-1, 1480-2 V-7
 	heatingSection: 'Heiz- und Warmwasserkosten',
 	fuelIntro: 'Abgerechnet wird das verbrauchte Heizmaterial, nicht der Einkauf.',
+	fuelIntroDeliveryFuel: 'Aus dem Tank wird das verbrauchte Heizmaterial abgerechnet, nicht der Einkauf. Für «{categories}» ist kein Tankbestand erfasst: Dort sind die Lieferungen der Abrechnungsperiode abgerechnet, also der Einkauf (siehe Kostenübersicht).', // #1478, Fachreview 1478-2 V-6
 	fuelOpening: 'Anfangsbestand am {date}',
-	fuelInvoices: '+ Rechnungen «{category}» in der Abrechnungsperiode',
+	fuelInvoices: '+ Lieferungen «{category}» in der Abrechnungsperiode',
 	fuelClosing: '– Endbestand am {date}',
-	fuelTotal: '= Heizkosten nach Verbrauch',
+	fuelTotal: '= Verbrauch',
+	fuelOther: '+ weitere Rechnungen «{category}» nach den Tagen ihres Leistungszeitraums', // #1469: the category's invoices with their own days
+	fuelPosition: '= Kosten des Gebäudes «{category}»',
 	notes: 'Hinweise',
 	agreedCosts: 'Abgerechnet sind nur die im Mietvertrag vereinbarten Nebenkosten: {categories}.',
 	managementFeeAgreed: 'Die Verwaltungspauschale ist im Mietvertrag vereinbart. Sie gilt den Aufwand für das Erstellen dieser Abrechnung ab (Art. 4 Abs. 3 VMWG).',

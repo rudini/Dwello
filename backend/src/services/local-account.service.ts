@@ -7,7 +7,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/connection';
-import { localAccounts } from '../db/schema';
+import { localAccounts, users } from '../db/schema';
 import { CodedError } from './coded-error';
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -64,6 +64,9 @@ export async function checkPassword(email: string, password: string): Promise<{ 
 	if (account.lockedUntil && account.lockedUntil.getTime() > now) throw locked(account.lockedUntil, address);
 	if (await Bun.password.verify(password, account.passwordHash)) {
 		await db.update(localAccounts).set({ failedAttempts: 0, lockedUntil: null }).where(eq(localAccounts.id, account.id));
+		// #1527: only to whoever knows the password: this person may no longer use Dwello
+		const [user] = await db.select({ active: users.active }).from(users).where(eq(users.email, address));
+		if (user && !user.active) throw new CodedError('USER_DEACTIVATED', 'This user is deactivated');
 		return { sub: `local:${account.id}`, email: account.email, name: account.email };
 	}
 	// counted and locked in one statement, so parallel attempts can neither stay below the limit nor lift a lock

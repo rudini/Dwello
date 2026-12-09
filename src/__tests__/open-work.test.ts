@@ -15,8 +15,6 @@ const skippedNames = [
 ];
 const skippedPaths = [
 	'docs/archive',
-	'docs/reviews',
-	'docs/design/personas',
 	'.claude/skills',
 	'src/lib/paraglide'
 ];
@@ -33,16 +31,15 @@ function files(dir: string, ext: RegExp): string[] {
 const marker = 'TODO(fachlich ' + 'prüfen';
 
 describe('Offene Arbeit an einem Ort', () => {
-	it('führt keine Checkliste ausserhalb des Plans', () => {
-		const lists = files('.', /\.md$/).filter(
-			(path) => path !== 'implementation_plan.md' && /^\s*- \[ \]/m.test(readFileSync(path, 'utf8'))
-		);
+	it('führt keine Checkliste in einer Datei: sie steht in der Beschreibung des Pull Requests', () => {
+		const lists = files('.', /\.md$/).filter((path) => /^\s*- \[ \]/m.test(readFileSync(path, 'utf8')));
 		expect(lists).toEqual([]);
 	});
 
-	it('hält im Plan höchstens die aktuelle Session', () => {
-		const sessions = readFileSync('implementation_plan.md', 'utf8').match(/^## Session/gm) ?? [];
-		expect(sessions.length).toBeLessThanOrEqual(1);
+	// #1495: plan, session archive and reports live in the pull request, the old ones on the branch archive/reviews
+	it('hält weder Plan noch Session-Archiv noch Review-Berichte im Repository', () => {
+		const kept = ['implementation_plan.md', 'docs/archive/sessions', 'docs/reviews'].filter(existsSync);
+		expect(kept).toEqual([]);
 	});
 
 	it('nennt bei jedem fachlichen Marker sein Issue', () => {

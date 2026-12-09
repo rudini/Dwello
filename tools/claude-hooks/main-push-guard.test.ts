@@ -95,9 +95,10 @@ describe('push to main by its resolved target (#713)', () => {
 		expect(decision(cwd(), command)).toBeUndefined();
 	});
 
-	it('is registered as a PreToolUse Bash hook', () => {
+	it('runs as the last gate of the PreToolUse Bash dispatcher (#1495)', () => {
 		const settings = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'));
 		const bash = settings.hooks.PreToolUse.find((h: { matcher: string }) => h.matcher === 'Bash');
-		expect(bash.hooks).toContainEqual({ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/main-push-guard.mjs' });
+		expect(bash.hooks.map((h: { command: string }) => h.command)).toEqual(['"$CLAUDE_PROJECT_DIR"/.claude/hooks/pre-bash.sh']);
+		expect(readFileSync(HOOK.replace('main-push-guard.mjs', 'pre-bash.sh'), 'utf8')).toMatch(/^gates=\(.* main-push-guard\.mjs\)$/m);
 	});
 });

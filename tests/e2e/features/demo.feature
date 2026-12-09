@@ -23,6 +23,11 @@ Funktionalität: Öffentliche Demo
     Wenn der Liegenschaftsverwalter die Datenschutzerklärung der Demo liest
     Dann nennt die Datenschutzerklärung unter "Öffentliche Demo" "In der Demo ist der Betreiber für alle Daten verantwortlich."
 
+  # #1529 (Fachprüfung 1529-1 R-7): die Adresse des Besuchers steht bis zur Nacht auch bei den Benutzern und im Protokoll
+  Szenario: Die Datenschutzerklärung der Demo nennt Benutzer und Protokoll
+    Wenn der Liegenschaftsverwalter die Datenschutzerklärung der Demo liest
+    Dann nennt die Datenschutzerklärung unter "Öffentliche Demo" "Ihre E-Mail-Adresse steht bis zur nächsten Nacht auch in der Liste der Benutzer und im Protokoll unter «Einstellungen»; diese Seiten öffnen Besucher nicht."
+
   Szenario: Nutzungsbedingungen der Demo
     Wenn der Liegenschaftsverwalter die Nutzungsbedingungen der Demo liest
     Dann erfährt der Liegenschaftsverwalter unter "Öffentliche Demo", dass alle Besucher dieselben Daten sehen, jede Nacht alles gelöscht wird und er keine echten Daten eingeben soll
@@ -53,6 +58,5 @@ Funktionalität: Öffentliche Demo
     Und erklärt die Hilfe unter "Öffentliche Demo" "Geben Sie deshalb nur erfundene Daten ein"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Probieren Sie alles aus"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Laden Sie nur erfundene Rechnungen und Dokumente hoch."
-    Und erklärt die Hilfe unter "Öffentliche Demo" "keinen eigenen API-Schlüssel"
     Und erklärt die Hilfe unter "Öffentliche Demo" "eigene Installation"
     Und erklärt die Hilfe unter "Öffentliche Demo" "Betreiber dieser Demo: betrieb@muster-hosting.ch"

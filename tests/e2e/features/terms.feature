@@ -31,12 +31,17 @@ Funktionalität: Nutzungsbedingungen
     Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Nennen Sie dabei Ihren Namen und wie Ihre Mieter Sie erreichen, und sagen Sie dazu, dass mit «Sie» dort der Vermieter gemeint ist (Art. 19 Abs. 2 DSG)."
     # Persona Helga 458 P-1 und Dr. Weber 458 P-3, Fachprüfung 458-2 B und C: wann und wie, und der Export
     Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Geben Sie diese Angaben Ihren Mietern, wenn Sie ihre Daten erhalten, meist beim Abschluss des Mietvertrags, auf Papier oder per E-Mail."
-    Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "laden Sie sie auf seiner Seite mit «Daten exportieren» herunter"
+    Und nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "lädt ein Administrator sie auf der Seite des Mieters mit «Daten exportieren» herunter"
 
   # Persona Helga 458 P-1: jeder weiterzugebende Abschnitt ist einen Link entfernt
   Szenario: Von den Nutzungsbedingungen zu einem Abschnitt der Datenschutzerklärung
     Wenn der Liegenschaftsverwalter in den Nutzungsbedingungen den Abschnitt "Verantwortlich" der Datenschutzerklärung wählt
     Dann ist der Liegenschaftsverwalter auf der Seite "Datenschutz"
 
+  # #1529 (Fachprüfung 1529-1 R-8): das Protokoll nennt Personen; es dient nicht der Überwachung (Art. 26 ArGV 3)
+  Szenario: Das Protokoll dient nicht der Überwachung
+    Dann nennen die Nutzungsbedingungen unter "Verantwortung für Abrechnungen" "Das Protokoll unter «Einstellungen» nennt, wer sich angemeldet oder etwas geändert hat; verwenden Sie es, um Änderungen nachzuvollziehen, nicht um das Verhalten von Mitarbeitenden zu überwachen (Art. 26 ArGV 3)."
+
+  # #1529: Stand der Ergänzung zum Protokoll
   Szenario: Stand der Nutzungsbedingungen
-    Dann nennt die Seite den Stand "29. Oktober 2026"
+    Dann nennt die Seite den Stand "8. Dezember 2026"

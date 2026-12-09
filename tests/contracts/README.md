@@ -16,6 +16,7 @@ Eine Zählung mit `count(*)` in Drizzles `sql<number>` liefert PostgreSQL als St
 | `statement.json` | `GET /api/v1/statements/:id` |
 | `invoices-for-statement.json` | `GET /api/v1/invoices/for-statement/:buildingId` (die Rechnungen, die die Abrechnung nimmt, Schritt 2 des Assistenten, #686) |
 | `report-reconciliation.json` | `GET /api/v1/reports/reconciliation` (Kostenabstimmung einer Periode, #1126) |
+| `payment-import.json`, `payment-import-imported.json`, `payment-import-refused.json` | `POST /api/v1/statements/payment-import` (Bankauszug hochladen: vorgeschlagen und übernommen, schon übernommen, abgelehnt, #1516) |
 | `report-annual.json` | `GET /api/v1/reports/annual` (Jahresbericht eines Gebäudes und Kalenderjahres, #1409) |
 | `report-periods.json` | `GET /api/v1/reports/reconciliations` (die Perioden der Berichte, #1126) |
 | `statement-run-reconciliation.json` | `GET /api/v1/statements/run-reconciliation` (Kostenabstimmung der Vorschau, #1126) |
@@ -23,10 +24,19 @@ Eine Zählung mit `count(*)` in Drizzles `sql<number>` liefert PostgreSQL als St
 | `auth-password.json` | `POST /api/v1/auth/password` mit richtigem Passwort |
 | `auth-password-invalid.json` | `POST /api/v1/auth/password` mit falschem Passwort (401) |
 | `auth-password-locked.json` | `POST /api/v1/auth/password` nach 5 Fehlversuchen (423, Sperre) |
+| `users-me.json` | `GET /api/v1/users/me` (Rolle der angemeldeten Person, #1527) |
+| `user-deactivated.json` | jede Anfrage eines deaktivierten Benutzers (401), `POST /api/v1/auth/password` (403, #1527) |
+| `users.json` | `GET /api/v1/users` (die Benutzer, #1527) |
+| `user.json` | `PATCH /api/v1/users/:id` (Rolle oder Status geändert) |
+| `user-added.json` | `POST /api/v1/users` (201, mit dem Token des Einladungslinks) |
+| `user-last-administrator.json` | `PATCH /api/v1/users/:id` des letzten aktiven Administrators (409) |
+| `invitation.json` | `GET /api/v1/invitations/:token` (die Adresse des Einladungslinks) |
+| `invitation-invalid.json` | `GET`/`POST /api/v1/invitations/:token` eines Links, der nicht mehr gilt (404) |
 | `setup-needed.json` | `GET /api/v1/setup` (ist Dwello noch einzurichten, #577) |
 | `setup.json` | `POST /api/v1/setup` mit dem Einrichtungscode (201, das erste Konto mit Passwort) |
 | `setup-code-invalid.json` | `POST /api/v1/setup` mit falschem Einrichtungscode (403) |
 | `setup-locked.json` | `POST /api/v1/setup` nach 5 falschen Einrichtungscodes (423) |
+| `handover-start.json` | `GET /api/v1/contracts/:id/handover/:kind` (womit das Formular des Übergabeprotokolls beginnt, #1521) |
 | `setup-done.json` | `POST /api/v1/setup`, wenn es schon ein Konto mit Passwort gibt (409) |
 | `ki-settings.json` | `GET /api/v1/ki-settings` (die KI der Einstellungen, ohne den API-Schlüssel, #580) |
 | `ki-settings-incomplete.json` | `PUT /api/v1/ki-settings` mit einem Anbieter ohne Namen und Bestätigung (422) |

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { flushSync, tick, untrack } from 'svelte';
 	import {
@@ -26,6 +27,8 @@
 	import DeleteContract from './DeleteContract.svelte';
 	import FixedTermCheck from './FixedTermCheck.svelte';
 	import ContractTerms from './ContractTerms.svelte';
+	import ContractDeposit from '$lib/contract-form/ContractDeposit.svelte';
+	import RentBasis from '$lib/contract-form/RentBasis.svelte';
 	import MissingStatement from './MissingStatement.svelte';
 	import MoveOut from './MoveOut.svelte';
 	import NextSteps from './NextSteps.svelte';
@@ -133,6 +136,8 @@
 	}
 	// a refused delete (also without JavaScript) shows the dialog with its reason
 	let deleting = $state(untrack(() => !!form?.deleteError));
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -147,28 +152,30 @@
 		trail={[{ href: '/contracts', label: m.nav_contracts() }]}
 	>
 		{#snippet action()}
-			<Button
-				href="/contracts/{contract.id}/edit"
-				icon="edit"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: title })}
-				testid="contract-edit-button">{m.buildings_edit()}</Button
-			>
-			{#if !contract.endDate}
+			{#if !viewer()}
 				<Button
-					onclick={startEnding}
-					icon="calendar-busy"
-					ariaLabel={m.common_action_of_aria({ action: m.contracts_end_action(), record: title })}
-					testid="contract-end-button"
-					>{m.contracts_end_action()}</Button
+					href="/contracts/{contract.id}/edit"
+					icon="edit"
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: title })}
+					testid="contract-edit-button">{m.buildings_edit()}</Button
+				>
+				{#if !contract.endDate}
+					<Button
+						onclick={startEnding}
+						icon="calendar-busy"
+						ariaLabel={m.common_action_of_aria({ action: m.contracts_end_action(), record: title })}
+						testid="contract-end-button"
+						>{m.contracts_end_action()}</Button
+					>
+				{/if}
+				<Button
+					variant="danger-ghost"
+					onclick={() => (deleting = true)}
+					icon="delete"
+					ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: title })}
+					testid="contract-delete-button">{m.buildings_delete()}</Button
 				>
 			{/if}
-			<Button
-				variant="danger-ghost"
-				onclick={() => (deleting = true)}
-				icon="delete"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: title })}
-				testid="contract-delete-button">{m.buildings_delete()}</Button
-			>
 		{/snippet}
 	</PageHeader>
 
@@ -181,7 +188,7 @@
 		{name}
 		byAgreement={contract.byAgreement}
 	/>
-	<FixedTermCheck shown={data.fixedTermCheck} endDate={contract.endDate} {name} {form} />
+	<FixedTermCheck shown={!viewer() && data.fixedTermCheck} endDate={contract.endDate} {name} {form} />
 	<MoveOut moveOut={data.moveOut} />
 	<MissingStatement missing={data.missingStatements} />
 
@@ -206,7 +213,43 @@
 				? { validFrom: String(form.validFrom), error: form.advanceDeleteError }
 				: null}
 		/>
+		<ContractDeposit
+			deposit={data.deposit}
+			monthlyTotal={data.rentBreakdown.total}
+			{name}
+			error={form?.depositError}
+			removeError={form?.depositRemoveError}
+		/>
+		<RentBasis shown={data.rentBasis} />
 	</div>
+
+	{#if !viewer()}
+		<!-- the Übergabeprotokoll of the Einzug, and of the Auszug once there is a Vertragsende (#1521) -->
+		<Panel title={m.handover_panel_title()} testid="contract-handover">
+			<div class="flex flex-col gap-4">
+				<p class="text-ink">{m.handover_panel_help()}</p>
+				<div class="flex flex-wrap gap-4">
+					<Button
+						href="/handover/{contract.id}/move-in"
+						icon="edit"
+						testid="contract-handover-move-in">{m.handover_move_in_button()}</Button
+					>
+					{#if contract.endDate}
+						<Button
+							href="/handover/{contract.id}/move-out"
+							icon="edit"
+							testid="contract-handover-move-out">{m.handover_move_out_button()}</Button
+						>
+					{/if}
+				</div>
+				{#if !contract.endDate}
+					<p class="text-ink-muted" data-testid="contract-handover-move-out-unavailable">
+						{m.handover_move_out_unavailable()}
+					</p>
+				{/if}
+			</div>
+		</Panel>
+	{/if}
 
 	<Panel title={m.contracts_related()}>
 		<div class="flex flex-wrap gap-4">

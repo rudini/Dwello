@@ -15,7 +15,7 @@ Dwello is a comprehensive web application for managing residential properties in
 ### Target Users
 - Private landlords with little experience who use Dwello a few times a year, with 1-5 buildings and fewer than 50 apartments
 - Guidance, plain words and confirmations come before speed for experts; personas in `docs/design/personas/README.md`
-- Single user initially (no multi-user support in MVP)
+- Several users with a role (#1527): Administrator (users, the settings of «Absender und Konto», KI, Zugangsschlüssel, Sicherung, Updates, Protokoll, the exports) and Verwalter (the daily work); #1528: Betrachter, who reads everything and downloads PDFs but changes nothing
 
 ### Key Features
 1. Building & Apartment Management
@@ -223,7 +223,6 @@ dwello/
 - **Test Pyramid:** [docs/test-pyramid.md](./docs/test-pyramid.md)
 - **Architecture (quality scenarios, risks, principles):** [docs/architecture/utility-tree.md](./docs/architecture/utility-tree.md)
 - **Domain Language:** [UBIQUITOUS_LANGUAGE.md](./UBIQUITOUS_LANGUAGE.md)
-- **Implementation Plan:** [implementation_plan.md](./implementation_plan.md)
 - **Project Context:** [CLAUDE.md](./CLAUDE.md)
 
 ---
@@ -298,7 +297,9 @@ See [.env.example](./.env.example) for the optional environment variables; an in
 
 **Konto mit Passwort (#576):** the default sign-in. The landlord creates the account in the setup on the first visit (#577), or the Betreiber in the backend container with `docker exec -it dwello-backend bun run account` (e-mail address, password of at least 8 characters, stored only as Argon2id hash); the same command sets a forgotten password, lifts a Sperre (5 failed attempts lock sign-in for 15 minutes) and ends the open sessions of that account. The sign-in page offers the password form as soon as an account exists, and Google as soon as `OAUTH_GOOGLE_*` is set; both can be used side by side. See `docs/installation.md`.
 
-**Who may sign in with Google:** `ALLOWED_EMAILS`, set for the frontend, lists the e-mail addresses that may sign in with a provider, separated by commas; spaces and case do not count. Only Google accounts whose address Google reports as verified are let in, and Microsoft accounts are refused while the list is set. `ALLOWED_EMAILS=*` lets every account in (the public demo). With `NODE_ENV=production`, a provider configured and no `ALLOWED_EMAILS` the frontend refuses to start; a Konto mit Passwort needs no list. An address removed from the list loses its open sessions in the app at its next request; the backend itself still accepts its session token until it expires (`JWT_EXPIRY`), but `docker-compose.prod.yml` publishes no backend port, so only the app reaches it (#747). Changing `JWT_SECRET` ends every open session at once: everyone signs in again (`docs/installation.md`, section 8).
+**Users and roles (#1527):** an Administrator adds people under «Einstellungen» › «Benutzer» by e-mail address with the role Administrator, Verwalter or Betrachter (reads only, #1528), changes the role, deactivates, reactivates and removes them; a deactivated user's sessions end at the next request. A new user signs in with Google under the added address, or sets a password through the Einladungslink the Administrator copies and hands over (valid 7 days, once; Dwello sends no e-mail). The account of the setup and the accounts of an installation from before #1527 are Administrators; there is always one active Administrator. An address in `ALLOWED_EMAILS` without a user gets one at its first sign-in: Administrator, or Verwalter with `ALLOWED_EMAILS=*` (the public demo).
+
+**Who may sign in with Google:** `ALLOWED_EMAILS`, set for the frontend and the backend, lists the e-mail addresses that may sign in with a provider, separated by commas; spaces and case do not count. Only Google accounts whose address Google reports as verified are let in, and Microsoft accounts are refused while the list is set. `ALLOWED_EMAILS=*` lets every account in (the public demo). With `NODE_ENV=production`, a provider configured and no `ALLOWED_EMAILS` the frontend refuses to start; a Konto mit Passwort needs no list. An address removed from the list loses its open sessions in the app at its next request; the backend itself still accepts its session token until it expires (`JWT_EXPIRY`), but `docker-compose.prod.yml` publishes no backend port, so only the app reaches it (#747). Changing `JWT_SECRET` ends every open session at once: everyone signs in again (`docs/installation.md`, section 8).
 
 The terms of use name the operator of the installation (who runs it and backs up its data) from `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `OPERATOR_CONTACT`, set for the frontend. Without `OPERATOR_NAME` they speak of "the operator" only.
 

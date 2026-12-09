@@ -1,0 +1,46 @@
+{
+	"proposals": [
+		{
+			"statementId": "8f1d2c3b-4a5e-4f60-9b7a-1c2d3e4f5a6b",
+			"statementNumber": "NK-2024-0001",
+			"tenant": "Eva Frei",
+			"apartment": "3.01",
+			"periodStart": "2024-01-01",
+			"periodEnd": "2024-12-31",
+			"statementDate": "2025-02-20",
+			"amount": "100.00",
+			"bookingDate": "2025-03-10",
+			"bankRef": "350100000000000001-1",
+			"rest": "342.90",
+			"early": false,
+			"byName": false,
+			"payer": null,
+			"text": null
+		}
+	],
+	"imported": [],
+	"unassigned": [
+		{
+			"key": "350100000000000001-2",
+			"amount": "100.00",
+			"bookingDate": "2025-03-10",
+			"payer": null,
+			"text": null,
+			"reason": { "code": "unknown_reference" },
+			"options": [
+				{
+					"value": "8f1d2c3b-4a5e-4f60-9b7a-1c2d3e4f5a6b",
+					"kind": "statement",
+					"statementNumber": "NK-2024-0001",
+					"tenant": "Eva Frei",
+					"rest": "342.90"
+				}
+			]
+		}
+	],
+	"ignored": 0,
+	"batch": false,
+	"recorded": 1,
+	"ignoredNow": 0,
+	"partNow": true
+}

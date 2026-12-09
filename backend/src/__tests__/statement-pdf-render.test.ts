@@ -175,6 +175,53 @@ describe('Heizkosten nach Mietstagen im PDF (#137)', () => {
 	});
 });
 
+// #1487 (PO 01.12.2026): the Zeitanteil of a position shared by the Heizprofil says so in the position itself, below
+// the percentage; «–» and a Zeitanteil in days get no addition
+describe('Zeitanteil nach Heizprofil in der Kostenübersicht des PDF', () => {
+	const heating = { category: 'Heizung', key: 'Pro Fläche (m²)', totalAmount: 1000, apartmentShare: 500, periodShare: 0.43, byProfile: true, heating: true, tenantShare: 215 };
+	const byProfile: StatementPDFData = { ...refund, lineItems: [heating], heating: { profile: 'Winter', percent: 43, months: [] } };
+	const pdfIn = async (data: StatementPDFData, language: 'de' | 'fr' | 'it' | 'en') => readPdf(Buffer.from(await generateStatementPDFBase64(data, config, language), 'base64'));
+
+	it.each([
+		['de', 'nach Heizprofil'],
+		['fr', 'selon le profil de chauffage'],
+		['it', 'secondo il profilo di riscaldamento'],
+		['en', 'under the heating profile']
+	] as const)('nennt auf %s unter dem Prozentwert das Heizprofil, ohne ein Wort zu trennen', async (language, addition) => {
+		const { text, flowing } = await pdfIn(byProfile, language);
+		expect(flowing).toContain(`43.00 % ${addition} 215.00`);
+		const lines = text.split('\n');
+		for (const word of addition.split(' ')) expect(lines.some((line) => line.split(' ').includes(word))).toBe(true);
+	});
+
+	it('nennt das Heizprofil auch bei einer Position mit Rechnungen darunter und einer je Zeitraum', async () => {
+		const part = { start: '2025-01-01', end: '2025-12-31', amount: 1000, days: 365, total: 365, profile: { percent: 43, months: [{ month: 1, percentage: 43 }], periodMonths: [{ month: 1, percentage: 100 }] } };
+		const segment = { start: '2025-01-01', end: '2025-12-31', count: 2, keyShare: '70.00 / 140.00 m²', costs: 1000, apartment: 500, periodShare: 0.43, profileShare: 100, share: 215 };
+		for (const item of [{ ...heating, invoiceParts: [part] }, { ...heating, segments: [segment] }])
+			expect((await textOf({ ...byProfile, lineItems: [item] })).flowing).toContain('43.00 % nach Heizprofil 215.00');
+	});
+
+	it('lässt den Zeitanteil ohne Heizprofil, ohne Anteil und in Tagen ohne Zusatz', async () => {
+		const others = [
+			{ ...heating, category: 'Hauswart', byProfile: false, heating: false },
+			{ ...heating, category: 'Wasser', periodShare: null },
+			{ ...heating, category: 'Lift', periodShare: 1, byProfile: false, heating: false, shareDays: { days: 365, total: 365 } }
+		];
+		const { flowing } = await textOf({ ...byProfile, lineItems: [heating, ...others] });
+		expect(flowing).toContain('Hauswart Pro Fläche (m²) 1\'000.00 500.00 43.00 % 215.00');
+		expect(flowing).toContain('Wasser Pro Fläche (m²) 1\'000.00 500.00 – 215.00');
+		expect(flowing).toContain('Lift Pro Fläche (m²) 1\'000.00 500.00 365/365 Tage 215.00');
+	});
+
+	// Fachreview 1487-1 V-1: an invoice in months with 0 % in the profile is shared by days (#137), also in a run with a profile
+	it('lässt den Zusatz weg, wenn die Rechnungen der Heizposition nach Mietstagen geteilt sind', async () => {
+		const byDays = { start: '2025-06-01', end: '2025-08-31', amount: 1000, days: 31, total: 92 };
+		const segment = { start: '2025-01-01', end: '2025-12-31', count: 2, keyShare: '70.00 / 140.00 m²', costs: 1000, apartment: 500, periodShare: 0.337, share: 168.5 };
+		for (const item of [{ ...heating, periodShare: 0.337, invoiceParts: [byDays] }, { ...heating, periodShare: 0.337, segments: [segment] }])
+			expect((await textOf({ ...byProfile, lineItems: [item] })).flowing).toContain('33.70 % 215.00');
+	});
+});
+
 const due: StatementPDFData = { ...refund, totalAdvancePayments: 600, balance: 184.15, paymentDeadline: '2026-03-17' };
 
 // Der Saldo ist auf 5 Rappen gerundet; die Zeile «Rundung» lässt die Rechnung aufgehen
@@ -665,6 +712,133 @@ describe('Rechnungen einer Position über verschiedene Tage im PDF', () => {
 		expect(text).not.toContain('05.02.2026');
 	});
 
+	// #1470 (Fachreview 1470-1 V-3): eine Lieferung in den Tank zählt über die ganze Periode; die Zeile nennt ihre Rechnung,
+	// keinen Leistungszeitraum, den kein Beleg zeigt, in jeder Sprache
+	it.each([
+		['de', 'Rechnung vom 05.10.2025, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen'],
+		['fr', 'Facture du 05.10.2025, livraison dans la citerne, valable pour toute la période de décompte : CHF 900.00, 139 jours de location sur 365 jours'],
+		['it', 'Fattura del 05.10.2025, fornitura nel serbatoio, vale per l’intero periodo di conteggio: CHF 900.00, 139 giorni di locazione su 365 giorni'],
+		['en', 'Invoice dated 05.10.2025, delivery into the tank, applies to the whole billing period: CHF 900.00; your days rented: 139 of 365 days']
+	] as const)('nennt eine Lieferung in den Tank unter ihrer Position auf %s als solche', async (language, line) => {
+		const parts = [{ start: '2025-01-01', end: '2025-12-31', amount: 900, days: 139, total: 365, delivery: true as const, invoiceDate: '2025-10-05' }, special[1]];
+		const data = { ...mixed, lineItems: [{ ...mixed.lineItems[0], totalAmount: 1695.65, apartmentShare: 847.83, periodShare: 0.5, invoiceParts: parts, tenantShare: 420 }] };
+		const text = readPdf(Buffer.from(await generateStatementPDFBase64(data, config, language), 'base64')).flowing;
+
+		expect(text).toContain(line);
+		expect(text).not.toContain('Leistungszeitraum 01.01.2025');
+	});
+
+	// #1470 (Fachreview 1470-1 V-3, Code-Review 1470-1 C-1): nach Heizprofil zählt die Lieferung mit dem Anteil der Periode
+	it('nennt eine Lieferung in den Tank nach Heizprofil mit dem Anteil nach Heizprofil der Periode', async () => {
+		const profile = { percent: 50, months: [], periodMonths: [] };
+		const parts = [{ start: '2025-01-01', end: '2025-12-31', amount: 900, days: 139, total: 365, delivery: true as const, profile, invoiceDate: '2025-10-05' }, { ...special[1], profile }];
+		const data = { ...mixed, lineItems: [{ ...mixed.lineItems[0], byProfile: true, totalAmount: 1695.65, apartmentShare: 847.83, periodShare: 0.5, invoiceParts: parts, tenantShare: 423.92 }] };
+
+		expect((await textOf(data)).flowing).toContain('Rechnung vom 05.10.2025, Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Anteil nach Heizprofil: 50.00 % (siehe Heiz- und Warmwasserkosten)');
+	});
+
+	// #1470 (Fachreview 1470-1 V-2, 1470-2 V-7), #1477 (Fachreview 1474-3 V-8): ohne Anfangs- oder Endbestand erklärt das PDF, warum die Lieferung über
+	// die ganze Periode zählt, obwohl ihr Beleg einen Tag zeigt
+	it.each([
+		['de', 'Für den Tank sind der Anfangs- und der Endbestand nicht beide erfasst. Die Lieferungen von Heizmaterial in den Tank in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat.'],
+		['fr', 'Pour la citerne, le stock initial et le stock final ne sont pas saisis tous les deux. Les livraisons de combustible dans la citerne pendant cette période de décompte sont donc décomptées comme consommation ; elles comptent pour toute la période de décompte, même si une livraison a une période de prestation.'],
+		['it', 'Per il serbatoio la scorta iniziale e la scorta finale non sono registrate entrambe. Le forniture di combustibile nel serbatoio in questo periodo di conteggio sono quindi conteggiate come consumo; contano per l’intero periodo di conteggio, anche se una fornitura ha un periodo di prestazione.'],
+		['en', 'For the tank, the opening and the closing stock are not both recorded. The deliveries of fuel into the tank in this billing period are therefore billed as consumption; they count for the whole billing period, even if a delivery has a service period.']
+	] as const)('erklärt auf %s, dass eine Lieferung in den Tank über die ganze Periode zählt', async (language, note) => {
+		const text = async (tankDelivery: boolean) =>
+			readPdf(Buffer.from(await generateStatementPDFBase64({ ...mixed, lineItems: [{ ...mixed.lineItems[0], tankDelivery }] }, config, language), 'base64')).flowing;
+
+		expect(await text(true)).toContain(note);
+		expect(await text(false)).not.toContain(note);
+	});
+
+	// #1478 (Fachreview 1478-1 V-1): a delivery of another fuel category than the tank's goes into no tank; the line
+	// says so, in every language
+	it.each([
+		['de', 'Rechnung vom 05.10.2025, Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen'],
+		['fr', 'Facture du 05.10.2025, livraison de combustible, valable pour toute la période de décompte : CHF 900.00, 139 jours de location sur 365 jours'],
+		['it', 'Fattura del 05.10.2025, fornitura di combustibile, vale per l’intero periodo di conteggio: CHF 900.00, 139 giorni di locazione su 365 giorni'],
+		['en', 'Invoice dated 05.10.2025, delivery of fuel, applies to the whole billing period: CHF 900.00; your days rented: 139 of 365 days']
+	] as const)('nennt eine Lieferung einer anderen Brennstoff-Kategorie auf %s nicht als Lieferung in den Tank', async (language, line) => {
+		const parts = [{ start: '2025-01-01', end: '2025-12-31', amount: 900, days: 139, total: 365, delivery: 'fuel' as const, invoiceDate: '2025-10-05' }, special[1]];
+		const data = { ...mixed, lineItems: [{ ...mixed.lineItems[0], totalAmount: 1695.65, apartmentShare: 847.83, periodShare: 0.5, invoiceParts: parts, tenantShare: 420 }] };
+
+		expect(readPdf(Buffer.from(await generateStatementPDFBase64(data, config, language), 'base64')).flowing).toContain(line);
+	});
+
+	// #1478 (Fachreview 1478-1 M-1, 1478-2 V-7): a delivery of another fuel category has no Tankbestand of its own; the
+	// PDF names the category, says its purchase is billed over the whole period and a multi-day invoice is none, beside
+	// the tank's notes or without them, in every language
+	it.each([
+		['de', 'Für «Holz» ist kein Tankbestand erfasst. Die Lieferungen in dieser Abrechnungsperiode sind deshalb als Verbrauch abgerechnet, getrennt vom Verbrauch aus dem Tank; sie zählen über die ganze Abrechnungsperiode, auch wenn eine Lieferung einen Leistungszeitraum hat. Eine Rechnung mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Reinigung des Ofens, ist keine Lieferung: Sie zählt mit den Tagen, die in die Periode fallen.', 'Für den Tank sind'],
+		['fr', 'Pour « Holz », aucun stock de combustible n’est saisi. Les livraisons pendant cette période de décompte sont donc décomptées comme consommation, séparément de la consommation de la citerne ; elles comptent pour toute la période de décompte, même si une livraison a une période de prestation. Une facture dont la période de prestation couvre plusieurs jours, par exemple pour le nettoyage du poêle, n’est pas une livraison : elle compte selon les jours compris dans la période.', 'Pour la citerne, le stock'],
+		['it', 'Per «Holz» non è registrata alcuna scorta di combustibile. Le forniture in questo periodo di conteggio sono quindi conteggiate come consumo, separatamente dal consumo del serbatoio; contano per l’intero periodo di conteggio, anche se una fornitura ha un periodo di prestazione. Una fattura con un periodo di prestazione di più giorni, per esempio per la pulizia della stufa, non è una fornitura: conta secondo i giorni che rientrano nel periodo.', 'Per il serbatoio la scorta'],
+		['en', 'For ‘Holz’ no fuel stock is recorded. The deliveries in this billing period are therefore billed as consumption, separately from the consumption from the tank; they count for the whole billing period, even if a delivery has a service period. An invoice with a service period of several days, for example for cleaning the stove, is not a delivery: it counts by the days that fall within the period.', 'For the tank, the opening']
+	] as const)('erklärt auf %s, dass eine Lieferung einer anderen Brennstoff-Kategorie ohne Tankbestand über die ganze Periode zählt', async (language, note, tankNote) => {
+		const text = async (tankDelivery: boolean | 'fuel', fuel?: StatementPDFData['fuel']) =>
+			readPdf(Buffer.from(await generateStatementPDFBase64({ ...mixed, fuel, lineItems: [{ ...mixed.lineItems[0], category: 'Holz', tankDelivery }] }, config, language), 'base64')).flowing;
+		const tank = await text('fuel');
+
+		expect(tank).toContain(note);
+		expect(tank).not.toContain(tankNote);
+		expect(await text('fuel', heated.fuel)).toContain(note);
+		expect(await text(true)).not.toContain(note);
+	});
+
+	// #1480 (Fachreview 1480-1 V-1): in a building recorded without a tank a delivery goes into no tank; the PDF says
+	// the building has none, its purchase is billed over the whole period and names no tank's stocks, in every language
+	it.each([
+		['de', 'Das Gebäude hat keinen Tank, oder der Tank ist stillgelegt; ein Bestand an Heizmaterial wird nicht geführt. Abgerechnet sind deshalb die Lieferungen von Heizmaterial («Heizung») in dieser Abrechnungsperiode, also der Einkauf, nicht der Verbrauch. Sie zählen über die ganze Abrechnungsperiode, auch für Mieter, die vor einer Lieferung ausgezogen sind. Eine Rechnung mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Reinigung des Ofens, ist keine Lieferung: Sie zählt mit den Tagen, die in die Periode fallen.', 'Für den Tank sind'],
+		['fr', 'L’immeuble n’a pas de citerne, ou la citerne est désaffectée ; aucun stock de combustible n’est tenu. Sont donc décomptées les livraisons de combustible (« Heizung ») pendant cette période de décompte, c’est-à-dire les achats, et non la consommation. Elles comptent pour toute la période de décompte, aussi pour les locataires partis avant une livraison. Une facture dont la période de prestation couvre plusieurs jours, par exemple pour le nettoyage du poêle, n’est pas une livraison : elle compte selon les jours compris dans la période.', 'Pour la citerne, le stock'],
+		['it', 'L’immobile non ha un serbatoio, oppure il serbatoio è dismesso; non viene tenuta alcuna scorta di combustibile. Sono quindi conteggiate le forniture di combustibile («Heizung») in questo periodo di conteggio, cioè gli acquisti, non il consumo. Contano per l’intero periodo di conteggio, anche per gli inquilini partiti prima di una fornitura. Una fattura con un periodo di prestazione di più giorni, per esempio per la pulizia della stufa, non è una fornitura: conta secondo i giorni che rientrano nel periodo.', 'Per il serbatoio la scorta'],
+		['en', 'The building has no tank, or the tank is decommissioned; no fuel stock is kept. The deliveries of fuel (‘Heizung’) in this billing period are therefore billed, that is, the purchases, not the consumption. They count for the whole billing period, also for tenants who moved out before a delivery. An invoice with a service period of several days, for example for cleaning the stove, is not a delivery: it counts by the days that fall within the period.', 'For the tank, the opening']
+	] as const)('erklärt auf %s, dass in einem Gebäude ohne Tank eine Lieferung über die ganze Periode zählt', async (language, note, tankNote) => {
+		const text = async (tankDelivery: true | 'noTank') =>
+			readPdf(Buffer.from(await generateStatementPDFBase64({ ...mixed, lineItems: [{ ...mixed.lineItems[0], category: 'Heizung', tankDelivery }] }, config, language), 'base64')).flowing;
+		const [noTank, tank] = [await text('noTank'), await text(true)];
+
+		expect(noTank).toContain(note);
+		expect(tank).not.toContain(note);
+		expect(noTank).not.toContain(tankNote);
+	});
+
+	it('nennt eine Lieferung in einem Gebäude ohne Tank als Lieferung von Heizmaterial, nicht in den Tank', async () => {
+		const parts = [{ start: '2025-01-01', end: '2025-12-31', amount: 900, days: 139, total: 365, delivery: 'noTank' as const, invoiceDate: '2025-10-05' }, special[1]];
+		const data = { ...mixed, lineItems: [{ ...mixed.lineItems[0], totalAmount: 1695.65, apartmentShare: 847.83, periodShare: 0.5, invoiceParts: parts, tenantShare: 420 }] };
+		const text = readPdf(Buffer.from(await generateStatementPDFBase64(data, config, 'de'), 'base64')).flowing;
+
+		expect(text).toContain('Rechnung vom 05.10.2025, Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen');
+		expect(text).not.toContain('Lieferung in den Tank');
+		expect(text).not.toContain('Für den Tank sind');
+	});
+
+	// Code-Review 1478-feature-1: a category with two positions (two keys) is named once
+	it('nennt eine Brennstoff-Kategorie mit zwei Positionen einmal', async () => {
+		const wood = { ...mixed.lineItems[0], category: 'Holz', tankDelivery: 'fuel' as const };
+		const text = readPdf(Buffer.from(await generateStatementPDFBase64({ ...mixed, lineItems: [wood, wood] }, config, 'de'), 'base64')).flowing;
+
+		expect(text).toContain('Für «Holz» ist kein Tankbestand erfasst.');
+	});
+
+	// #1478 (Fachreview 1478-2 V-6): beside a delivery of another fuel category the heating section says that only the
+	// tank bills the consumption, in every language
+	it.each([
+		['de', 'Aus dem Tank wird das verbrauchte Heizmaterial abgerechnet, nicht der Einkauf. Für «Holz» ist kein Tankbestand erfasst: Dort sind die Lieferungen der Abrechnungsperiode abgerechnet, also der Einkauf (siehe Kostenübersicht).', 'Abgerechnet wird das verbrauchte Heizmaterial, nicht der Einkauf.'],
+		['fr', 'Pour la citerne, le décompte porte sur le combustible consommé et non sur les achats. Pour « Holz », aucun stock de combustible n’est saisi : ce sont les livraisons de la période de décompte qui sont décomptées, donc les achats (voir Aperçu des coûts).', 'Le décompte porte sur le combustible consommé et non sur les achats.'],
+		['it', 'Per il serbatoio si conteggia il combustibile consumato, non quello acquistato. Per «Holz» non è registrata alcuna scorta di combustibile: sono conteggiate le forniture del periodo di conteggio, quindi gli acquisti (vedi Riepilogo costi).', 'Si conteggia il combustibile consumato, non quello acquistato.'],
+		['en', 'For the tank, the fuel consumed is billed, not the fuel purchased. For ‘Holz’ no fuel stock is recorded: the deliveries in the billing period are billed there, that is, the purchases (see Cost overview).', 'The fuel consumed is billed, not the fuel purchased.']
+	] as const)('sagt im Heizungsabschnitt auf %s, dass nur aus dem Tank der Verbrauch abgerechnet ist', async (language, intro, tankIntro) => {
+		const text = async (tankDelivery?: 'fuel') =>
+			readPdf(Buffer.from(await generateStatementPDFBase64({ ...heated, lineItems: [...heated.lineItems, { ...heated.lineItems[0], category: 'Holz', tankDelivery }] }, config, language), 'base64')).flowing;
+
+		const [fuel, tank] = [await text('fuel'), await text()];
+
+		expect(fuel).toContain(intro);
+		expect(fuel).not.toContain(tankIntro);
+		expect(tank).toContain(tankIntro);
+		expect(tank).not.toContain(intro);
+	});
+
 	// #451, Punkt 3 (V-8): zwei gleiche Zeilen mit Leistungszeitraum beginnen mit ihrer Rechnung, in jeder Sprache
 	it.each([
 		['de', 'Rechnung vom 05.10.2025 (Nr. 4711), Leistungszeitraum 01.07.2025 – 30.09.2025: CHF 900.00, Ihre Mietstage 47 von 92 Tagen', 'Rechnung vom 06.10.2025, Leistungszeitraum'],
@@ -763,6 +937,21 @@ describe('Heizkosten mit Leistungszeitraum nach dem Heizprofil im PDF', () => {
 		expect(text).toContain('Heizkosten nach Heizprofil «Winter»: 52.00 % für eine Rechnung ohne Leistungszeitraum. Bei einer Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition.');
 		expect(text).toContain('Bei Heizkosten ist der Zeitanteil der Anteil nach dem Heizprofil (siehe Heiz- und Warmwasserkosten); bei einer Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin. Haben diese Monate im Heizprofil zusammen 0 %, zählen stattdessen Ihre Mietstage darin.');
 		expect((await textOf(heated)).flowing).toContain('44.20 % des Wohnungsanteils an den Heizkosten in der Abrechnungsperiode');
+	});
+
+	// #1470 (Fachreview 1470-2 V-6): zählt eine Lieferung in den Tank mit dem Anteil der Periode, nennt der Satz sie mit,
+	// nicht nur eine Rechnung ohne Leistungszeitraum, in jeder Sprache
+	it.each([
+		['de', 'Heizkosten nach Heizprofil «Winter»: 52.00 % für eine Rechnung, die für die ganze Abrechnungsperiode gilt. Bei einer anderen Rechnung mit Leistungszeitraum zählen die Monate des Heizprofils darin; ihr Anteil steht unter der Abrechnungsposition.'],
+		['fr', 'Frais de chauffage selon le profil « Winter » : 52.00 % pour une facture valable pour toute la période de décompte. Pour une autre facture avec période de prestation, ce sont les mois du profil de chauffage compris dans cette période qui comptent ; sa part figure sous le poste du décompte.'],
+		['it', 'Spese di riscaldamento secondo il profilo «Winter»: 52.00 % per una fattura che vale per l’intero periodo di conteggio. Per un’altra fattura con periodo di prestazione contano i mesi del profilo di riscaldamento compresi in tale periodo; la quota di tale fattura figura sotto la voce del conteggio.'],
+		['en', 'Heating costs under the heating profile ‘Winter’: 52.00 % for an invoice that applies to the whole billing period. For any other invoice with a service period, the months of the heating profile within it count; its share is shown below the statement line.']
+	] as const)('nennt im Heizungsabschnitt auf %s den Anteil auch für eine Lieferung in den Tank', async (language, note) => {
+		const [dated, { noPeriod: _, ...whole }] = invoiceParts;
+		const delivered = { ...winter, lineItems: [{ ...winter.lineItems[0], invoiceParts: [dated, { ...whole, delivery: true as const }] }] };
+		const text = readPdf(Buffer.from(await generateStatementPDFBase64(delivered, config, language), 'base64')).flowing;
+
+		expect(text).toContain(note);
 	});
 
 	// #509: hat keine Heizrechnung einen fehlenden Leistungszeitraum, nennt der Satz keinen Anteil für eine solche und
@@ -950,7 +1139,7 @@ describe('Abgerechnet bis im PDF', () => {
 });
 
 // #686 P-4 (decided by the product owner): the heating note names the table's column «Wohnungsanteil», not
-// «Heizkosten Ihrer Wohnung»; wording from fach-review 686-1 (docs/reviews/686-1-fach-review.md)
+// «Heizkosten Ihrer Wohnung»; wording from the first fach-review of #686
 describe('Anteil nach Heizprofil mit dem Wort der Tabelle', () => {
 	it.each([
 		['de', 'Heizkosten nach Heizprofil «Heizung Mittelland»: 44.20 % des Wohnungsanteils an den Heizkosten in der Abrechnungsperiode'],

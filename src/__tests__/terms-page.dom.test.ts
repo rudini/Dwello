@@ -58,10 +58,16 @@ describe('Nutzungsbedingungen (#82)', () => {
 		expect(demoSection()).toBeUndefined();
 	});
 
-	it('spricht vom Liegenschaftsverwalter, nicht von der Verwaltung', () => {
+	// #1533 (persona Dr. Weber P-2): with the role «Verwalter», the Vermieter is responsible, as in the privacy statement
+	it('spricht vom Vermieter, nicht vom Liegenschaftsverwalter oder der Verwaltung', () => {
 		show(TermsPage, { data: { operator: null } } as never);
 
-		expect(document.body.textContent).toContain('Der Liegenschaftsverwalter ist dafür verantwortlich, die Mieter');
+		expect(document.body.textContent).toContain('Der Vermieter ist dafür verantwortlich, die Mieter');
+		expect(document.body.textContent).toContain('bleibt der Vermieter verantwortlich');
+		// #1533 (Fachreview 1527-3 R-8): the purpose under the title too
+		expect(document.body.textContent).toContain('Was Dwello leistet und wofür der Vermieter verantwortlich ist.');
+		expect(document.body.textContent).not.toContain('Liegenschaftsverwalter ist dafür');
+		expect(document.body.textContent).not.toContain('bleibt der Liegenschaftsverwalter');
 		expect(document.body.textContent).not.toContain('Verwaltung ist');
 	});
 });
@@ -131,7 +137,16 @@ describe('Nutzungsbedingungen ohne Vertrag', () => {
 		show(TermsPage, { data: { operator: null } } as never);
 
 		expect(section('Verantwortung für Abrechnungen')?.textContent).toContain(
-			'Verlangt ein Mieter Auskunft über seine Daten oder ihre Herausgabe, laden Sie sie auf seiner Seite mit «Daten exportieren» herunter'
+			'Verlangt ein Mieter Auskunft über seine Daten oder ihre Herausgabe, lädt ein Administrator sie auf der Seite des Mieters mit «Daten exportieren» herunter'
+		);
+	});
+
+	// #1533 (fach review 1527-1 R-4): who gets access is the Administrator's decision (Art. 8, 9 DSG)
+	it('sagt, dass ein Administrator über den Zugang entscheidet', () => {
+		show(TermsPage, { data: { operator: null } } as never);
+
+		expect(section('Verantwortung für Abrechnungen')?.textContent).toContain(
+			'Ein Administrator entscheidet, wer Zugang zu Dwello erhält und mit welcher Rolle. Geben Sie nur Personen Zugang, die die Daten für die Verwaltung Ihrer Liegenschaften brauchen, und deaktivieren Sie den Zugang, sobald jemand ihn nicht mehr braucht, etwa wenn eine Mitarbeiterin austritt oder ein Auftrag endet (Art.\u00a08\u00a0DSG). Bearbeitet eine Firma die Daten für Sie, etwa eine Treuhand, schliessen Sie mit ihr eine Vereinbarung über die Auftragsbearbeitung ab (Art.\u00a09\u00a0DSG). Für die Daten und die versendeten Abrechnungen bleibt der Vermieter verantwortlich, auch wenn andere Benutzer sie erfasst haben.'
 		);
 	});
 
@@ -156,6 +171,6 @@ describe('Nutzungsbedingungen ohne Vertrag', () => {
 	it('nennt den Stand', () => {
 		show(TermsPage, { data: { operator: null } } as never);
 
-		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 29. Oktober 2026');
+		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 8. Dezember 2026');
 	});
 });

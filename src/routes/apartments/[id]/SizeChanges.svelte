@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import { dayAfter } from '$lib/swiss-date';
@@ -23,6 +24,8 @@
 		area: normalizeDecimal(size.area),
 		rooms: normalizeDecimal(size.rooms)
 	});
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <!-- a list of its own below the other facts: the dialog and its form may not stand in a <dl> -->
@@ -33,15 +36,17 @@
 			{m.apartments_fact_size_earlier_value({ date: formatDate(size.until), ...values(size) })}
 		</dd>
 	{/each}
-	<dd>
-		<Button
-			variant="danger-ghost"
-			icon="delete"
-			onclick={() => (open = true)}
-			testid="apartment-size-change-remove"
-			>{m.apartments_size_change_remove({ date: formatDate(changed) })}</Button
-		>
-	</dd>
+	{#if !viewer()}
+		<dd>
+			<Button
+				variant="danger-ghost"
+				icon="delete"
+				onclick={() => (open = true)}
+				testid="apartment-size-change-remove"
+				>{m.apartments_size_change_remove({ date: formatDate(changed) })}</Button
+			>
+		</dd>
+	{/if}
 </dl>
 
 <form

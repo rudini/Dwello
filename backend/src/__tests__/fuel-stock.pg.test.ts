@@ -5,7 +5,7 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it, setSystemTime } from 'bun:test';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { buildings, categories, distributionKeys, invoices } from '../db/schema';
 import { calculateStatement } from '../services/statement-generation.service';
@@ -329,6 +329,234 @@ describe('Tankbestand', () => {
 		expect((await findings(rental.building, 2026)).filter((f) => f.categoryId === heating)).toEqual([
 			expect.objectContaining({ kind: 'consumption', missingParts: [], changePercent: null, current: { count: 0, total: -4900 } })
 		]);
+	});
+});
+
+// #1469 (PO 23.11.2026): in the tank's category only an invoice without or with a one-day Leistungszeitraum is a
+// delivery; one over more days (a Revision) counts with its days in the period, also with Anfangs- and Endbestand
+describe('Lieferung in den Tank nach dem Leistungszeitraum', () => {
+	const perUnitKey = async () => (await db.select().from(distributionKeys).where(eq(distributionKeys.name, 'Per Unit')))[0].id;
+	const heatingLines = async (year: number) => (await linesOf(rental.contract, year)).filter((line) => line.categoryId === heating);
+	const withInvoice = async (values: Parameters<typeof insertInvoice>[1], check: () => Promise<void>) => {
+		await insertInvoice(rental.building, { categoryId: heating, description: 'Lieferung 1469', ...values });
+		try {
+			await check();
+		} finally {
+			await db.delete(invoices).where(eq(invoices.description, 'Lieferung 1469'));
+		}
+	};
+
+	// 700.00 × 365 / 3'653 Tage = 69.94, neben dem Verbrauch 400.00
+	it('rechnet eine Tankrevision mit den Tagen ihres Leistungszeitraums in der Periode ab, nicht als Lieferung', async () => {
+		await withInvoice({ amount: '700.00', invoiceDate: '2018-02-09', servicePeriodStart: '2018-02-09', servicePeriodEnd: '2028-02-09' }, async () => {
+			expect((await heatingLine(2025))?.totalBuildingAmount).toBe(469.94);
+		});
+	});
+
+	// Code-Review 1470-1 C-1: with both stocks the delivery beside a Tankrevision is marked as one too, so its line
+	// names it as a delivery, not the period as its Leistungszeitraum (Fachreview 1470-1 V-3)
+	it('markiert neben einer Tankrevision die Lieferung auch mit Anfangs- und Endbestand als Lieferung', async () => {
+		await withInvoice({ amount: '700.00', invoiceDate: '2018-02-09', servicePeriodStart: '2018-02-09', servicePeriodEnd: '2028-02-09' }, async () => {
+			expect((await heatingLine(2024))?.invoices).toContainEqual(expect.objectContaining({ amount: 3000, delivery: true }));
+		});
+	});
+
+	// pins kept behaviour (#451, M-1): a one-day Leistungszeitraum is the delivery day
+	it('rechnet eine Rechnung mit eintägigem Leistungszeitraum ganz als Lieferung ab', async () => {
+		await withInvoice({ amount: '1000.00', invoiceDate: '2026-01-20', servicePeriodStart: '2025-12-20', servicePeriodEnd: '2025-12-20' }, async () => {
+			expect((await heatingLine(2025))?.totalBuildingAmount).toBe(1400);
+		});
+	});
+
+	// Fachreview 1474-1 V-3: delivered 20.12.2025, invoiced 20.01.2026, the delivery and its key count in 2025
+	it('verteilt den Verbrauch nach dem Schlüssel der letzten Lieferung nach ihrem Liefertag, nicht ihrem Rechnungsdatum', async () => {
+		const values = {
+			amount: '1000.00',
+			invoiceDate: '2026-01-20',
+			servicePeriodStart: '2025-12-20',
+			servicePeriodEnd: '2025-12-20'
+		};
+		await withInvoice({ ...values, distributionKeyId: await perUnitKey() }, async () => {
+			expect(await heatingLines(2025)).toMatchObject([
+				{ distributionKeyName: 'Per Unit', totalBuildingAmount: 1400 }
+			]);
+		});
+	});
+
+	it('verteilt den Verbrauch nach dem Schlüssel der letzten Lieferung, nicht dem einer späteren Tankrevision', async () => {
+		const values = { amount: '100.00', invoiceDate: '2025-11-01', servicePeriodStart: '2025-01-01', servicePeriodEnd: '2025-12-31' };
+		await withInvoice({ ...values, distributionKeyId: await perUnitKey() }, async () => {
+			expect(await heatingLines(2025)).toMatchObject([
+				{ distributionKeyName: 'Per Unit', totalBuildingAmount: 100 },
+				{ distributionKeyName: 'Per Area (m²)', totalBuildingAmount: 400 }
+			]);
+		});
+	});
+
+	// Fachreview 1469-1 M-2: 100'000.00 × 365 / 3'653 = 9'991.79 would hide the consumption −4'900.00 (#73)
+	it('meldet einen negativen Verbrauch auch neben einer Tankrevision', async () => {
+		await withInvoice({ amount: '100000.00', invoiceDate: '2018-02-09', servicePeriodStart: '2018-02-09', servicePeriodEnd: '2028-02-09' }, async () => {
+			expect((await findings(rental.building, 2026)).filter((f) => f.kind === 'consumption')).toMatchObject([{ current: { total: -4900 } }]);
+		});
+	});
+
+	// Fachreview 1469-1 M-2: the comparison with the year before names the consumption 400.00, not 400.00 + 69.94
+	it('vergleicht den Verbrauch ohne die Tankrevision', async () => {
+		await withInvoice({ amount: '700.00', invoiceDate: '2018-02-09', servicePeriodStart: '2018-02-09', servicePeriodEnd: '2028-02-09' }, async () => {
+			expect((await findings(rental.building, 2025)).filter((f) => f.kind === 'consumption')).toMatchObject([{ current: { total: 400 } }]);
+		});
+	});
+
+	// #1470: 2027 has neither Anfangs- nor Endbestand (the last reading is 31.12.2025), the delivery counts over the period
+	it('rechnet eine Lieferung ohne Anfangs- und Endbestand über die ganze Periode ab, nicht nur an ihrem Tag', async () => {
+		await withInvoice({ amount: '900.00', invoiceDate: '2027-10-05', servicePeriodStart: '2027-09-30', servicePeriodEnd: '2027-09-30' }, async () => {
+			expect((await heatingLines(2027)).find((line) => line.totalBuildingAmount === 900)).toMatchObject({ billedDays: 365, invoices: [{ start: '2027-01-01', end: '2027-12-31' }] });
+		});
+	});
+
+	// #1480 (PO 26.11.2026, option 1): after the year of decommissioning a one-day invoice of the former tank's
+	// category counts like a delivery over the whole period, as without any Tankbestand (#1474)
+	it('rechnet nach der Stilllegung des Tanks eine eintägige Rechnung über die ganze Periode ihres Liefertags ab', async () => {
+		const own = await createRental(`${token}-1470`, { startDate: '2023-01-01', monthlyAdvancePayment: '0' });
+		await record('2022-12-31', '800.00', own.building);
+		await db.update(buildings).set({ noTank: true }).where(eq(buildings.id, own.building));
+		await insertInvoice(own.building, { categoryId: heating, amount: '900.00', invoiceDate: '2024-10-05', servicePeriodStart: '2024-09-30', servicePeriodEnd: '2024-09-30' });
+		const lines = await linesOf(own.contract, 2024);
+		await db.delete(invoices).where(eq(invoices.buildingId, own.building));
+		await own.remove();
+
+		expect(lines.filter((line) => line.categoryId === heating)).toMatchObject([{ billedDays: 366 }]);
+	});
+
+	it('meldet keine verschiedenen Verteilschlüssel der Lieferungen, wenn nur eine Tankrevision einen anderen hat', async () => {
+		const values = { amount: '300.00', invoiceDate: '2024-10-15', servicePeriodStart: '2024-01-01', servicePeriodEnd: '2024-12-31' };
+		await withInvoice({ ...values, distributionKeyId: await perUnitKey() }, async () => {
+			expect((await findings(rental.building, 2024)).map((f) => f.kind)).not.toContain('keys');
+		});
+	});
+});
+
+// #1474 (PO 25.11.2026, third round; Fachreview 1474-2 V-5): without any Tankbestand a one-day invoice of a fuel
+// category is a delivery too, over the whole period of its delivery day
+describe('Lieferung ohne jeden Tankbestand', () => {
+	const linesIn2026 = async (values: Parameters<typeof insertInvoice>[1]) => {
+		await insertInvoice(noTank.building, {
+			amount: '900.00',
+			invoiceDate: '2026-10-05',
+			servicePeriodStart: '2026-09-30',
+			servicePeriodEnd: '2026-09-30',
+			...values
+		});
+		try {
+			return await linesOf(noTank.contract, 2026);
+		} finally {
+			await db
+				.delete(invoices)
+				.where(
+					and(eq(invoices.buildingId, noTank.building), eq(invoices.invoiceDate, '2026-10-05'))
+				);
+		}
+	};
+
+	it('rechnet eine eintägige Rechnung der Brennstoff-Kategorie über die ganze Periode ihres Liefertags ab', async () => {
+		expect(
+			(await linesIn2026({ categoryId: heating })).find((line) => line.categoryId === heating)
+		).toMatchObject({
+			billedDays: 365,
+			invoices: [{ start: '2026-01-01', end: '2026-12-31', delivery: true }]
+		});
+	});
+
+	it('zählt eine Rechnung der Brennstoff-Kategorie ohne Leistungszeitraum nicht als Lieferung', async () => {
+		const lines = await linesIn2026({
+			categoryId: heating,
+			servicePeriodStart: undefined,
+			servicePeriodEnd: undefined
+		});
+		const [invoice] = lines.find((line) => line.categoryId === heating)?.invoices ?? [];
+		expect(invoice).toMatchObject({ amount: 900, start: '2026-01-01', end: '2026-12-31' });
+		expect(invoice).not.toHaveProperty('delivery');
+	});
+
+	it('rechnet eine eintägige Rechnung einer anderen Kategorie mit ihrem Tag ab', async () => {
+		expect(
+			(await linesIn2026({ categoryId: caretaker })).find((line) => line.categoryId === caretaker)
+		).toMatchObject({ billedDays: 1 });
+	});
+
+	// #1480 (PO 26.11.2026, option 1): also in a building recorded without a tank
+	it('rechnet in einem Gebäude, das ohne Tank festgehalten ist, eine eintägige Rechnung über die ganze Periode ab', async () => {
+		await db.update(buildings).set({ noTank: true }).where(eq(buildings.id, noTank.building));
+		try {
+			expect(
+				(await linesIn2026({ categoryId: heating })).find((line) => line.categoryId === heating)
+			).toMatchObject({ billedDays: 365, invoices: [{ delivery: 'noTank' }] });
+		} finally {
+			await db.update(buildings).set({ noTank: false }).where(eq(buildings.id, noTank.building));
+		}
+	});
+});
+
+// #1478 (PO 25.11.2026): a one-day invoice of a second fuel category, not the tank's, is a delivery too, over the
+// whole period of its delivery day, without a Tankbestand of its own; the tank keeps its Verbrauch
+describe('Lieferung einer zweiten Brennstoff-Kategorie', () => {
+	let wood: string;
+	beforeAll(async () => {
+		[{ id: wood }] = await db
+			.insert(categories)
+			.values({ name: `Holz ${token}`, type: 'custom', isAllowedUtilityCost: true, isHeatingCost: true, isFuel: true })
+			.returning();
+		await sendJson('PUT', `/api/v1/contracts/${rental.contract}/agreements`, { categoryId: wood, agreed: true });
+	});
+	afterAll(async () => {
+		await db.delete(invoices).where(eq(invoices.categoryId, wood));
+		await db.delete(categories).where(eq(categories.id, wood));
+	});
+	const linesIn2025 = async (values: Parameters<typeof insertInvoice>[1]) => {
+		await insertInvoice(rental.building, {
+			categoryId: wood,
+			amount: '900.00',
+			invoiceDate: '2025-10-05',
+			servicePeriodStart: '2025-09-30',
+			servicePeriodEnd: '2025-09-30',
+			description: 'Holz 1478',
+			...values
+		});
+		try {
+			return await linesOf(rental.contract, 2025);
+		} finally {
+			await db.delete(invoices).where(eq(invoices.description, 'Holz 1478'));
+		}
+	};
+
+	it('rechnet eine eintägige Rechnung der zweiten Brennstoff-Kategorie über die ganze Periode ihres Liefertags ab', async () => {
+		expect((await linesIn2025({})).find((line) => line.categoryId === wood)).toMatchObject({
+			billedDays: 365,
+			invoices: [{ start: '2025-01-01', end: '2025-12-31', delivery: 'fuel' }]
+		});
+	});
+
+	// Fachreview 1478-1 V-2: a building recorded without a tank that still has a Tankbestand in the period
+	it('rechnet die eintägige Rechnung auch in einem Gebäude ohne Tank mit Tankbestand in der Periode ganz ab', async () => {
+		await db.update(buildings).set({ noTank: true }).where(eq(buildings.id, rental.building));
+		try {
+			expect((await linesIn2025({})).find((line) => line.categoryId === wood)).toMatchObject({ billedDays: 365 });
+		} finally {
+			await db.update(buildings).set({ noTank: false }).where(eq(buildings.id, rental.building));
+		}
+	});
+
+	it('zählt die Lieferung der zweiten Brennstoff-Kategorie nicht zum Verbrauch des Tanks', async () => {
+		expect((await linesIn2025({})).find((line) => line.categoryId === heating)?.totalBuildingAmount).toBe(500 - 100);
+	});
+
+	it('rechnet eine Rechnung der zweiten Brennstoff-Kategorie über mehrere Tage mit ihren Tagen ab', async () => {
+		const lines = await linesIn2025({ servicePeriodStart: '2025-09-01', servicePeriodEnd: '2025-09-30' });
+		expect(lines.find((line) => line.categoryId === wood)).toMatchObject({ billedDays: 30 });
+	});
+
+	it('rechnet eine eintägige Rechnung einer Kategorie, die kein Brennstoff ist, neben dem Tank mit ihrem Tag ab', async () => {
+		expect((await linesIn2025({ categoryId: caretaker })).find((line) => line.categoryId === caretaker)).toMatchObject({ billedDays: 1 });
 	});
 });
 

@@ -56,6 +56,7 @@ export const fr: Record<string, string> = {
 	and: 'et',
 	heatingNote: 'Frais de chauffage selon le profil «\u00a0{profile}\u00a0»\u00a0: {percent}\u00a0% de la part du logement dans les frais de chauffage pour la période de décompte',
 	heatingNoteParts: 'Frais de chauffage selon le profil «\u00a0{profile}\u00a0»\u00a0: {percent}\u00a0% pour une facture sans période de prestation. Pour une facture avec période de prestation, ce sont les mois du profil de chauffage compris dans cette période qui comptent\u00a0; sa part figure sous le poste du décompte.',
+	heatingNoteDelivery: 'Frais de chauffage selon le profil «\u00a0{profile}\u00a0»\u00a0: {percent}\u00a0% pour une facture valable pour toute la période de décompte. Pour une autre facture avec période de prestation, ce sont les mois du profil de chauffage compris dans cette période qui comptent\u00a0; sa part figure sous le poste du décompte.', // #1470, Fachreview 1470-2 V-6
 	heatingNoteOwn: 'Frais de chauffage selon le profil «\u00a0{profile}\u00a0»\u00a0: pour une facture avec période de prestation, ce sont les mois du profil de chauffage compris dans cette période qui comptent\u00a0; sa part figure sous le poste du décompte.',
 	heatingMonths: 'Parts des mois de votre bail dans le profil de chauffage, qui répartit les frais de chauffage d’une année sur les douze mois\u00a0: {months}',
 	heatingMonthsBilled: 'Parts dans le profil de chauffage des mois de votre bail compris dans ce décompte (le profil répartit les frais de chauffage d’une année sur les douze mois)\u00a0: {months}',
@@ -66,8 +67,11 @@ export const fr: Record<string, string> = {
 	keyColumn: 'Clé de répartition',
 	apartmentShareColumn: 'Part du logement',
 	timeShareColumn: 'Part temporelle',
+	timeShareProfile: 'selon le profil de chauffage', // #1487
 	days: '{days}/{total} jours',
 	partNoPeriod: '{name} sans période de prestation, valable pour toute la période de décompte{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total} jours',
+	partDelivery: '{name}, livraison dans la citerne, valable pour toute la période de décompte{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total} jours', // #1470, Fachreview 1470-1 V-3
+	partDeliveryFuel: '{name}, livraison de combustible, valable pour toute la période de décompte{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total} jours', // #1478, Fachreview 1478-1 V-1
 	partBeyond: 'Période de prestation {wholeStart} – {wholeEnd} (facture de CHF {wholeAmount} pour {wholeDays} jours), dont {start} – {end} ({total} jours){colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total}',
 	partStock: 'Variation du stock de combustible {start} – {end}{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total}',
 	partLine: 'Période de prestation {start} – {end}{colon}CHF {amount}, {days}\u00a0jours\u00a0de\u00a0location sur {total}',
@@ -127,12 +131,19 @@ export const fr: Record<string, string> = {
 	sharesNoteHeating: ' Pour les frais de chauffage, la part temporelle est la part selon le profil de chauffage (voir «\u00a0Frais de chauffage et d’eau chaude\u00a0»).',
 	sharesNoteHeatingParts: ' Pour les frais de chauffage, la part temporelle est la part selon le profil de chauffage (voir «\u00a0Frais de chauffage et d’eau chaude\u00a0»)\u00a0; pour une facture avec période de prestation, ce sont les mois du profil de chauffage compris dans cette période qui comptent. Si ces mois totalisent 0\u00a0% dans le profil de chauffage, ce sont vos jours de location dans cette période qui comptent.',
 	sharesNoteFuel: 'Coûts de l’immeuble pour le combustible en citerne\u00a0: la consommation (voir «\u00a0Frais de chauffage et d’eau chaude\u00a0»). Elle compte pour toute la période de décompte, même si une livraison a une période de prestation.',
+	sharesNoteFuelOther: ' Les autres factures de la même catégorie, par exemple pour la révision de la citerne, ne sont pas des livraisons\u00a0: elles comptent selon les jours de leur période de prestation compris dans la période.', // #1469, Fachreview 1469-1 V-1
+	sharesNoteDelivery: ' Pour la citerne, le stock initial et le stock final ne sont pas saisis tous les deux. Les livraisons de combustible dans la citerne pendant cette période de décompte sont donc décomptées comme consommation\u00a0; elles comptent pour toute la période de décompte, même si une livraison a une période de prestation.', // #1470, Fachreview 1470-1 V-2, 1470-2 V-7; #1477 (Fachreview 1474-3 V-8)
+	sharesNoteDeliveryFuel: ' Pour «\u00a0{categories}\u00a0», aucun stock de combustible n’est saisi. Les livraisons pendant cette période de décompte sont donc décomptées comme consommation, séparément de la consommation de la citerne\u00a0; elles comptent pour toute la période de décompte, même si une livraison a une période de prestation. Une facture dont la période de prestation couvre plusieurs jours, par exemple pour le nettoyage du poêle, n’est pas une livraison\u00a0: elle compte selon les jours compris dans la période.', // #1478, Fachreview 1478-1 M-1, 1478-2 V-7
+	sharesNoteDeliveryNoTank: ' L’immeuble n’a pas de citerne, ou la citerne est désaffectée\u00a0; aucun stock de combustible n’est tenu. Sont donc décomptées les livraisons de combustible («\u00a0{categories}\u00a0») pendant cette période de décompte, c’est-à-dire les achats, et non la consommation. Elles comptent pour toute la période de décompte, aussi pour les locataires partis avant une livraison. Une facture dont la période de prestation couvre plusieurs jours, par exemple pour le nettoyage du poêle, n’est pas une livraison\u00a0: elle compte selon les jours compris dans la période.', // #1480, Fachreview 1480-1 V-1, 1480-2 V-7
 	heatingSection: 'Frais de chauffage et d’eau chaude',
 	fuelIntro: 'Le décompte porte sur le combustible consommé et non sur les achats.',
+	fuelIntroDeliveryFuel: 'Pour la citerne, le décompte porte sur le combustible consommé et non sur les achats. Pour «\u00a0{categories}\u00a0», aucun stock de combustible n’est saisi\u00a0: ce sont les livraisons de la période de décompte qui sont décomptées, donc les achats (voir Aperçu des coûts).', // #1478, Fachreview 1478-2 V-6
 	fuelOpening: 'Stock initial au {date}',
-	fuelInvoices: '+ Factures «\u00a0{category}\u00a0» de la période de décompte',
+	fuelInvoices: '+ Livraisons «\u00a0{category}\u00a0» de la période de décompte',
 	fuelClosing: '– Stock final au {date}',
-	fuelTotal: '= Frais de chauffage selon la consommation',
+	fuelTotal: '= Consommation',
+	fuelOther: '+ Autres factures «\u00a0{category}\u00a0» selon les jours de leur période de prestation', // #1469: the category's invoices with their own days
+	fuelPosition: '= Coûts de l’immeuble «\u00a0{category}\u00a0»',
 	notes: 'Remarques',
 	agreedCosts: 'Seuls les frais accessoires convenus dans le contrat de bail sont décomptés : {categories}.',
 	managementFeeAgreed: 'Les frais d’administration sont convenus dans le contrat de bail. Ils couvrent le travail lié à l’établissement de ce décompte (art. 4 al. 3 OBLF).',

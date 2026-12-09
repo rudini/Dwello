@@ -37,9 +37,13 @@ Funktionalität: Datenschutz
   Szenario: Ehemalige Mieter nach Ablauf der Aufbewahrung anonymisieren
     Dann nennt die Datenschutzerklärung unter "Aufbewahrung" "Ist ein Mieter ehemalig und sind seit dem Ende des Jahres, in dem das Letzte davon geschah (sein letzter Mietvertrag endete, die letzte Abrechnung oder Mahnung ging an ihn), 10 Jahre vergangen, können Sie ihn anonymisieren: Dwello entfernt dann Name, Kontaktdaten und Dokumente; die Beträge der Abrechnungen bleiben."
 
-  # Protokoll unter den Einstellungen (#357, Fachprüfung R-1, R-2): Zweck, Inhalt und Aufbewahrung, getrennt vom Protokoll des Servers
+  # Protokoll unter den Einstellungen (#357, Fachprüfung R-1, R-2): Zweck, Inhalt und Aufbewahrung, getrennt vom Protokoll des Servers;
+  # #1529: jeder Eintrag nennt den Benutzer
   Szenario: Anmeldungen und Änderungen im Protokoll unter den Einstellungen
-    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "jede Anmeldung mit dem gewählten Anbieter oder mit Passwort (ohne Namen und E-Mail-Adresse)"
+    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "jede Anmeldung mit dem gewählten Anbieter oder mit Passwort,"
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Damit Sie später nachvollziehen können, wer sich angemeldet und wer was geändert hat, hält Dwello im Protokoll"
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Jeder Eintrag nennt die E-Mail-Adresse des Benutzers, der sich angemeldet, etwas geändert oder die Daten exportiert hat; keinen Benutzer nennen nur das Ablaufen eines Zugangsschlüssels und die Abrufe eines KI-Programms. Dazu hält Dwello fest, wenn ein Benutzer hinzugefügt, in seiner Rolle geändert, deaktiviert, wieder aktiviert oder entfernt wird, mit seiner E-Mail-Adresse und Rolle. Die E-Mail-Adresse bleibt in allen Einträgen, auch wenn der Benutzer entfernt wird, bis Sie den Eintrag löschen."
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Das Protokoll sehen nur Administratoren."
     Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Die Einträge bleiben, auch wenn Sie die Rechnung löschen, bis Sie sie im Protokoll löschen."
 
   Szenario: Anmeldung nur über die eingerichteten Anbieter
@@ -72,7 +76,7 @@ Funktionalität: Datenschutz
 
   # #458 (#330): Verantwortung geteilt, der Vermieter für die erfassten Daten, der Betreiber für Anmeldung, Protokoll und Cookies
   Szenario: Der Vermieter ist für die erfassten Daten verantwortlich
-    Dann nennt die Datenschutzerklärung unter "Verantwortlich" "Für die Daten, die Sie in Dwello erfassen, auch die Ihrer Mieter, sind Sie als Vermieter verantwortlich."
+    Dann nennt die Datenschutzerklärung unter "Verantwortlich" "Für die Daten, die in Dwello erfasst werden, auch die der Mieter, ist der Vermieter verantwortlich, für den diese Dwello-Installation geführt wird"
     Und nennt die Datenschutzerklärung unter "Verantwortlich" "Dwello wird von Muster Hosting AG, Bahnhofstrasse 1, 8001 Zürich betrieben."
     Und nennt die Datenschutzerklärung unter "Verantwortlich" "betrieb@muster-hosting.ch"
     Und erklärt die Datenschutzerklärung unter "Verantwortlich", wer der Betreiber ist
@@ -134,9 +138,9 @@ Funktionalität: Datenschutz
   Szenario: Cookies im Browser ablehnen
     Dann erfährt der Liegenschaftsverwalter unter "Cookies", dass er Cookies im Browser ablehnen kann, sich dann aber nicht anmelden kann
 
-  # #458 (#347); #1176: Stand der Ergänzung zum Kontoinhaber
+  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll; #1517: ignorierte Gutschriften
   Szenario: Stand der Datenschutzerklärung
-    Dann nennt die Seite den Stand "18. November 2026"
+    Dann nennt die Seite den Stand "9. Dezember 2026"
 
   # Gebäuderegister (#479): der Server von Dwello fragt geo.admin.ch, nicht der Browser
   Szenario: Die Adresssuche fragt das Gebäuderegister des Bundes
@@ -167,3 +171,8 @@ Funktionalität: Datenschutz
     Und nennt die Datenschutzerklärung unter "Weitergabe an Dritte" "GitHub erhält dabei die IP-Adresse des Servers, keine Daten, die Sie in Dwello erfassen"
     Und nennt die Datenschutzerklärung unter "Weitergabe an Dritte" "GitHub" in "USA" mit seiner Datenschutzerklärung "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
     Und nennt die Datenschutzerklärung unter "Cookies" "dwello_update_later"
+
+  # #1517 (Fachprüfung 1517-1 R-1 und 1517-2 R-3, Product Owner 2026-12-09): was vom Bankauszug bleibt
+  Szenario: Was vom hochgeladenen Bankauszug gespeichert bleibt
+    Dann nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Es bleiben die Zahlungen, die Sie daraus übernehmen, mit der Referenz der Bank (fehlt sie, einem daraus berechneten Schlüssel)."
+    Und nennt die Datenschutzerklärung unter "Welche Daten Dwello speichert" "Von Gutschriften, die Sie ignorieren, bleiben die Referenz der Bank (fehlt sie, ein daraus berechneter Schlüssel), der Buchungstag und der Betrag, damit Dwello sie beim nächsten Hochladen nicht wieder nennt."

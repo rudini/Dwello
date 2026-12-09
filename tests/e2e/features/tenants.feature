@@ -77,7 +77,7 @@ Funktionalität: Mieterliste
     Dann ist der Liegenschaftsverwalter auf der Detailseite von "Hans Müller"
 
   # #435: Recht auf Datenherausgabe (Art. 28 DSG): alles, was Dwello über den Mieter hält, in einem Download,
-  # ohne Daten anderer Mieter (Art. 26 und 29 DSG; Fachreview docs/reviews/435-fachreview-1.md)
+  # ohne Daten anderer Mieter (Art. 26 und 29 DSG; Fachreview zu #435)
   Szenario: Daten eines Mieters exportieren
     Angenommen die Verwaltung hat die IBAN "CH93 0076 2011 6238 5295 7" hinterlegt
     Und das Gebäude "Seeblick" in "Winterthur" existiert
@@ -93,6 +93,15 @@ Funktionalität: Mieterliste
     Dann enthält der Export Name und Kontaktdaten, den Mietvertrag, die Abrechnung und die Zahlungserinnerung von "Hans Müller"
     Und enthält der Export das Dokument "Übergabeprotokoll", das PDF der Abrechnung und die Zahlungserinnerung von "Hans Müller"
     Und enthält der Export keine Daten von "Anna Keller"
+
+  # #1518 (Code-Review 1518-1 C-2): das Mietzinsdepot liegt auf den Namen des Mieters
+  Szenario: Der Export eines Mieters enthält sein Mietzinsdepot
+    Angenommen das Gebäude "Seeblick" in "Winterthur" existiert
+    Und im Gebäude "Seeblick" gibt es die leere Wohnung "1.01"
+    Und "Hans Müller" mietet die Wohnung "1.01" seit "2020-01-01" für "900" Franken
+    Und der Mietvertrag von "Hans Müller" hat ein Mietzinsdepot von "2700" Franken, einbezahlt am "2019-12-15"
+    Wenn der Liegenschaftsverwalter die Daten von "Hans Müller" exportiert
+    Dann enthält der Export beim Mietvertrag das Mietzinsdepot von "2700.00" Franken
 
   # #680: die Suche zeigt immer genau, wonach die Liste gefiltert ist; ein nicht gesuchter Text fällt weg
   Szenario: Ein nicht gesuchter Text fällt weg, wenn die Mieterliste über die Hauptnavigation wieder geöffnet wird

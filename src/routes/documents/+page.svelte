@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { goto } from '$app/navigation';
 	import { m } from '$lib/paraglide/messages';
 	import { numberedUploads } from '$lib/document-status';
@@ -69,6 +70,8 @@
 			? { title: m.documents_none_to_send(), text: m.documents_empty_to_send_text() }
 			: { title: m.documents_empty(), text: m.documents_empty_text() }
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -124,7 +127,9 @@
 		<ul class="divide-y divide-line rounded-panel border border-line bg-surface px-6">
 			{#each numberedUploads(data.documents) as document (document.id)}
 				<DocumentItem {document} showTenant>
-					<MarkSentButton {document} error={form?.actionError} />
+					{#if !viewer()}
+						<MarkSentButton {document} error={form?.actionError} />
+					{/if}
 				</DocumentItem>
 			{/each}
 		</ul>

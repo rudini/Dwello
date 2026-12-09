@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import Alert from '$lib/ui/Alert.svelte';
-	import Button from '$lib/ui/Button.svelte';
 	import MoneyInput from '$lib/ui/MoneyInput.svelte';
 	import { FRANCS } from '$lib/contract-form';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
+	import CorrectionButton from './CorrectionButton.svelte';
 	import FormDialog from './FormDialog.svelte';
 
 	// #120: a replaced statement names its berichtigte Abrechnung or leads to it, a berichtigte one names the replaced
@@ -66,7 +65,6 @@
 		paidError = valid ? '' : m.backend_statement_paid_amount_invalid({ amount: paidAmount });
 		return valid;
 	}
-	let creating = $state(false); // a second click would create a second berichtigte Abrechnung
 	// #464 (domain review F-4, decision A): the Akonto comes from the contract; a different one is checked before sending
 	const advanceBefore = $derived(Number(statement.replaces?.totalAdvancePayments));
 	const advanceDiffers = $derived(statement.advanceChanged);
@@ -100,25 +98,7 @@
 					data-testid="statement-replaced-contract-link">{m.statements_replaced_contract()}</a
 				>
 			</p>
-			<form
-				method="POST"
-				action="?/correct"
-				use:enhance={() => {
-					creating = true;
-					return async ({ update }) => {
-						await update();
-						creating = false;
-					};
-				}}
-			>
-				<Button
-					type="submit"
-					variant="primary"
-					icon="statement"
-					busy={creating}
-					testid="statement-create-correction-button">{m.statements_create_correction()}</Button
-				>
-			</form>
+			<CorrectionButton />
 		{/if}
 	</Alert>
 {/if}

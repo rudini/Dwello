@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { documents, rentalContracts, tenants, utilityStatements } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
 import { swissToday } from '../services/today';
 import { callApi, sendJson } from './helpers/auth';
 import { createRental } from './helpers/rental';
@@ -114,6 +115,8 @@ describe('Mieter anonymisieren', () => {
 			.set({ email: 'anna@example.ch', phone: '079 000 00 00', address: 'Testweg 1', postalCode: '8400', city: 'Winterthur' })
 			.where(eq(tenants.id, ended.tenant));
 		await db.update(rentalContracts).set({ notes: 'Anna Keller zog nach Bern', contractPdf: 'JVBERi0=' }).where(eq(rentalContracts.id, ended.contract));
+		// the deposit account is on the tenant's name (Fachreview 1518-1 R-1)
+		await db.insert(contractDeposits).values({ contractId: ended.contract, amount: '2850.00', bank: 'Zürcher Kantonalbank', account: '1100-1234.567' });
 		await statement(ended, { status: 'paid', pdfBlob: 'JVBERi0=', notes: 'Anna Keller zahlte bar' });
 		await document(ended, { type: 'upload' });
 		await document(ended, { type: 'reminder', status: 'sent', sentAt: new Date('2015-05-01T08:00:00Z') });
@@ -137,5 +140,7 @@ describe('Mieter anonymisieren', () => {
 		expect(billed).toMatchObject({ balance: '200.00', totalCosts: '1200.00', status: 'paid', pdfBlob: null, notes: null });
 		const [contract] = await db.select().from(rentalContracts).where(eq(rentalContracts.id, ended.contract));
 		expect(contract).toMatchObject({ notes: null, contractPdf: null, endDate: '2014-12-31' });
+		const [deposit] = await db.select().from(contractDeposits).where(eq(contractDeposits.contractId, ended.contract));
+		expect(deposit).toMatchObject({ amount: '2850.00', bank: null, account: null });
 	});
 });

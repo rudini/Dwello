@@ -50,11 +50,12 @@
 		name="password"
 		type="password"
 		label={m.login_password()}
-		help={m.login_password_forgot()}
 		autocomplete="current-password"
 		testid="login-password-input"
 	/>
 	<Button type="submit" variant="primary" full {busy} testid="login-password-submit">
 		{m.login_password_submit()}
 	</Button>
+	<!-- #1527: below the button, which stays in view on a phone (#657) with the longer way of a new Einladungslink -->
+	<p class="text-ink-muted" data-testid="login-password-forgot">{m.login_password_forgot()}</p>
 </form>

@@ -3,7 +3,7 @@
  * BFF maps them and the frontend takes its types from them (#837, ADR 0005). Only types of `schema.ts` here
  */
 
-import type { Category, DistributionKey, Invoice, InvoiceDocument } from '../db/schema';
+import type { Category, Delivery, DistributionKey, Invoice, InvoiceDocument } from '../db/schema';
 
 type Names = 'id' | 'name' | 'nameDE';
 
@@ -14,6 +14,7 @@ export interface InPeriod {
 	amount: number;
 	noPeriod?: true; // no Leistungszeitraum: the whole period by its Rechnungsdatum
 	whole?: { start: string; end: string; amount: number };
+	delivery?: Delivery; // the whole period of its delivery date
 }
 
 /** Per building and category the Verteilschlüssel of the latest invoice with one (`GET /invoices/latest-keys`, #379) */
@@ -25,7 +26,7 @@ export interface LatestKey {
 
 export interface InvoiceWithDetails extends Invoice {
 	building: { id: string; name: string; address: string } | null;
-	category: Pick<Category, Names | 'isAllowedUtilityCost' | 'isHeatingCost' | 'type'> | null;
+	category: Pick<Category, Names | 'isAllowedUtilityCost' | 'isHeatingCost' | 'isFuel' | 'type'> | null; // isFuel: #1478
 	distributionKey: (Pick<DistributionKey, Names> & { formula?: string | null }) | null; // formula: #1309
 	llmCategory: Pick<Category, Names> | null;
 	beleg: Pick<InvoiceDocument, 'fileName' | 'mimeType' | 'deductedAmount' | 'nonAllocableItems'> | null;

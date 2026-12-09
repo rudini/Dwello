@@ -83,7 +83,7 @@ export const fileNamesInDownloadedZip = question('the file names in the download
 );
 
 // #496: the export of all data. Its ZIP holds the records of parallel scenarios too, so these questions look up the
-// records by their names and never count. Shape of the data file: docs/reviews/496-entwurf.md
+// records by their names and never count. Shape of the data file: the draft of #496
 const exportedFiles = question('the files in the downloaded export', async (actor) =>
 	unzipSync((await actor.answer(DownloadedFile)).content)
 );
@@ -187,3 +187,13 @@ export const exportedApartmentCell = (table: string, building: string, apartment
 	question(`the ${column} of ${apartment} in ${building} in ${table}`, async (actor) =>
 		(await actor.answer(exportedTableRows(table))).find((row) => row.Gebäude === building && row.Nummer === apartment)?.[column] ?? null
 	);
+
+// #1518: a cell of a contract's row, by its tenant
+export const exportedContractCell = (table: string, tenant: string, column: string) =>
+	question(`the ${column} of the contract of ${tenant} in ${table}`, async (actor) =>
+		(await actor.answer(exportedTableRows(table))).find((row) => row.Mieter === tenant)?.[column] ?? null
+	);
+// #1518: the amounts of the contracts' Mietzinsdepots in a tenant's export
+export const exportedDepositAmounts = question('the Mietzinsdepots of the contracts in the export', async (actor) =>
+	((await actor.answer(exportedData)).contracts ?? []).map((contract: { deposit: { amount: string } | null }) => contract.deposit?.amount ?? null)
+);

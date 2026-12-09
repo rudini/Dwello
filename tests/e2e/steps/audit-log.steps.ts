@@ -1,7 +1,7 @@
 import { createBdd } from 'playwright-bdd';
 import { swissDate, inDays } from '../fixtures/dates';
 import { test } from '../fixtures/test';
-import { auditEntryCount, auditEntryDay, auditLogDescription, deleteAuditEntryConsequence } from '../questions/audit-log';
+import { auditEntryCount, auditEntryDay, auditEntryUserText, auditLogDescription, deleteAuditEntryConsequence } from '../questions/audit-log';
 import { pageTitle } from '../questions/navigation';
 import { goToAuditLog, openAuditLog, startDeletingAuditEntry, turnToLastAuditPage } from '../tasks/audit-log';
 
@@ -73,4 +73,12 @@ Then('nennt die erste Seite des Protokolls {string} nicht', async ({ verwalter, 
 
 Then('nennt das Protokoll {string}', async ({ verwalter, names }, text: string) => {
 	await verwalter.sees(auditEntryCount(named(names, text))).toBe(1);
+});
+
+Given('der Benutzer hat die Kategorie {string} inzwischen auf nicht umlagefähig gesetzt', async ({ seed }, title: string) => {
+	await seed.categoryAllowanceByUser(title, false);
+});
+
+Then('nennt das Protokoll beim Eintrag {string} den Benutzer {string}', async ({ verwalter, names }, text: string, user: string) => {
+	await verwalter.sees(auditEntryUserText(named(names, text))).toBe(named(names, user));
 });

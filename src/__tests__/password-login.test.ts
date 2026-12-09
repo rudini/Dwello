@@ -7,6 +7,7 @@ import available from '../../tests/contracts/auth-password-available.json';
 import account from '../../tests/contracts/auth-password.json';
 import invalid from '../../tests/contracts/auth-password-invalid.json';
 import locked from '../../tests/contracts/auth-password-locked.json';
+import deactivated from '../../tests/contracts/user-deactivated.json';
 
 // Konto mit Passwort (#576): the sign-in page asks the backend, issues the session itself, and names a Sperre's end
 type Backend = (url: string, init?: RequestInit) => Response;
@@ -213,6 +214,17 @@ describe('Anmeldung mit Passwort', () => {
 					'Nach mehreren Fehlversuchen ist die Anmeldung gesperrt bis 14:45 Uhr. Versuchen Sie es danach erneut, oder lassen Sie die Sperre vom Betreiber Ihrer Dwello-Installation aufheben.'
 			}
 		});
+	});
+
+	// #1527: the backend says so only after the right password
+	it('sagt einem deaktivierten Benutzer, dass sein Zugang deaktiviert ist, und meldet ihn nicht an', async () => {
+		const { result, jar } = await signIn(answering(403, deactivated));
+
+		expect(result).toMatchObject({
+			status: 403,
+			data: { error: 'Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an die Person, die Ihnen den Zugang gegeben hat.' }
+		});
+		expect(jar.has('dwello_session')).toBe(false);
 	});
 
 	it('meldet einen Fehler des Backends weder als falsches Passwort noch als Sperre', async () => {

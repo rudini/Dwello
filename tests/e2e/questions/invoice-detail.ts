@@ -15,6 +15,8 @@ import {
 	legalNote,
 	retentionNote,
 	missedWarning,
+	tankHint,
+	fuelHint,
 	overrideReason,
 	recategorizeError,
 	utilityCost,
@@ -46,3 +48,5 @@ export const deleteDialogDescription = Accessible.descriptionOf(deleteDialog);
 export const deleteDialogTitleShare = ShareInViewport.of(deleteDialogTitle);
 
 export const retentionOnDelete = Text.of(retentionNote);
+export const tankHintOfInvoice = Text.of(tankHint);
+export const fuelHintOfInvoice = Text.of(fuelHint);

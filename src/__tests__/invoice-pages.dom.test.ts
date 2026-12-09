@@ -386,6 +386,34 @@ describe('Rechnungsliste', () => {
 });
 
 describe('Rechnungsdetail', () => {
+	// #1464 follow-up (PO 22.11.2026): opened from the preview's Kostenabstimmung, the Rechnung leads back to the run
+	it('führt aus dem Abrechnungslauf geöffnet über die Brotkrumen zurück zum Abrechnungslauf', () => {
+		const returnTo = '/statements/generate?schritt=3&from=invoice';
+		show(InvoicePage, { data: { invoice: invoice(), returnTo } });
+
+		expect(allByTestId('breadcrumb-link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+			['Abrechnungen erstellen', returnTo]
+		]);
+	});
+
+	// code review 1464-back-1 C-1: editing it keeps the way back to the run
+	it('gibt aus dem Abrechnungslauf geöffnet den Weg zurück auch dem Bearbeiten mit', () => {
+		const returnTo = '/statements/generate?schritt=3&from=invoice';
+		show(InvoicePage, { data: { invoice: invoice(), returnTo } });
+
+		expect(byTestId('invoice-edit-button')!.getAttribute('href')).toBe(
+			`/invoices/${invoice().id}/edit?returnTo=${encodeURIComponent(returnTo)}`
+		);
+	});
+
+	it('führt sonst über die Brotkrumen zur Rechnungsliste', () => {
+		show(InvoicePage, { data: { invoice: invoice(), returnTo: null } });
+
+		expect(allByTestId('breadcrumb-link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+			['Rechnungen', '/invoices']
+		]);
+	});
+
 	it('zeigt die Einschätzung der KI und eine manuelle Korrektur', () => {
 		show(InvoicePage, {
 			data: {
@@ -519,6 +547,102 @@ describe('Rechnungsdetail', () => {
 
 		expect(text()).toContain('Leistungszeitraum 01.10.2024 – 31.12.2024');
 		expect(text()).not.toContain('Bestimmt, in welche Abrechnungsperiode');
+	});
+
+	// #1469 (PO 23.11.2026, Fachreview 1469-1 V-3, V-4): in der Kategorie des Tanks im Gebäude sagt die Rechnung, ob sie
+	// als Lieferung in den Tank zählt; eine nicht umlagefähige zählt in keiner Abrechnung und sagt nichts
+	describe('Lieferung in den Tank', () => {
+		const delivery =
+			'Zählt als Lieferung in den Tank. Gilt die Rechnung für eine längere Zeit, zum Beispiel für eine Tankrevision, tragen Sie diese Zeit als Leistungszeitraum ein.';
+		const notDelivery = 'Zählt mit den Tagen ihres Leistungszeitraums, nicht als Lieferung in den Tank.';
+		const hint = () => byTestId('invoice-tank-hint')?.textContent?.trim();
+		const shown = (overrides: object, tank: string | undefined = 'c1') => {
+			show(InvoicePage, { data: { invoice: invoice(overrides), tank } });
+			return hint();
+		};
+
+		it.each([
+			['ohne Leistungszeitraum', {}, delivery],
+			['mit eintägigem Leistungszeitraum', { servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }, delivery],
+			['mit Leistungszeitraum über mehrere Tage', { servicePeriodStart: '2018-02-09', servicePeriodEnd: '2028-02-09' }, notDelivery]
+		])('sagt in der Kategorie des Tanks bei einer Rechnung %s, wie sie zählt', (_, overrides, expected) => {
+			expect(shown(overrides)).toBe(expected);
+		});
+
+		// Fachreview 1469-3 V-9: a delivery counts over the whole period, not only its days in it
+		it('sagt bei einer Lieferung mit eintägigem Leistungszeitraum nicht, dass nur die Tage in der Periode zählen', () => {
+			shown({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' });
+			expect(text()).toContain('Leistungszeitraum 10.03.2025 – 10.03.2025');
+			expect(text()).not.toContain('Nur die Tage in der Abrechnungsperiode zählen.');
+		});
+
+		// an invoice whose category is a fuel, or with false one that is none
+		const fuelInvoice = (values: object, isFuel = true) => invoice({ ...values, category: { ...categories[0], isFuel } });
+
+		// #1478 (Code-Review 1478-1 C-1): a one-day invoice of another fuel category beside the tank is a delivery too
+		it('sagt bei einer eintägigen Rechnung einer anderen Brennstoff-Kategorie nicht, dass nur die Tage in der Periode zählen', () => {
+			show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }), tank: 'c2' } });
+			expect(text()).toContain('Leistungszeitraum 10.03.2025 – 10.03.2025');
+			expect(text()).not.toContain('Nur die Tage in der Abrechnungsperiode zählen.');
+		});
+
+		// Fachreview 1478-2 V-10 (persona Marco P-1): it says how it counts instead
+		it('sagt bei einer eintägigen Rechnung einer anderen Brennstoff-Kategorie, dass sie als Lieferung von Heizmaterial zählt', () => {
+			show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }), tank: 'c2' } });
+			expect(byTestId('invoice-fuel-hint')?.textContent?.trim()).toBe(
+				'Zählt als Lieferung von Heizmaterial, nicht in den Tank: Sie gilt für die ganze Abrechnungsperiode ihres Liefertags. Für diese Kategorie gibt es keinen Tankbestand; abgerechnet wird der Einkauf. Gilt die Rechnung für eine längere Zeit, zum Beispiel für die Reinigung des Ofens, tragen Sie diese Zeit als Leistungszeitraum ein.'
+			);
+		});
+
+		// #1480 (Fachreview 1480-1 V-2, Code-Review 1480-1 C-1): without a tank's category (no reading at all, #1474, or a
+		// building recorded without a tank) a one-day invoice of a fuel category is a delivery too and says so
+		it.each([
+			['de', 'Zählt als Lieferung von Heizmaterial, ganz in der Abrechnungsperiode ihres Liefertags. Das Gebäude hat keinen Tank, oder für sein Heizmaterial ist kein Tankbestand erfasst; abgerechnet wird deshalb der Einkauf. Gilt die Rechnung für eine längere Zeit, zum Beispiel für die Reinigung des Ofens, tragen Sie diese Zeit als Leistungszeitraum ein.'],
+			['fr', 'Compte comme livraison de combustible, entièrement dans la période de décompte de son jour de livraison. L’immeuble n’a pas de citerne, ou aucun stock de combustible n’est saisi pour lui ; ce sont donc les achats qui sont décomptés. Si la facture porte sur une période plus longue, par exemple pour le nettoyage du poêle, saisissez cette période comme période de prestation.'],
+			['it', 'Conta come fornitura di combustibile, interamente nel periodo di conteggio del suo giorno di fornitura. L’immobile non ha un serbatoio, oppure per il suo combustibile non è registrata alcuna scorta; si conteggiano quindi gli acquisti. Se la fattura vale per un periodo più lungo, per esempio per la pulizia della stufa, inserisca questo periodo come periodo di prestazione.'],
+			['en', 'Counts as a delivery of fuel, wholly in the billing period of its delivery day. The building has no tank, or no fuel stock is recorded for it; the purchase is therefore billed. If the invoice covers a longer time, for example cleaning the stove, enter that time as the service period.']
+		] as const)('sagt auf %s bei einer eintägigen Brennstoff-Rechnung ohne Tankbestand, dass sie als Lieferung zählt', (locale, hint) => {
+			overwriteGetLocale(() => locale);
+			try {
+				show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }) } });
+				expect(byTestId('invoice-fuel-hint')?.textContent?.trim()).toBe(hint);
+			} finally {
+				overwriteGetLocale(() => baseLocale);
+			}
+		});
+
+		it('sagt bei einer eintägigen Brennstoff-Rechnung ohne Tankbestand nicht, dass nur die Tage in der Periode zählen', () => {
+			show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }) } });
+			expect(text()).toContain('Leistungszeitraum 10.03.2025 – 10.03.2025');
+			expect(text()).not.toContain('Nur die Tage in der Abrechnungsperiode zählen.');
+		});
+
+		// Code-Review 1478-feature-1 C-1: the tank's own category is a fuel too, its delivery goes into the tank
+		it('sagt bei einer eintägigen Lieferung in den Tank nichts zur Lieferung von Heizmaterial', () => {
+			show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }), tank: 'c1' } });
+			expect(byTestId('invoice-tank-hint')).not.toBeNull();
+			expect(byTestId('invoice-fuel-hint')).toBeNull();
+		});
+
+		// Code-Review 1478-2 C-4: a non-allocable invoice counts in no statement, as in the tank's category
+		it('sagt bei einer nicht umlagefähigen eintägigen Rechnung einer anderen Brennstoff-Kategorie, dass nur die Tage zählen', () => {
+			const values = { servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10', isValidUtilityCost: false };
+			show(InvoicePage, { data: { invoice: fuelInvoice(values), tank: 'c2' } });
+			expect(text()).toContain('Nur die Tage in der Abrechnungsperiode zählen.');
+		});
+
+		it('sagt bei einer eintägigen Rechnung einer anderen Kategorie, die kein Brennstoff ist, dass nur die Tage zählen', () => {
+			show(InvoicePage, { data: { invoice: fuelInvoice({ servicePeriodStart: '2025-03-10', servicePeriodEnd: '2025-03-10' }, false), tank: 'c2' } });
+			expect(text()).toContain('Nur die Tage in der Abrechnungsperiode zählen.');
+		});
+
+		it('sagt in einer anderen Kategorie als der des Tanks nichts zur Lieferung', () => {
+			expect(shown({}, 'c2')).toBeUndefined();
+		});
+
+		it('sagt bei einer nicht umlagefähigen Rechnung in der Kategorie des Tanks nichts zur Lieferung', () => {
+			expect(shown({ isValidUtilityCost: false })).toBeUndefined();
+		});
 	});
 
 	// Nachzügler oder danach geändert: die Abrechnungen der Periode rechnen sie nicht so ab, wie sie jetzt ist (#96)
@@ -1090,6 +1214,11 @@ describe('Rechnung erfassen', () => {
 		fireEvent(byTestId<HTMLSelectElement>('invoice-building-select')!, 'change', 'b1');
 		expect(text()).toContain(delivery);
 		expect(text().indexOf(delivery)).toBeLessThan(text().indexOf(periods));
+		// #1469 (Fachreview 1469-1 V-2): a Leistungszeitraum over several days makes no delivery
+		expect(text()).toContain(
+			'Eine Rechnung mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Tankrevision, ist keine Lieferung: Sie zählt mit den Tagen ihres Leistungszeitraums in jeder Abrechnungsperiode.'
+		);
+		expect(text()).not.toContain('dessen letzter Tag');
 	});
 
 	it('warnt ohne Abrechnungsperiode nicht', () => {

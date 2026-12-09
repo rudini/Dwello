@@ -40,16 +40,16 @@
 			<p class="text-ink">{text}</p>
 			<div class="flex flex-wrap gap-4">
 				{#if !shown.successor && !shown.ended}
-					<Button href="/contracts/new?apartment={apartmentId}" icon="contract"
+					<Button changes href="/contracts/new?apartment={apartmentId}" icon="contract"
 						>{m.contracts_next_successor()}</Button
 					>
 				{/if}
 				{#if !shown.ended}
-					<Button href="/contracts/new?tenant={tenantId}&from={contractId}" icon="contract"
+					<Button changes href="/contracts/new?tenant={tenantId}&from={contractId}" icon="contract"
 						>{m.contracts_new_for_tenant({ name })}</Button
 					>
 				{/if}
-				<Button href="/tenants/{tenantId}/edit" icon="edit">{m.contracts_next_address()}</Button>
+				<Button changes href="/tenants/{tenantId}/edit" icon="edit">{m.contracts_next_address()}</Button>
 			</div>
 		</div>
 	</Panel>

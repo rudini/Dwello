@@ -233,3 +233,54 @@ Funktionalität: Rechnungsdetail
     Wenn der Liegenschaftsverwalter die Rechnung löschen will
     Dann beschreibt sich die Bestätigung mit "Die Rechnung von Hauswart Huber über CHF 450.00 wird gelöscht. Sie fliesst dann in keine neue Nebenkostenabrechnung mehr ein. Das lässt sich nicht rückgängig machen."
     Und nennt die Bestätigung zum Löschen der Rechnung keine Aufbewahrungsfrist
+
+  # #1469 (PO 23.11.2026): in der Kategorie des Tanks im Gebäude sagt die Rechnung, ob sie als Lieferung in den Tank
+  # zählt: ohne Leistungszeitraum oder mit einem eintägigen ja, mit einem längeren (Tankrevision) nicht
+  Szenario: Eine Rechnung ohne Leistungszeitraum in der Kategorie des Tanks zählt als Lieferung in den Tank
+    Angenommen im Gebäude "Seeblick" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-03-10"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Heizung 2025-03-10"
+    Dann sagt die Rechnung zum Tank "Zählt als Lieferung in den Tank. Gilt die Rechnung für eine längere Zeit, zum Beispiel für eine Tankrevision, tragen Sie diese Zeit als Leistungszeitraum ein."
+
+  Szenariogrundriss: Eine Rechnung mit Leistungszeitraum in der Kategorie des Tanks sagt, ob sie als Lieferung zählt
+    Angenommen im Gebäude "Seeblick" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Heizung" über "700" Franken vom "2025-03-10" für die Zeit vom "<Beginn>" bis "<Ende>"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Heizung 2025-03-10"
+    Dann sagt die Rechnung zum Tank "<Hinweis>"
+
+    Beispiele:
+      | Beginn     | Ende       | Hinweis                                                                                                                                                        |
+      | 2025-03-10 | 2025-03-10 | Zählt als Lieferung in den Tank. Gilt die Rechnung für eine längere Zeit, zum Beispiel für eine Tankrevision, tragen Sie diese Zeit als Leistungszeitraum ein. |
+      | 2018-02-09 | 2028-02-09 | Zählt mit den Tagen ihres Leistungszeitraums, nicht als Lieferung in den Tank.                                                                                 |
+
+  # #1478 (Fachreview 1478-2 V-10, persona Marco P-1): neben dem Tank zählt eine eintägige Rechnung einer anderen
+  # Brennstoff-Kategorie als Lieferung von Heizmaterial über die ganze Periode; die Rechnung sagt es
+  Szenario: Eine eintägige Rechnung einer anderen Brennstoff-Kategorie sagt, dass sie als Lieferung von Heizmaterial zählt
+    Angenommen im Gebäude "Seeblick" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und es gibt die umlagefähige Heizkosten-Kategorie "Holz" als Brennstoff
+    Und im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Holz" über "900" Franken vom "2025-03-10" für die Zeit vom "2025-03-10" bis "2025-03-10"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Holz 2025-03-10"
+    Dann sagt die Rechnung zur Lieferung von Heizmaterial "Zählt als Lieferung von Heizmaterial, nicht in den Tank: Sie gilt für die ganze Abrechnungsperiode ihres Liefertags. Für diese Kategorie gibt es keinen Tankbestand; abgerechnet wird der Einkauf. Gilt die Rechnung für eine längere Zeit, zum Beispiel für die Reinigung des Ofens, tragen Sie diese Zeit als Leistungszeitraum ein."
+
+  # #1480 (Fachreview 1480-1 V-2): in einem Gebäude ohne Tank zählt eine eintägige Rechnung einer Brennstoff-Kategorie
+  # als Lieferung über die ganze Periode; die Rechnung sagt es
+  Szenario: In einem Gebäude ohne Tank sagt eine eintägige Heizkostenrechnung, dass sie als Lieferung von Heizmaterial zählt
+    Angenommen das Gebäude "Seeblick" hat keinen Tank oder der Tank ist stillgelegt
+    Und im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-03-10" für die Zeit vom "2025-03-10" bis "2025-03-10"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Heizung 2025-03-10"
+    Dann sagt die Rechnung zur Lieferung von Heizmaterial "Zählt als Lieferung von Heizmaterial, ganz in der Abrechnungsperiode ihres Liefertags. Das Gebäude hat keinen Tank, oder für sein Heizmaterial ist kein Tankbestand erfasst; abgerechnet wird deshalb der Einkauf. Gilt die Rechnung für eine längere Zeit, zum Beispiel für die Reinigung des Ofens, tragen Sie diese Zeit als Leistungszeitraum ein."
+
+  # #1469: ohne Tank im Gebäude ist eine Heizkostenrechnung keine Lieferung in den Tank (Fernwärme, Helga P-4 von #451)
+  Szenario: Ohne Tank sagt eine Heizkostenrechnung nichts zur Lieferung in den Tank
+    Angenommen im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-03-10"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Heizung 2025-03-10"
+    Dann sieht der Liegenschaftsverwalter den Betrag "CHF 900.00"
+    Aber sagt die Rechnung nichts zum Tank
+
+  # #1469 (Fachreview 1469-1 V-8): eine nicht umlagefähige Rechnung zählt in keiner Abrechnung, auch nicht als Lieferung
+  Szenario: Eine nicht umlagefähige Rechnung in der Kategorie des Tanks sagt nichts zur Lieferung in den Tank
+    Angenommen im Gebäude "Seeblick" war am "2024-12-31" Heizöl für "600" Franken im Tank
+    Und im Gebäude "Seeblick" gibt es eine nicht umlagefähige Rechnung der Kategorie "Heizung" über "900" Franken vom "2025-03-10"
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Rechnung "Heizung 2025-03-10"
+    Dann sieht der Liegenschaftsverwalter den Betrag "CHF 900.00"
+    Aber sagt die Rechnung nichts zum Tank

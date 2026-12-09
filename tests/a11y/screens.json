@@ -31,6 +31,10 @@
 		"document-delete-dialog": "The confirmation dialog for deleting a document the property manager uploaded to the tenant, open.",
 		"anonymise-dialog": "A former tenant whose last contract ended in 2014 (#459): the confirmation of «Mieter anonymisieren» with its consequence, open (not confirmed, the record stays).",
 		"upload-refused": "A file Dwello does not take (a Word file) uploaded to the tenant: the refusal at the file field.",
+		"bank-statement-refused": "«Bankauszug hochladen» with a file that is no camt bank statement (a PDF): the refusal at the file field (#1516).",
+		"bank-statement-review": "«Bankauszug hochladen» after reading a camt file: a proposed part payment booked before the Abrechnungsdatum, a credit not assigned and one already taken over, with «Zahlungen übernehmen» (#1516).",
+		"bank-statement-assign": "«Bankauszug hochladen» after reading a camt file with credits not assigned (#1517): an overpayment with the statement's QR reference, whose choice offers to record the open amount, and a credit of someone else, each with payer, message, reason and the choice «Zuordnen».",
+		"bank-statement-nothing": "«Bankauszug hochladen» after reading a camt file with no payment to take over: only a credit not assigned, with «Zahlungen übernehmen» to ignore it (#1516, #1517).",
 		"upload-duplicate": "A file chosen for upload whose name one of the tenant's uploaded documents already has: the hint at the file field naming that document (#677).",
 		"upload-busy": "A PDF uploaded to the tenant while Dwello has not answered yet: «Dokument hochladen» busy, the file and title fields locked (#1262), the sentence saying why and until when they stay locked (#1290).",
 		"tenant-filtered": "«Dokumente» with the filter «Mieter» set to one tenant: only that tenant's documents (#677).",
@@ -48,6 +52,9 @@
 		"past-end-error": "A Vertragsende before today (end dialog or contract form) saved without the confirmation: the checkbox with its error.",
 		"delete-unconfirmed": "The delete dialog of a rental contract that has started, confirmed without confirming it was entered by mistake: the checkbox with its error (#116).",
 		"end-dialog-kind-error": "The end dialog confirmed with a Vertragsende but no kind of end: the error at «Wie endet der Mietvertrag?» (#1277).",
+		"deposit-dialog": "Contract page: the Mietzinsdepot dialog with an amount above three Monatszinse typed (the warning at the amount) and «Freigegeben» chosen with its day field (#1518).",
+		"deposit-recorded": "Contract page of a contract with a Mietzinsdepot above three Monatszinse: amount, bank, number, Stand, the warning and its two actions (#1518).",
+		"deposit-remove-dialog": "Contract page of a contract with a Mietzinsdepot: the dialog confirming its removal (#1518).",
 		"end-dialog-agreement": "The end dialog with «Aufhebungsvereinbarung» chosen: the hint on the agreed day instead of «Kündigung erhalten am» (#1148).",
 		"end-dialog-notice-hint": "The end dialog with a Vertragsende less than 3 months after the day the notice arrived: the hint on the Kündigungsfrist at the field (A-3, #112).",
 		"moved-out-dialog": "Contract page of an expired fixed-term contract: the dialog that confirms «Mieter ist ausgezogen» with its consequence (A-6, #115).",
@@ -91,6 +98,8 @@
 		"period-not-over": "Statement wizard with a period that has not ended yet: the warning in step 1 visible.",
 		"preview-all-billed": "Statement wizard preview of a period in which every contract already has a statement: how to recalculate and the links to the statements.",
 		"preview-outdated": "Statement wizard preview of a period whose existing statements include an outdated draft (a later invoice): named with its link and what changed (#132).",
+		"preview-invoices-expanded": "Statement wizard preview with the Rechnungen of the first position of the Kostenabstimmung expanded: each Rechnung with its part in the period, as a link (#1464).",
+		"invoices-expanded": "Kostenabstimmung on «Berichte» with the Rechnungen of the first position expanded: each Rechnung with its part in the period, as a link (#1464).",
 		"agreed-costs-none": "Contract form with every box of the agreed Nebenkosten unticked (#91): the note that the tenant is then billed no Nebenkosten (not saved).",
 		"flat-rate-warning": "Contract form at the step «Miete» with a Nebenkostenpauschale, no Akonto and ticked Nebenkosten (#429): the warning that Dwello still bills the ticked Nebenkosten (not saved).",
 		"flat-rate-warning-advance": "Contract form at the step «Miete» with an Akonto, a Nebenkostenpauschale and every Nebenkosten ticked (#432): the warning to leave ticked only the Nebenkosten with Akonto (not saved).",
@@ -123,6 +132,7 @@
 		"old-address-preview": "Statement wizard preview of 2024 with a tenant who moved out and still has the building's address: the warning at his row (A-5, #114).",
 		"uncalculable-keys": "Statement wizard preview of 2025 with Kreuzweg, whose invoice by a custom Verteilschlüssel divides by zero at its 3.5-room apartment: the hint that holds the run, with the invoice's edit link (#1221).",
 		"split-keys": "Statement wizard preview of 2024 with a Kategorie billed by two Verteilschlüssel: the invoice whose key differs, with its edit link (#528).",
+		"tank-not-delivery": "Statement wizard preview of 2025 with Tankhof, whose Tankrevision over ten years is in the category of its tank: the hint that it counts by its days and not as a delivery, with the invoice's edit link; it blocks nothing (#1469).",
 		"heating-hints": "Statement wizard preview of 2024 with tenants who moved out and a Heizprofil: the heating invoices without Leistungszeitraum beside one with, each with its edit link (#339, #451).",
 		"discontinued-figure": "Overview with an apartment that no longer exists: the figure «Aufgehoben» and its explanation beside «Vermietet ab …» and «Gesperrt» (#1311).",
 		"old-address-task": "Overview with a draft statement of a tenant who moved out and still has the building's address: the task «Neue Adresse eintragen» (A-5, #114).",
@@ -145,6 +155,13 @@
 		"profile-sum-invalid": "Heating profile form whose monthly shares do not add up to 100 %.",
 		"login-error": "Login page showing a sign-in error (?error=failed).",
 		"login-not-allowed": "Login page after an account outside ALLOWED_EMAILS was refused (?error=not_allowed, #51).",
+		"login-deactivated": "Login page after the session of a user an Administrator deactivated ended (?error=deactivated, #1527).",
+		"users-link": "Users page after «Neuen Einladungslink erstellen»: the link shown once, with its copy button (#1527).",
+		"users-confirm": "Users page of a seeded Administrator who gives himself the role Verwalter: the confirmation with its consequence (#1527).",
+		"verwalter": "The screen as a seeded Verwalter sees it, signed in with his own password: fewer controls, or the refusal of an Administrator page (#1527).",
+		"betrachter": "The screen as a seeded Betrachter sees it, signed in with their own password: no control that changes data, the hint of their role, or the refusal of a page that only adds or changes a record (#1528).",
+		"invite-invalid": "The page of an Einladungslink that no longer holds (#1527).",
+		"users-remove": "Users page with a deactivated user and its dialog «Benutzer entfernen» open (#1533).",
 		"login-password": "Login page with a Konto mit Passwort: the form for e-mail address and password next to Google (#576).",
 		"login-password-error": "Login page after a wrong password: the hint that e-mail address or password are not correct (#576).",
 		"login-locked": "Login page after five failed attempts: the Sperre with the time until it ends (#576).",
@@ -190,7 +207,10 @@
 		"update-confirm": "The confirmation before the update (#1453): what happens and that unsaved input on the page is lost. On the fresh installation.",
 		"update-running": "The update after its confirmation (#1453): the moving sign, the three steps with the current one (the stand-in holds it at «Neu starten»). On the fresh installation.",
 		"update-failed": "An update that failed (#1453): the previous version keeps running, where the cause is written, «Schliessen». On the fresh installation, whose stand-in fails it.",
-		"update-restore": "An update that failed after the new version had changed the database (#1453): the restore by the person who looks after Dwello. On the fresh installation, whose stand-in fails it so."
+		"update-restore": "An update that failed after the new version had changed the database (#1453): the restore by the person who looks after Dwello. On the fresh installation, whose stand-in fails it so.",
+		"handover-defect": "Übergabeprotokoll (#1521): an item set to «Mangel», with the field for its description and, at Auszug, the choice «Mieter haftet» / «normale Abnützung».",
+		"handover-defect-errors": "Übergabeprotokoll at Auszug (#1521): a defect sent without description and liability: the errors at both fields.",
+		"handover-create-failed": "Übergabeprotokoll (#1521): «Protokoll erstellen» failed (the form action answers an error): the alert, the entries kept."
 	},
 	"screens": [
 		{
@@ -210,6 +230,7 @@
 				"default",
 				"login-error",
 				"login-not-allowed",
+				"login-deactivated",
 				"login-password",
 				"login-password-error",
 				"login-locked",
@@ -278,7 +299,8 @@
 				"other-language",
 				"language-changed",
 				"language-menu-open",
-				"demo"
+				"demo",
+				"betrachter"
 			]
 		},
 		{
@@ -288,7 +310,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -301,7 +324,8 @@
 				"register-submit-missing",
 				"register-no-apartments",
 				"register-no-hit",
-				"register-unreachable"
+				"register-unreachable",
+				"betrachter"
 			]
 		},
 		{
@@ -310,7 +334,8 @@
 			"states": [
 				"default",
 				"delete-dialog",
-				"fuel-stock-dialog"
+				"fuel-stock-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -344,7 +369,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -360,7 +386,8 @@
 			"path": "/apartments/{apartment}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -416,7 +443,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -437,7 +465,9 @@
 				"upload-refused",
 				"upload-duplicate",
 				"upload-busy",
-				"demo"
+				"demo",
+				"verwalter",
+				"betrachter"
 			]
 		},
 		{
@@ -477,7 +507,8 @@
 				"default",
 				"empty",
 				"filtered-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -544,7 +575,11 @@
 				"delete-dialog",
 				"advance-delete-dialog",
 				"advance-delete-refused",
-				"missing-statements"
+				"missing-statements",
+				"deposit-dialog",
+				"deposit-recorded",
+				"deposit-remove-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -610,6 +645,30 @@
 			]
 		},
 		{
+			"name": "contract-handover-move-in",
+			"path": "/handover/{contract}/move-in",
+			"states": [
+				"default",
+				"handover-defect",
+				"handover-create-failed"
+			]
+		},
+		{
+			"name": "contract-handover-move-in-previous",
+			"path": "/handover/{followingContract}/move-in",
+			"states": [
+				"default"
+			]
+		},
+		{
+			"name": "contract-handover-move-out",
+			"path": "/handover/{endedContract}/move-out",
+			"states": [
+				"default",
+				"handover-defect-errors"
+			]
+		},
+		{
 			"name": "contract-edit-earlier",
 			"path": "/contracts/{earlierContract}/edit",
 			"states": [
@@ -653,7 +712,8 @@
 				"upload-discard-created",
 				"upload-unreadable",
 				"upload-ki-none",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -669,7 +729,15 @@
 			"path": "/invoices/{invoice}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
+			]
+		},
+		{
+			"name": "invoice-tank-detail",
+			"path": "/invoices/{tankInvoice}",
+			"states": [
+				"default"
 			]
 		},
 		{
@@ -726,7 +794,8 @@
 				"list-scoped",
 				"pdf-missing",
 				"status-empty",
-				"paged"
+				"paged",
+				"betrachter"
 			]
 		},
 		{
@@ -739,6 +808,17 @@
 			"states": [
 				"default",
 				"list-scoped"
+			]
+		},
+		{
+			"name": "statement-payment-import",
+			"path": "/statements/payment-import",
+			"states": [
+				"default",
+				"bank-statement-refused",
+				"bank-statement-review",
+				"bank-statement-assign",
+				"bank-statement-nothing"
 			]
 		},
 		{
@@ -757,8 +837,10 @@
 				"heating-hints",
 				"split-keys",
 				"uncalculable-keys",
+				"tank-not-delivery",
 				"preview-all-billed",
 				"preview-outdated",
+				"preview-invoices-expanded",
 				"draft-restored",
 				"draft-discard-dialog",
 				"draft-dropped",
@@ -798,7 +880,8 @@
 				"delete-dialog",
 				"recalculate-dialog",
 				"creditor-missing",
-				"cost-table"
+				"cost-table",
+				"betrachter"
 			]
 		},
 		{
@@ -1031,7 +1114,8 @@
 				"empty",
 				"marked-sent",
 				"mark-sent-dialog",
-				"tenant-filtered"
+				"tenant-filtered",
+				"betrachter"
 			],
 			"queries": {
 				"marked-sent": "?letter={remindedLetter}",
@@ -1045,7 +1129,33 @@
 				"default",
 				"backup-links",
 				"update-check-saved",
-				"creditor-missing"
+				"creditor-missing",
+				"verwalter",
+				"betrachter"
+			]
+		},
+		{
+			"name": "config-users",
+			"path": "/config/users",
+			"states": [
+				"default",
+				"users-link",
+				"users-confirm",
+				"users-remove",
+				"verwalter"
+			]
+		},
+		{
+			"name": "invite",
+			"path": "/invite",
+			"public": true,
+			"queries": {
+				"default": "?token={invitation}",
+				"invite-invalid": "?token=nicht-mehr-gueltig"
+			},
+			"states": [
+				"default",
+				"invite-invalid"
 			]
 		},
 		{
@@ -1116,7 +1226,8 @@
 			"states": [
 				"default",
 				"delete-dialog",
-				"category-delete-refused"
+				"category-delete-refused",
+				"betrachter"
 			]
 		},
 		{
@@ -1176,7 +1287,8 @@
 			"states": [
 				"default",
 				"delete-dialog",
-				"distribution-key-delete-refused"
+				"distribution-key-delete-refused",
+				"betrachter"
 			]
 		},
 		{
@@ -1202,7 +1314,8 @@
 			"name": "heating-profiles",
 			"path": "/config/heating-profiles",
 			"states": [
-				"default"
+				"default",
+				"betrachter"
 			]
 		},
 		{
@@ -1218,7 +1331,8 @@
 			"path": "/config/heating-profiles/{heatingProfile}",
 			"states": [
 				"default",
-				"delete-dialog"
+				"delete-dialog",
+				"betrachter"
 			]
 		},
 		{
@@ -1277,7 +1391,8 @@
 			"name": "report-reconciliation",
 			"path": "/reports/{building}?periodStart=2025-01-01&periodEnd=2025-12-31",
 			"states": [
-				"default"
+				"default",
+				"invoices-expanded"
 			]
 		},
 		{

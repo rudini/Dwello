@@ -1670,6 +1670,46 @@ describe('Abrechnungsdetail', () => {
 		);
 	});
 
+	// #1470 (Fachreview 1470-1 V-3): eine Lieferung in den Tank zählt über die ganze Periode; die Zeile nennt keinen
+	// Leistungszeitraum, den ihr Beleg nicht zeigt, nach Tagen und nach Heizprofil wie das PDF
+	const delivery = { id: 'i1', description: 'Heizöl', amount: 900, start: '2025-01-01', end: '2025-12-31', delivery: true as const };
+	const other = { id: 'i2', description: 'Service', amount: 184, start: '2025-07-01', end: '2025-12-31' };
+	it('nennt eine Lieferung in den Tank als solche, mit den Mietstagen der ganzen Periode', () => {
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: true } }, { ...other, part: { days: 139, total: 184 } }] })] });
+		expect(invoicesText()).toContain('Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen');
+		expect(invoicesText()).not.toContain('Leistungszeitraum 01.01.2025');
+	});
+
+	it('nennt eine Lieferung in den Tank nach Heizprofil mit dem Anteil nach Heizprofil', () => {
+		const profile = { percent: 50, months: [], periodMonths: [] };
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: true, profile } }, { ...other, part: { days: 139, total: 184, profile } }] })] });
+		expect(invoicesText()).toContain('Lieferung in den Tank, gilt für die ganze Abrechnungsperiode: CHF 900.00, Anteil nach Heizprofil: 50.00 %');
+	});
+
+	// #1478 (Fachreview 1478-1 V-1): eine Lieferung einer anderen Brennstoff-Kategorie als der des Tanks geht in keinen Tank
+	it('nennt eine Lieferung einer anderen Brennstoff-Kategorie nicht als Lieferung in den Tank', () => {
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: 'fuel' } }, { ...other, part: { days: 139, total: 184 } }] })] });
+		expect(invoicesText()).toContain('Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen');
+	});
+
+	it('nennt eine Lieferung einer anderen Brennstoff-Kategorie nach Heizprofil mit dem Anteil nach Heizprofil', () => {
+		const profile = { percent: 50, months: [], periodMonths: [] };
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: 'fuel', profile } }, { ...other, part: { days: 139, total: 184, profile } }] })] });
+		expect(invoicesText()).toContain('Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Anteil nach Heizprofil: 50.00 %');
+	});
+
+	// #1480 (Fachreview 1480-1 V-1): in einem Gebäude ohne Tank geht eine Lieferung in keinen Tank
+	it('nennt eine Lieferung in einem Gebäude ohne Tank nicht als Lieferung in den Tank', () => {
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: 'noTank' } }, { ...other, part: { days: 139, total: 184 } }] })] });
+		expect(invoicesText()).toContain('Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Ihre Mietstage 139 von 365 Tagen');
+	});
+
+	it('nennt eine Lieferung in einem Gebäude ohne Tank nach Heizprofil mit dem Anteil nach Heizprofil', () => {
+		const profile = { percent: 50, months: [], periodMonths: [] };
+		detail({ lineItems: [line({ invoices: [{ ...delivery, part: { days: 139, total: 365, delivery: 'noTank', profile } }, { ...other, part: { days: 139, total: 184, profile } }] })] });
+		expect(invoicesText()).toContain('Lieferung von Heizmaterial, gilt für die ganze Abrechnungsperiode: CHF 900.00, Anteil nach Heizprofil: 50.00 %');
+	});
+
 	// V-14: ein Betrag unter null (sinkender Tankbestand, Gutschrift) steht wie im PDF mit Minus vor der Zahl
 	it('rechnet einen Betrag unter null in der Berechnung mit Minus vor der Zahl', () => {
 		const invoices = [
@@ -2126,6 +2166,18 @@ describe('Abrechnungsdetail', () => {
 			expect(byTestId('statement-creditor-missing-settings')!.getAttribute('href')).toBe(
 				'/config/sender#sender'
 			);
+		});
+
+		// #1527 (fach review 1527-1 V-2): «Absender und Konto» is the Administrators'; a Verwalter asks one
+		it('bittet einen Verwalter, die Adresse von einem Administrator ergänzen zu lassen', () => {
+			show(StatementPage, {
+				data: { statement: statement({ status: 'sent' }), reminders: [], creditorWarning: 'CREDITOR_ADDRESS_MISSING', user: { role: 'manager' } },
+				form: null
+			} as never);
+			expect(byTestId('statement-creditor-missing')!.textContent).toContain(
+				'Bitten Sie einen Administrator, die fehlende Adresse unter «Einstellungen» › «Absender und Konto» zu ergänzen.'
+			);
+			expect(byTestId('statement-creditor-missing-settings')).toBeNull();
 		});
 
 		// persona Weber 690 W-1, W-2 (product owner): the warning names whose address is incomplete

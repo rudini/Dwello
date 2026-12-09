@@ -14,6 +14,7 @@ import { setUpFirstAccount } from '../services/setup.service';
 const STATUS: Record<string, number> = {
 	INVALID_CREDENTIALS: 401,
 	ACCOUNT_LOCKED: 423,
+	USER_DEACTIVATED: 403, // #1527: after the right password
 	PASSWORD_TOO_SHORT: 400,
 	EMAIL_UNUSABLE: 400,
 	SETUP_CODE_INVALID: 403,

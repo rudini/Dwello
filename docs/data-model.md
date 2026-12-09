@@ -28,9 +28,9 @@ buildings 1─n fuel_stocks
 
 utility_statements ──> tenants, apartments, rental_contracts (contract_id)
 utility_statements 1─n utility_statement_line_items ──> categories, distribution_keys
-documents ──> tenants, utility_statements (optional)
+documents ──> tenants, utility_statements (optional), rental_contracts (optional, Übergabeprotokoll)
 
-heating_profiles, configuration, audit_log, ki_settings, access_keys: no foreign keys
+heating_profiles, configuration, audit_log, ki_settings, access_keys, ignored_bank_credits: no foreign keys
 ```
 
 | Foreign key | On delete |
@@ -49,6 +49,7 @@ heating_profiles, configuration, audit_log, ki_settings, access_keys: no foreign
 | `utility_statement_line_items.statement_id` → `utility_statements` | CASCADE |
 | `utility_statement_line_items.category_id` / `distribution_key_id` | SET NULL |
 | `documents.tenant_id` → `tenants`, `documents.statement_id` → `utility_statements` | RESTRICT |
+| `documents.contract_id` → `rental_contracts` | SET NULL |
 
 Because statements reference their apartment and contract with RESTRICT, a building, apartment or contract
 that has statements cannot be deleted (the cascade from `buildings`/`apartments` stops there).
@@ -140,7 +141,11 @@ monthly_advance_payment DECIMAL(10,2) NOT NULL  -- Akonto before #464; the amoun
 flat_rate_utility_charge DECIMAL(10,2) NOT NULL DEFAULT 0  -- Nebenkostenpauschale (#429): in «Monatlich total», never billed
 management_fee_agreed   BOOLEAN NOT NULL DEFAULT FALSE -- Verwaltungspauschale vereinbart (#89)
 management_fee_percent  DECIMAL(5,2)            -- own rate 0–10 %, before the run's; NULL: the run's rate
-reference_index         DECIMAL(6,4)            -- Referenzindex
+reference_rate          DECIMAL(6,4)            -- Referenzzinssatz der letzten Mietzinsfestsetzung in % (#1524)
+rent_basis_cpi          DECIMAL(7,2)            -- Landesindex der Konsumentenpreise der letzten Mietzinsfestsetzung
+rent_basis_cpi_month    DATE                    -- Monat dieses Landesindex (erster Tag)
+rent_basis_cpi_base     DATE                    -- Basis dieses Landesindex, z. B. 2020-12-01 für «Dezember 2020 = 100» (#1532)
+rent_fixed_on           DATE                    -- Tag der letzten Mietzinsfestsetzung
 contract_pdf            TEXT
 notes                   TEXT
 CONSTRAINT contracts_dates_check CHECK (end_date IS NULL OR end_date >= start_date)
@@ -185,6 +190,23 @@ the amount that applies today (at the Vertragsbeginn for a future contract, at t
 row with the same day replaces the amount; any row but the first can be deleted. A change that would alter the
 Akonto of a stored statement that is not replaced is refused (`ADVANCE_CHANGES_DRAFT`, `ADVANCE_CHANGES_STATEMENT`).
 Migration `0026` gave every contract one row from its Vertragsbeginn with its amount.
+
+### contract_deposits (Mietzinsdepot, #1518)
+
+```sql
+contract_id  UUID          PRIMARY KEY  -- rental_contracts (CASCADE); at most one per contract, optional
+amount       DECIMAL(10,2) NOT NULL     -- CHF
+bank         TEXT                       -- the bank that holds it on the tenant's name
+account      TEXT                       -- account or deposit number
+paid_on      DATE                       -- «Einbezahlt am»
+status       TEXT          NOT NULL DEFAULT 'held'  -- held | release_requested | released
+status_on    DATE                       -- the day of «Freigabe beantragt» or «Freigegeben»; NULL while held
+CONSTRAINT contract_deposits_status_check CHECK (status IN ('held', 'release_requested', 'released') AND (status = 'held') = (status_on IS NULL))
+```
+
+Above three times the Monatlich total of today the contract page warns (Art. 257e Abs. 2 OR) and saves anyway; a
+`status_on` before `paid_on` is refused (`DEPOSIT_DATE_BEFORE_PAID_IN`). «Mieter anonymisieren» empties `bank` and
+`account`; the amount stays.
 
 ### categories (Kategorie)
 
@@ -441,13 +463,18 @@ sent_at        TIMESTAMP
 delivery_error TEXT                    -- why an e-mail could not be sent
 recipient      VARCHAR(255)            -- the e-mail address it went to, as it was then (#449, 0030); NULL for a
                                        -- letter, an upload and an e-mail sent before 0030
+contract_id    UUID REFERENCES rental_contracts ON DELETE SET NULL  -- Übergabeprotokoll (#1521, 0049): its contract
+handover       VARCHAR(10)             -- Übergabeprotokoll: move_in (Einzug) | move_out (Auszug); NULL otherwise
 ```
+
+An Übergabeprotokoll (#1521) is the PDF Dwello makes for a contract's Einzug or Auszug; it is stored as `type = upload`,
+so it is deleted, exported and checked after the Vertragsende like a file the property manager uploaded.
 
 A reminder `to_send` whose statement is `paid` or `replaced` since no longer goes out (#449): no status of its own, the
 lists derive it (`notToSend`), and `status=to_send` leaves it out.
 
 No `updated_at`, no CHECK constraints. Indexes: `documents_tenant_id_idx`, `documents_statement_id_idx`,
-`documents_status_idx`.
+`documents_status_idx`, `documents_contract_id_idx`.
 
 ### configuration
 
@@ -488,12 +515,17 @@ occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
 action      VARCHAR(50) NOT NULL   -- login, management_fee_changed, category_allocability_changed,
                                    -- invoice_allocability_changed, payment_reset, statement_corrected,
                                    -- ki_setting_changed (#580: mode, provider, country),
-                                   -- access_key_created, access_key_revoked, access_key_expired, mcp_call (#817)
+                                   -- access_key_created, access_key_revoked, access_key_expired, mcp_call (#817),
+                                   -- user_added, user_added_sign_in, user_added_setup, user_role_changed,
+                                   -- user_deactivated, user_reactivated, user_removed (#1529)
 details     JSONB NOT NULL         -- snapshot of what the entry names (API: docs/api-specification.md, 11a)
+user_email  VARCHAR(255)           -- #1529: who signed in or made the change; NULL before the user management
+                                   -- and for Dwello's own entries (access_key_expired, mcp_call)
 ```
 
 No foreign keys: an entry stays readable after its record changed or was deleted, and stays until the landlord
-deletes it under «Einstellungen» › «Protokoll». A login stores only the provider. Migration `0019_audit_log.sql`.
+deletes it under «Einstellungen» › «Protokoll». A login stores the provider and the user. Migrations `0019_audit_log.sql`,
+`0053_audit_log_user.sql`.
 
 ### access_keys (Zugangsschlüssel für KI-Programme, #817)
 
@@ -509,6 +541,22 @@ expiry_recorded BOOLEAN NOT NULL DEFAULT false  -- its expiry is in audit_log
 
 Revoking deletes the row; the Protokoll keeps the entries. Migration `0039_access_keys.sql`, ADR 0007.
 
+### ignored_bank_credits (ignorierte Gutschriften des Bankauszugs, #1517)
+
+```sql
+bank_ref     VARCHAR(100) PRIMARY KEY   -- the bank's reference (AcctSvcrRef); without one an HMAC key of day, amount, payer and text
+booking_date DATE NOT NULL
+amount       DECIMAL(12,2) NOT NULL
+ignored_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+A credit the Liegenschaftsverwalter ignored under «Bankauszug hochladen»; the next upload counts it as ignored and does
+not list it again. The payer's name is not stored; the privacy statement names the row (`privacy_stored_bank`). Kept
+until the retention period is decided (#1589). Migration `0054_ignored_bank_credits.sql`.
+The bank's reference is ISO 20022 `Max35Text`; the HMAC key (`h:` and 64 hex digits, equal credits of one file
+numbered `:2`, `:3`) is keyed with `JWT_SECRET`: when that secret changes, ignored credits without a bank reference
+are listed again, and payments taken over from them count as recorded on the same day.
+
 ### local_accounts (Konto mit Passwort, #576)
 
 ```sql
@@ -523,6 +571,24 @@ created_at, updated_at TIMESTAMPTZ NOT NULL
 
 Set by the setup on the first visit (`POST /api/v1/setup`, #577, only while no account exists), `bun run account` (the Betreiber) or `PUT /api/v1/local-accounts`; a new password also clears the failed
 attempts and the Sperre. Migration `0032_local_accounts.sql`.
+
+### users (Benutzer und Rollen, #1527)
+
+```sql
+id                    UUID PRIMARY KEY
+email                 VARCHAR(255) NOT NULL UNIQUE   -- trimmed, lower case; the address of the sign-in
+role                  VARCHAR(20) NOT NULL           -- 'administrator' | 'manager' | 'viewer' (CHECK, #1528)
+active                BOOLEAN NOT NULL DEFAULT true  -- false: deactivated, every session ends at its next request
+invitation_hash       TEXT                           -- SHA-256 of the Einladungslink's token, never the token
+invitation_expires_at TIMESTAMPTZ                    -- 7 days after it was made; both cleared once it is used or ran out
+created_at, updated_at TIMESTAMPTZ NOT NULL
+```
+
+An account without a row gets one at its first request (`middleware/roles.ts`): Administrator, or Verwalter in the public
+demo (`ALLOWED_EMAILS=*`). There is always one active Administrator: a change that would leave none is refused
+(`LAST_ADMINISTRATOR`), one change at a time (advisory lock). Only a deactivated user can be removed, with his Konto mit Passwort (#1533), and not while `ALLOWED_EMAILS` lists the address. The Einladungslink sets the password of a Konto mit Passwort
+(`local_accounts`) with the same address. Migration `0051_users.sql`: every Konto mit Passwort of an existing
+installation becomes an active Administrator.
 
 ### ki_settings (KI-Einstellung, #580)
 

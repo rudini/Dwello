@@ -1,6 +1,6 @@
 # Working rules for the redesign (resume file)
 
-The redesign is complete (stages 0–9); its brief, analysis, plan, log and reviews are in `docs/archive/redesign/`. Nothing here is in use any more: the personas and how they run are in `docs/design/personas/README.md` (subagent `persona`), the checks before a push in `CLAUDE.md`, "Before marking anything complete".
+The redesign is complete (stages 0–9); its brief, analysis, plan, log and reviews are in `docs/archive/redesign/`. Nothing here is in use any more: the personas and how they run are in `docs/design/personas/README.md` (subagent `persona`), the checks before a push in `bun run verify`.
 
 Everything a new session needs to continue the redesign without the original prompt. Source of truth for the requirements: `docs/archive/redesign/REDESIGN_BRIEF.md`; project rules: `CLAUDE.md`; domain terms: `UBIQUITOUS_LANGUAGE.md` (edited only as `CLAUDE.md`, "Design-Regeln", allows).
 
@@ -37,7 +37,7 @@ Everything a new session needs to continue the redesign without the original pro
 3. Skill `/ponytail`: the shortest diff that works; check the finished change against it.
 4. Pure styles/assets need no unit test but the automated checks and a visual check.
 
-## Automated checks of the redesign (history; today `CLAUDE.md`, "Before marking anything complete")
+## Automated checks of the redesign (history; today `bun run verify`)
 
 ```bash
 bun run test:coverage   # frontend unit + DOM tests with coverage floor

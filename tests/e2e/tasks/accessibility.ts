@@ -1,3 +1,4 @@
+import { firstInvoicesToggle } from '../targets/cost-reconciliation';
 import { writeDraft } from '../../../src/lib/wizard-draft';
 import { inDays } from '../fixtures/dates';
 import { type Example, type Viewport, variants, viewports, withSeedHint } from '../fixtures/screens';
@@ -47,6 +48,7 @@ import { deleteButton, fuelCheckbox, heatingCheckbox, nameInput, proposal, propo
 import { deleteButton as keyDeleteButton } from '../targets/distribution-keys';
 import type { Target } from '../screenplay/target';
 import * as on from '../targets/accessibility';
+import { createHandover, recordDefect } from './handover-protocol';
 import { runningYearNote } from '../targets/annual-report';
 import { kiModelLoading, setupError } from '../targets/einrichtung';
 import { FRESH_ACCOUNT, FRESH_APP, FRESH_KI_STUB, freshLocalAccount, resetFreshBackup } from '../fixtures/fresh-installation';
@@ -118,12 +120,17 @@ import { changeAdvancePaymentFrom, tickAllCategories, untickAllCategories } from
 import { discontinueApartment } from './apartment-form';
 import { advancePaymentFromInput, advancePaymentInput, agreedCategoryBoxes, flatRateInput } from '../targets/contract-form';
 import { chooseFile, pdfFile, uploadDocument, uploadsWait, wordFile } from './tenant-documents';
+import { noteCredit, noteCreditFrom, uploadBankStatement, uploadPdfAsBankStatement } from './statement-payment-import';
+import { paymentProposals, unassignedCreditRows, unassignedCredits } from '../targets/statement-payment-import';
 import { deleteDocumentButton, duplicateFileNote, uploadDocumentStatus } from '../targets/documents';
 import { anonymiseTenantButton } from '../targets/tenant-detail';
 import { chooseRegisterAddress, registerUnreachable, searchRegister } from './building-register';
 import { registerNotice } from '../targets/building-register';
 import { advanceDeleteButton } from '../targets/contract-detail';
+import { depositAmountInput, depositButton, depositReleasedOption, removeDepositButton } from '../targets/contract-deposit';
 import { UPLOADED } from '../fixtures/screens';
+import { confirmQuestion, errorHint, invitationRefusal } from '../targets/users';
+import { createInvitation, giveRole, signedInWithPassword, startRemoving } from './users';
 
 // How the axe check and the language check bring each screen of tests/a11y/screens.json into its state
 
@@ -289,6 +296,15 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'first-use': () => async (actor) => actor.attemptsTo(Wait.until(on.text(await say(actor, 'Erstes Gebäude erfassen')))),
 	'login-error': () => Wait.until(on.loginError),
 	'login-not-allowed': () => Wait.until(on.loginError),
+	// #1527: the users page, a Verwalter's look (signed in by leaveSessionFor) and the page of an Einladungslink
+	'login-deactivated': () => Wait.until(on.loginError),
+	'users-link': (example) => (actor) => actor.attemptsTo(createInvitation(example.user!.email), Wait.until(on.shown('users-link-value'))),
+	'users-confirm': (example) => (actor) => actor.attemptsTo(giveRole(example.user!.email, 'Verwalter'), Wait.until(confirmQuestion)),
+	'users-remove': (example) => (actor) => actor.attemptsTo(startRemoving(example.user!.email), Wait.until(confirmQuestion)),
+	verwalter: (example) => (example.path === '/config/users' ? Wait.until(errorHint) : async () => {}),
+	// #1528: a page that only adds a record refuses a Betrachter
+	betrachter: (example) => (example.path.endsWith('/new') ? Wait.until(errorHint) : async () => {}),
+	'invite-invalid': () => Wait.until(invitationRefusal),
 	// #576: the sign-in with a Konto mit Passwort, offered, refused and locked
 	'login-password': () => Wait.until(passwordSubmitButton),
 	'login-password-error': (example) => (actor) =>
@@ -461,6 +477,29 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	// a file Dwello does not take: the refusal at the file field; its name shows beside the button (#489), so no German word
 	'upload-refused': () => (actor) =>
 		actor.attemptsTo(uploadDocument(wordFile('notes.docx'), ''), Wait.until(on.formProblem)),
+	// #1516: a PDF is no bank statement
+	'bank-statement-refused': () => (actor) => actor.attemptsTo(uploadPdfAsBankStatement, Wait.until(on.formProblem)),
+	// the payment taken over (fixtures/screens.ts) read again, with a part payment for the statement booked the day before it
+	// was sent and a credit without a QR reference; nothing is taken over, so each look shows the same
+	'bank-statement-review': ({ imported }) => (actor) =>
+		actor.attemptsTo(
+			noteCredit(imported!.credit.amount, imported!.credit.bookingDate, imported!.statement, imported!.credit.id),
+			noteCredit('50.00', inDays(-1), imported!.statement),
+			noteCredit('80.00', inDays(-1), null),
+			uploadBankStatement(),
+			Wait.until(paymentProposals)
+		),
+	// #1517: an overpayment with the statement's QR reference (its open amount to record) and a credit of someone else
+	// to assign by hand or ignore; nothing is taken over, so each look shows the same
+	'bank-statement-assign': ({ imported }) => (actor) =>
+		actor.attemptsTo(
+			noteCredit('99999.00', inDays(-1), imported!.statement),
+			noteCreditFrom('1.00', inDays(-1), 'Jean Dupont'),
+			uploadBankStatement(),
+			Wait.until(unassignedCreditRows)
+		),
+	'bank-statement-nothing': () => (actor) =>
+		actor.attemptsTo(noteCredit('80.00', inDays(-1), null), uploadBankStatement(), Wait.until(unassignedCredits)),
 	// the file of the tenant's uploaded document (fixtures/screens.ts) chosen again: the hint names it (#677)
 	'upload-duplicate': () => (actor) =>
 		actor.attemptsTo(chooseFile(pdfFile(`${UPLOADED}.pdf`)), Wait.until(duplicateFileNote)),
@@ -506,6 +545,18 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'dialog-open': () => (actor) => actor.attemptsTo(Press.theKey('Enter').on(on.galleryDialogButton), Wait.until(on.dialog)),
 	'busy-dialog-open': () => (actor) =>
 		actor.attemptsTo(Press.theKey('Enter').on(on.galleryBusyDialogButton), Wait.until(on.labelledDialog)),
+	// #1521: a defect in the kitchen floor: its description and, at Auszug, the liability
+	'handover-defect': () => recordDefect('Küche', 'Boden', 'Kratzer vor dem Herd'),
+	// #1521: a defect without its description and liability, sent: the errors at both
+	'handover-defect-errors': () => (actor) =>
+		actor.attemptsTo(recordDefect('Küche', 'Boden', ''), createHandover, Wait.until(on.formProblem)),
+	// #1521: the form action that makes the protocol answers with an error: the alert, the entries kept
+	'handover-create-failed': () => async (actor) =>
+		actor.attemptsTo(
+			FailRequests.to(new URL(await actor.answer(pageAddress)).pathname, { '/create': '' }),
+			createHandover,
+			Wait.until(on.shown('form-error'))
+		),
 	'end-dialog': () => openDialog(endContractButton),
 	// a started contract without statements: the mistake not confirmed (#116)
 	'delete-unconfirmed': () => (actor) =>
@@ -552,6 +603,16 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 			Click.on(confirmEndContractButton),
 			Wait.until(on.dialogError)
 		),
+	// #1518: above three times Anna's Monatlich total, released on a day; her recorded Mietzinsdepot (fixtures/screens.ts)
+	'deposit-dialog': () => (actor) =>
+		actor.attemptsTo(
+			openDialog(depositButton),
+			Enter.theValue('6500').into(depositAmountInput),
+			Click.on(depositReleasedOption),
+			Wait.until(on.shown('contract-deposit-dialog-warning'))
+		),
+	'deposit-recorded': () => Wait.until(on.shown('contract-deposit-warning')),
+	'deposit-remove-dialog': () => openDialog(removeDepositButton),
 	// #1148: an Aufhebungsvereinbarung chosen: no day the notice arrived, the hint on the agreed day instead
 	'end-dialog-agreement': () => (actor) =>
 		actor.attemptsTo(
@@ -894,6 +955,10 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	// January to May 2025: the invoice of 31.01. counts in full, the one of 30.06. comes shortly after the end
 	// #1088: a whole period; the Hauswart invoice of 31.01.2026 is dated shortly after its end
 	'invoice-hints': (example) => previewOf('2025', 'late-invoices')(example),
+	// #1464: the Rechnungen of the first position of the Kostenabstimmung open, in the preview and on «Berichte»
+	'preview-invoices-expanded': (example) => (actor) =>
+		actor.attemptsTo(previewOf('2025', 'late-invoices')(example), Click.on(firstInvoicesToggle)),
+	'invoices-expanded': () => Click.on(firstInvoicesToggle),
 	// 2015: an allocable invoice without Kategorie holds the preview (#382)
 	'uncategorized-invoices': (example) => previewOf('2015', 'uncategorized-invoices')(example),
 	'preview-all-billed': (example) => previewOf('2024', 'preview-all-billed')(example),
@@ -924,6 +989,8 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	// 2024 in Bergsicht: Ida and Kurt moved out, a heating invoice without Leistungszeitraum beside one with (#339)
 	'heating-hints': (example) => previewOf('2024', 'heating-without-service-period')(example, example.tankBuilding),
 	'split-keys': (example) => previewOf('2024', 'statement-preview-split-keys')(example, example.splitBuilding),
+	// 2025 in Tankhof: a Tankrevision in the tank's category counts by its days, not as a delivery (#1469)
+	'tank-not-delivery': (example) => previewOf('2025', 'tank-not-delivery')(example, example.tankHintBuilding!),
 	// 2025 in Kreuzweg: its custom key cannot be calculated, the preview holds the run (#1221)
 	'uncalculable-keys': (example) => previewOf('2025', 'uncalculable-keys')(example, example.splitBuilding),
 	// 2014: Emil's contract in the second building is billed outside Dwello up to its end (#453)
@@ -1100,6 +1167,8 @@ const leaveSessionFor =
 	(example: Example): Activity =>
 	async (actor) => {
 		if (example.public) await actor.attemptsTo(Cookies.clear);
+		// #1527: the look of a user of its own, with his session
+		if (example.user?.password) await actor.attemptsTo(Cookies.clear, signedInWithPassword(example.user.email, example.user.password));
 	};
 
 /** The language the app and its empty instance show (the cookie the language selection sets) */

@@ -13,7 +13,7 @@ vi.mock('$app/stores', () => ({
 import AuditLogPage from '../routes/config/audit-log/+page.svelte';
 import { allByTestId, byTestId, click, show } from './helpers/dom';
 
-const entry = { id: 'a1', when: '17.10.2026, 14:05', text: 'Anmeldung mit Google' };
+const entry = { id: 'a1', when: '17.10.2026, 14:05', text: 'Anmeldung mit Google', user: 'Benutzer: anna@example.ch' };
 
 // Protokoll (#357): Einträge mit Zeitpunkt, einzeln zu löschen, und ein Hinweis, solange keiner da ist
 describe('Protokoll unter den Einstellungen', () => {
@@ -23,6 +23,13 @@ describe('Protokoll unter den Einstellungen', () => {
 		expect(allByTestId('audit-entry')).toHaveLength(1);
 		expect(byTestId('audit-entry-date')?.textContent).toBe('17.10.2026, 14:05');
 		expect(byTestId('audit-entry-text')?.textContent).toBe('Anmeldung mit Google');
+	});
+
+	// #1529: der Benutzer jedes Eintrags; Einträge, die Dwello selbst schreibt, nennen keinen
+	it('nennt beim Eintrag den Benutzer, wo einer erfasst ist', () => {
+		show(AuditLogPage, { data: { entries: [entry, { ...entry, id: 'a2', user: '' }] }, form: null } as never);
+
+		expect(allByTestId('audit-entry-user').map((user) => user.textContent)).toEqual(['Benutzer: anna@example.ch']);
 	});
 
 	// #746: 50 entries a page; the older ones on the next
@@ -46,6 +53,10 @@ describe('Protokoll unter den Einstellungen', () => {
 		// #951 (Fachprüfung 951-1 F-2): also the change of the KI, the Zugangsschlüssel and the queries of AI programs
 		expect(byTestId('audit-log-empty')?.textContent).toContain(
 			'Dazu jeder Wechsel der KI, jeder erstellte, widerrufene oder abgelaufene Zugangsschlüssel für KI-Programme und jeder Abruf eines KI-Programms.'
+		);
+		// #1529 (Fachprüfung 1529-1 V-2): the user management and the user of each entry
+		expect(byTestId('audit-log-empty')?.textContent).toContain(
+			'Auch jeder Export aller Daten und jede Änderung an den Benutzern stehen hier. Bei den Einträgen steht, welcher Benutzer sich angemeldet, etwas geändert oder die Daten exportiert hat.'
 		);
 		expect(byTestId('audit-log-list')).toBeNull();
 	});

@@ -3,9 +3,9 @@
  * the end, not the purchases of the period
  */
 
-import { and, asc, desc, eq, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
-import { categories, distributionKeys, fuelStocks, invoices } from '../db/schema';
+import { buildings, categories, distributionKeys, fuelStocks, invoices } from '../db/schema';
 import { getTypedConfig } from './config.service';
 import type { ErrorCode } from './coded-error';
 import { isRealDate } from './real-date';
@@ -45,22 +45,35 @@ const dayBefore = (isoDate: string) => new Date(Date.parse(isoDate) - 86_400_000
 /**
  * The readings a period needs, at the end of the day before it and of its last day, with the category of the latest
  * reading; covered: the period has fuel to bill, a reading after the day before it or an opening stock above zero (the
- * closing stock 0 of the year a tank is decommissioned opens the next year); null for a building that never had one
+ * closing stock 0 of the year a tank is decommissioned opens the next year); null for a building that never had one,
+ * and for one recorded without a tank in a period no reading covers: it has no tank to deliver into (#72, #1470)
  */
 export async function periodReadings(buildingId: string, periodStart: string, periodEnd: string) {
-	const readings = await listFuelStocks(buildingId);
+	// one query with the building's noTank, so a list of statements does not pay for it per period (P2)
+	const rows = await db
+		.select({ stock: fuelStocks, noTank: buildings.noTank })
+		.from(fuelStocks)
+		.innerJoin(buildings, eq(buildings.id, fuelStocks.buildingId))
+		.where(eq(fuelStocks.buildingId, buildingId))
+		.orderBy(asc(fuelStocks.readingDate));
+	const readings = rows.map((row) => row.stock);
 	if (readings.length === 0) return null;
 	const on = (date: string) => readings.find((stock) => stock.readingDate === date);
 	const [opening, closing] = [on(dayBefore(periodStart)), on(periodEnd)];
 	const categoryId = (closing ?? readings.at(-1)!).categoryId;
 	const missing = [!opening && dayBefore(periodStart), !closing && periodEnd].filter((date): date is string => !!date);
 	const covered = readings.some((stock) => stock.readingDate > dayBefore(periodStart)) || Number(opening?.amount) > 0;
-	return { opening, closing, categoryId, missing, covered };
+	return rows[0].noTank && !covered ? null : { opening, closing, categoryId, missing, covered };
 }
 
-// The distribution key of the category's latest allocable invoice up to the period end (else any later one), else
-// the configured default
+/** In the tank's category a delivery has no Leistungszeitraum or a one-day one, its delivery day (#451, #1469) */
+export const isDelivery = (invoice: { servicePeriodStart: string | null; servicePeriodEnd: string | null }) =>
+	invoice.servicePeriodStart === invoice.servicePeriodEnd;
+
+// The distribution key of the category's latest allocable delivery up to the period end (else any later one), else
+// the configured default; a Revision with its own days is no delivery (#1469)
 async function keyFor(buildingId: string, categoryId: string, periodEnd: string) {
+	const delivered = sql`coalesce(${invoices.servicePeriodEnd}, ${invoices.invoiceDate})`; // its delivery day (#1474)
 	const latest = (upTo?: string) =>
 		db
 			.select({ id: invoices.distributionKeyId, deliveryId: invoices.id })
@@ -71,10 +84,11 @@ async function keyFor(buildingId: string, categoryId: string, periodEnd: string)
 					eq(invoices.categoryId, categoryId),
 					eq(invoices.isValidUtilityCost, true),
 					isNotNull(invoices.distributionKeyId), // one recorded before the key was required (#379) has none
-					upTo ? lte(invoices.invoiceDate, upTo) : undefined
+					or(isNull(invoices.servicePeriodStart), eq(invoices.servicePeriodStart, invoices.servicePeriodEnd)), // isDelivery
+					upTo ? lte(delivered, upTo) : undefined
 				)
 			)
-			.orderBy(desc(invoices.invoiceDate), desc(invoices.createdAt), desc(invoices.id)) // of one day the last entered (#770)
+			.orderBy(desc(delivered), desc(invoices.createdAt), desc(invoices.id)) // of one day the last entered (#770)
 			.limit(1);
 	const [bill] = [...(await latest(periodEnd)), ...(await latest())];
 	const id = bill?.id ?? (await getTypedConfig('default_distribution_key_id'));

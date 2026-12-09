@@ -1,5 +1,5 @@
 /**
- * The export of all data under «Einstellungen» (#496; domain review docs/reviews/496-fachreview-1.md), against the
+ * The export of all data under «Einstellungen» (#496 and its domain review), against the
  * real database. The database holds the records of other tests too: the tests look for their own by name
  */
 
@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { apartments, auditLog, categories, configuration, distributionKeys, documents, heatingProfiles, invoiceDocuments, invoices, rentalContracts, utilityStatements } from '../db/schema';
+import { contractDeposits } from '../db/deposit-schema';
 import { createRental } from './helpers/rental';
 import { callApi, sendJson } from './helpers/auth';
 import { firstPredefined, idOf, insertInvoice } from './helpers/records';
@@ -21,7 +22,7 @@ type Export = {
 		tenants: { id: string; lastName: string }[];
 		buildings: {
 			name: string;
-			apartments: { number: string; status: string; rentalStatus: string; contracts: { tenantId: string; file: string | null }[] }[];
+			apartments: { number: string; status: string; rentalStatus: string; contracts: { id: string; tenantId: string; file: string | null; deposit: unknown }[] }[];
 			invoices: { billingEntityName: string; documents: { fileName: string; file: string }[] }[];
 		}[];
 		auditLog: { id: string; action: string }[];
@@ -203,6 +204,19 @@ describe('Alle Daten exportieren', () => {
 		expect(contract.file).toBe(`${folder}/2024-01-01 Mietvertrag Wohnung 2.01.pdf`);
 	});
 
+	// #1524: die Datendatei nennt jedes Feld des Mietvertrags, auch die Mietzinsgrundlage
+	it('gibt die Mietzinsgrundlage des Mietvertrags in der Datendatei heraus', async () => {
+		const contract = eq(rentalContracts.id, rental.contract);
+		const basis = { referenceRate: '1.7500', cpi: '106.90', cpiMonth: '2023-12-01', cpiBase: '2020-12-01', rentFixedOn: '2024-01-01' };
+		await db.update(rentalContracts).set(basis).where(contract);
+		try {
+			const exported = await exportIn();
+			expect(exported.data.buildings.find((b) => b.name === `Ahornhof ${token}`)!.apartments[0].contracts[0]).toMatchObject(basis);
+		} finally {
+			await db.update(rentalContracts).set({ referenceRate: null, cpi: null, cpiMonth: null, cpiBase: null, rentFixedOn: null }).where(contract);
+		}
+	});
+
 	it('gibt das Protokoll heraus; den Text des Eintrags setzt das BFF in der Sprache der Oberfläche ein', async () => {
 		const [entry] = await db.insert(auditLog).values({ action: 'statement_corrected', details: { number: `NK-${token}` } }).returning();
 		try {
@@ -211,10 +225,13 @@ describe('Alle Daten exportieren', () => {
 			expect(exported.logTable).toBe('tabellen/protokoll.csv');
 			expect(exported.data.auditLog).toContainEqual(expect.objectContaining({ id: entry.id, action: 'statement_corrected' }));
 			// no column with the code: «Eintrag» names it in words (Persona 496b P-1)
-			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toEqual({
+			// «Eintrag» stays the third column: the BFF fills it in by its place (src/routes/config/export/+server.ts)
+		expect(exported.tables.find((table) => table.path === 'tabellen/protokoll.csv')?.rows[0]).toEqual(['ID', 'Datum und Uhrzeit', 'Eintrag', 'Benutzer', 'Angaben (JSON)']);
+		expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toEqual({
 				ID: entry.id,
 				'Datum und Uhrzeit': expect.any(String),
 				Eintrag: null,
+				Benutzer: null, // #1529: an entry from before the user management
 				'Angaben (JSON)': JSON.stringify({ number: `NK-${token}` })
 			});
 		} finally {
@@ -328,6 +345,19 @@ describe('Alle Daten exportieren', () => {
 		}
 	});
 
+	// #1529: the Protokoll names the user of each entry, also in the export
+	it('nennt im Protokoll den Benutzer jedes Eintrags', async () => {
+		const [entry] = await db.insert(auditLog).values({ action: 'statement_corrected', details: {}, userEmail: `export-${token}@example.com` }).returning();
+		try {
+			const exported = await exportIn();
+
+			expect(exported.data.auditLog).toContainEqual(expect.objectContaining({ id: entry.id, user: `export-${token}@example.com` }));
+			expect(rowsOf(exported, 'tabellen/protokoll.csv').find((row) => row.ID === entry.id)).toMatchObject({ Benutzer: `export-${token}@example.com` });
+		} finally {
+			await db.delete(auditLog).where(eq(auditLog.id, entry.id));
+		}
+	});
+
 	// #1148, Fachreview 1148-1 V-2: eine Aufhebungsvereinbarung ist keine Kündigung
 	it('nennt einen mit Aufhebungsvereinbarung beendeten Mietvertrag nicht gekündigt', async () => {
 		await db.update(rentalContracts).set({ endDate: '2099-03-31', terminated: true, byAgreement: true }).where(eq(rentalContracts.id, rental.contract));
@@ -336,6 +366,29 @@ describe('Alle Daten exportieren', () => {
 			expect(row).toMatchObject({ Gekündigt: 'nein', Aufhebungsvereinbarung: 'ja' });
 		} finally {
 			await db.update(rentalContracts).set({ endDate: null, terminated: false, byAgreement: false }).where(eq(rentalContracts.id, rental.contract));
+		}
+	});
+
+	// #1518, Fachreview 1518-1: das Mietzinsdepot mit Stand und Tag, in Daten und Tabelle
+	it('gibt das Mietzinsdepot des Mietvertrags heraus', async () => {
+		const deposit = { amount: '2850.00', bank: 'Zürcher Kantonalbank', account: '1100-1234.567', paidOn: '2024-03-15', status: 'released' as const, statusOn: '2025-04-30' };
+		await db.insert(contractDeposits).values({ contractId: rental.contract, ...deposit });
+		try {
+			const exported = await exportIn();
+			const contracts = exported.data.buildings.flatMap((b) => b.apartments.flatMap((a) => a.contracts));
+			expect(contracts.find((c) => c.id === rental.contract)?.deposit).toEqual(deposit);
+			expect(rowsOf(exported, 'tabellen/mietverträge.csv').find((r) => r.ID === rental.contract)).toMatchObject({
+				Mietzinsdepot: '2850.00',
+				'Bank des Mietzinsdepots': 'Zürcher Kantonalbank',
+				'Konto- oder Depotnummer': '1100-1234.567',
+				'Mietzinsdepot einbezahlt am': '2024-03-15',
+				'Stand des Mietzinsdepots': 'Freigegeben',
+				'Freigabe beantragt oder freigegeben am': '2025-04-30'
+			});
+			const row = rowsOf(await exportIn('fr'), 'tableaux/contrats-de-bail.csv').find((r) => r.ID === rental.contract);
+			expect(row).toMatchObject({ 'Garantie de loyer': '2850.00', 'État de la garantie de loyer': 'Libérée' });
+		} finally {
+			await db.delete(contractDeposits).where(eq(contractDeposits.contractId, rental.contract));
 		}
 	});
 

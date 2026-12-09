@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { api } from '$lib/api';
@@ -26,6 +27,8 @@
 			billedIn?: { start: string; end: string }[];
 			missedIn?: { start: string; end: string }[];
 			statements?: BilledStatement[];
+			returnTo?: string | null; // opened from the preview's Kostenabstimmung (#1464 follow-up)
+			tank?: string; // the category of the building's tank (#1469)
 		};
 	} = $props();
 
@@ -70,6 +73,8 @@
 		else await invalidateAll();
 		recategorizing = false;
 	}
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -80,15 +85,23 @@
 	<PageHeader
 		title={invoice.billingEntity}
 		purpose={invoice.description}
-		trail={[{ href: '/invoices', label: m.nav_invoices() }]}
+		trail={[
+			data.returnTo
+				? { href: data.returnTo, label: m.dashboard_create_statements() }
+				: { href: '/invoices', label: m.nav_invoices() }
+		]}
 	>
 		{#snippet action()}
-			<Button
-				href="/invoices/{invoice.id}/edit"
-				variant="primary"
-				icon="edit"
-				testid="invoice-edit-button">{m.invoices_edit_title()}</Button
-			>
+			{#if !viewer()}
+				<Button
+					href="/invoices/{invoice.id}/edit{data.returnTo
+						? `?returnTo=${encodeURIComponent(data.returnTo)}`
+						: ''}"
+					variant="primary"
+					icon="edit"
+					testid="invoice-edit-button">{m.invoices_edit_title()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -98,7 +111,7 @@
 
 	<div class="grid gap-8 lg:grid-cols-3">
 		<div class="flex flex-col gap-8 lg:col-span-2">
-			<InvoiceFacts {invoice} statements={data.statements ?? []} />
+			<InvoiceFacts {invoice} statements={data.statements ?? []} tank={data.tank} />
 			<CategorizationPanel
 				{invoice}
 				busy={recategorizing}
@@ -119,14 +132,16 @@
 				</div>
 			{/if}
 			<InvoiceBeleg {invoice} billed={!!data.billedIn?.length} />
-			<Panel title={m.invoices_more_actions()}>
-				<Button
-					variant="danger-ghost"
-					icon="delete"
-					onclick={() => (showDelete = true)}
-					testid="invoice-delete-button">{m.invoices_delete()}</Button
-				>
-			</Panel>
+			{#if !viewer()}
+				<Panel title={m.invoices_more_actions()}>
+					<Button
+						variant="danger-ghost"
+						icon="delete"
+						onclick={() => (showDelete = true)}
+						testid="invoice-delete-button">{m.invoices_delete()}</Button
+					>
+				</Panel>
+			{/if}
 		</div>
 	</div>
 </div>

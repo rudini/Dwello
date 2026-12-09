@@ -19,7 +19,7 @@ import {
 import { categorizeInvoice, extractInvoice, recategorizeInvoice } from './llm.service';
 import { validateInvoiceForUtilityStatement } from './utility-validation.service';
 import { buildingExists } from './building.service';
-import { periodReadings } from './fuel-stock.service';
+import { isDelivery, periodReadings } from './fuel-stock.service';
 import { getCategory } from './category.service';
 import { CodedError, refusal, type Refusal } from './coded-error';
 import { checkedFile } from './document.service';
@@ -57,12 +57,14 @@ function selectWithDetails() {
 				address: buildings.address
 			},
 			accountingPeriod: buildings.accountingPeriod, // for the Aufbewahrungsfrist (#1410)
+			noTank: buildings.noTank, // whether a delivery goes into no tank (#1480), without a query of its own (P2)
 			category: {
 				id: categories.id,
 				name: categories.name,
 				nameDE: categories.nameDE,
 				isAllowedUtilityCost: categories.isAllowedUtilityCost,
 				isHeatingCost: categories.isHeatingCost,
+				isFuel: categories.isFuel, // a one-day invoice in it can be a delivery (#1474, #1478)
 				type: categories.type
 			},
 			distributionKey: {
@@ -564,7 +566,10 @@ export async function validateInvoice(id: string): Promise<{
 /**
  * Allocable invoices of a building for a period (for statement generation): those whose Leistungszeitraum overlaps it,
  * or without one, whose Rechnungsdatum lies in it; each with its part in the period. A delivery into the building's
- * tank counts in full in the period of its delivery date, the end of its Leistungszeitraum, never split (#451, M-1)
+ * tank counts in full in the period of its delivery date, the end of its Leistungszeitraum, never split (#451, M-1);
+ * in the tank's category only an invoice without or with a one-day Leistungszeitraum is one, another (a Revision)
+ * counts by its days (#1469); without Anfangs- or Endbestand too, over the whole period (#1470). `tank` names both
+ * kinds where the period has a Tankbestand
  */
 export async function getInvoicesForStatement(
 	buildingId: string,
@@ -577,16 +582,29 @@ export async function getInvoicesForStatement(
 		.where(and(eq(invoices.buildingId, buildingId), eq(invoices.isValidUtilityCost, true), inPeriodOf(periodStart, periodEnd)))
 		// invoices of one day in the order they were entered, so the statement's positions keep their order (#759)
 		.orderBy(invoices.invoiceDate, invoices.createdAt, invoices.id);
-	const delivery = (invoice: (typeof results)[number]['invoice']) => !!tank?.covered && invoice.categoryId === tank.categoryId;
+	// a one-day invoice of a fuel category is a delivery too: beside the tank's of another fuel ('fuel', #1478), without
+	// any Tankbestand (#1474), also of a building recorded without a tank, into none ('noTank', #1480)
+	const delivery = ({ invoice, category }: (typeof results)[number]) =>
+		isDelivery(invoice) && (invoice.categoryId === tank?.categoryId || (!!invoice.servicePeriodStart && !!category?.isFuel));
+	const kind = (row: (typeof results)[number]) =>
+		!tank?.covered || row.invoice.categoryId !== tank.categoryId ? undefined : delivery(row) ? ('delivery' as const) : ('other' as const);
 
 	return results
-		.filter(({ invoice }) => !delivery(invoice) || !invoice.servicePeriodEnd || invoice.servicePeriodEnd <= periodEnd)
+		.filter((row) => kind(row) !== 'delivery' || !row.invoice.servicePeriodEnd || row.invoice.servicePeriodEnd <= periodEnd)
 		.map((row) => ({
 			...row.invoice,
 			building: row.building,
 			category: row.category,
 			distributionKey: row.distributionKey,
 			llmCategory: null,
-			inPeriod: delivery(row.invoice) ? { start: periodStart, end: periodEnd, amount: parseFloat(row.invoice.amount) } : inPeriod(row.invoice, periodStart, periodEnd)
+			tank: kind(row),
+			inPeriod: delivery(row)
+				? {
+						start: periodStart,
+						end: periodEnd,
+						amount: parseFloat(row.invoice.amount),
+						delivery: !tank ? (row.noTank ? ('noTank' as const) : (true as const)) : row.invoice.categoryId === tank.categoryId ? (true as const) : ('fuel' as const)
+					}
+				: inPeriod(row.invoice, periodStart, periodEnd)
 		}));
 }

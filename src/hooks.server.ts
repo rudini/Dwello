@@ -1,19 +1,20 @@
-import { json, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
+import { json, redirect, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { decodeJwt } from 'jose';
-import { getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
+import { clearAuthCookies, getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { isAllowed } from '$lib/server/allowed-emails';
 import { loginPage } from '$lib/server/login-flow';
 import { getConfiguredProviders } from '$lib/server/oauth';
 import { backupState } from '$lib/server/backup';
+import { sessionRole } from '$lib/server/users';
 
 const BACKEND_ORIGIN = new URL(process.env.BACKEND_URL || 'http://localhost:3001').origin;
 
-// Reachable without signing in: the login page, the OAuth round trip, the health check, help, the legal pages and
+// Reachable without signing in: the login page, the page of an Einladungslink (#1527), the OAuth round trip, the health check, help, the legal pages and
 // /mcp, where the backend checks the Zugangsschlüssel (#817)
 const isPublic = (path: string) =>
-	['/login', '/setup', '/health', '/help', '/privacy', '/terms', '/mcp'].includes(path) || path.startsWith('/auth/');
+	['/login', '/setup', '/invite', '/health', '/help', '/privacy', '/terms', '/mcp'].includes(path) || path.startsWith('/auth/');
 
 async function sessionUser(cookies: Parameters<typeof getJwtFromCookie>[0]) {
 	const jwt = getJwtFromCookie(cookies);
@@ -44,6 +45,36 @@ const NOT_FOUND = { error: { code: 'NOT_FOUND', message: 'Not found' } };
 
 const redirectTo = (location: string) => new Response(null, { status: 303, headers: { location } });
 
+// #1527: every page of a signed-in person asks for the role; a deactivated user's session ends at the next one (the API:
+// the backend refuses it)
+const page: Handle = async ({ event, resolve }) => {
+	const { pathname, search } = event.url;
+	const session = await sessionRole(event.fetch);
+	if ('ended' in session) {
+		clearAuthCookies(event.cookies); // as at the sign-out, with the cookies' own domain
+		// thrown: SvelteKit sends the deleted cookies with it, a Response built here would go without them
+		redirect(
+			303,
+			session.deactivated
+				? loginPage('deactivated')
+				: `/login?redirectTo=${encodeURIComponent(pathname + search)}`
+		);
+	}
+	event.locals.user!.role = session.role;
+	// #718 (A8): until the landlord confirmed the Wiederherstellungscode, every page of the app leads to «Sicherung
+	// einrichten»; help, the legal pages and the API stay reachable. #1527: an Administrator's task, not a Verwalter's
+	const settingUp = () => backupState(event.fetch).then(({ backup }) => backup === 'setup');
+	if (session.role === 'administrator' && !pathname.startsWith('/backup') && (await settingUp()))
+		return redirectTo('/backup');
+	return resolve(event);
+};
+
+const publicPage: Handle = async ({ event, resolve }) => {
+	const session = await sessionRole(event.fetch);
+	if (!('ended' in session)) event.locals.user!.role = session.role;
+	return resolve(event);
+};
+
 // Every page needs a valid session; without one, pages lead to the login page and API calls get 401.
 // A session of an account no longer in ALLOWED_EMAILS counts as none, and its page says why (#51)
 const session: Handle = async ({ event, resolve }) => {
@@ -60,11 +91,10 @@ const session: Handle = async ({ event, resolve }) => {
 				decodeJwt(getJwtFromCookie(event.cookies)!).exp! - Math.floor(Date.now() / 1000)
 			);
 		if (pathname === '/login') return redirectTo('/dashboard');
-		// #718 (A8): until the landlord confirmed the Wiederherstellungscode, every page of the app leads to «Sicherung
-		// einrichten»; help, the legal pages and the API stay reachable
-		if (!isPublic(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/backup') && (await backupState(event.fetch)).backup === 'setup')
-			return redirectTo('/backup');
-		return resolve(event);
+		if (pathname.startsWith('/api/')) return resolve(event);
+		// help and the legal pages also for an ended session; the role keeps an Administrator's update notice there
+		if (isPublic(pathname)) return publicPage({ event, resolve });
+		return page({ event, resolve });
 	}
 	if (isPublic(pathname)) return resolve(event);
 	if (pathname.startsWith('/api/'))
@@ -94,6 +124,9 @@ export const handle: Handle = ({ event, resolve }) =>
 				response.headers.set('Cache-Control', 'no-store');
 				// a file (a Beleg, an export) is shown only as the kind it is sent with (#1377)
 				response.headers.set('X-Content-Type-Options', 'nosniff');
+				// The page names the modules to preload itself; as a header, over 16 KB on a large page, a client of Node and
+				// a reverse proxy refuse the whole answer
+				response.headers.delete('link');
 				return response;
 			}
 		});

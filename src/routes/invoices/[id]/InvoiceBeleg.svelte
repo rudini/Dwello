@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { invalidateAll } from '$app/navigation';
 	import { api } from '$lib/api';
@@ -65,6 +66,8 @@
 		addToast('success', m.invoices_beleg_saved({ name: file.name }));
 		await invalidateAll();
 	}
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <Panel title={m.invoices_beleg_title()}>
@@ -89,29 +92,31 @@
 				<p>{m.invoices_beleg_billed()}</p>
 			</Alert>
 		{/if}
-		<p class="text-ink-muted" data-testid="invoice-keep-original">{m.invoices_upload_keep_original()}</p>
-		<Field
-			id="invoice-document-file"
-			label={m.invoices_beleg_file_label()}
-			{help}
-			helpTestid="invoice-document-file-help"
-			{error}
-		>
-			{#snippet children(control)}
-				<FileInput
-					bind:input
-					{control}
-					choose={m.invoices_beleg_file_choose()}
-					{chosen}
-					onchange={choose}
-					testid="invoice-document-file"
-				/>
-			{/snippet}
-		</Field>
-		<div>
-			<Button icon="document" busy={saving} onclick={upload} testid="invoice-document-upload-button"
-				>{invoice.beleg ? m.invoices_beleg_replace() : m.invoices_beleg_add()}</Button
+		{#if !viewer()}
+			<p class="text-ink-muted" data-testid="invoice-keep-original">{m.invoices_upload_keep_original()}</p>
+			<Field
+				id="invoice-document-file"
+				label={m.invoices_beleg_file_label()}
+				{help}
+				helpTestid="invoice-document-file-help"
+				{error}
 			>
-		</div>
+				{#snippet children(control)}
+					<FileInput
+						bind:input
+						{control}
+						choose={m.invoices_beleg_file_choose()}
+						{chosen}
+						onchange={choose}
+						testid="invoice-document-file"
+					/>
+				{/snippet}
+			</Field>
+			<div>
+				<Button icon="document" busy={saving} onclick={upload} testid="invoice-document-upload-button"
+					>{invoice.beleg ? m.invoices_beleg_replace() : m.invoices_beleg_add()}</Button
+				>
+			</div>
+		{/if}
 	</div>
 </Panel>

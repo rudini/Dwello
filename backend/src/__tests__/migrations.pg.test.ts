@@ -5,7 +5,7 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { copyFile, cp, mkdtemp, readdir, rm } from 'fs/promises';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { basename, join } from 'path';
 import pg from 'pg';
 import { migrate } from '../db/migrate';
 
@@ -39,12 +39,13 @@ afterAll(async () => {
 // The categories whose description 0021 completes (#204, #220); every KI prompt lists the descriptions
 const described = `'Heating', 'Garden Maintenance', 'Waste Disposal', 'TV/Cable', 'Building Insurance', 'Administration'`;
 
-/** A database with every migration except the given one (by default 0021_category_descriptions.sql) */
-async function withoutDescriptions(migration = '0021_category_descriptions.sql') {
+/** A database with every migration except the given one (by default 0021_category_descriptions.sql), or from it on */
+async function withoutDescriptions(migration = '0021_category_descriptions.sql', later = false) {
+	const left = (file: string) => !file.endsWith('.sql') || (later ? basename(file) < migration : !file.endsWith(migration));
 	const name = await database();
 	const before = await mkdtemp(join(tmpdir(), 'dwello-migrations-'));
 	try {
-		await cp(migrations, before, { recursive: true, filter: (file) => !file.endsWith(migration) });
+		await cp(migrations, before, { recursive: true, filter: left });
 		await migrate(`${server}/${name}`, before);
 	} finally {
 		await rm(before, { recursive: true });
@@ -372,6 +373,18 @@ describe('Migrationen anwenden', () => {
 		]);
 		expect(await query(name, 'SELECT total_advance_payments, advance_lines FROM utility_statements')).toEqual([
 			{ total_advance_payments: '1800.00', advance_lines: null }
+		]);
+	});
+
+	// #1527: an installation from before the roles keeps its accounts, each an active Administrator
+	it('macht die Konten mit Passwort einer bestehenden Installation zu aktiven Administratoren', async () => {
+		const name = await withoutDescriptions('0051_users.sql', true);
+		await query(name, "INSERT INTO local_accounts (email, password_hash) VALUES ('alt@example.com', 'hash')");
+
+		await migrate(`${server}/${name}`, migrations);
+
+		expect(await query(name, 'SELECT email, role, active FROM users')).toEqual([
+			{ email: 'alt@example.com', role: 'administrator', active: true }
 		]);
 	});
 

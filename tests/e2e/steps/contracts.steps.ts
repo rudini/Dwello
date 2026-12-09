@@ -1,6 +1,6 @@
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
-import { inDays } from '../fixtures/dates';
+import { day, inDays } from '../fixtures/dates';
 import {
 	linksOfListedContract,
 	listedAmount,
@@ -26,14 +26,14 @@ Given('der Mieter {string} existiert', async ({ seed }, title: string) => {
 Given(
 	'{string} mietet die Wohnung {string} seit {string} für {string} Franken',
 	async ({ seed }, tenant: string, apartment: string, startDate: string, baseRent: string) => {
-		await seed.contract(tenant, apartment, { startDate, baseRent });
+		await seed.contract(tenant, apartment, { startDate: day(startDate), baseRent });
 	}
 );
 
 Given(
 	'{string} mietete die Wohnung {string} von {string} bis {string} für {string} Franken',
 	async ({ seed }, tenant: string, apartment: string, startDate: string, endDate: string, baseRent: string) => {
-		await seed.contract(tenant, apartment, { startDate, endDate, baseRent });
+		await seed.contract(tenant, apartment, { startDate: day(startDate), endDate: day(endDate), baseRent });
 	}
 );
 
@@ -49,7 +49,7 @@ Given(
 		baseRent: string,
 		monthlyAdvancePayment: string
 	) => {
-		await seed.contract(tenant, apartment, { startDate, endDate, baseRent, monthlyAdvancePayment });
+		await seed.contract(tenant, apartment, { startDate: day(startDate), endDate: day(endDate), baseRent, monthlyAdvancePayment });
 	}
 );
 

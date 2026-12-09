@@ -269,7 +269,7 @@ describe('Dialog', () => {
 		);
 	});
 
-	// #1261: the wording of fach-review docs/reviews/1261-fachreview-1.md, in every language
+	// #1261: the wording of its fach-review, in every language
 	it('sagt den Satz zur laufenden Aktion in jeder Sprache im Wortlaut der Fachprüfung', () => {
 		expect([fr, it_, en].map((messages) => messages.ui_dialog_busy_note)).toEqual([
 			'Dwello est en train d’exécuter l’action. Il n’est plus possible d’annuler.',

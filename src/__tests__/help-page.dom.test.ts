@@ -175,10 +175,11 @@ describe('Hilfe', () => {
 		for (const said of [
 			'Alle Besucher sehen und ändern dieselben Daten.',
 			'Probieren Sie alles aus',
-			'keinen eigenen API-Schlüssel ein',
 			'Fragen Sie dafür den Betreiber dieser Demo: betrieb@muster-hosting.ch.'
 		])
 			expect(demo?.textContent).toContain(said);
+		// #1533 (Fachreview 1527-2 R-7): visitors are Verwalter and do not open «KI»
+		expect(demo?.textContent).not.toContain('API-Schlüssel');
 		expect(byTestId('help-contents')!.querySelector('a')?.getAttribute('href')).toBe('#demo');
 	});
 

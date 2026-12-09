@@ -1,51 +1,57 @@
 ---
 name: slice-review
-description: How to run the reviewer subagents of a Dwello slice (code-reviewer, fach-reviewer, daten-pruefer, persona) - worktree, prompt, report path, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
+description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, persona) - which by risk, worktree, prompt, report path, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
 ---
 
-# Slice review
+# Review by risk
 
-`CLAUDE.md`, Workflow 1 and 4 to 7, decides when a reviewer runs, which ones apply, what it needs before it starts, how findings are judged and when to stop. This skill is how to run one.
+When and rounds: `CLAUDE.md`, Workflow 1, 4 to 7 (#1495). One review per pull request, not per slice; one follow-up round at most; no closing round.
+
+| Change | Review | Model |
+| --- | --- | --- |
+| Ordinary code, UI details, refactoring | 1 `code-reviewer` on the whole pull request | Sonnet |
+| Domain rules, terms, legal texts, KI prompt | plus `fach-reviewer` (before implementing, Workflow 1) | Opus |
+| Amounts, statements, PDFs, QR-bills | plus `daten-pruefer` | Sonnet, effort high |
+| New screen or larger UI flow | plus 1 to 2 matching personas, once per feature | Sonnet |
+| Only tests, docs, texts a `fach-reviewer` report gives word for word | none | – |
+
+The collected round of all personas runs per week or release, not in a pull request. How to run one reviewer:
 
 ## 1. Worktree
 
-`code-reviewer`, `fach-reviewer` and `daten-pruefer` each get their own worktree of the commit they review, a local commit on your branch (`<scratchpad>` is your scratchpad directory):
-
-```bash
-git worktree add --detach <scratchpad>/review-<slice>-<reviewer> <commit>
-```
-
-Personas get no worktree, only the running app (`docs/design/tools/persona-stack.sh`). Reviewers run no tests: they judge the checks and results the prompt names. Reading `node_modules` is denied to you and to reviewers: read a dependency through `node -e "import('<package>')…"` or a test.
+`code-reviewer`, `fach-reviewer`, `daten-pruefer` each get `git worktree add --detach <scratchpad>/review-<topic>-<reviewer> <commit>` of the reviewed local commit; personas only the app (`docs/design/tools/persona-stack.sh`). Reviewers run no tests. `node_modules` is denied: read a dependency via `node -e "import('<package>')…"`.
 
 ## 2. The prompt
 
-Every prompt names the requirement (the scenario, the issue's "Done means", or the request in its words) and the report path. Reviewers in a worktree write it to your scratchpad: `<slice>-review-<n>.md` (`code-reviewer`; a new slice name must not exist in `docs/reviews/` yet: `ls docs/reviews/<slice>-*`), `<slice>-fachreview-<n>.md` (`fach-reviewer`), `<slice>-datenpruefung-<n>.md` (`daten-pruefer`); personas write `<tree>/docs/design/personas/<persona>-<slice>.md` themselves, with `<tree>` the absolute path of the tree the task runs in (a worktree included), named in the prompt. Add per agent:
+Always the requirement (scenario, the issue's "Done means" or the request's words) and the report path in your scratchpad: `<topic>-review-<n>.md`, `<topic>-fachreview-<n>.md`, `<topic>-datenpruefung-<n>.md`, `<persona>-<topic>.md`; never in the repository. Plus:
+- `code-reviewer`: worktree, range of the whole pull request (`git diff origin/main...<commit>`; follow-up: the delta), checks run on that commit and their result. First check its three most frequent gaps yourself (#852): scenario or `No scenario` per visible change, rows per new screen state, a `backend_<code>` per refusal shown.
+- `fach-reviewer`: worktree, subject (`@wip` scenario, or diff and screens).
+- `daten-pruefer`: worktree, change, records, app running.
+- native read (`general-purpose`, fr/it/en, when an issue asks): the keys; returns changed keys only as `key | old | new`, placeholder or ICU-escape keys in a separate table to paste by hand; before the step-1 `fach-reviewer` closes, so legal-text changes join that round.
+- `persona`: persona, a task on what changed (no code), app on :3300, building, failure or SQL as `docs/design/personas/README.md`, "Running a review", says.
 
-- `code-reviewer`: the worktree, the commit range (`git diff <base> <commit>`), the checks you ran on that commit and whether they passed (a check run before a later change, run again).
-  Before you start it, check the three gaps it reported most often (#852): each change a user can see has a scenario or `No scenario: <reason>`; each new screen state has its rows in `tests/a11y/screens.json`, `accessibility.feature` and `sprachen-bildschirme.feature`; each refusal the UI shows carries a code with a message `backend_<code>`.
-- `fach-reviewer`: the worktree and the subject: the `@wip` scenario before implementation, or the diff and the screens it changes.
-- `daten-pruefer`: the worktree, the change, the affected records, and that the app is running.
-- native read (a `general-purpose` subagent reading fr, it or en as a native speaker, when an issue asks for one): the keys it reads; it returns only the keys it changes, as rows `key | old | new`, and lists keys with a placeholder or ICU escape (`{area}`, an escaped brace) in a table of their own, so they are pasted by hand. Run it before the step-1 `fach-reviewer` closes, so legal-text changes of the read go into that round, not an extra one.
-- `persona`: the persona, a task on what the change touches (never the code), that the app runs on :3300, the building of the demo data it may save in only when its task needs saving, and for a failure state or blocking demo records the request to fail or the SQL you ran (`docs/design/personas/README.md`, "Running a review").
+**`fach-reviewer` before implementing:** commit the `@wip` scenario; ask for whole texts in round one. Texts it gives word for word in four languages: pin them in a test, no further review. Until it reports, behaviours it reads (rules, terms, texts) get failing tests only (no production code, no `messages/*.json`); fix its findings before the first turns green. Others (focus, layout) follow `tdd`. A finding awaiting a decision: tests after it.
 
-For a re-review give only the delta, the open finding IDs and the previous report. Then keep working in your tree while it runs, but do not amend or rebase the reviewed commits.
+**Feature review:** start it with the `code-reviewer`, on the same commit. Personas: pick 1 to 2 whose profile meets the new screen or flow (`docs/design/personas/README.md`); none for UI details. No persona for an issue-decided text a `fach-reviewer` read in four languages; an amount no persona shows stays with its tests. No Agent tool: hand-over (4), else a draft pull request, missing reviews under "Blocked on me".
+
+Follow-up round: delta, open IDs, previous report. Never amend or rebase reviewed commits.
 
 ## 3. Triage
 
-1. Copy each report from your scratchpad to `docs/reviews/` under the same name.
-2. Judge and fix the findings (`CLAUDE.md`, Workflow 6):
-   - Every report gives severity (Blocker / Major / Minor) and evidence (file:line or reproduction steps). Check the evidence before acting; reject a finding with a reason when it does not hold.
-   - A fix that changes behavior (a help or error text the user sees included) gets a failing test first. A wording fix of a translation that a reviewer named and checked needs none, also when it answers a persona finding: the report is the evidence. Any other fixed persona finding is closed by a test that shows it (scenario or lower layer, red before the fix).
-   - A persona runs again only when a fix adds a text or screen state it has not seen, and then only the personas whose finding the fix answers, with a task on just the screens of that finding.
-   - Persona "Beobachtungen": check each on the base commit. One the change caused or made more visible (the persona met it in its task on this change) is a finding of the slice; the others stay in the persona's report. A Minor stays in the reports, also one two or more personas meet; when it is small, in the place the change touches and needs no decision of mine, fix it in the same pull request (`CLAUDE.md`, "Open work").
-   - Rounds (`CLAUDE.md`, Workflow 7): a round is one run of one reviewer on one slice; fixes of feature-review Blockers/Majors form a new slice, fixes of Minors get no round of their own (the closing round of skill `pull-request` reviews them). What stays open when the task ends: `CLAUDE.md`, "Done means".
-3. The plan checklist gets one item per review round that names its report; the findings and their status stay out of the plan. Rejected findings and their reasons go under "Found" in the closing report. Findings of different reviewers with one cause are one fix and one test.
-4. Remove the worktree: `git worktree remove <path>` (no `--force`: the links are ignored).
+1. A changed help or error text is behaviour (test first). A translation wording fix a reviewer named and checked needs no test; any other fixed persona finding is closed by a test seen red. A persona's follow-up runs only for a new text or state its fix adds, only on those screens.
+2. Persona "Beobachtungen": check on the base commit; caused or made more visible by the change (met in its task): a finding. A Minor stays in the report, even met by several personas; small, in the touched place, no decision of mine: fix it here.
+3. A round is one run of one reviewer on the pull request; merge `origin/main` before the first. Blocker/Major fixes go into the one follow-up round of the reviewer that found them; Minor fixes get no round. App code changed after the `code-reviewer`'s review (a merge conflict resolved, `git show --remerge-diff <merge>`; a CI fix) joins its follow-up round while one is open, else the reports comment names it with its commit. After the follow-up nothing is reviewed again.
+4. Open at the end only a Blocker/Major needing a product decision (contradicts the issue) or pre-existing (on the base commit, not made more visible or contradictory): "Blocked on me" and an issue, merge after the product owner answered or freed the merge. Minor: fix if trivial, else it stays. Breaking `tests/e2e/CLAUDE.md`, "Rules": Major.
+5. One cause, one fix and test. Rejected findings with reasons: "Found". Then `git worktree remove <path>` (no `--force`).
 
-When a reviewer stops without a review (no worktree named, app not reachable), fix the cause and start it once more; when `git worktree remove` refuses, look at `git -C <path> status` and remove only what you created. A second failure of either goes under "Blocked on me".
+Reviewer stopped without review: fix the cause, start once more. `worktree remove` refuses: `git -C <path> status`, remove only yours. Second failure: "Blocked on me".
 
 ## 4. Hand-over
 
-A session without the Agent tool (a worker of a coordinator) prepares each prompt as in 2 and sends it to the session that started it, one message per reviewer, with these fields: reviewer, requirement, worktree (created by the worker as in 1), range with the pathspec of skill `pull-request`, checks run and their result, report path, round number and the open IDs. The starting session runs the reviewer and answers with the report path; triage (3) stays with the worker.
+Without the Agent tool, send the starter one message per reviewer: reviewer, requirement, worktree (as in 1), range (as in 2), checks, report path, round, open IDs. It answers with the report path; triage stays with you.
 
-Done when every report is in `docs/reviews/` (personas: `docs/design/personas/`), every Blocker/Major is fixed, rejected with a reason or under "Blocked on me", and the worktrees of this round are removed.
+## 5. Reports in the pull request
+
+One collected comment (skill `pull-request`): per report a `<details>` block, each finding with its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). Over about 60,000 characters (`wc -m`): one comment per reviewer (`## Reports: <reviewer>`), split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
+
+Done when the reports are ready, every Blocker/Major fixed, rejected or under "Blocked on me", and the worktrees removed.

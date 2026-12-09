@@ -5,13 +5,30 @@
 	import Panel from '$lib/ui/Panel.svelte';
 	import DeductedHint from '../DeductedHint.svelte';
 	import { formatCurrency, formatDate, formatDateTime } from '$lib/utils/format';
+	import { otherFuelDelivery, tankDelivery } from '$lib/invoice';
 
-	// What the invoice says: date, amount, building and service, and the statements it is in
-	let { invoice, statements }: { invoice: InvoiceWithDetails; statements: BilledStatement[] } =
-		$props();
+	// What the invoice says: date, amount, building and service, and the statements it is in; tank: the category of
+	// the building's tank (#1469)
+	let {
+		invoice,
+		statements,
+		tank
+	}: { invoice: InvoiceWithDetails; statements: BilledStatement[]; tank?: string } = $props();
+	const delivery = $derived(tankDelivery(tank, invoice));
+	// beside the tank, a one-day invoice of another fuel counts over the whole period too and says so (#1478, Code-Review
+	// 1478-1 C-1, Fachreview 1478-2 V-10)
+	const fuelDelivery = $derived(otherFuelDelivery(tank, invoice));
 
 	const changed = (iso?: string) => (iso ? formatDateTime(iso) : '–');
 </script>
+
+{#snippet tankHint()}
+	{#if delivery !== undefined}
+		<dd class="text-ink-muted" data-testid="invoice-tank-hint">
+			{delivery ? m.invoices_tank_delivery() : m.invoices_tank_not_delivery()}
+		</dd>
+	{/if}
+{/snippet}
 
 <Panel title={m.invoices_record()}>
 	<dl class="grid gap-4 sm:grid-cols-2">
@@ -20,6 +37,7 @@
 			<dd class="text-ink">{formatDate(invoice.invoiceDate)}</dd>
 			{#if !invoice.servicePeriodStart}
 				<dd class="text-ink-muted">{m.invoices_date_decides()}</dd>
+				{@render tankHint()}
 			{/if}
 		</div>
 		{#if invoice.servicePeriodStart && invoice.servicePeriodEnd}
@@ -28,7 +46,15 @@
 				<dd class="text-ink">
 					{formatDate(invoice.servicePeriodStart)} – {formatDate(invoice.servicePeriodEnd)}
 				</dd>
-				<dd class="text-ink-muted">{m.invoices_service_period_days()}</dd>
+				<!-- a delivery into the tank counts over the whole period (Fachreview 1469-3 V-9) -->
+				{#if fuelDelivery}
+					<dd class="text-ink-muted" data-testid="invoice-fuel-hint">
+						{tank ? m.invoices_fuel_delivery() : m.invoices_fuel_delivery_no_stock()}
+					</dd>
+				{:else if delivery !== true}
+					<dd class="text-ink-muted">{m.invoices_service_period_days()}</dd>
+				{/if}
+				{@render tankHint()}
 			</div>
 		{/if}
 		{#if invoice.invoiceNumber}

@@ -27,6 +27,8 @@ import { apartmentExists, getApartment } from '../services/apartment.service';
 import { tenantExists } from '../services/tenant.service';
 import { isRealDate } from '../services/real-date';
 import { swissToday } from '../services/today';
+import { depositOf } from '../services/deposit.service';
+import { depositRoutes } from './contract-deposits';
 
 // Validation schemas
 const contractQuerySchema = t.Object({
@@ -53,6 +55,15 @@ const agreedList = t.Optional(t.Array(t.String({ format: 'uuid' })));
 // #368: «Vereinbart ab» per agreed category; one without a day is agreed from the start of the contract
 const agreedFrom = t.Optional(t.Record(t.String({ format: 'uuid' }), t.String({ format: 'date' })));
 
+// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524)
+const rentBasis = {
+	referenceRate: t.Optional(t.Nullable(t.String())),
+	cpi: t.Optional(t.Nullable(t.String())),
+	cpiMonth: t.Optional(t.Nullable(t.String())), // a month as its first day, checked by checkRentBasis
+	cpiBase: t.Optional(t.Nullable(t.String({ format: 'date' }))),
+	rentFixedOn: t.Optional(t.Nullable(t.String({ format: 'date' })))
+};
+
 const contractBodySchema = t.Object({
 	apartmentId: t.String({ format: 'uuid' }),
 	tenantId: t.String({ format: 'uuid' }),
@@ -67,7 +78,7 @@ const contractBodySchema = t.Object({
 	...managementFee,
 	agreedCategoryIds: agreedList,
 	agreedFrom,
-	referenceIndex: t.Optional(t.Nullable(t.String())),
+	...rentBasis,
 	contractPdf: t.Optional(t.Nullable(t.String())),
 	notes: t.Optional(t.Nullable(t.String()))
 });
@@ -93,7 +104,7 @@ const contractUpdateSchema = t.Partial(
 		...managementFee,
 		agreedCategoryIds: agreedList,
 		agreedFrom,
-		referenceIndex: t.Optional(t.Nullable(t.String())),
+		...rentBasis,
 		contractPdf: t.Optional(t.Nullable(t.String())),
 		notes: t.Optional(t.Nullable(t.String())),
 		// a draft of the contract to delete when it is the only statement the new dates change (#141)
@@ -108,6 +119,7 @@ const periodQuerySchema = t.Object({
 
 export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 	.use(authMiddleware)
+	.use(depositRoutes) // #1518: the Mietzinsdepot
 	// List contracts with pagination and filters
 	.get(
 		'/',
@@ -157,7 +169,8 @@ export const contractRoutes = new Elysia({ prefix: '/api/v1/contracts' })
 			nextSteps: await nextSteps(contract),
 			fixedTermCheck: await fixedTermCheck(contract),
 			moveOut: await moveOutOf(contract), // #664
-			endsToday: contract.endDate === swissToday() // the page says «endet heute» (#815)
+			endsToday: contract.endDate === swissToday(), // the page says «endet heute» (#815)
+			deposit: await depositOf(params.id) // #1518
 		} satisfies ContractResponse;
 	})
 	// The categories with costs for the contract in the period and whether it agrees each (#91)

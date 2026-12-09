@@ -13,7 +13,7 @@
 
 <Alert tone="info" title={m.statements_new_pdf_to_send()} testid="statement-new-pdf-to-send">
 	<div>
-		<Button icon="send" onclick={() => (confirming = true)} testid="statement-new-pdf-sent-button"
+		<Button changes icon="send" onclick={() => (confirming = true)} testid="statement-new-pdf-sent-button"
 			>{m.statements_new_pdf_mark_sent()}</Button
 		>
 	</div>

@@ -54,6 +54,7 @@
       "Bash(bun run test:coverage*)",
       "Bash(bun run test:e2e*)",
       "Bash(bun run deepcheck:audit*)",
+      "Bash(bun run structure:report*)",
       "Bash(bun run testcheck:audit*)",
       "Bash(bun run type-check*)",
       "Bash(bun run test)",
@@ -155,30 +156,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/fallow-gate.sh"
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/deepcheck-gate.sh",
-            "timeout": 60
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/testcheck-gate.sh",
-            "timeout": 60
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/fitness-gate.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-bash.sh",
             "timeout": 120
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/commit-msg-gate.mjs"
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/main-push-guard.mjs"
           }
         ]
       }

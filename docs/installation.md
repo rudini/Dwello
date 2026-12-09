@@ -44,7 +44,7 @@ It starts the newest version. To stay on one version, write it into `.env` (sect
 
 ## 3. Optional: Google sign-in
 
-The landlord signs in with e-mail address and password, set up in the browser (section 5). Only if they want to sign in with their Google account as well, create a sign-in key at Google once:
+The landlord signs in with e-mail address and password, set up in the browser (section 5). Further people get access under «Einstellungen» › «Benutzer»: Dwello shows an Einladungslink, with which they set their own password (#1527). Only if they want to sign in with their Google account as well, create a sign-in key at Google once:
 
 1. Open the [Google Cloud Console](https://console.cloud.google.com/) with any Google account and create a project, e.g. «Dwello».
 2. **Google Auth Platform** (formerly «OAuth consent screen»): app name «Dwello», a support e-mail, audience **External**. Set the publishing status to **In production**: in «Testing» only listed test users can sign in. Dwello asks only for e-mail and profile, which needs no verification by Google.
@@ -61,7 +61,7 @@ curl -fsSL -o .env https://raw.githubusercontent.com/rudini/Dwello/main/.env.exa
 
 | Setting | Value |
 |---|---|
-| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it |
+| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it. A listed address signs in as Administrator the first time; further people are added under «Einstellungen» › «Benutzer» (#1527), and with Google their address must be in this list too |
 | `OAUTH_GOOGLE_CLIENT_ID`, `OAUTH_GOOGLE_CLIENT_SECRET` | only with Google: from section 3 |
 | `OAUTH_GOOGLE_REDIRECT_URI` | only with Google: `http://localhost:3000/auth/callback` |
 | `COOKIE_SECURE` | keep `false` on a PC, because Dwello is opened over plain `http://localhost` there |
@@ -89,7 +89,7 @@ The AI model (about 6 GB) then downloads by itself; the overview shows how far i
   - **By hand,** and for the installations that do not update from the browser: `docker compose pull`, then `docker compose up -d`. The data stays in the Docker volumes. With `DWELLO_VERSION` in `.env` (a fixed version: Dwello offers no update), change it to the new version first; an installation from before #1453 downloads `compose.yaml` again before, since only the new one tells Dwello about the fixed version (Fachreview update-feature V-11).
   - **Installations from before #1453** have no `updater` yet: Dwello says that the person who set it up does this one update. Run the installer again (it downloads the new `compose.yaml`; the data stays), or download `compose.yaml` again and run `docker compose up -d`.
   - **From a clone** (`docker-compose.prod.yml`, the demo included) Dwello asks GitHub for nothing and offers no update: update with `git pull` as below.
-- **Sicherung (backup):** at the first sign-in Dwello shows «Sicherung einrichten»: the landlord prints the Notfallblatt (emergency sheet) with the Wiederherstellungscode (recovery code) and types the code again. From then on Dwello backs up the whole database (uploaded invoices and PDFs included) and the keys every day at 03:00 Swiss time, at start when the last backup is older than a day, before every update from the browser, and again before an update changes the database. The files go to the folder `backups` next to `compose.yaml`, encrypted with the code: without it nobody can read them, so a cloud folder is fine. Dwello keeps the last 7 daily backups and one per month for 12 months and deletes older ones. **Copy the folder to another device every day**, as a mirror (e.g. a daily `rsync -a --delete --max-delete=5 backups/ <target>/`), so the copy also drops the backups Dwello deletes (at most two a day, two more on a day with an update) but stops when many files are gone at once (an emptied folder, an empty disk) (the privacy statement promises at most 12 months); a backup on the same disk does not survive a broken disk. When no backup succeeded for more than a day, the overview tells the landlord, `/health` of the backend reports `"backup": "stale"`, and the log (`docker logs dwello-backend`) names the cause. When the backup before an update fails, no update starts and nothing changes: Dwello tells the landlord, and the log names the cause.
+- **Sicherung (backup):** at the first sign-in Dwello shows «Sicherung einrichten»: the landlord prints the Notfallblatt (emergency sheet) with the Wiederherstellungscode (recovery code) and types the code again. From then on Dwello backs up the whole database (uploaded invoices and PDFs included) and the keys every day at 03:00 Swiss time, at start when the last backup is older than a day, before every update from the browser, and again before an update changes the database. The files go to the folder `backups` next to `compose.yaml`, encrypted with the code: without it nobody can read them, so a cloud folder is fine. Dwello keeps the newest backup from each of the last 7 days and one per month for 12 months and deletes older ones. **Copy the folder to another device every day**, as a mirror (e.g. a daily `rsync -a --delete --max-delete=5 backups/ <target>/`), so the copy also drops the backups Dwello deletes (at most two a day, two more on a day with an update) but stops when many files are gone at once (an emptied folder, an empty disk) (the privacy statement promises at most 12 months); a backup on the same disk does not survive a broken disk. When no backup succeeded for more than a day, the overview tells the landlord, `/health` of the backend reports `"backup": "stale"`, and the log (`docker logs dwello-backend`) names the cause. When the backup before an update fails, no update starts and nothing changes: Dwello tells the landlord, and the log names the cause.
 - **Wiederherstellung (restore):** it replaces all data and the keys of the installation with a backup, then applies the updates the backup does not have yet. Stop Dwello, restore with the code from the Notfallblatt, start it again:
 
   ```bash
@@ -194,7 +194,7 @@ docker compose up -d --force-recreate
 
 A new session key does not end the access of AI programs: revoke their keys under «Einstellungen» › «Zugangsschlüssel für KI-Programme» (#817).
 
-Removing an address from `ALLOWED_EMAILS` (then `docker compose up -d`, so the web app reads the new list) ends its access without this: only the web app reaches the backend, and it checks the list on every request (#747).
+Usually it is enough to deactivate the person under «Einstellungen» › «Benutzer» (an Administrator, #1527): their sessions end at their next step in Dwello, and they can no longer sign in. Removing an address from `ALLOWED_EMAILS` (then `docker compose up -d`, so the web app reads the new list) also ends its access without a new key: only the web app reaches the backend, and it checks the list on every request (#747).
 
 ### Failed sign-ins and errors
 

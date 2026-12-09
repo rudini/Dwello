@@ -51,7 +51,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Akontobeiträge (#477, bis dahin «Geleistete Akontobeiträge») | acomptes | acconti | advance payments |
 | Gültig ab (Akonto) (#477) | valable dès le | valido dal | valid from |
 | Vereinbarte Nebenkosten / Nicht vereinbart | frais accessoires convenus / non convenue | spese accessorie pattuite / non pattuita | agreed utility costs / not agreed |
-| Referenzindex | taux de référence | tasso di riferimento | reference rate |
+| Referenzzinssatz (#1524, früher «Referenzindex») | taux hypothécaire de référence | tasso d’interesse di riferimento | reference interest rate |
+| Landesindex der Konsumentenpreise (#1524) | indice suisse des prix à la consommation (IPC) | indice nazionale dei prezzi al consumo (IPC) | Swiss consumer price index (CPI) |
+| Mietzinsgrundlage (#1524) | bases de calcul du loyer | basi di calcolo della pigione | rent basis |
+| Letzte Mietzinsfestsetzung (#1532) | dernière fixation du loyer | ultima fissazione della pigione | rent last set on |
 | Rechnung | facture | fattura | invoice |
 | Beleg (hochgeladene Datei einer Rechnung, #217) | pièce justificative | giustificativo | supporting document |
 | Aufbewahrungsfrist (Rechnung, #1410) | délai de conservation | termine di conservazione | retention period |
@@ -109,6 +112,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Abrechnung berichtigen / Berichtigte Abrechnung erstellen | Rectifier le décompte / Établir le décompte rectificatif | Rettificare il conteggio / Allestire il conteggio rettificato | Correct statement / Create corrected statement |
 | Nicht berichtigt | non rectifié | non rettificato | not corrected |
 | Bereits bezahlt / Bereits zurückerstattet auf NK-… (#362) | déjà payé / déjà remboursé sur NK-… | già pagato / già rimborsato su NK-… | already paid / already refunded on NK-… |
+| Bankauszug / Bankauszug hochladen (#1516) | relevé bancaire / Téléverser le relevé bancaire | estratto bancario / Caricare l’estratto bancario | bank statement / Upload bank statement |
+| Gutschrift (im Bankauszug, #1516) | crédit | accredito | credit |
+| QR-IBAN (#1516) | QR-IBAN | QR-IBAN | QR-IBAN |
+| Zahlungen übernehmen (#1516) | Reprendre les paiements | Riprendere i pagamenti | Take over payments |
 | Teilzahlung / Teilzahlung festhalten (#959) | paiement partiel / Enregistrer le paiement partiel | pagamento parziale / Registrare il pagamento parziale | part payment / Record part payment |
 | Offener Betrag (#959; in der Mahnung) | montant dû | importo dovuto | amount outstanding |
 | Offener Betrag (#1003; im PDF der Abrechnung, neben «Nachzahlung») | reste dû | importo ancora dovuto | amount still outstanding |
@@ -134,6 +141,10 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Dokumente geprüft | documents vérifiés | documenti verificati | documents checked |
 | hochladen / Hochgeladenes Dokument | téléverser / document téléversé | caricare / documento caricato | upload / uploaded document |
 | Übergabeprotokoll | procès-verbal de remise | verbale di consegna | handover report |
+| Einzug / Auszug (Übergabeprotokoll) | entrée / sortie | entrata / uscita | move-in / move-out |
+| Übergabetag | jour de la remise | giorno della consegna | handover day |
+| Mangel / in Ordnung / nicht vorhanden | défaut / en ordre / inexistant | difetto / in ordine / non presente | defect / in order / not present |
+| Mieter haftet / normale Abnützung | à la charge du locataire / usure normale | a carico dell’inquilino / usura normale | tenant liable / normal wear and tear |
 | Betreibungsauszug | extrait du registre des poursuites | estratto del registro delle esecuzioni | debt collection register extract |
 | Ausweiskopie | copie de pièce d’identité | copia di un documento d’identità | copy of an ID document |
 | QR-Rechnung / Zahlteil / QR-Referenz | QR-facture / section paiement / référence QR | QR-fattura / sezione pagamento / riferimento QR | QR-bill / payment part / QR reference |
@@ -159,6 +170,12 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | KI-Programm (#942) | programme d’IA | programma di IA | AI program |
 | Mietzinsdepot / Freigabe des Mietzinsdepots | garantie de loyer / libération de la garantie de loyer | deposito di garanzia / svincolo del deposito di garanzia | rent deposit / release of the rent deposit |
 | Übersicht | vue d’ensemble | panoramica | overview |
+| Benutzer / Rolle (#1527) | utilisateur / rôle | utente / ruolo | user / role |
+| Benutzer entfernen (#1533) | retirer l’utilisateur (nicht «supprimer»: die Datenschutzerklärung sagt «retirer») | rimuovere l’utente | remove user |
+| Administrator / Verwalter (Rollen, #1527, #1533) | Administrateur / Gestionnaire (nicht «gérant», das ist der Liegenschaftsverwalter) | Amministratore / Operatore (nicht «gestore», das ist der Betreiber) | Administrator / Manager |
+| aktiv / deaktiviert / deaktivieren / wieder aktivieren (Benutzer, #1527) | actif / désactivé / désactiver / réactiver | attivo / disattivato / disattivare / riattivare | active / deactivated / deactivate / reactivate |
+| Betrachter (Rolle, #1528) | Lecteur | Lettore | Viewer |
+| Einladungslink (#1527) | lien d’invitation | link d’invito | invitation link |
 
 Names of master data (categories, distribution keys, heating profiles) come from the database columns `name_fr`, `name_it`, `name_en`, not from the message files.
 

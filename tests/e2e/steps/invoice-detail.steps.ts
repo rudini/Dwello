@@ -14,6 +14,8 @@ import {
 	distributionKeyOfInvoice,
 	distributionKeyRows,
 	missedWarningText,
+	tankHintOfInvoice,
+	fuelHintOfInvoice,
 	reasonForOverride,
 	reasonOfCategory,
 	reasonsOfCategory,
@@ -25,6 +27,7 @@ import {
 	toneOfUtilityCost,
 	tonesInTenancyLawNote
 } from '../questions/invoice-detail';
+import { pagePath } from '../questions/navigation';
 import { pageAddressInApp, statementPath } from '../questions/statements';
 import { thisYear } from '../fixtures/dates';
 import {
@@ -168,8 +171,9 @@ Given(
 	}
 );
 
+// the path only: opened from the preview the address carries the way back (#1464, PO 22.11.2026, spec change)
 Then('ist der Liegenschaftsverwalter auf der Detailseite der Rechnung {string}', async ({ verwalter, seed }, invoice: string) => {
-	await verwalter.sees(pageAddressInApp).toBe(`/invoices/${seed.idOf(`Rechnung ${invoice}`)}`);
+	await verwalter.sees(pagePath).toBe(`/invoices/${seed.idOf(`Rechnung ${invoice}`)}`);
 });
 
 Then('warnt die Rechnung {string}', async ({ verwalter }, text: string) => {
@@ -270,4 +274,22 @@ Then('nennt die Bestätigung zum Löschen der Rechnung keine Aufbewahrungsfrist'
 
 When('der Liegenschaftsverwalter das Löschen der Rechnung bestätigt', async ({ verwalter }) => {
 	await verwalter.attemptsTo(confirmDeletingInvoice);
+});
+
+// #1469: an invoice seeded by category and date («Heizung 2025-03-10»)
+Given('der Liegenschaftsverwalter ist auf der Detailseite der Rechnung {string}', async ({ verwalter, seed }, invoice: string) => {
+	await verwalter.attemptsTo(openInvoice(seed.idOf(`Rechnung ${invoice}`)!));
+});
+
+Then('sagt die Rechnung zum Tank {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(tankHintOfInvoice).toBe(text);
+});
+
+Then('sagt die Rechnung zur Lieferung von Heizmaterial {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(fuelHintOfInvoice).toBe(text);
+});
+
+// after the amount as positive anchor (#1469)
+Then('sagt die Rechnung nichts zum Tank', async ({ verwalter }) => {
+	await verwalter.sees(tankHintOfInvoice).toBeNull();
 });

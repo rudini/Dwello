@@ -25,7 +25,7 @@
 			<span class="text-ink">{formatDate(stock.readingDate)}</span>
 			<span class="text-ink-muted">{stock.categoryName}</span>
 			<span class="tabular-nums text-ink">{formatCurrency(stock.amount)}</span>
-			<Button
+			<Button changes
 				variant="danger-ghost"
 				icon="delete"
 				ariaLabel={m.buildings_fuel_delete_label({ date: formatDate(stock.readingDate) })}

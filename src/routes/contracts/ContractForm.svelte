@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { backendMessage } from '$lib/backend-error';
+	import { backendMessage, refusedFields } from '$lib/backend-error';
 	import { periodName } from '$lib/accounting-period';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -42,6 +42,8 @@
 	import AdvancePeriods from './[id]/AdvancePeriods.svelte';
 	import PastEndConfirm from './PastEndConfirm.svelte';
 	import RefusedStatements from './RefusedStatements.svelte';
+	import RentBasisFields from '$lib/contract-form/RentBasisFields.svelte';
+	import { rentBasisValues } from '$lib/contract-form/rent-basis';
 	import NoticeHint from './NoticeHint.svelte';
 	import LeaveConfirm from './LeaveConfirm.svelte';
 
@@ -59,7 +61,12 @@
 		categories: { id: string; name: string }[]; // the umlagefähige ones it can agree (#91)
 	} = $props();
 
-	let values = $state(untrack(() => initialContractValues(contract, $page.url.searchParams)));
+	let values = $state(
+		untrack(() => ({
+			...initialContractValues(contract, $page.url.searchParams),
+			rentBasis: rentBasisValues(contract)
+		}))
+	);
 	let errors = $state<Record<string, string>>({});
 	let saving = $state(false);
 	let refused = $state<RefusedStatement[]>([]); // statements that refused the last save
@@ -194,12 +201,14 @@
 		const unconfirmed = endChanged && confirmedDay !== values.endDate;
 		const pastConfirmed = unconfirmed && pastEndConfirmation(values.endDate, today);
 		if (pastConfirmed) errors.pastConfirmed = pastConfirmed;
-		// a typed «Abgerechnet bis» that is no date is not sent as none (code review C-2); the field says why
-		const billedText = form?.querySelector<HTMLInputElement>('#billedUntil')?.value.trim();
+		// a typed date that is no date is not sent as none (code review C-2, Copilot review of #1538); the field says why
+		const typedOnly = (id: string, value?: string) =>
+			!!form?.querySelector<HTMLInputElement>(`#${id}`)?.value.trim() && !value;
+		const notADate = m.ui_date_not_a_date({ example: '31.12.2024' });
 		const billed = billedUntilError(values, today); // #453 (#337)
-		if (billedText && !values.billedUntil)
-			errors.billedUntil = m.ui_date_not_a_date({ example: '31.12.2024' });
+		if (typedOnly('billedUntil', values.billedUntil)) errors.billedUntil = notADate;
 		else if (billed) errors.billedUntil = billed;
+		if (typedOnly('rentFixedOn', values.rentBasis.rentFixedOn)) errors.rentFixedOn = notADate;
 		return Object.keys(errors).length === 0;
 	}
 
@@ -214,7 +223,13 @@
 		if (response.error) {
 			saving = false; // saved, it stays busy until the next page: LeaveConfirm lets that navigation pass
 			const atField = billedByDwello(response.error);
-			errors = atField ? { billedUntil: atField } : { form: saveError(response.error) };
+			// a refused rent basis at its fields (#1524)
+			const causes = response.error.details?.causes;
+			if (atField) errors = { billedUntil: atField };
+			else
+				errors = Array.isArray(causes)
+					? refusedFields({ causes })
+					: { form: saveError(response.error) };
 			const statements = response.error.details?.statements;
 			refused = Array.isArray(statements) ? (statements as RefusedStatement[]) : [];
 			return focusFirstError(form);
@@ -364,6 +379,8 @@
 			readonly
 		/>
 	</Panel>
+
+	<RentBasisFields bind:values={values.rentBasis} {errors} />
 
 	{#if errors.form}
 		<Alert tone="critical" title={m.contracts_not_saved()} testid="form-error">

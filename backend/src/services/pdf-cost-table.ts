@@ -7,7 +7,7 @@ import { fill, formatCHF } from './pdf-format';
 import { segmentLine } from './pdf-segments';
 import { carryLine, labelOf, offsetLine, priorLine, priorRow, rounding, signed, totalRows, unrounded } from './pdf-balance';
 import { COLORS, COLUMNS, FONT, PAGE, formatDate, heading, room, row, rowHeight, rule, total, type Doc, type LineItem, type Page, type Part, type StatementPDFData } from './pdf-layout';
-import type { AdvanceLine, InvoicePart, MonthShare } from '../db/schema';
+import type { AdvanceLine, Delivery, InvoicePart, MonthShare } from '../db/schema';
 
 /** 0.6694 → 66.94 % (always two places) */
 const formatShare = (share: number) => `${(Math.round(share * 10000) / 100).toFixed(2)} %`;
@@ -21,13 +21,20 @@ const feeBasis = (data: StatementPDFData, t: Record<string, string>) =>
 // that (a contract over the whole period bears every day), else the percentage; the heating profile's share as one
 function timeShare(item: LineItem, data: StatementPDFData, t: Record<string, string>) {
 	if (item.periodShare == null) return '–';
-	if (item.segments) return formatShare(item.periodShare); // the parts below show their days (#1284)
+	// #1487: the heating profile named below the percent where it shared the position, not where its invoices or parts
+	// were all shared by days (Fachreview 1487-1 V-1, #137)
+	const share = byHeatingProfile(item) ? `${formatShare(item.periodShare)}\n${t.timeShareProfile}` : formatShare(item.periodShare);
+	if (item.segments) return share; // the parts below show their days (#1284)
 	if (!item.byProfile && item.shareDays) return fill(t.days, item.shareDays);
 	// the invoices under it give the share (#226, C-5); summing to zero they have none (#237)
-	if (item.invoiceParts) return item.totalAmount === 0 ? '–' : formatShare(item.periodShare);
+	if (item.invoiceParts) return item.totalAmount === 0 ? '–' : share;
 	const byDays = !item.byProfile && Math.abs(item.periodShare - data.rentalDays / data.periodDays) < 0.00005;
-	return byDays ? fill(t.days, { days: data.rentalDays, total: data.periodDays }) : formatShare(item.periodShare);
+	return byDays ? fill(t.days, { days: data.rentalDays, total: data.periodDays }) : share;
 }
+
+const byHeatingProfile = (item: LineItem) =>
+	!!item.byProfile &&
+	(item.segments ? item.segments.some((segment) => segment.profileShare != null) : !item.invoiceParts || item.invoiceParts.some((part) => part.profile));
 
 function tableHeader({ doc, t }: Page, y: number) {
 	doc.font(FONT.bold).fontSize(7.5).fillColor(COLORS.muted);
@@ -99,7 +106,7 @@ function partLines(item: LineItem, t: Record<string, string>) {
 	const texts = parts.map((part) => partLine(part, t, t.partNameNone));
 	const lines = texts.map((line, i) => {
 		const name = nameOf(parts[i], texts.filter((text) => text === line).length, t);
-		if (parts[i].noPeriod) return name ? partLine(parts[i], t, name) : line;
+		if (parts[i].noPeriod || parts[i].delivery) return name ? partLine(parts[i], t, name) : line;
 		const lead = t.partNamedLower ? line[0].toLowerCase() + line.slice(1) : line;
 		return name ? fill(t.partNamed, { line: lead, name }) : line;
 	});
@@ -125,7 +132,7 @@ function partLine(part: InvoicePart, t: Record<string, string>, name: string) {
 	if (!part.profile) return fill(text, { ...partValues(part, t.colon), name });
 	const { percent, months, periodMonths } = part.profile;
 	const head = text.slice(0, text.indexOf('{amount}') + '{amount}'.length);
-	return fill(head + (part.noPeriod ? t.partProfileRun : t.partProfile), {
+	return fill(head + (part.noPeriod || part.delivery ? t.partProfileRun : t.partProfile), {
 		...partValues(part, t.colon),
 		name,
 		percent: percent.toFixed(2),
@@ -152,17 +159,23 @@ export const monthSum = (shares: { month: number; percentage: number }[]) =>
 export const ownProfileDays = (data: StatementPDFData) => data.lineItems.some((item) => item.byProfile && item.invoiceParts);
 // every heating position by the profile has its invoices with their own Leistungszeitraum: the run's share bills none (#509)
 export const noRunShare = (data: StatementPDFData) =>
-	data.lineItems.filter((item) => item.byProfile).every((item) => item.invoiceParts && !item.invoiceParts.some((part) => part.noPeriod));
+	data.lineItems.filter((item) => item.byProfile).every((item) => item.invoiceParts && !item.invoiceParts.some((part) => part.noPeriod || part.delivery));
+// the heating section's sentence on the run's share: with a delivery into the tank, which bills it, for an invoice over
+// the whole period (#1470)
+export const runShareNote = (data: StatementPDFData) =>
+	data.lineItems.some((item) => item.byProfile && item.invoiceParts?.some((part) => part.delivery)) ? 'heatingNoteDelivery' : 'heatingNoteParts';
 
 // An invoice line says what its dates are: the Leistungszeitraum, the part of one beyond the period, or none (#241);
 // the change of the Tankbestand is no invoice and says so (#239)
+// a delivery into the tank, or into none: of another fuel (#1478) or in a building without a tank (#1480)
+const deliveryText: Record<`${Delivery}`, string> = { true: 'partDelivery', fuel: 'partDeliveryFuel', noTank: 'partDeliveryFuel' };
 const partText = (part: InvoicePart) =>
-	part.fuelStock ? 'partStock' : part.noPeriod ? 'partNoPeriod' : part.whole ? 'partBeyond' : 'partLine';
+	part.fuelStock ? 'partStock' : part.noPeriod ? 'partNoPeriod' : part.delivery ? deliveryText[`${part.delivery}`] : part.whole ? 'partBeyond' : 'partLine';
 // A line names its invoice where dates and amount match no single receipt: without a Leistungszeitraum (its dates are
 // the period's) or the same as another line's (#236), by Rechnungsdatum and Rechnungsnummer as on the receipt (#451);
 // the Tankbestand, once per position, never is
 const nameOf = (part: Part, same: number, t: Record<string, string>) => {
-	if (!part.invoiceDate || !(part.noPeriod || same > 1)) return undefined;
+	if (!part.invoiceDate || !(part.noPeriod || part.delivery || same > 1)) return undefined;
 	const date = formatDate(part.invoiceDate);
 	return part.invoiceNumber ? fill(t.partNameNumber, { date, number: part.invoiceNumber }) : fill(t.partName, { date });
 };
@@ -226,8 +239,19 @@ function sharesNote(data: StatementPDFData, t: Record<string, string>) {
 	});
 	// «Vereinbart ab» (#368, Fachreview 368-B M-1): those days are not the Mietstage of the header
 	const from = data.agreedCosts?.some((cost) => cost.from) ? t.sharesNoteAgreedFrom : '';
-	return data.fuel ? `${shares}${from} ${t.sharesNoteFuel}` : shares + from;
+	const fuel = fuelDeliveryText(data, t.sharesNoteDeliveryFuel);
+	if (data.fuel) return `${shares}${from} ${t.sharesNoteFuel}${data.fuel.position === undefined ? '' : t.sharesNoteFuelOther}${fuel}`;
+	// without both stocks a delivery bills the whole period although its receipt shows one day (#1470)
+	const noTank = fuelDeliveryText(data, t.sharesNoteDeliveryNoTank, 'noTank'); // a building without a tank names none (#1480)
+	return shares + from + (data.lineItems.some((item) => item.tankDelivery === true) ? t.sharesNoteDelivery : '') + fuel + noTank;
 }
+
+// a delivery of another fuel, without a Tankbestand of its own, bills its purchase, named by its positions (#1478,
+// Fachreview 1478-1 M-1, 1478-2 V-6, V-7); empty without one
+export const fuelDeliveryText = (data: StatementPDFData, text: string, kind: Exclude<Delivery, true> = 'fuel') => {
+	const categories = new Set(data.lineItems.filter((item) => item.tankDelivery === kind).map((item) => item.category));
+	return categories.size ? fill(text, { categories: [...categories].join(', ') }) : '';
+};
 
 // The rounded percentage, also of a share by the Heizprofil (#256); a credit over other days than an invoice of its
 // position gives a Zeitanteil above 100 % or below 0 % (#237)

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { flushSync, tick } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -174,7 +175,21 @@
 			saving = false;
 		}
 	}
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
+	const actions = $derived(viewer() ? undefined : headerActions);
+	const createLabel = $derived(viewer() ? undefined : m.dashboard_create_statements());
 </script>
+
+{#snippet headerActions()}
+	<!-- #1516: the payments of a bank statement; a second action, «Abrechnungen erstellen» stays the primary one -->
+	<Button href="/statements/payment-import" icon="document" testid="statements-import-button"
+		>{m.statements_import_title()}</Button
+	>
+	<Button href="/statements/generate" variant="primary" icon="add" testid="statements-generate-button"
+		>{m.dashboard_create_statements()}</Button
+	>
+{/snippet}
 
 <svelte:head>
 	<title>{m.nav_statements()} - Dwello</title>
@@ -182,16 +197,11 @@
 
 <!-- @container: filters and rows switch by the width of the page's column, not the window's (#658) -->
 <div class="@container flex flex-col gap-8" data-testid="statements-page">
-	<PageHeader title={m.nav_statements()} purpose={m.statements_purpose()}>
-		{#snippet action()}
-			<Button
-				href="/statements/generate"
-				variant="primary"
-				icon="add"
-				testid="statements-generate-button">{m.dashboard_create_statements()}</Button
-			>
-		{/snippet}
-	</PageHeader>
+	<PageHeader
+		title={m.nav_statements()}
+		purpose={m.statements_purpose()}
+		action={actions}
+	/>
 
 	<!-- #1186 (Marco P-1, Helga P-2): right under the tiles, still in view after a tap, what the list below shows -->
 	<div class="flex flex-col gap-4">
@@ -235,7 +245,7 @@
 					illustration="statement"
 					title={m.statements_empty_title()}
 					text={m.statements_empty_text()}
-					actionLabel={m.dashboard_create_statements()}
+					actionLabel={createLabel}
 					actionHref="/statements/generate"
 				/>
 			{/if}

@@ -29,6 +29,12 @@ describe('API-Zugriff', () => {
 		expect(await status('/health')).toBe(200);
 	});
 
+	// #1518: the Mietzinsdepot routes live in their own module, mounted under the contracts
+	it.each(['PUT', 'DELETE'])('verweigert %s des Mietzinsdepots ohne Token', async (method) => {
+		const request = new Request(`http://localhost/api/v1/contracts/${crypto.randomUUID()}/deposit`, { method });
+		expect((await app.handle(request)).status).toBe(401);
+	});
+
 	it.each(endpoints)('verweigert %s ohne Token', async (path) => {
 		expect(await status(path)).toBe(401);
 	});
@@ -64,6 +70,8 @@ describe('API-Zugriff', () => {
 		'POST /api/v1/auth/password/': 'the sign-in with a Konto mit Passwort, before there is a session',
 		'GET /api/v1/setup/': 'the setup page asks whether Dwello is set up',
 		'POST /api/v1/setup/': 'the setup with the Einrichtungscode, before there is a session',
+		'GET /api/v1/invitations/:token/': 'the page of an Einladungslink names its address, before there is a session (#1527)',
+		'POST /api/v1/invitations/:token/': 'the password set through an Einladungslink, before there is a session (#1527)',
 		'OPTIONS /': 'the CORS preflight',
 		'OPTIONS /*': 'the CORS preflight'
 	};

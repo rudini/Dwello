@@ -11,7 +11,7 @@ import { join } from 'path';
 import { generateCode, recipientOf } from '../services/backup-crypto';
 import { llmConfig } from '../config/llm';
 import { db } from '../db/connection';
-import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts } from '../db/schema';
+import { apartments, auditLog, backupCodes, buildings, categories, configuration, documents, fuelStocks, heatingProfiles, invoiceDocuments, invoices, tenants, utilityStatementLineItems, utilityStatements, contractAdvancePayments, rentalContracts, localAccounts, users } from '../db/schema';
 import { createApartment, deleteApartment } from '../services/apartment.service';
 import { deleteConfig, getConfig, setConfig } from '../services/config.service';
 import { createContract, deleteContract } from '../services/contract.service';
@@ -22,10 +22,12 @@ import { recordStatementCorrection } from '../services/audit-log.service';
 import { createTenant, deleteTenant } from '../services/tenant.service';
 import { app } from '../app';
 import { daysAfter, swissToday } from '../services/today';
-import { callApi, sendJson } from './helpers/auth';
+import { callApi, callApiAs, sendJson } from './helpers/auth';
 import { openAiCompatible } from './helpers/llm';
 import { apiRecords, idOf, insertInvoice, invoicedBuilding } from './helpers/records';
 import { createRental } from './helpers/rental';
+import { statementQRReference } from '../services/qr-bill.service';
+import { setDeposit } from '../services/deposit.service';
 
 const contracts = join(import.meta.dir, '..', '..', '..', 'tests', 'contracts');
 const sample = (name: string) => Bun.file(join(contracts, `${name}.json`)).json();
@@ -124,7 +126,7 @@ describe('API-Verträge des Frontends', () => {
 			expect(drift(await sample('backup-new-code'), await (await callApi('/api/v1/backup')).json())).toEqual([]);
 			const stale = await new jose.SignJWT({ email: 'verwalter@example.com', name: 'Verwalter', provider: 'google', auth_time: 0 })
 				.setProtectedHeader({ alg: 'HS256' })
-				.setSubject('verwalter')
+				.setSubject('manager')
 				.setIssuer('dwello')
 				.setAudience('dwello-app')
 				.setIssuedAt()
@@ -427,6 +429,10 @@ describe('API-Verträge des Frontends', () => {
 		const query = `buildingId=${rental.building}&periodStart=${period.periodStart}&periodEnd=${period.periodEnd}`;
 		await insertInvoice(rental.building, { description: `Spät ${token}`, amount: '120.00', invoiceDate: '2024-11-30' });
 		// #1138: an apartment without a contract has Leerstand
+		// #1464: the rows of a position begin with the Anfangsbestand of its tank; a non-allocable invoice is a row too
+		const { categoryId } = (await db.select().from(invoices).where(eq(invoices.description, `Spät ${token}`)))[0];
+		await db.insert(fuelStocks).values(['2023-12-31', '2024-12-31'].map((readingDate) => ({ buildingId: rental.building, readingDate, amount: '100.00', categoryId: categoryId! })));
+		await insertInvoice(rental.building, { description: `Spät ${token}`, invoiceDate: '2024-08-20', isValidUtilityCost: false });
 		const empty = await createApartment({ buildingId: rental.building, number: '2.04', floor: 2, area: '40', rooms: '1.5' });
 		try {
 			expect(drift(await sample('report-reconciliation'), await (await callApi(`/api/v1/reports/reconciliation?${query}`)).json())).toEqual([]);
@@ -435,6 +441,7 @@ describe('API-Verträge des Frontends', () => {
 			expect(drift(await sample('statement-run-reconciliation'), run)).toEqual([]);
 		} finally {
 			await db.delete(invoices).where(eq(invoices.description, `Spät ${token}`));
+			await db.delete(fuelStocks).where(eq(fuelStocks.buildingId, rental.building));
 			await deleteApartment(empty.id);
 		}
 	});
@@ -530,10 +537,27 @@ describe('API-Verträge des Frontends', () => {
 			const actual = await (
 				await callApi(`/api/v1/invoices/completeness/${rental.building}?periodStart=2025-01-01&periodEnd=2025-12-31`)
 			).json();
-			expect(drift(await sample('invoice-completeness'), actual)).toEqual([]);
+			// without a tank here: the next test checks the invoices that do not count as a delivery (#1469)
+			expect(drift({ ...(await sample('invoice-completeness')), tankNotDelivery: [] }, actual)).toEqual([]);
 		} finally {
 			await db.delete(invoices).where(and(eq(invoices.buildingId, rental.building), eq(invoices.billingEntityName, 'Garten AG')));
 			await sendJson('DELETE', `/api/v1/distribution-keys/${key}`, {});
+		}
+	});
+
+	// #1469: an invoice of the tank's category over several days, in a building of its own with a Tankbestand
+	it('GET /invoices/completeness/:buildingId nennt die Rechnungen, die nicht als Lieferung zählen, wie invoice-completeness.json', async () => {
+		const tank = await createRental(crypto.randomUUID(), { startDate: '2024-01-01', monthlyAdvancePayment: '0' });
+		const [heating] = await db.select({ id: categories.id }).from(categories).where(eq(categories.name, 'Heating'));
+		await db.insert(fuelStocks).values(['2024-12-31', '2025-12-31'].map((readingDate) => ({ buildingId: tank.building, readingDate, amount: '100.00', categoryId: heating.id })));
+		await insertInvoice(tank.building, { categoryId: heating.id, amount: '900.00', invoiceDate: '2025-10-05', servicePeriodStart: '2025-07-01', servicePeriodEnd: '2025-09-30' });
+		try {
+			const { tankNotDelivery } = (await (await callApi(`/api/v1/invoices/completeness/${tank.building}?periodStart=2025-01-01&periodEnd=2025-12-31`)).json()) as { tankNotDelivery: unknown };
+			expect(drift((await sample('invoice-completeness')).tankNotDelivery, tankNotDelivery)).toEqual([]);
+		} finally {
+			await db.delete(fuelStocks).where(eq(fuelStocks.buildingId, tank.building));
+			await db.delete(invoices).where(eq(invoices.buildingId, tank.building));
+			await tank.remove();
 		}
 	});
 
@@ -608,6 +632,8 @@ describe('API-Verträge des Frontends', () => {
 		const ending = await createRental(`${token}-ending`, { startDate: '2020-04-01', endDate: daysAfter(swissToday(), 10), monthlyAdvancePayment: '0' });
 		try {
 			await db.update(rentalContracts).set({ terminated: true }).where(inArray(rentalContracts.id, [noticed.contract, former.contract]));
+			// #1519: a Mietzinsdepot of the ended contract, not released
+			await setDeposit(former.contract, { amount: '2850.00', bank: null, account: null, paidOn: null, status: 'held', statusOn: null });
 			await db.insert(documents).values({ tenantId: former.tenant, type: 'upload', title: 'Ausweis', fileName: 'a.pdf', content: 'JVBERi0=', createdAt: new Date('2024-06-10T09:00:00.000Z') });
 			// a draft to the apartment the former tenant left (A-5); the contracts' periods without a statement are missing
 			await db.update(tenants).set({ address: 'Testweg 1', postalCode: '8400' }).where(eq(tenants.id, former.tenant));
@@ -636,8 +662,15 @@ describe('API-Verträge des Frontends', () => {
 	});
 
 	it('GET /contracts/:id liefert die Felder von contract.json', async () => {
-		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
-		expect(drift(await sample('contract'), actual)).toEqual([]);
+		// with a Mietzinsdepot: drift passes over null (Code-Review 1518-1 C-3)
+		const deposit = { amount: '2850.00', bank: 'UBS', account: '1', paidOn: '2024-03-15', status: 'released', statusOn: '2025-04-30' };
+		expect((await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit)).status).toBe(200);
+		try {
+			const actual = await (await callApi(`/api/v1/contracts/${rental.contract}`)).json();
+			expect(drift(await sample('contract'), actual)).toEqual([]);
+		} finally {
+			await sendJson('DELETE', `/api/v1/contracts/${rental.contract}/deposit`);
+		}
 	});
 
 	// H-28 (#717): a draft named that the change does not touch
@@ -884,6 +917,49 @@ describe('API-Verträge des Frontends', () => {
 		expect(drift(await sample('document-refused'), refused)).toEqual([]);
 	});
 
+	it('GET /contracts/:id/handover/:kind liefert die Felder von handover-start.json (#1521)', async () => {
+		const actual = await (await callApi(`/api/v1/contracts/${rental.contract}/handover/move_in`)).json();
+		expect(drift(await sample('handover-start'), actual)).toEqual([]);
+	});
+
+	it('GET /contracts/:id/handover/move_in liefert mit Vormieter die Felder von handover-start-move-in.json (#1523)', async () => {
+		const own = await createRental(`${token}-previous`, { startDate: '2025-04-01', endDate: '2026-03-31', monthlyAdvancePayment: '150' });
+		const tenant = await createTenant({ firstName: 'Paul', lastName: `Graf ${token}` });
+		const next = await createContract({ apartmentId: own.apartment, tenantId: tenant.id, baseRent: '1000', startDate: '2026-04-01', monthlyAdvancePayment: '150' });
+		try {
+			const meters = { electricity: '', water: '', heating: '' };
+			await sendJson('POST', `/api/v1/contracts/${own.contract}/handover`, { kind: 'move_out', handoverDate: '2026-03-31', present: '', entries: [], meters, keys: null, remarks: '' });
+			const actual = (await (await callApi(`/api/v1/contracts/${next.id}/handover/move_in`)).json()) as { previous: unknown };
+			expect(actual.previous).not.toBeNull();
+			expect(drift(await sample('handover-start-move-in'), actual)).toEqual([]);
+		} finally {
+			await db.delete(documents).where(eq(documents.tenantId, own.tenant));
+			await deleteContract(next.id, true);
+			await deleteTenant(tenant.id);
+			await own.remove();
+		}
+	});
+
+	it('POST /statements/payment-import liefert die Felder von payment-import.json, schon übernommen die von payment-import-imported.json, abgelehnt die von payment-import-refused.json', async () => {
+		const own = await createRental(`${token}-import`, { startDate: '2024-01-01', monthlyAdvancePayment: '150' });
+		const generated = await sendJson('POST', '/api/v1/statements/generate', { contractId: own.contract, buildingId: own.building, ...period });
+		const id = ((await generated.json()) as { id: string }).id;
+		try {
+			await db.update(utilityStatements).set({ balance: '442.90' }).where(eq(utilityStatements.id, id));
+			await sendJson('PUT', `/api/v1/statements/${id}/status`, { status: 'sent' });
+			const credit = (reference: string) =>
+				`<Ntry><Amt Ccy="CHF">100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>${swissToday()}</Dt></BookgDt><AcctSvcrRef>${token}-${reference.length}</AcctSvcrRef><NtryDtls><TxDtls><RmtInf><Strd><CdtrRefInf><Ref>${reference}</Ref></CdtrRefInf></Strd></RmtInf></TxDtls></NtryDtls></Ntry>`;
+			const file = `<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.08"><Ntfctn>${credit(statementQRReference(id))}${credit('1')}</Ntfctn></Document>`;
+			const upload = async (files: string[]) => (await sendJson('POST', '/api/v1/statements/payment-import', { files, confirm: true })).json();
+			expect(drift(await sample('payment-import'), await upload([file]))).toEqual([]);
+			expect(drift(await sample('payment-import-imported'), await upload([file]))).toEqual([]);
+			expect(drift(await sample('payment-import-refused'), await upload(['%PDF-1.4']))).toEqual([]);
+		} finally {
+			await db.delete(utilityStatements).where(eq(utilityStatements.id, id));
+			await own.remove();
+		}
+	});
+
 	it('GET /documents liefert die Felder von documents.json, DELETE einer Mahnung die von document-not-deletable.json', async () => {
 		const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
 		const [reminder] = await db
@@ -1120,6 +1196,14 @@ describe('API-Verträge des Frontends', () => {
 		}
 	});
 
+	// #1518, Fachreview 1518-1 V-4: a release before the day it was paid in
+	it('PUT /contracts/:id/deposit mit einer Freigabe vor der Einzahlung liefert die Felder von contract-deposit-refused.json', async () => {
+		const deposit = { amount: '2850.00', bank: null, account: null, paidOn: '2024-03-15', status: 'released', statusOn: '2024-03-14' };
+		const response = await sendJson('PUT', `/api/v1/contracts/${rental.contract}/deposit`, deposit);
+		expect(response.status).toBe(400);
+		expect(drift(await sample('contract-deposit-refused'), await response.json())).toEqual([]);
+	});
+
 	// the 2024 statement bills its rent days: confirmed or not, it stays (#116)
 	it('POST /buildings mit einer Wohnungsnummer zweimal liefert die Felder von building-apartment-number-taken.json', async () => {
 		const apartment = { number: '101', floor: 1, area: '70', rooms: '3' };
@@ -1320,6 +1404,72 @@ describe('API-Verträge der Berichtigung', () => {
 			expect(drift(await sample('auth-password-locked'), await (await post('Vertrags-Passwort')).json())).toEqual([]);
 		} finally {
 			await callApi(`/api/v1/local-accounts/${encodeURIComponent(email)}`, { method: 'DELETE' });
+		}
+	});
+
+	// #1527: the role the BFF asks for on every page, and the end of a deactivated user's session
+	it('/users/me liefert die Felder von users-me.json und user-deactivated.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		await db.insert(users).values({ email, role: 'manager' });
+		try {
+			expect(drift(await sample('users-me'), await (await callApiAs(email, '/api/v1/users/me')).json())).toEqual([]);
+			await db.update(users).set({ active: false }).where(eq(users.email, email));
+			const refused = await callApiAs(email, '/api/v1/users/me');
+			expect(refused.status).toBe(401);
+			expect(drift(await sample('user-deactivated'), await refused.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
+	// #1528: every change of a Betrachter
+	it('eine Änderung eines Betrachters liefert die Felder von viewer-read-only.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		await db.insert(users).values({ email, role: 'viewer' });
+		try {
+			const refused = await callApiAs(email, '/api/v1/buildings', { method: 'POST', body: JSON.stringify({ name: 'x' }) });
+			expect(refused.status).toBe(403);
+			expect(drift(await sample('viewer-read-only'), await refused.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
+	// #1527: the users page and the page of an Einladungslink
+	it('/users und /invitations liefern die Felder von users.json, user-added.json, invitation*.json', async () => {
+		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		try {
+			const added = (await (await sendJson('POST', '/api/v1/users', { email, role: 'manager' })).json()) as { invitation: string };
+			expect(drift(await sample('user-added'), added)).toEqual([]);
+			expect(drift(await sample('users'), await (await callApi('/api/v1/users')).json())).toEqual([]);
+			const patched = await sendJson('PATCH', `/api/v1/users/${(added as unknown as { id: string }).id}`, { role: 'administrator' });
+			expect(drift(await sample('user'), await patched.json())).toEqual([]);
+			const invitation = await app.handle(new Request(`http://localhost/api/v1/invitations/${added.invitation}`));
+			expect(drift(await sample('invitation'), await invitation.json())).toEqual([]);
+			const invalid = await app.handle(new Request('http://localhost/api/v1/invitations/nicht-mehr-gueltig'));
+			expect(invalid.status).toBe(404);
+			expect(drift(await sample('invitation-invalid'), await invalid.json())).toEqual([]);
+		} finally {
+			await db.delete(users).where(eq(users.email, email));
+		}
+	});
+
+	// #1527: the refusal at the last active Administrator (the others deactivated for this test, files run one by one)
+	it('PATCH /users/:id des letzten Administrators liefert die Felder von user-last-administrator.json', async () => {
+		const email = `letzter-${crypto.randomUUID().slice(0, 8)}@example.com`;
+		const [{ id }] = await db.insert(users).values({ email, role: 'administrator' }).returning({ id: users.id });
+		const others = await db
+			.update(users)
+			.set({ active: false })
+			.where(and(eq(users.role, 'administrator'), eq(users.active, true), ne(users.id, id)))
+			.returning({ id: users.id });
+		try {
+			const refused = await callApiAs(email, `/api/v1/users/${id}`, { method: 'PATCH', body: JSON.stringify({ active: false }) });
+			expect(refused.status).toBe(409);
+			expect(drift(await sample('user-last-administrator'), await refused.json())).toEqual([]);
+		} finally {
+			if (others.length) await db.update(users).set({ active: true }).where(inArray(users.id, others.map((other) => other.id)));
+			await db.delete(users).where(eq(users.id, id));
 		}
 	});
 

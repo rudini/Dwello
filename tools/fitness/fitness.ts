@@ -212,7 +212,12 @@ export function advise(
 }
 
 /** #1272: the structure report's indicators and each production file's maintainability index (fallow), on one commit */
-export type Structure = { kpis: Kpi[]; maintainability: Record<string, number> };
+export type Structure = { kpis: Kpi[]; maintainability: Record<string, number>; penalties?: Record<string, number> };
+
+/** #1533 (decided 2026-12-05): a drop of the health score that only the coupling penalty explains does not block; the
+ * coupling penalty follows the fan-in p95 of all files, which the files main adds meanwhile move */
+const onlyCoupling = (base: Structure, head: Structure) =>
+	!!base.penalties && !!head.penalties && Object.entries(head.penalties).every(([k, v]) => k === 'coupling' || v <= (base.penalties![k] ?? 0));
 /** Files of the pull request: changed ones as [base path, head path] (a rename included), added ones by their path */
 export type FileChanges = { changed: [string, string][]; added: string[] };
 
@@ -226,7 +231,7 @@ export function structureFindings(base: Structure, head: Structure, files: FileC
 	}
 	const [b, h] = [values(base), values(head)];
 	const kpi = (check: string, worse: boolean, message: string) => worse && findings.push({ check, message: `Ä1: ${message} Fix: ${FIX[check]}` });
-	kpi('structure-health', h.health < b.health, `the fallow health score drops from ${b.health} to ${h.health}.`);
+	kpi('structure-health', h.health < b.health && !onlyCoupling(base, head), `the fallow health score drops from ${b.health} to ${h.health}.`);
 	const allowed = new Set((r.exceptions.newFiles ?? []).map((e) => e.path));
 	for (const path of files.added) {
 		const mi = head.maintainability[path];
@@ -295,17 +300,14 @@ const exceptionSizes = ({ exceptions: x }: Ratchet) => ({
  * Ratchet rule: a threshold never rises and an exception list never grows, compared with the base branch's file. An
  * entry may change (a renamed file, a reformatted line) as long as its list does not grow.
  */
-export function loosened(working: Ratchet, base: Ratchet, added: (path: string) => boolean = () => false): Finding[] {
+// `queriesApproved`: a commit since the base says `Gate change approved: #n` (#1533): only routeQueries may then rise
+export function loosened(working: Ratchet, base: Ratchet, added: (path: string) => boolean = () => false, queriesApproved = false): Finding[] {
 	const findings: Finding[] = [];
 	const loose = (message: string) =>
 		findings.push({ check: 'ratchet', message: `tools/fitness/ratchet.json: ${message} The ratchet only tightens; fix the code instead.` });
 	for (const k of ['median', 'p90', 'max'] as const)
 		if (working.fieldSpread[k] > base.fieldSpread[k]) loose(`fieldSpread.${k} rose from ${base.fieldSpread[k]} to ${working.fieldSpread[k]}.`);
-	for (const [route, limit] of Object.entries(base.routeQueries ?? {})) {
-		const now = working.routeQueries?.[route];
-		if (now === undefined) loose(`routeQueries.${route} was removed; keep its limit.`);
-		else if (now > limit) loose(`routeQueries.${route} rose from ${limit} to ${now}.`);
-	}
+	loosenedQueries(working.routeQueries, base.routeQueries, queriesApproved).forEach(loose);
 	const [now, before] = [exceptionSizes(working), exceptionSizes(base)];
 	// a list the base does not have yet comes with the check that needs it (visible in the diff)
 	for (const k of Object.keys(now) as (keyof typeof now)[])
@@ -314,6 +316,15 @@ export function loosened(working: Ratchet, base: Ratchet, added: (path: string) 
 	loosenedFat(working.fat, base.fat).forEach(loose);
 	loosenedNewFiles(working.exceptions.newFiles, base.exceptions.newFiles, added).forEach(loose);
 	return findings;
+}
+
+/** A route's limit stays; it rises only with an approval (#1533, decided 2026-12-05) */
+function loosenedQueries(w: Ratchet['routeQueries'], b: Ratchet['routeQueries'], approved: boolean): string[] {
+	return Object.entries(b ?? {}).flatMap(([route, limit]) => {
+		const now = w?.[route];
+		if (now === undefined) return [`routeQueries.${route} was removed; keep its limit.`];
+		return now > limit && !approved ? [`routeQueries.${route} rose from ${limit} to ${now}.`] : [];
+	});
 }
 
 /** #1272 (decided 2026-11-09): an entry may come only with the file the pull request adds */
@@ -551,7 +562,11 @@ function structureIn(out: string, commit: string): Structure {
 	const a = analyze({ edges: json('imports-module.csv.json'), cycles: json('cycles-module.csv.json'), files: json('files.csv.json'), health, gaps: json('fallow-gaps.json')?.coverage_gaps });
 	const prod = new Set(a.files.map((f) => f.path));
 	const scores: { path: string; maintainability_index: number }[] = health.file_scores;
-	return { kpis: a.kpis, maintainability: Object.fromEntries(scores.filter((f) => prod.has(f.path)).map((f) => [f.path, f.maintainability_index])) };
+	return {
+		kpis: a.kpis,
+		maintainability: Object.fromEntries(scores.filter((f) => prod.has(f.path)).map((f) => [f.path, f.maintainability_index])),
+		penalties: health.health_score?.penalties
+	};
 }
 
 function coChange(out: string) {
@@ -583,7 +598,15 @@ if (import.meta.main) {
 			// the base has no ratchet yet: this change introduces it
 		}
 	}
-	const errors = [...(m ? judge(m, ratchet) : []), ...(base && baseRatchet ? loosened(ratchet, baseRatchet, (path) => git(['diff', '--name-only', '--diff-filter=A', base, 'HEAD', '--', path]).trim() === path) : [])];
+	const errors = [...(m ? judge(m, ratchet) : []), ...(base && baseRatchet
+			? loosened(
+					ratchet,
+					baseRatchet,
+					(path) => git(['diff', '--name-only', '--diff-filter=A', base, 'HEAD', '--', path]).trim() === path,
+					// in the commits, so the run on main after the merge sees it too; CI checks the line in the PR text
+					git(['log', '--format=%B', `${base}..HEAD`]).includes('Gate change approved: #')
+				)
+			: [])];
 	if (base && args.includes('--structure')) {
 		// REVIEW_DIR: keep both measurements and the table for the reviewer report (tools/review-report, #1273)
 		const review = process.env.REVIEW_DIR;

@@ -43,7 +43,7 @@ const EXPIRE = sql`update ${accessKeys} set expiry_recorded = true
 const RECORD = sql`insert into ${auditLog} (action, details, occurred_at)
 	select 'access_key_expired', jsonb_build_object('name', name), (expires_on + 1)::timestamp at time zone 'Europe/Zurich'
 	from expired
-	returning id, occurred_at, action, details`;
+	returning id, occurred_at, action, details, user_email`;
 
 /**
  * Puts the expiry of every key that ran out into the Protokoll, once, at the start of the day after its last valid
@@ -58,11 +58,12 @@ function recordExpiries() {
  * entries it adds are not in its own snapshot of audit_log, hence the union
  */
 export async function auditLogWithExpiries() {
-	const { rows } = await db.execute<{ id: string; occurred_at: Date; action: string; details: Record<string, unknown> }>(
+	const { rows } = await db.execute<{ id: string; occurred_at: Date; action: string; details: Record<string, unknown>; user_email: string | null }>(
 		sql`with expired as (${EXPIRE}), added as (${RECORD})
-		select id, occurred_at, action, details from ${auditLog} union all select * from added order by occurred_at desc`
+		select id, occurred_at, action, details, user_email from ${auditLog} union all select * from added order by occurred_at desc`
 	);
-	return rows.map(({ occurred_at, ...entry }) => ({ ...entry, occurredAt: occurred_at }));
+	// #1529: `user`, who signed in or made the change
+	return rows.map(({ occurred_at, user_email, ...entry }) => ({ ...entry, occurredAt: occurred_at, user: user_email }));
 }
 
 /** Every key, newest first, without its hash */

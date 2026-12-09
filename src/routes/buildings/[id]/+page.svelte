@@ -2,6 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { ActionData, PageData } from './$types';
 	import Button from '$lib/ui/Button.svelte';
+	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import StatusLegend from '../../apartments/StatusLegend.svelte';
@@ -37,19 +38,12 @@
 				ariaLabel={m.common_action_of_aria({ action: m.dashboard_invoices(), record: name })}
 				testid="building-invoices-button">{m.dashboard_invoices()}</Button
 			>
-			<Button
-				href="/buildings/{building.id}/edit"
-				icon="edit"
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_edit(), record: name })}
-				testid="building-edit-button">{m.buildings_edit()}</Button
-			>
-			<Button
-				variant="danger-ghost"
-				icon="delete"
-				onclick={() => (deleting = true)}
-				ariaLabel={m.common_action_of_aria({ action: m.buildings_delete(), record: name })}
-				testid="building-delete-button">{m.buildings_delete()}</Button
-			>
+			<EditDeleteActions
+				editHref="/buildings/{building.id}/edit"
+				record={name}
+				ondelete={() => (deleting = true)}
+				testid="building"
+			/>
 		{/snippet}
 	</PageHeader>
 
@@ -59,7 +53,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<h2 id="apartments-heading" class="text-2xl font-bold text-ink">{m.nav_apartments()}</h2>
 			{#if data.apartments.length}
-				<Button href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
+				<Button changes href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
 					>{m.buildings_add_apartment()}</Button
 				>
 			{/if}
@@ -73,6 +67,7 @@
 					text={m.buildings_no_apartments_text()}
 					illustration="apartment"
 					actionLabel={m.buildings_add_apartment()}
+					changes
 					actionHref={newApartment}
 					actionTestid="apartment-first-create-button"
 				/>

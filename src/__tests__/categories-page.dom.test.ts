@@ -724,7 +724,7 @@ describe('Grund der Umlagefähigkeit', () => {
 	};
 
 	// #687 (Helga P-7): plain words instead of «abgegolten», «gebrauchstauglich», «Verzinsung und Abschreibung»
-	// (wording: docs/reviews/687-1-fach-review.md)
+	// (wording: the first fach-review of #687)
 	it.each([
 		['de', /abgegolten|gebrauchstauglich|Verzinsung|Abschreibung/],
 		['fr', /couverte?s? par le loyer|état approprié|amortissement/],
@@ -945,6 +945,10 @@ describe('Kategorie bearbeiten', () => {
 		// the predefined «Heizung» also holds servicing invoices: only a category for nothing else is no fuel (personas)
 		expect(byTestId('category-fuel-checkbox-help')!.textContent).toContain(
 			'Eine Kategorie nur für Service, Wartung oder den Kaminfeger ist kein Brennstoff.'
+		);
+		// #1469 (Fachreview 1469-1 V-5): a Tankrevision over several days is no delivery
+		expect(byTestId('category-fuel-checkbox-help')!.textContent).toContain(
+			'Eine Rechnung dieser Kategorie mit einem Leistungszeitraum über mehrere Tage, zum Beispiel für die Tankrevision, zählt nicht als Lieferung, sondern mit den Tagen ihres Leistungszeitraums.'
 		);
 	});
 

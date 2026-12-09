@@ -92,6 +92,14 @@ describe('Übersicht während das KI-Modell lädt', () => {
 		expect(text).toMatch(/href="\/config\/ki"[^>]*data-testid="ki-settings-link"/);
 	});
 
+	// #1527 (fach review 1527-1 V-2): the page «KI» is the Administrators'; a Verwalter learns who chooses one
+	it('sagt einem Verwalter, dass ein Administrator die KI wählt, statt ihn zur Seite KI zu führen', () => {
+		const text = hint(page({ kiModel: { state: 'none' }, verwalter: true }));
+
+		expect(text).toContain('Eine KI wählt ein Administrator unter «Einstellungen» › «KI».');
+		expect(text).not.toContain('/config/ki');
+	});
+
 	it('zeigt nichts, wenn das Modell bereit ist oder die KI ausserhalb des Servers läuft', () => {
 		expect(page({ kiModel: { state: 'ready' } })).not.toContain('ki-model-loading');
 		expect(page({ kiModel: { state: 'unknown' } })).not.toContain('ki-model-loading');

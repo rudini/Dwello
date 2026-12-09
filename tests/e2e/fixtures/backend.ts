@@ -1,8 +1,13 @@
 import { holdLock, withLock, withSettingsLock } from './settings-lock';
+import { camt054, type Credit } from './camt';
 import { execFileSync } from 'child_process';
 import { randomUUID } from 'crypto';
 import type { CallTheApi } from '../screenplay/abilities';
 import { inDays } from './dates';
+import { sessionToken } from './session';
+
+// the empty instance's backend (playwright.config.ts)
+const EMPTY_INSTANCE_API = 'http://localhost:3103/api/v1';
 
 // The backend deletes draft statements only; a sent one would keep its tenant, apartment and building (O-38).
 // The URL is always set: `bun run` would read the development database's from backend/.env
@@ -238,9 +243,20 @@ export function testData(api: CallTheApi) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { monthlyAdvancePayment, advancePaymentFrom });
 		},
 
+		// «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524), as the contract API takes it
+		async rentBasis(tenantTitle: string, basis: Record<string, string>) {
+			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, basis);
+		},
+
 		// «Nebenkostenpauschale»: counts in «Monatlich total», never billed (#429)
 		async flatRateUtilityCharge(tenantTitle: string, flatRateUtilityCharge: string) {
 			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}`, { flatRateUtilityCharge });
+		},
+
+		// #1518: a Mietzinsdepot of that amount, «Hinterlegt», with the details given
+		async deposit(tenantTitle: string, amount: string, details: { paidOn?: string; bank?: string; account?: string } = {}) {
+			const deposit = { amount, bank: null, account: null, paidOn: null, ...details, status: 'held', statusOn: null };
+			await put(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}/deposit`, deposit);
 		},
 
 		// «Abgerechnet bis»: up to that day the Nebenkosten are billed outside Dwello (#133)
@@ -340,6 +356,19 @@ export function testData(api: CallTheApi) {
 			const content = Buffer.from('%PDF-1.4\n%%EOF\n').toString('base64');
 			const { id } = await post(`tenants/${ids.get(tenantTitle)}/documents`, { title, fileName: `${title}.pdf`, content });
 			ids.set(`Dokument ${tenantTitle} ${title}`, id);
+		},
+
+		// an Übergabeprotokoll without entries, stored with the tenant's documents (#1521)
+		async handover(tenantTitle: string, kind: 'move_in' | 'move_out', handoverDate: string) {
+			await post(`contracts/${ids.get(`Mietvertrag ${tenantTitle}`)}/handover`, {
+				kind,
+				handoverDate,
+				present: '',
+				entries: [],
+				meters: { electricity: '', water: '', heating: '' },
+				keys: null,
+				remarks: ''
+			});
 		},
 
 		async removeDocument(tenantTitle: string, title: string) {
@@ -455,6 +484,12 @@ export function testData(api: CallTheApi) {
 			await post(`statements/${ids.get(`Abrechnung ${tenantTitle} ${year}`)}/send`, { byLetter: true });
 		},
 
+		// #1516: a payment taken over from a bank statement, with the bank's reference `bankRef`
+		async paymentImported(tenantTitle: string, year: number, credit: Omit<Credit, 'statementId'>) {
+			const statementId = ids.get(`Abrechnung ${tenantTitle} ${year}`)!;
+			await post('statements/payment-import', { files: [camt054([{ ...credit, statementId }])], confirm: true });
+		},
+
 		// `which`: the key of the statement, «Berichtigte Abrechnung» for the one that replaced it (#447)
 		async sendStatement(tenantTitle: string, year: number, which = 'Abrechnung') {
 			await put(`statements/${ids.get(`${which} ${tenantTitle} ${year}`)}/status`, { status: 'sent' });
@@ -562,11 +597,12 @@ export function testData(api: CallTheApi) {
 			await post(`buildings/${ids.get(buildingTitle)}/fuel-stocks`, { readingDate, amount, categoryId: heating.id });
 		},
 
-		// Invoice in a predefined category given by its German name, distributed by area; optionally the period it bills
+		// Invoice in an own category or a predefined one given by its German name, distributed by area; optionally the
+		// period it bills
 		async invoiceOn(buildingTitle: string, categoryName: string, amount: string, date: string, service?: [string, string]) {
-			const category = await predefinedCategory(categoryName);
+			const categoryId = ids.get(categoryName) ?? (await predefinedCategory(categoryName)).id;
 			const period = service && { servicePeriodStart: service[0], servicePeriodEnd: service[1] };
-			const id = await invoice(buildingTitle, { categoryId: category.id, ...period }, `${categoryName} ${date}`, amount, date);
+			const id = await invoice(buildingTitle, { categoryId, ...period }, `${categoryName} ${date}`, amount, date);
 			ids.set(`Rechnung ${categoryName} ${date}`, id);
 			return id;
 		},
@@ -631,6 +667,7 @@ export function testData(api: CallTheApi) {
 
 		// An own allocable category shared like heating, not marked as fuel (#100)
 		heatingCategory: (title: string) => addCategory(title, () => ({ isAllowedUtilityCost: true, isHeatingCost: true })),
+		fuelCategory: (title: string) => addCategory(title, () => ({ isAllowedUtilityCost: true, isHeatingCost: true, isFuel: true })),
 
 		// An own fuel category with a Tankbestand of the building; the reading goes before the category (#100)
 		async fuelCategoryWithStock(buildingTitle: string, categoryTitle: string) {
@@ -789,6 +826,65 @@ export function testData(api: CallTheApi) {
 			const name = unique(title);
 			e2eScript('e2e-old-audit-entries', ['add', name, String(newer)]);
 			restores.push(async () => e2eScript('e2e-old-audit-entries', ['remove', name]));
+		},
+
+		// #1527: a user the signed-in Administrator added, with its Einladungslink; `password`: set through the link,
+		// `deactivated`: by the Administrator. Afterwards deactivated and removed with its Konto mit Passwort (#1533)
+		async user(role: 'administrator' | 'manager' | 'viewer', { password = false, deactivated = false } = {}) {
+			// no German word in it: the language check reads the address on the page (#1527)
+			const email = `user-${randomUUID().replaceAll('-', '').slice(0, 12)}@dwello.test`;
+			const { id, invitation } = await post('users', { email, role });
+			names.set('E-Mail Benutzer', email);
+			names.set('Einladungslink Benutzer', invitation);
+			ids.set('Benutzer', id);
+			this.addedUser(email);
+			if (password) await this.userPassword();
+			if (deactivated) await this.deactivateUser();
+		},
+		/** A user the scenario added on the page, removed afterwards like a seeded one */
+		addedUser(email: string) {
+			restores.push(async () => {
+				const user = (await get('users')).data.find((one: { email: string }) => one.email === email);
+				if (!user) return; // removed on the page
+				await api.patch(`users/${user.id}`, { active: false });
+				await remove(`users/${user.id}`);
+			});
+		},
+		/** The password the user set through the Einladungslink (a Konto mit Passwort: not while a scenario needs none) */
+		async userPassword() {
+			const password = `Passwort-${randomUUID()}`;
+			names.set('Passwort Benutzer', password);
+			await withLock('local-accounts', () => post(`invitations/${names.get('Einladungslink Benutzer')}`, { password }));
+		},
+		/** #1529: the empty instance's Protokoll without entries: the signed-in user's first request there enters them as a
+		 * user, with an entry of its own */
+		async emptyInstanceAuditLog() {
+			const empty = api.at(EMPTY_INSTANCE_API);
+			for (const entry of (await empty.get('audit-log')).data) await empty.remove(`audit-log/${entry.id}`);
+		},
+		/** #1529: the added user (`user`) changes whether the category counts as allocable, with their own session */
+		async categoryAllowanceByUser(title: string, isAllowedUtilityCost: boolean) {
+			const asUser = api.as(await sessionToken('1h', names.get('E-Mail Benutzer')));
+			await asUser.put(`categories/${ids.get(title)}`, { isAllowedUtilityCost });
+		},
+		async deactivateUser() {
+			await api.patch(`users/${ids.get('Benutzer')}`, { active: false });
+		},
+		/** #1527: the scenario sets a password on the page: no scenario without a Konto mit Passwort runs meanwhile (#657) */
+		async holdLocalAccounts() {
+			const release = await holdLock('local-accounts');
+			restores.push(async () => release());
+		},
+		/** #1527 (fresh installation): every other active Administrator deactivated, so the signed-in one is the last */
+		async onlyAdministrator(self = 'verwalter@example.com') {
+			await get('users/me'); // the signed-in Liegenschaftsverwalter's row exists from the first request on
+			const others = (await get('users')).data.filter(
+				(user: { email: string; role: string; active: boolean }) => user.role === 'administrator' && user.active && user.email !== self
+			);
+			for (const user of others) await api.patch(`users/${user.id}`, { active: false });
+			restores.push(async () => {
+				for (const user of others) await api.patch(`users/${user.id}`, { active: true });
+			});
 		},
 
 		async cleanUp() {

@@ -19,7 +19,9 @@ import { distributionKeyRoutes } from './routes/distribution-keys';
 import { heatingProfileRoutes } from './routes/heating-profiles';
 import { configRoutes } from './routes/config';
 import { documentRoutes } from './routes/documents';
+import { handoverProtocolRoutes } from './routes/handover-protocols';
 import { statementRoutes } from './routes/statements';
+import { paymentImportRoutes } from './routes/payment-import';
 import { annualReportRoutes } from './routes/annual-report';
 import { reportRoutes } from './routes/reports';
 import { auditLogRoutes } from './routes/audit-log';
@@ -32,13 +34,17 @@ import { mailTransportName } from './mail';
 import { refusal } from './services/coded-error';
 import { backupState } from './services/backup.service';
 import { backupRoutes } from './routes/backup';
+import { invitationRoutes, userRoutes } from './routes/users';
 import { updateRoutes } from './routes/update';
 import { updateChecks } from './services/update.service';
 import { DATABASE_URL } from './db/connection';
+import { startRequest } from './services/acting-user';
 
 restoreElysiaFormats();
 
 export const app = new Elysia()
+	// #1529: a store per request for the user its Protokoll entries name (services/acting-user.ts)
+	.onRequest(startRequest)
 	.use(
 		cors({
 			origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
@@ -109,11 +115,14 @@ export const app = new Elysia()
 	// Sign-in with a Konto mit Passwort (#576): the BFF asks before there is a session
 	.use(passwordSignInRoutes)
 	.use(setupRoutes)
+	// #1527: the Einladungslink of a user, before there is a session
+	.use(invitationRoutes)
 	// AI programs with a Zugangsschlüssel (#817): /mcp checks the key itself and calls the routes below in-process
 	.use(mcpRoutes)
 	// Everything below requires a valid JWT
 	.use(authMiddleware)
 	.use(localAccountRoutes)
+	.use(userRoutes)
 	.use(backupRoutes)
 	.use(updateRoutes)
 	// The KI set in the browser (#580) and the local KI's model (#577)
@@ -129,10 +138,12 @@ export const app = new Elysia()
 	.use(distributionKeyRoutes)
 	.use(heatingProfileRoutes)
 	.use(configRoutes)
+	.use(paymentImportRoutes)
 	.use(statementRoutes)
 	.use(reportRoutes)
 	.use(annualReportRoutes)
 	.use(documentRoutes)
+	.use(handoverProtocolRoutes)
 	.use(auditLogRoutes)
 	.use(dataExportRoutes)
 	.use(accessKeyRoutes);

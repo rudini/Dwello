@@ -3,7 +3,7 @@ import type { Download, Locator } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { type Actor, type Question, question } from './actor';
 import { BrowseTheWeb } from './abilities';
-import { DOWNLOAD, OPENED } from './interactions';
+import { API_ANSWER, DOWNLOAD, OPENED } from './interactions';
 import type { Target } from './target';
 
 // Web questions: what the page shows, as values. They never wait for the page (`actor.sees` asks again until the
@@ -563,3 +563,6 @@ export const MailsTo = (address: string) =>
 export const Announcements = question('what a screen reader announced', (actor) =>
 	pageOf(actor).evaluate(() => (window as unknown as { announced?: string[] }).announced ?? [])
 );
+
+/** #1528: status and code of the answer to `SendToTheApi` */
+export const ApiAnswer = question('the answer of the API', (actor) => actor.recall<{ status: number; code: string | null }>(API_ANSWER));

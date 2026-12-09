@@ -17,8 +17,9 @@ const german = vocabulary(de);
 const germanOnlyMessages = new Set(
 	Object.values(de).filter((text) => !Object.values(en).includes(text))
 );
-// Code words that are German words too: a UI text using one must not make unrelated code fail (#817: «lang» in %lang%)
-const codeWords = new Set(['lang']);
+// Code words that are German words too: a UI text using one must not make unrelated code fail (#817: «lang» in %lang%;
+// #1524: «BFS» in the help of the Mietzinsgrundlage, `bfs` of the building register)
+const codeWords = new Set(['lang', 'bfs']);
 const germanWords = (text: string) => [
 	...words(text).filter(
 		(word) =>
@@ -54,13 +55,14 @@ function texts(source: string, svelte: boolean) {
 
 // German words in the code that are identifiers, not texts: each is mapped to a message where it is shown
 const identifiers: Record<string, string[]> = {
-	'src/lib/overview.ts': ['Zahlungsfrist', 'Vertragsende'], // deadline kinds (DeadlineList.svelte)
+	'src/lib/overview-deadlines.ts': ['Zahlungsfrist', 'Vertragsende'], // deadline kinds (DeadlineList.svelte)
 	'src/lib/types.ts': ['beleg'], // the invoice field of the API, picked by name (#233)
 	'src/lib/utils/contract-availability.ts': ['Aktiv', 'Beendet'], // contract status of the API
 	'src/routes/gallery/+page.svelte': ['laufend', 'beendet', 'unbefristet', 'befristet'], // tab and option values
 	// query parameter; the download's file name stays German in every language (issue #101)
 	'src/routes/statements/[id]/pdf/+server.ts': ['ansehen', 'abrechnung'],
 	'src/routes/statements/[id]/SendDialog.svelte': ['ansehen'], // query parameter
+	'src/lib/statement-wizard/PreviewReconciliations.svelte': ['schritt'], // query parameter of the way back (#1464)
 	'src/routes/statements/generate/PreviewChecks.svelte': ['schritt'], // query parameter
 	'src/routes/statements/generate/InvoiceHint.svelte': ['schritt'],
 	'src/routes/statements/generate/StatementWizard.svelte': ['schritt'],

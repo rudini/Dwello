@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { flushSync } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -63,6 +64,7 @@
 			later?: ComponentProps<typeof LaterChanges>['later'] & { splitKeys: SplitKeyHint[] };
 			creditorWarning?: string | null; // #690: the code of whose address a Zahlteil lacks
 			paymentDeadlineDays?: number; // a draft's: the days sending gives its Zahlungsfrist (#686)
+			user?: { role?: string } | null; // #1527: from the root layout
 		};
 		form: ActionData;
 	} = $props();
@@ -70,6 +72,7 @@
 	const statement = $derived(data.statement);
 	// #690: its PDF or a Mahnung gets a Zahlteil, and the settings lack an address it or the letterhead needs
 	const creditorWarning = $derived((statement.paymentPart && data.creditorWarning) || null);
+	const verwalter = $derived(['manager', 'viewer'].includes(data.user?.role ?? '')); // #1527: asked to have an Administrator complete it
 	let showMarkPaid = $state(false);
 	let showReminder = $state(false);
 	let showDelete = $state(false);
@@ -160,6 +163,8 @@
 	const pdfAdvice = $derived(
 		data.pdfChange && Object.hasOwn(pdfChanged, data.pdfChange) ? pdfChanged[data.pdfChange] : undefined
 	);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -175,29 +180,32 @@
 		{trail}
 	>
 		{#snippet action()}
+			<!-- #1528: a Betrachter downloads the PDF the tenant gets; the download makes a draft's afresh, as for every role -->
 			<PdfAction
 				id={statement.id}
-				generated={!!pdfGeneratedAt}
+				generated={!!pdfGeneratedAt || viewer()}
 				language={statement.tenantLanguage}
 				{list}
 			/>
-			<StatusActions
-				status={statement.status}
-				{byEmail}
-				owes={statement.claimed}
-				waiting={!!statement.reminderWaitsUntil || !!statement.reminderToSend}
-				partPaid={!!statement.payments?.length}
-				onremind={() => (showReminder = true)}
-				onmarkpaid={() => (
-					(paidDate = localToday()),
-					(paidAmount = openAmount(statement).toFixed(2)),
-					(paidError = ''),
-					(earlyFor = ''),
-					(showMarkPaid = true)
-				)}
-				onsend={() => ((sendByLetter = false), (showSend = true))}
-				onresetpayment={() => (showResetPayment = true)}
-			/>
+			{#if !viewer()}
+				<StatusActions
+					status={statement.status}
+					{byEmail}
+					owes={statement.claimed}
+					waiting={!!statement.reminderWaitsUntil || !!statement.reminderToSend}
+					partPaid={!!statement.payments?.length}
+					onremind={() => (showReminder = true)}
+					onmarkpaid={() => (
+						(paidDate = localToday()),
+						(paidAmount = openAmount(statement).toFixed(2)),
+						(paidError = ''),
+						(earlyFor = ''),
+						(showMarkPaid = true)
+					)}
+					onsend={() => ((sendByLetter = false), (showSend = true))}
+					onresetpayment={() => (showResetPayment = true)}
+				/>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -218,8 +226,8 @@
 	</p>
 
 	<Correction {statement} bind:open={showCorrect} />
-	<OldAddressWarning {statement} testid="statement-old-address" />
-	<CreditorAddressWarning code={creditorWarning} />
+	<OldAddressWarning {statement} editable={!viewer()} testid="statement-old-address" />
+	<CreditorAddressWarning code={creditorWarning} {verwalter} />
 
 	<!-- a replaced statement is corrected by its berichtigte Abrechnung: no hint on it (#120) -->
 	{#if data.later}

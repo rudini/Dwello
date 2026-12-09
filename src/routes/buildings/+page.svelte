@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { showAppliedFilter } from '$lib/utils/list-filter';
 	import { goto } from '$app/navigation';
@@ -29,6 +30,8 @@
 
 	let form = $state<HTMLFormElement>();
 	showAppliedFilter(() => form);
+
+	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
 <svelte:head>
@@ -38,9 +41,11 @@
 <div class="flex flex-col gap-8" data-testid="buildings-page">
 	<PageHeader title={m.nav_buildings()} purpose={m.buildings_purpose()}>
 		{#snippet action()}
-			<Button href="/buildings/new" variant="primary" icon="add" testid="building-new-button"
-				>{m.buildings_add()}</Button
-			>
+			{#if !viewer()}
+				<Button href="/buildings/new" variant="primary" icon="add" testid="building-new-button"
+					>{m.buildings_add()}</Button
+				>
+			{/if}
 		{/snippet}
 	</PageHeader>
 
@@ -101,7 +106,7 @@
 					title={m.buildings_none_yet()}
 					text={m.buildings_none_yet_text()}
 					illustration="building"
-					actionLabel={m.buildings_add()}
+					actionLabel={viewer() ? undefined : m.buildings_add()}
 					actionHref="/buildings/new"
 					testid="buildings-empty"
 				/>

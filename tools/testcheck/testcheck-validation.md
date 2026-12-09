@@ -46,7 +46,7 @@ Right findings / all findings; lower bound: Wilson 95 % interval. Dwello itself 
 
 The first holdout run shows why the holdout was worth it: `tautology` treated every literal as `actual` as a tautology, but Vue asserts logged warnings with a custom matcher, `expect('<warning text>').toHaveBeenWarned()` (290 findings), and tRPC marks unreachable code with `expect(true).toBe(false)`, which always fails. The rule now only judges built-in matchers on literals and reports them only when they always hold. That fix was made after seeing the holdout, so the final holdout column is no longer out of sample for `tautology`; for every other gate rule the first run is the final run.
 
-The one wrong `tautology` of the first tuning run: excalidraw `expect(getSeriesLineColors(0.125)).toEqual(getSeriesLineColors(0.125))`, which checks that the colours are deterministic. Since the code review (`docs/reviews/testcheck-review-1.md`, C-2) two calls compared with each other are no tautology. The same review found that calls named `check…` counted as assertions also for `checker()` or `checkout()` (C-3); with that fixed, one more right `catch-only-assertion` showed up in zod.
+The one wrong `tautology` of the first tuning run: excalidraw `expect(getSeriesLineColors(0.125)).toEqual(getSeriesLineColors(0.125))`, which checks that the colours are deterministic. Since the code review (`testcheck-review-1.md`, C-2, on the branch `archive/reviews`) two calls compared with each other are no tautology. The same review found that calls named `check…` counted as assertions also for `checker()` or `checkout()` (C-3); with that fixed, one more right `catch-only-assertion` showed up in zod.
 
 ## Recall on planted defects
 

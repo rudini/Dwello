@@ -20,6 +20,9 @@ export const LOGIN_ERRORS = {
 	},
 	get not_allowed() {
 		return m.login_error_not_allowed(); // #51: not in ALLOWED_EMAILS
+	},
+	get deactivated() {
+		return m.login_error_deactivated(); // #1527: by an Administrator
 	}
 };
 

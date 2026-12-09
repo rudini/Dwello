@@ -54,6 +54,15 @@ Funktionalität: Einstellungen
     Dann nennt das Protokoll mit heutigem Datum "Kategorie «Gartenpflege Nord»: von umlagefähig auf nicht umlagefähig geändert"
     Und nennt das Protokoll mit heutigem Datum "Rechnung «Treppenhausreinigung» von Hauswart Meier vom 31.03.2026 über CHF 450.00 (Lindenhof): als nicht umlagefähig markiert"
 
+  # #1529: jeder Eintrag nennt den Benutzer, der sich angemeldet oder die Änderung gemacht hat (seine E-Mail-Adresse);
+  # Einträge von vor der Benutzerverwaltung nennen keinen (audit-log-mapping.test.ts)
+  Szenario: Das Protokoll nennt, wer eine Änderung gemacht hat
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und es gibt die umlagefähige Kategorie "Gartenpflege Ost"
+    Und der Benutzer hat die Kategorie "Gartenpflege Ost" inzwischen auf nicht umlagefähig gesetzt
+    Wenn der Liegenschaftsverwalter das Protokoll öffnet
+    Dann nennt das Protokoll beim Eintrag "Kategorie «Gartenpflege Ost»: von umlagefähig auf nicht umlagefähig geändert" den Benutzer "Benutzer: E-Mail Benutzer"
+
   Szenario: Eintrag im Protokoll löschen
     Angenommen es gibt die umlagefähige Kategorie "Gartenpflege Süd"
     Und die Kategorie "Gartenpflege Süd" ist inzwischen nicht umlagefähig
@@ -79,7 +88,7 @@ Funktionalität: Einstellungen
   Szenario: Die Einstellungen zeigen drei Gruppen und kein Formular
     Dann nennen die Einstellungen in der Gruppe "Ihre Angaben" nur "Absender und Konto"
     Und nennen die Einstellungen in der Gruppe "Abrechnung" nur "Kategorien, Verteilschlüssel, Heizprofile"
-    Und nennen die Einstellungen in der Gruppe "Daten und Sicherheit" nur "KI, Zugangsschlüssel für KI-Programme, Protokoll, Updates, Alle Daten exportieren"
+    Und nennen die Einstellungen in der Gruppe "Daten und Sicherheit" nur "Benutzer, KI, Zugangsschlüssel für KI-Programme, Protokoll, Updates, Alle Daten exportieren"
     Und fragen die Einstellungen nicht nach der Zahlungsfrist
     Und lässt sich in den Einstellungen nur "Alle Daten exportieren" auslösen
 
@@ -115,8 +124,8 @@ Funktionalität: Einstellungen
     Wenn der Liegenschaftsverwalter in den Einstellungen die Suche nach neuen Versionen wieder einschaltet
     Dann bestätigen die Einstellungen beim Schalter "Gespeichert. Dwello sucht täglich nach neuen Versionen."
 
-  # #1456 (Entscheid des Product Owners, 19.11.2026): der Hilfetext sagt, dass der Schalter ohne «Speichern» speichert
-  Szenario: Der Schalter für die Suche nach neuen Versionen sagt, dass er sofort speichert
+  # #1456 (Entscheid des Product Owners, 23.11.2026): der Hilfetext sagt, dass das Kästchen ohne «Speichern» speichert
+  Szenario: Das Kästchen für die Suche nach neuen Versionen sagt, dass es sofort speichert
     Angenommen Dwello ist eingerichtet und die Sicherung auch
     Wenn der Liegenschaftsverwalter die Einstellungen der frischen Installation öffnet
-    Dann erklärt die Einstellung "Täglich nach neuen Versionen suchen" "Der Schalter speichert, sobald Sie ihn umlegen."
+    Dann erklärt die Einstellung "Täglich nach neuen Versionen suchen" "Dwello speichert, sobald Sie das Kästchen ankreuzen oder das Kreuz entfernen."

@@ -46,10 +46,12 @@
 		},
 		"contracts": {
 			"paths": [
-				"^src/routes/contracts/"
+				"^src/routes/contracts/",
+				"^src/routes/handover/"
 			],
 			"features": [
-				"features/contract"
+				"features/contract",
+				"features/handover-protocol.feature"
 			]
 		},
 		"invoices": {
@@ -154,7 +156,7 @@
 		},
 		"access-keys": {
 			"paths": [
-				"^src/routes/config/access-keys/"
+				"^src/routes/config/access-keys/(?!CopyButton\\.svelte$)"
 			],
 			"features": [
 				"features/zugangsschluessel.feature"
@@ -187,7 +189,7 @@
 		},
 		"settings": {
 			"paths": [
-				"^src/routes/config/(\\+page\\.svelte|\\+page\\.server\\.ts|ConfigLinks\\.svelte)$"
+				"^src/routes/config/(\\+page\\.svelte|\\+page\\.server\\.ts|ConfigLinks\\.svelte|AdministratorSettings\\.svelte)$"
 			],
 			"features": [
 				"features/settings.feature"
@@ -199,6 +201,17 @@
 			],
 			"features": [
 				"features/settings-sender.feature"
+			]
+		},
+		"users": {
+			"paths": [
+				"^src/routes/config/users/",
+				"^src/routes/invite/",
+				"^src/lib/users/",
+				"^src/lib/server/invitation\\.ts$"
+			],
+			"features": [
+				"features/users-roles.feature"
 			]
 		}
 	}

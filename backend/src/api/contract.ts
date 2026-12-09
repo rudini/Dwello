@@ -4,11 +4,18 @@
  */
 
 import type { Apartment, RentalContract, Tenant } from '../db/schema';
+import type { ContractDeposit } from '../db/deposit-schema';
 import type { ApartmentStatus, MoveOut } from './apartment';
 import type { BuildingAddress } from './building';
 
+/** The Mietzinsdepot of a contract (#1518) */
+export type Deposit = Omit<ContractDeposit, 'contractId'>;
+
 /** The Vertragsstatus, by the Swiss day (#784, #815) */
 export type ContractStatus = 'active' | 'ended' | 'future';
+
+/** «Mietzinsgrundlage» of the last Mietzinsfestsetzung (#1524) */
+export type RentBasis = Pick<RentalContract, 'referenceRate' | 'cpi' | 'cpiMonth' | 'cpiBase' | 'rentFixedOn'>;
 
 /** A contract with the names of its tenant, apartment and building */
 export interface ContractWithDetails extends RentalContract {
@@ -40,4 +47,5 @@ export interface ContractResponse extends ContractDetails {
 	fixedTermCheck: boolean; // A-6
 	endsToday: boolean; // #815
 	moveOut: MoveOut | null; // #664
+	deposit: Deposit | null; // Mietzinsdepot (#1518)
 }

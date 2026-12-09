@@ -1,0 +1,50 @@
+<script lang="ts">
+	import { m } from '$lib/paraglide/messages';
+	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';
+	import Button from '$lib/ui/Button.svelte';
+	import ProposalList from './ProposalList.svelte';
+	import UnassignedList from './UnassignedList.svelte';
+	import ImportedList from './ImportedList.svelte';
+
+	// What «Bankauszug lesen» found (#1516, #1517): the payments to take over, the credits not assigned to assign or ignore,
+	// those taken over and ignored before
+	let {
+		review,
+		busy,
+		heading = $bindable()
+	}: { review: PaymentImportReview; busy: boolean; heading?: HTMLElement } = $props();
+</script>
+
+<section
+	class="flex flex-col gap-4"
+	aria-labelledby="payment-import-review-title"
+	data-testid="payment-import-review"
+>
+	<h2
+		id="payment-import-review-title"
+		class="text-xl font-bold text-ink"
+		tabindex="-1"
+		bind:this={heading}
+	>
+		{m.statements_import_review_title()}
+	</h2>
+	<ProposalList {review} />
+
+	<UnassignedList {review} />
+
+	<ImportedList imported={review.imported} />
+
+	{#if review.proposals.length || review.unassigned.length}
+		<div>
+			<Button
+				type="submit"
+				variant="primary"
+				formaction="?/confirm"
+				{busy}
+				testid="payment-import-confirm-button"
+			>
+				{m.statements_import_confirm()}
+			</Button>
+		</div>
+	{/if}
+</section>

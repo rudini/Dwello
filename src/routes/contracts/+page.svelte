@@ -27,7 +27,7 @@
 <div class="@container flex flex-col gap-8" data-testid="contracts-page">
 	<PageHeader title={m.nav_contracts()} purpose={m.contracts_list_purpose()}>
 		{#snippet action()}
-			<Button href="/contracts/new" variant="primary" icon="contract" testid="contract-new-button"
+			<Button changes href="/contracts/new" variant="primary" icon="contract" testid="contract-new-button"
 				>{m.dashboard_add_contract()}</Button
 			>
 		{/snippet}
@@ -56,6 +56,7 @@
 					text={m.contracts_none_yet_text()}
 					illustration="contract"
 					actionLabel={m.dashboard_add_contract()}
+					changes
 					actionHref="/contracts/new"
 					testid="contracts-empty"
 				/>
