@@ -30,6 +30,7 @@ async function check(
 		user?: string;
 		fork?: boolean;
 		issueStatus?: number;
+		comments?: object[];
 	}
 ) {
 	// the answer per path: the pull request (its text with the required sections unless a test sets them), the list of
@@ -47,6 +48,7 @@ async function check(
 				}
 			];
 		}
+		if (pull && path.endsWith(`/issues/${pull.number}/comments`)) return [200, page === 1 ? (pull.comments ?? []) : []];
 		if (path.endsWith('/issues')) return [listStatus, page === 1 ? open : []];
 		return [pull?.issueStatus ?? 200, pull?.issue ?? { state: 'open' }];
 	};
@@ -601,4 +603,80 @@ it('meldet die leeren Abschnitte der Vorlage', async () => {
 	const result = await check([], 200, { number: 5, body: template, cwd: process.cwd(), sections: '' });
 	for (const name of ['Type', 'Decisions', 'Risks'])
 		expect(result.out).toContain(`The section «${name}» of the pull request text is empty`);
+});
+
+describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
+	const messages = (value: string) => `{\n\t"a": "eins",\n\t"b": "${value}"\n}\n`;
+	const base = { 'messages/de.json': messages('zwei'), 'README.md': 'base\n' };
+	const reviewed = (head: Record<string, string | null>, body = '', comments: object[] = []) =>
+		check([], 200, { number: 5, body, cwd: gateRepo(head, base), base: 'main', comments });
+	const by = (body: string, login = 'rudini') => ({ body, user: { login } });
+	const fach = 'This pull request changes what a fach-reviewer reviews (messages/de.json: b), but its reports comment holds no report of one;';
+	const daten = 'This pull request changes what a daten-pruefer reviews (src/lib/server/statement.ts), but its reports comment holds no report of one;';
+
+	it('meldet einen Pull Request wie #1597: Texte und angezeigte Beträge, nur ein code-reviewer-Bericht', async () => {
+		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
+		const result = await reviewed(head, '', [by('## Reports: code-reviewer (round 1, f99db53)\n\n<details><summary>Review #1591, round 1</summary>\n</details>')]);
+		expect(result.code).toBe(1);
+		expect(result.out).toContain(fach);
+		expect(result.out).toContain(daten);
+		expect(result.out).toContain('or say "No fach-reviewer: <reason>" in its text');
+	});
+
+	it('lässt einen Pull Request wie #1592 durch: Berichte als <summary> mit dem Berichtsnamen (skill slice-review)', async () => {
+		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
+		const comment = '## Reviews of #1517\n\n<details><summary>1517-fachreview-1.md</summary>\n</details>\n<details><summary>1517-datenpruefung-1.md</summary>\n</details>';
+		expect(await reviewed(head, '', [by('## UI screenshots', 'github-actions[bot]'), by(comment)])).toMatchObject({ code: 0 });
+	});
+
+	it('lässt Abschnitte «## Reports: <reviewer>» durch, auch auf zwei Kommentare verteilt', async () => {
+		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
+		const comments = [by('## Reports: fach-reviewer (round 1, abc1234)\n\n…'), by('## Reports: daten-pruefer (round 1)\n\n…')];
+		expect(await reviewed(head, '', comments)).toMatchObject({ code: 0 });
+	});
+
+	it('zählt keinen Bericht in einem Kommentar eines anderen Kontos', async () => {
+		const result = await reviewed({ 'messages/de.json': messages('drei') }, '', [by('## Reports: fach-reviewer (round 1)', 'someone')]);
+		expect(result.out).toContain(fach);
+	});
+
+	it('lässt «No <reviewer>: <reason>» im Text durch, aber nicht in einem Hinweis der Vorlage', async () => {
+		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
+		const body = '- No fach-reviewer: a button label only\n- No daten-pruefer: only the order of two imports';
+		expect(await reviewed(head, body)).toMatchObject({ code: 0 });
+		const hinted = await reviewed(head, '<!-- No fach-reviewer: <reason> -->\nNo daten-pruefer:');
+		expect(hinted.out).toContain(fach);
+		expect(hinted.out).toContain(daten);
+	});
+
+	it.each([
+		['fach-reviewer', 'UBIQUITOUS_LANGUAGE.md'],
+		['fach-reviewer', 'backend/src/config/llm.ts'],
+		['fach-reviewer', 'backend/src/services/llm.service.ts'],
+		['fach-reviewer', 'src/routes/privacy/+page.svelte'],
+		['fach-reviewer', 'src/routes/terms/+page.server.ts'],
+		['daten-pruefer', 'backend/src/services/payment-match.ts'],
+		['daten-pruefer', 'backend/src/services/advance-payment.service.ts'],
+		['daten-pruefer', 'backend/src/services/counting-statements.ts'],
+		['daten-pruefer', 'backend/src/services/pdf-balance.ts'],
+		['daten-pruefer', 'backend/src/services/pdf.service.ts'],
+		['daten-pruefer', 'backend/src/services/qr-bill.service.ts'],
+		['daten-pruefer', 'src/routes/statements/[id]/PaymentPanel.svelte'],
+		['daten-pruefer', 'src/lib/server/statement.ts']
+	])('verlangt einen %s für %s', async (reviewer, file) => {
+		const result = await reviewed({ [file]: 'changed\n' });
+		expect(result.code).toBe(1);
+		expect(result.out).toContain(`This pull request changes what a ${reviewer} reviews (${file})`);
+	});
+
+	it('verlangt keinen Bericht für entfernte Texte, Tests und andere Dateien', async () => {
+		const head = {
+			'messages/de.json': '{\n\t"a": "eins"\n}\n',
+			'src/routes/statements/statement.test.ts': 'x\n',
+			'backend/src/__tests__/payment-match.test.ts': 'x\n',
+			'backend/src/services/statement.service.ts': 'x\n',
+			'src/lib/server/statements-list.ts': 'x\n'
+		};
+		expect(await reviewed(head)).toMatchObject({ code: 0 });
+	});
 });
