@@ -63,6 +63,7 @@ import {
 	confirmSendButton,
 	letterInsteadLink,
 	openRest,
+	paidRow,
 	pdfBeforeChangeLink,
 	sendStatementButton
 } from '../targets/statement-detail';
@@ -195,6 +196,8 @@ export const pdfBeforeChangeOffered = Visibility.of(pdfBeforeChangeLink);
 
 // #959: the rest a part payment leaves open
 export const openRestText = Text.of(openRest);
+// #1591: a statement paid in full
+export const paidRowText = Text.of(paidRow);
 
 // #959: what Dwello confirms after recording a payment
 export const paymentDone = Text.of(successToast);

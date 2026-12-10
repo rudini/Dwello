@@ -120,9 +120,15 @@ describe('Abrechnung aus dem Backend', () => {
 		expect(toStatement(resetStatement).paymentResets).toEqual([
 			{ resetOn: '2025-02-10', paidDate: '2025-02-05', paidAmount: 945, part: false }
 		]);
-		expect(toStatement(resetStatement).payments).toEqual([{ date: '2025-01-20', amount: 100 }]);
+		expect(toStatement(resetStatement).payments).toEqual([{ date: '2025-01-20', amount: 100, fromBank: false }]);
 		expect(toStatement(backendStatement).paymentResets).toEqual([]);
 		expect(toStatement(backendStatement).payments).toEqual([]);
+	});
+
+	// #1591: a payment taken over from a bank statement has a bankRef
+	it('merkt sich, welche Zahlung aus einem Bankauszug stammt', () => {
+		const payments = [{ date: '2025-01-20', amount: '100.00', bankRef: 'B-1' }];
+		expect(toStatement({ ...resetStatement, payments }).payments).toEqual([{ date: '2025-01-20', amount: 100, fromBank: true }]);
 	});
 
 	// #120: die berichtigte Abrechnung nennt die ersetzte und rechnet an, was darauf bezahlt ist

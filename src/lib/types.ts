@@ -363,7 +363,7 @@ export interface Statement
 	managementFee: number; // 0 when it has none
 	managementFeePercent: number; // rate used when the statement was generated; 0 when it has none
 	paymentResets?: PaymentReset[]; // payments taken back (#92)
-	payments?: { date: string; amount: number }[]; // recorded payments, part payments too, with the sign of the Saldo (#959)
+	payments?: { date: string; amount: number; fromBank?: boolean }[]; // recorded payments, part payments too, with the sign of the Saldo (#959)
 	correctionDeclined?: { on: string } | null; // «Nicht berichtigt» (#454)
 	lastReminderDate?: string | null;
 }

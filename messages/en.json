@@ -1484,6 +1484,8 @@
 	"statements_mark_paid": "Mark as paid",
 	"statements_no_reminder_after": "After that you can no longer send a reminder.",
 	"statements_paid_on": "Paid on",
+	"statements_paid_in_full": "Paid: {amount}",
+	"statements_history_from_bank": "{entry}, from bank statement",
 	"statements_row_name": "Statement {number} for {tenant}",
 	"statements_reminded_on": "Reminder sent on {date}",
 	"statements_next_reminder_on": "Next reminder possible from {date}",
