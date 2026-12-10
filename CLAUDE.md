@@ -40,7 +40,7 @@ Backend: `backend/CLAUDE.md`. PostgreSQL on localhost:5432 (user/password `dwell
 2. **TDD:** skill `tdd`; red before green; a bug fix is first reproduced at the lowest layer.
 3. **Ponytail:** skill `ponytail`. Deep modules: hook-checked; `bun run deepcheck:audit` by hand, `bun run deepcheck:scan` only when a full review is requested.
 4. **Code review:** once per PR, slices committed, lint and tests clean: one `code-reviewer` on the diff from `origin/main` (skill `slice-review`). None for only tests, docs or texts a `fach-reviewer` gave verbatim.
-5. **Feature review** (scenario green, `docs/design/tools/persona-stack.sh`), in parallel, only where affected: `fach-reviewer` when domain rules, terms, legal texts, KI prompt changed since step 1; `daten-pruefer` when shown amounts, statements, PDFs, QR-bills changed; 1–2 matching `persona`s per new screen or larger UI flow, once per feature.
+5. **Feature review** (scenario green, `docs/design/tools/persona-stack.sh`), in parallel, only where affected: `fach-reviewer` when domain rules, terms, legal texts, KI prompt changed since step 1; `daten-pruefer` when shown amounts, statements, PDFs, QR-bills changed; `security-reviewer` when sign-in, roles, an endpoint, an input or upload, the KI prompt or what data leaves the server (cookies, XSRF, JWT, files, `src/lib/server`) changed; 1–2 matching `persona`s per new screen or larger UI flow, once per feature.
 6. **Findings:** check evidence, else reject with a reason; a behaviour fix gets a failing test first.
 7. **Rounds:** one per reviewer and PR plus at most one follow-up on its Blocker/Major fixes (step-1 `fach-reviewer`: up to three); still open: "Blocked on me". No closing round.
 8. **Plan:** the checklist is the PR description, never a repo file; a rule in the way gets an item «Workflow note: …» at once; reports and notes: one PR comment (skill `workflow-review`).
@@ -70,7 +70,7 @@ GitHub issues from the templates; `needs-decision` while undecided; label `domai
 - **Prettier** only on files you create, never a directory; elsewhere only your lines, one file per command.
 - **Branches:** commit on a named branch, one per committing session; never push to another's. At start fetch `main`: PR merged → restart from it, behind → merge; merge again before the first push.
 - **Shared scratchpad:** prefix files with your session name.
-- **Model:** main session Sonnet (`.claude/settings.json`); `fach-reviewer` Opus, other reviewers Sonnet.
+- **Model:** main session Sonnet (`.claude/settings.json`); `fach-reviewer` and `security-reviewer` Opus, other reviewers Sonnet.
 - **Context:** read only needed lines; ending above 200k tokens, suggest `/compact`.
 - **Web search:** `mmx search "<query>"`.
 
