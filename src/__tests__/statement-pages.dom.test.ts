@@ -2996,9 +2996,9 @@ describe('Abrechnungsdetail', () => {
 		expect(text().replace(/\s+/g, ' ')).toContain('Zurückerstattet: CHF 50.00 01.02.2025');
 	});
 
-	// #999 (Fachreview 999-1 M-1): in Teilen bezahlt, die Zahlung, die den Saldo erreichte, mit ihrem Betrag; mit einer
-	// einzigen Zahlung genügt «Bezahlt», ihr Betrag ist der Saldo
-	it('nennt im Verlauf die letzte Zahlung mit Betrag nur nach Teilzahlungen', () => {
+	// #999 (Fachreview 999-1 M-1), #1591: in Teilen bezahlt, die Zahlung, die den Saldo erreichte, mit ihrem Betrag; auch
+	// eine einzige Zahlung steht mit ihrem Betrag im Verlauf, vor «Bezahlt»
+	it('nennt im Verlauf jede Zahlung mit Betrag, auch eine einzige', () => {
 		const payments = [
 			{ date: '2025-02-01', amount: 100 },
 			{ date: '2025-02-05', amount: 342.9 }
