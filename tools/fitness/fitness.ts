@@ -212,7 +212,14 @@ export function advise(
 }
 
 /** #1272: the structure report's indicators and each production file's maintainability index (fallow), on one commit */
-export type Structure = { kpis: Kpi[]; maintainability: Record<string, number>; penalties?: Record<string, number> };
+export type Structure = {
+	kpis: Kpi[];
+	maintainability: Record<string, number>;
+	penalties?: Record<string, number>;
+	/** fan-out per file and its functions above fallow's thresholds, for the message of a maintainability drop (#1607) */
+	fanOut?: Record<string, number>;
+	functions?: Record<string, string[]>;
+};
 
 /** #1533 (decided 2026-12-05): a drop of the health score that only the coupling penalty explains does not block; the
  * coupling penalty follows the fan-in p95 of all files, which the files main adds meanwhile move */
@@ -221,13 +228,24 @@ const onlyCoupling = (base: Structure, head: Structure) =>
 /** Files of the pull request: changed ones as [base path, head path] (a rename included), added ones by their path */
 export type FileChanges = { changed: [string, string][]; added: string[] };
 
-/** #1272: red when a changed file's maintainability drops by more than 1 point; a smaller drop is a hint (#1396) */
+/** fallow's maintainability index subtracts min(4·ln(fan-out + 1), 15) for the file's imports */
+const importPenalty = (fanOut = 0) => Math.min(4 * Math.log(fanOut + 1), 15);
+
+/** #1272: red when a changed file's maintainability drops by more than 1 point; a smaller drop is a hint (#1396), and so
+ * is a drop that new imports alone explain (#1607, 1) */
 export function structureFindings(base: Structure, head: Structure, files: FileChanges, r: Ratchet): Finding[] {
 	const findings: Finding[] = [];
 	for (const [was, is] of files.changed) {
 		const [before, after] = [base.maintainability[was], head.maintainability[is]];
-		if (before !== undefined && after !== undefined && after < before)
-			findings.push({ check: 'structure-maintainability', message: `Ä1: ${is}: maintainability ${before} → ${after} (fallow). Fix: split long or deeply nested functions of the file until it is back at ${before}.`, ...(Math.round((before - after) * 100) <= 100 && { hint: true as const }) });
+		if (before === undefined || after === undefined || after >= before) continue;
+		const imports = importPenalty(head.fanOut?.[is]) - importPenalty(base.fanOut?.[was]);
+		const hint = Math.round((before - after) * 100) <= 100 || Math.round((before - after - imports) * 100) <= 100;
+		const functions = head.functions?.[is]?.length ? ` Its functions above fallow's thresholds: ${head.functions[is].join('; ')}.` : '';
+		findings.push({
+			check: 'structure-maintainability',
+			message: `Ä1: ${is}: maintainability ${before} → ${after} (at least ${+(before - 1).toFixed(1)} needed, fallow).${functions} Fix: cut branches (\`??\`, \`?.\`, \`||\`, \`&&\`, ternaries) in the functions you touched (\`bunx fallow health --format json\`); never split a file for the score (#1411).`,
+			...(hint && { hint: true as const })
+		});
 	}
 	const [b, h] = [values(base), values(head)];
 	const kpi = (check: string, worse: boolean, message: string) => worse && findings.push({ check, message: `Ä1: ${message} Fix: ${FIX[check]}` });
@@ -417,10 +435,10 @@ function unlisted<T, L>(items: T[], listed: L[], key: (x: T | L) => string): T[]
 }
 
 // ---------------------------------------------------------------- measuring (the phase 0 scripts) and the command line
-// bun tools/fitness/fitness.ts [--base <ref>] [--structure] [--update] [--cochange] [--format github]
+// bun tools/fitness/fitness.ts [--base <ref>] [--structure [--working-tree]] [--update] [--cochange] [--format github]
 //   --base      compare the ratchet with the merge-base's file and report the change size against it
 //   --structure with --base: the structure report's indicators and changed files' maintainability, base → HEAD (#1272;
-//               committed state only, each measured in a worktree)
+//               each commit measured in a worktree); --working-tree: this checkout's working tree instead of HEAD
 //   --update    with --base: write improved values into ratchet.json (the ratchet only tightens; fat limits only of
 //               the files and modules the branch changes, #1411)
 //   --cochange  co-change coupling of the last 6 months (needs the full git history; nightly)
@@ -542,6 +560,9 @@ export function addedAllowed(working: Ratchet, base: Ratchet): number {
 	return unlisted(all(working), all(base), (t) => `${t.path}\t${t.line}`).length;
 }
 
+/** measure.sh's name for this checkout's working tree instead of a commit */
+const WORKING_TREE = '--working-tree';
+
 /** #1272: the structure report's indicators and the production files' maintainability on one commit (measure.sh) */
 function structureAt(commit: string, keep?: string): Structure {
 	const out = keep ?? mkdtempSync(join(tmpdir(), 'structure-'));
@@ -561,11 +582,16 @@ function structureIn(out: string, commit: string): Structure {
 	if (!health) throw new Error(`fallow health gave no result on ${commit} (run it there by hand to see why)`);
 	const a = analyze({ edges: json('imports-module.csv.json'), cycles: json('cycles-module.csv.json'), files: json('files.csv.json'), health, gaps: json('fallow-gaps.json')?.coverage_gaps });
 	const prod = new Set(a.files.map((f) => f.path));
-	const scores: { path: string; maintainability_index: number }[] = health.file_scores;
+	const scores: { path: string; maintainability_index: number; fan_out: number }[] = health.file_scores.filter((f: { path: string }) => prod.has(f.path));
+	const functions: Record<string, string[]> = {};
+	for (const f of (health.findings ?? []) as { path: string; name: string; line: number; cyclomatic: number; cognitive: number }[])
+		(functions[f.path] ??= []).push(`${f.name} (line ${f.line}, cyclomatic ${f.cyclomatic}, cognitive ${f.cognitive})`);
 	return {
 		kpis: a.kpis,
-		maintainability: Object.fromEntries(scores.filter((f) => prod.has(f.path)).map((f) => [f.path, f.maintainability_index])),
-		penalties: health.health_score?.penalties
+		maintainability: Object.fromEntries(scores.map((f) => [f.path, f.maintainability_index])),
+		penalties: health.health_score?.penalties,
+		fanOut: Object.fromEntries(scores.map((f) => [f.path, f.fan_out])),
+		functions
 	};
 }
 
@@ -610,8 +636,10 @@ if (import.meta.main) {
 	if (base && args.includes('--structure')) {
 		// REVIEW_DIR: keep both measurements and the table for the reviewer report (tools/review-report, #1273)
 		const review = process.env.REVIEW_DIR;
-		const [before, after] = [structureAt(base, review && resolve(review, 'base')), structureAt('HEAD', review && resolve(review, 'head'))];
-		const found = structureFindings(before, after, fileChanges(git(['diff', '--name-status', '-M', base, 'HEAD'])), ratchet);
+		// --working-tree: the commit about to be made (fitness gate, #1607), not HEAD
+		const tree = args.includes('--working-tree');
+		const [before, after] = [structureAt(base, review && resolve(review, 'base')), structureAt(tree ? WORKING_TREE : 'HEAD', review && resolve(review, 'head'))];
+		const found = structureFindings(before, after, fileChanges(git(['diff', '--name-status', '-M', base, ...(tree ? [] : ['HEAD'])])), ratchet);
 		errors.push(...found.filter((f) => !f.hint));
 		const hints = found.filter((f) => f.hint).map((f) => `- ${f.message.split(' Fix')[0]} (at most 1 point: a hint, #1396)\n`);
 		const table = `### Structure: base → pull request\n\n${structureTable(before, after)}\n${hints.length ? '\n' + hints.join('') : ''}`;

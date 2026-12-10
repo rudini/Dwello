@@ -48,11 +48,12 @@ describe('fitness gate', () => {
 		expect(readFileSync(join(root, 'ran'), 'utf8')).toBe('');
 	});
 
-	it('runs fitness against origin/main when the clone has it, as CI does', () => {
+	// #1607, 1: the maintainability of the changed files is checked on the commit about to be made, not first in verify
+	it('runs fitness against origin/main with the structure check of the working tree when the clone has it', () => {
 		const root = repo('Fitness: 0 errors, 0 warnings', 0, 'src/a.ts');
 		execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: root });
 		expect(hook(root, 'git commit -am "feat: x"')).toMatchObject({ status: 0, stderr: '' });
-		expect(readFileSync(join(root, 'ran'), 'utf8')).toBe('--base origin/main');
+		expect(readFileSync(join(root, 'ran'), 'utf8')).toBe('--base origin/main --structure --working-tree');
 	});
 
 	it('does not run fitness for a commit that changes no file under src/, backend/src/ or tools/fitness/', () => {
