@@ -635,6 +635,11 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 		expect(await reviewed(head, '', comments)).toMatchObject({ code: 0 });
 	});
 
+	it('zählt keinen Abschnitt eines anderen Namens, der mit dem Prüfer beginnt', async () => {
+		const result = await reviewed({ 'messages/de.json': messages('drei') }, '', [by('## Reports: fach-reviewer-skipped')]);
+		expect(result.out).toContain(fach);
+	});
+
 	it('zählt keinen Bericht in einem Kommentar eines anderen Kontos', async () => {
 		const result = await reviewed({ 'messages/de.json': messages('drei') }, '', [by('## Reports: fach-reviewer (round 1)', 'someone')]);
 		expect(result.out).toContain(fach);

@@ -196,6 +196,7 @@ describe('Kommentar des Prüfberichts (#1273)', () => {
 		const body = `${input.body}\n\n- No fach-reviewer: a button label only\nNo daten-pruefer: only an import moved`;
 		expect(comment({ ...input, body })).toContain('### Reviews skipped\n\n- No fach-reviewer: a button label only\n- No daten-pruefer: only an import moved');
 		expect(comment(input)).toContain('### Reviews skipped\n\n_None._');
+		expect(comment({ ...input, body: `${input.body}\n<!-- No fach-reviewer: <reason> -->` })).toContain('### Reviews skipped\n\n_None._');
 	});
 
 	it('erkennt dieselben Prüfdateien wie die Prüfung «Gate change approved» (check-issues.mjs)', () => {

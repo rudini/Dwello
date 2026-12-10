@@ -179,7 +179,7 @@ export function comment(r: Report, full = false): string {
 		`### Decisions\n\n${given(section(r.body, 'Decisions'))}`,
 		`### Risks\n\n${given(section(r.body, 'Risks'))}`,
 		// a review the check «Open work» would ask for, skipped with a reason in the text (#1598)
-		`### Reviews skipped\n\n${[...r.body.matchAll(/\bNo (?:fach-reviewer|daten-pruefer):[ \t]*\S.*/gi)].map(([line]) => `- ${line.trim()}`).join('\n') || '_None._'}`,
+		`### Reviews skipped\n\n${[...r.body.replace(/<!--[^]*?-->/g, '').matchAll(/\bNo (?:fach-reviewer|daten-pruefer):[ \t]*\S.*/gi)].map(([line]) => `- ${line.trim()}`).join('\n') || '_None._'}`,
 		diagram('Module dependencies', r.modules),
 		flows(r.flows, full, diagram),
 		diagram('Data model', r.er),

@@ -189,11 +189,11 @@ if (!gateApprovals.length)
 const reviewed = {
 	'fach-reviewer': {
 		files: /^(UBIQUITOUS_LANGUAGE\.md|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|src\/routes\/(privacy|terms)\/.+)$/,
-		report: /^## Reports: fach-reviewer\b|<summary>[^<]*-fachreview-\d+\.md/m
+		report: /^## Reports: fach-reviewer(?![\w-])|<summary>[^<]*-fachreview-\d+\.md/m
 	},
 	'daten-pruefer': {
 		files: /^(backend\/src\/services\/(payment-[^/]+|advance-payment\.service|counting-statements|pdf-[^/]+|pdf\.service|qr-bill\.service)\.ts|src\/routes\/statements\/.+|src\/lib\/server\/statement\.ts)$/,
-		report: /^## Reports: daten-pruefer\b|<summary>[^<]*-datenpruefung-\d+\.md/m
+		report: /^## Reports: daten-pruefer(?![\w-])|<summary>[^<]*-datenpruefung-\d+\.md/m
 	}
 };
 const review = { 'fach-reviewer': [], 'daten-pruefer': [] };
@@ -215,7 +215,11 @@ if (due.length && process.env.GITHUB_TOKEN) {
 	const reports = [];
 	for (let page = 1; ; page++) {
 		const response = await get(`issues/${process.env.PR_NUMBER}/comments?per_page=100&page=${page}`);
-		const comments = response.ok ? await response.json() : [];
+		if (!response.ok) {
+			failures.push(`Cannot read the comments of pull request #${process.env.PR_NUMBER} (HTTP ${response.status})`);
+			break;
+		}
+		const comments = await response.json();
 		if (!comments.length) break;
 		reports.push(...comments.filter((comment) => comment.user?.login === pull.user?.login).map((comment) => comment.body ?? ''));
 	}
