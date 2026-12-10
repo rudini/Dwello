@@ -70,6 +70,7 @@ GitHub issues from the templates; `needs-decision` while undecided; label `domai
 - **Prettier** only on files you create, never a directory; elsewhere only your lines, one file per command.
 - **Branches:** commit on a named branch, one per committing session; never push to another's. At start fetch `main`: PR merged → restart from it, behind → merge; merge again before the first push.
 - **Shared scratchpad:** prefix files with your session name.
+- **Model:** main session Sonnet (`.claude/settings.json`); `fach-reviewer` Opus, other reviewers Sonnet.
 - **Context:** read only needed lines; ending above 200k tokens, suggest `/compact`.
 - **Web search:** `mmx search "<query>"`.
 
