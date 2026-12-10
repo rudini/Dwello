@@ -3013,6 +3013,14 @@ describe('Abrechnungsdetail', () => {
 		expect(text().replace(/\s+/g, ' ')).toContain('Versendet 15.01.2025Zahlung über CHF 342.90 05.02.2025Bezahlt 05.02.2025');
 	});
 
+	// #1599 (Fachreview 1599 V-3): a refund paid in full is a refund in the history too, not a «Zahlung»
+	it('nennt im Verlauf eine voll erstattete Rückerstattung als Rückerstattung', () => {
+		detail({ status: 'paid', paidDate: '2025-02-05', balance: -120, paidAmount: -120, payments: [{ date: '2025-02-05', amount: -120 }] });
+		const history = text().replace(/\s+/g, ' ');
+		expect(history).toContain('Rückerstattung über CHF 120.00 05.02.2025');
+		expect(history).not.toContain('Zahlung über CHF 120.00');
+	});
+
 	// #1591: paid in full shows the amount paid with the day; an entry from a bank statement says so
 	it('nennt bei einer voll bezahlten Abrechnung den bezahlten Betrag und im Verlauf die Herkunft der Zahlung', () => {
 		const payments = [{ date: '2025-02-05', amount: 442.9, fromBank: true }];
