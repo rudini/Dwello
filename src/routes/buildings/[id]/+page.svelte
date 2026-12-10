@@ -2,7 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { ActionData, PageData } from './$types';
 	import Button from '$lib/ui/Button.svelte';
-	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
+	import EditDeleteActions from '$lib/ui/EditDeleteActions.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import StatusLegend from '../../apartments/StatusLegend.svelte';

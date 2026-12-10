@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import Button from '$lib/ui/Button.svelte';
+	import Button from './Button.svelte';
 
 	// «Bearbeiten» and «Löschen» of a record's page header, each named with the record for a screen reader; not shown
 	// to a Betrachter (#1528)

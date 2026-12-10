@@ -5,7 +5,7 @@
 	import { localName } from '$lib/names';
 	import { m } from '$lib/paraglide/messages';
 	import Badge from '$lib/ui/Badge.svelte';
-	import EditDeleteActions from '$lib/record/EditDeleteActions.svelte';
+	import EditDeleteActions from '$lib/ui/EditDeleteActions.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import DeleteDialog from '../../DeleteDialog.svelte';

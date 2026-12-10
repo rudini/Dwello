@@ -35,6 +35,11 @@ describe('classify', () => {
 		]);
 	});
 
+	// #1607, 2: room under the fat-module limit of fe:ui for shared record components such as EditDeleteActions
+	it('führt die Aktionen auf einem Datensatz als eigenes UI-Modul', () => {
+		expect(['src/lib/ui/EditDeleteActions.svelte', 'src/lib/ui/Dialog.svelte'].map((p) => classify(p).module)).toEqual(['fe:ui/record', 'fe:ui']);
+	});
+
 	it('zählt die Demo-Daten zum Tooling, nicht zur Datenbank-Schicht', () => {
 		expect(classify('backend/src/db/demo-data.ts')).toEqual({
 			layer: 'Tooling',
