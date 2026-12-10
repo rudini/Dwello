@@ -52,6 +52,8 @@ Without the Agent tool, send the starter one message per reviewer: reviewer, req
 
 ## 5. Reports in the pull request
 
-One collected comment (skill `pull-request`): per report a `<details>` block, each finding with its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). Over about 60,000 characters (`wc -m`): one comment per reviewer (`## Reports: <reviewer>`), split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
+One collected comment (skill `pull-request`): per reviewer a section `## Reports: <reviewer> (round <n>, <commit>)`, per report a `<details>` block, each finding with its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). Over about 60,000 characters (`wc -m`): one comment per reviewer, split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
+
+**Check (#1598):** CI («Open work», «Gate check (main)», `tools/open-work/check-issues.mjs`, which lists the files) fails when the pull request changes what a `fach-reviewer` (added or changed keys in `messages/*.json`, `UBIQUITOUS_LANGUAGE.md`, KI prompt, legal pages) or `daten-pruefer` (amount logic, statement pages) reviews and no comment of its author holds `## Reports: <reviewer>`. Where the table above needs none (a button label only, texts a named `fach-reviewer` report gives word for word): `No fach-reviewer: <reason>` or `No daten-pruefer: <reason>` in the pull request text; the reviewer report lists it for the product owner.
 
 Done when the reports are ready, every Blocker/Major fixed, rejected or under "Blocked on me", and the worktrees removed.

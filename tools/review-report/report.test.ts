@@ -192,6 +192,14 @@ describe('Kommentar des Prüfberichts (#1273)', () => {
 		expect(text).toContain('### Data model\n\n_Not touched._\n\n- New migration: backend/migrations/0042_data.sql');
 	});
 
+	it('nennt die ausgelassenen Prüfungen mit ihrem Grund aus dem Text (#1598)', () => {
+		const body = `${input.body}\n\n- No fach-reviewer: a button label only\nNo daten-pruefer: only an import moved`;
+		expect(comment({ ...input, body })).toContain('### Reviews skipped\n\n- No fach-reviewer: a button label only\n- No daten-pruefer: only an import moved');
+		expect(comment(input)).toContain('### Reviews skipped\n\n_None._');
+		expect(comment({ ...input, body: `${input.body}\n<!-- No fach-reviewer: <reason> -->` })).toContain('### Reviews skipped\n\n_None._');
+		expect(comment({ ...input, body: `${input.body}\n<!<!-- -->-- No fach-reviewer: <reason> -->` })).toContain('### Reviews skipped\n\n_None._');
+	});
+
 	it('erkennt dieselben Prüfdateien wie die Prüfung «Gate change approved» (check-issues.mjs)', () => {
 		const script = readFileSync(new URL('../open-work/check-issues.mjs', import.meta.url), 'utf8');
 		expect(script).toContain(`const gateFile =\n\t${GATE_FILE.toString()};`);

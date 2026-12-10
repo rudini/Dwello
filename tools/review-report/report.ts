@@ -150,6 +150,16 @@ export type Report = {
 	dsm?: string;
 };
 
+/** The text without the template's HTML hints, removed until none is left, so a nested one goes too (as check-issues.mjs) */
+function withoutHints(text: string): string {
+	let before;
+	do {
+		before = text;
+		text = text.replace(/<!--[^]*?-->/g, '');
+	} while (text !== before);
+	return text;
+}
+
 /** A level-2 section of the pull request text, without its heading */
 const section = (body: string, title: string) => new RegExp(`^## ${title}\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(body)?.[1].trim() || '';
 const list = (paths: string[]) => (paths.length ? paths.map((p) => `- \`${p}\``).join('\n') : '_None._');
@@ -178,6 +188,8 @@ export function comment(r: Report, full = false): string {
 		`### Fitness and structure (base → pull request)\n\n${r.fitness.map((l) => `- ${l}`).join('\n') || '_No errors or warnings._'}\n\n${r.structure}`,
 		`### Decisions\n\n${given(section(r.body, 'Decisions'))}`,
 		`### Risks\n\n${given(section(r.body, 'Risks'))}`,
+		// a review the check «Open work» would ask for, skipped with a reason in the text (#1598)
+		`### Reviews skipped\n\n${[...withoutHints(r.body).matchAll(/\bNo (?:fach-reviewer|daten-pruefer):[ \t]*\S.*/gi)].map(([line]) => `- ${line.trim()}`).join('\n') || '_None._'}`,
 		diagram('Module dependencies', r.modules),
 		flows(r.flows, full, diagram),
 		diagram('Data model', r.er),

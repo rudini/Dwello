@@ -5,7 +5,9 @@
 // it changes a scenario that is not @wip on the base branch, or a step definition such a scenario uses (#1270), without
 // `Spec change approved: #n` (CLAUDE.md, Workflow 1).
 // It also fails when it changes a gate file (a check, its config or the rules) without `Gate change approved: #n`, and
-// when it lowers a coverage floor, approved or not (#1269). CI runs the target branch's copy, so a pull request cannot switch it off.
+// when it lowers a coverage floor, approved or not (#1269), and when it changes what a fach-reviewer or daten-pruefer reviews
+// without that reviewer's report in its reports comment or `No <reviewer>: <reason>` in its text (#1598).
+// CI runs the target branch's copy, so a pull request cannot switch it off.
 // CI runs it with GITHUB_TOKEN, GITHUB_REPOSITORY, PR_NUMBER, PR_BODY and BASE_REF; locally: GITHUB_TOKEN=… node tools/open-work/check-issues.mjs
 // With PR_NUMBER and a token the text comes from the API: the event's PR_BODY is the text from when the run started.
 import { execFileSync } from 'node:child_process';
@@ -182,6 +184,51 @@ for (const file of gateChanges.filter((file) => /^(vitest\.config|backend\/scrip
 if (!gateApprovals.length)
 	for (const file of gateChanges)
 		failures.push(`${file} changes a check; ask the product owner and say "Gate change approved: #<issue>" in the pull request text`);
+
+// What a fach-reviewer and a daten-pruefer review (CLAUDE.md, Workflow 1 and 5; #1598), in this one place; tests are no logic
+const reviewed = {
+	'fach-reviewer': {
+		files: /^(UBIQUITOUS_LANGUAGE\.md|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|src\/routes\/(privacy|terms)\/.+)$/,
+		report: /^## Reports: fach-reviewer(?![\w-])|<summary>[^<]*-fachreview-\d+\.md/m
+	},
+	'daten-pruefer': {
+		files: /^(backend\/src\/services\/(payment-[^/]+|advance-payment\.service|counting-statements|pdf-[^/]+|pdf\.service|qr-bill\.service)\.ts|src\/routes\/statements\/.+|src\/lib\/server\/statement\.ts)$/,
+		report: /^## Reports: daten-pruefer(?![\w-])|<summary>[^<]*-datenpruefung-\d+\.md/m
+	}
+};
+const review = { 'fach-reviewer': [], 'daten-pruefer': [] };
+if (base && process.env.PR_NUMBER) {
+	for (const file of git('diff', '--name-only', '--no-renames', from, 'HEAD').split('\n').filter(Boolean)) {
+		if (/(^|\/)__tests__\/|\.test\.ts$/.test(file)) continue;
+		for (const [reviewer, { files }] of Object.entries(reviewed)) if (files.test(file)) review[reviewer].push(file);
+		// an added or changed text, not a removed one
+		if (/^messages\/[^/]+\.json$/.test(file)) {
+			const [before, after] = [from, 'HEAD'].map((rev) => JSON.parse(show(rev, file) || '{}'));
+			const keys = Object.keys(after).filter((key) => JSON.stringify(after[key]) !== JSON.stringify(before[key]));
+			if (keys.length) review['fach-reviewer'].push(`${file}: ${keys.join(', ')}`);
+		}
+	}
+}
+const due = Object.entries(review).filter(([reviewer, files]) => files.length && !new RegExp(`\\bno ${reviewer}:[ \\t]*\\S`, 'i').test(withoutHints(prBody)));
+if (due.length && process.env.GITHUB_TOKEN) {
+	// the reports comment of the pull request's author (skill slice-review, 5), on any commit
+	const reports = [];
+	for (let page = 1; ; page++) {
+		const response = await get(`issues/${process.env.PR_NUMBER}/comments?per_page=100&page=${page}`);
+		if (!response.ok) {
+			failures.push(`Cannot read the comments of pull request #${process.env.PR_NUMBER} (HTTP ${response.status})`);
+			break;
+		}
+		const comments = await response.json();
+		if (!comments.length) break;
+		reports.push(...comments.filter((comment) => comment.user?.login === pull.user?.login).map((comment) => comment.body ?? ''));
+	}
+	for (const [reviewer, files] of due)
+		if (!reports.some((text) => reviewed[reviewer].report.test(text)))
+			failures.push(
+				`This pull request changes what a ${reviewer} reviews (${files.join('; ')}), but its reports comment holds no report of one; add a section "## Reports: ${reviewer} …" (skill slice-review), or say "No ${reviewer}: <reason>" in its text`
+			);
+}
 
 if (!process.env.GITHUB_TOKEN) {
 	console.log(`Skipped the issue lookup: GITHUB_TOKEN is not set (CI sets it); ${refs.size} issues named by markers`);
