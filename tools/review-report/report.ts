@@ -152,7 +152,11 @@ export type Report = {
 
 /** The text without the template's HTML hints, removed until none is left, so a nested one goes too (as check-issues.mjs) */
 function withoutHints(text: string): string {
-	for (let before = ''; before !== text; ) [before, text] = [text, text.replace(/<!--[^]*?-->/g, '')];
+	let before;
+	do {
+		before = text;
+		text = text.replace(/<!--[^]*?-->/g, '');
+	} while (text !== before);
 	return text;
 }
 
