@@ -30,6 +30,7 @@ run() {
 }
 
 run bun run lint
+run node tools/claude-md-size/check.mjs
 run bun run check
 run bun run fitness -- --base origin/main --structure
 run bash -c 'cd backend && bun run type-check'
