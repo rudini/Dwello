@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 // loaded by URL, so the type check leaves the plain ES module of docs/design/tools alone
 const kit: string = new URL('../../docs/design/tools/persona-kit.mjs', import.meta.url).href;
-const sessionToken = async (role: string | undefined): Promise<string> => (await import(kit)).sessionToken(role);
+const sessionToken = async (role: string | null): Promise<string> => (await import(kit)).sessionToken(role);
 
 // #1607, 5: persona-stack.sh --role sets the persona's role; the kit's session names a person of that role
 describe('Rolle der Persona', () => {
@@ -13,6 +13,6 @@ describe('Rolle der Persona', () => {
 	});
 
 	it('bleibt ohne gewählte Rolle bei Vera Verwalter', async () => {
-		expect(decodeJwt(await sessionToken(undefined)).name).toBe('Vera Verwalter');
+		expect(decodeJwt(await sessionToken(null)).name).toBe('Vera Verwalter');
 	});
 });

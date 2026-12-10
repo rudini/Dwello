@@ -197,11 +197,14 @@ const findingIds = (reports, outside) => [
 	...outside.flatMap((body) => body.match(OUTSIDE_FINDING) ?? []).map((_, i) => `G-${i + 1}`)
 ];
 const statusEntries = (reports) => reports.flatMap((text) => [...text.matchAll(/^Status:(.*)$/gm)].flatMap(([, line]) => line.split(';')));
-/** The IDs an entry names, «V-2 to V-6» as V-2 … V-6 */
-const idsOf = (entry) => [
-	...[...entry.matchAll(/\b[A-Z]-\d+\b/g)].map(([id]) => id),
-	...[...entry.matchAll(/\b([A-Z])-(\d+) to \1-(\d+)\b/g)].flatMap(([, x, from, to]) => Array.from({ length: to - from + 1 }, (_, i) => `${x}-${+from + i}`))
-];
+/** The IDs an entry names before its status (not those of its reason), «V-2 to V-6» as V-2 … V-6 */
+const idsOf = (entry) => {
+	const named = entry.split(/fixed in|rejected|→|#\d/)[0];
+	return [
+		...[...named.matchAll(/\b[A-Z]-\d+\b/g)].map(([id]) => id),
+		...[...named.matchAll(/\b([A-Z])-(\d+) to \1-(\d+)\b/g)].flatMap(([, x, from, to]) => Array.from({ length: to - from + 1 }, (_, i) => `${x}-${+from + i}`))
+	];
+};
 function unsettled(reports, outside) {
 	const settled = new Set(statusEntries(reports).filter((entry) => SETTLED.test(entry)).flatMap(idsOf));
 	return [...new Set(findingIds(reports, outside))]

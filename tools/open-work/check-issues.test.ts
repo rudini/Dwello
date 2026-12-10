@@ -714,6 +714,12 @@ describe('Jeder Befund hat einen Status (#1607)', () => {
 		expect(result.out).toContain('G-1 has no status');
 	});
 
+	it('schliesst keinen Befund, den ein Eintrag nur in seiner Begründung nennt', async () => {
+		const result = await findings([by(report), by('Status: C-2 rejected: same cause as C-1')]);
+		expect(result.out).toContain('C-1 has no status');
+		expect(result.out).not.toContain('C-2 has no status');
+	});
+
 	it('meldet einen Befund ohne Status-Zeile', async () => {
 		const result = await findings([by(fach)]);
 		expect(result.code).toBe(1);

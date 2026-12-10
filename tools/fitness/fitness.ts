@@ -641,7 +641,7 @@ if (import.meta.main) {
 		const [before, after] = [structureAt(base, review && resolve(review, 'base')), structureAt(tree ? WORKING_TREE : 'HEAD', review && resolve(review, 'head'))];
 		const found = structureFindings(before, after, fileChanges(git(['diff', '--name-status', '-M', base, ...(tree ? [] : ['HEAD'])])), ratchet);
 		errors.push(...found.filter((f) => !f.hint));
-		const hints = found.filter((f) => f.hint).map((f) => `- ${f.message.split(' Fix')[0]} (at most 1 point: a hint, #1396)\n`);
+		const hints = found.filter((f) => f.hint).map((f) => `- ${f.message.split(' Fix')[0]} (a hint: at most 1 point, #1396, or only new imports, #1607)\n`);
 		const table = `### Structure: base → pull request\n\n${structureTable(before, after)}\n${hints.length ? '\n' + hints.join('') : ''}`;
 		console.log(table);
 		if (review) writeFileSync(join(review, 'structure.md'), structureTable(before, after) + '\n');
