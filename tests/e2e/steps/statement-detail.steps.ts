@@ -52,6 +52,7 @@ import {
 	partialPaymentAdvice,
 	pdfChangedAdvice,
 	openRestText,
+	paidRowText,
 	paymentDone,
 	pdfBeforeChangeOffered,
 	sentPdfHref,
@@ -237,6 +238,15 @@ When('der Liegenschaftsverwalter eine Zahlung von {string} Franken festhält', a
 
 Then('bestätigt Dwello die Zahlung mit {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(paymentDone).toContain(text);
+});
+
+// #1591: «Bezahlt: CHF …» with the day, for a statement paid in full
+Then('nennt das Panel Zahlung {string} von vor {int} Tagen', async ({ verwalter }, text: string, days: number) => {
+	await verwalter.sees(paidRowText).toMatch(new RegExp(`${escapeRegExp(text)}\\s*${escapeRegExp(swissDate(inDays(-days)))}`));
+});
+
+Then('nennt der Verlauf die Zahlung über {string} aus dem Bankauszug von vor {int} Tagen', async ({ verwalter }, amount: string, days: number) => {
+	await verwalter.sees(history).toMatch(new RegExp(`Zahlung über ${escapeRegExp(amount)}, aus Bankauszug\\s*${escapeRegExp(swissDate(inDays(-days)))}`));
 });
 
 Then('nennt das Panel Zahlung {string}', async ({ verwalter }, text: string) => {

@@ -45,6 +45,16 @@ Funktionalität: Zahlungen aus dem Bankauszug übernehmen
     Und hat die Abrechnung den Status "Bezahlt"
     Und nennt der Verlauf "Bezahlt" von vor 5 Tagen
 
+  # #1591: wer eine übernommene Zahlung prüft, findet Betrag und Herkunft auf der Abrechnung
+  @wip
+  Szenario: Die bezahlte Abrechnung nennt Betrag und Herkunft der Zahlung
+    Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
+    Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
+    Wenn der Liegenschaftsverwalter die Zahlungen übernimmt
+    Und der Liegenschaftsverwalter ist auf der Detailseite der Abrechnung 2024 von "Eva Frei"
+    Dann nennt das Panel Zahlung "Bezahlt: CHF 442.90" von vor 5 Tagen
+    Und nennt der Verlauf die Zahlung über "CHF 442.90" aus dem Bankauszug von vor 5 Tagen
+
   Szenario: Vor der Bestätigung hält Dwello keine Zahlung fest
     Angenommen im Bankauszug ist vor 5 Tagen eine Gutschrift über "442.90" Franken mit der QR-Referenz der Abrechnung 2024 von "Eva Frei" gebucht
     Und der Liegenschaftsverwalter hat den Bankauszug hochgeladen
