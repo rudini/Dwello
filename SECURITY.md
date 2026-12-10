@@ -24,6 +24,9 @@ high or critical cannot be merged, nor one that adds a dependency with a known h
   fix the maintainer turns into an `nfr:security` issue.
 - **Deadlines**, from the day the alert opens: critical within 2 days, high within 7 days, medium and low with the next
   release.
+- **Review of changes:** a pull request that touches sign-in, roles, an endpoint, an input or upload, the KI prompt or
+  what data leaves the server also gets the `security-reviewer` (Cloudflare's security-audit skill, one read-only pass
+  on the diff, #1605). A finding of severity critical, or high with confidence medium or more, is fixed before the merge.
 - **Tests and tooling** (`tests/`, `tools/`, test files, development dependencies): a finding is fixed like one in the
   app, so the scan closes it; without a real attack path it has no deadline (#803).
 - **False positives** are dismissed on GitHub ("False positive", with a comment why) only when the code cannot be

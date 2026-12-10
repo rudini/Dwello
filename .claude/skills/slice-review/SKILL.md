@@ -1,6 +1,6 @@
 ---
 name: slice-review
-description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, persona) - which by risk, worktree, prompt, report, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
+description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, security-reviewer, persona) - which by risk, worktree, prompt, report, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
 ---
 
 # Review by risk
@@ -12,6 +12,7 @@ When and rounds: `CLAUDE.md`, Workflow 1, 4 to 7 (#1495). One review per pull re
 | Ordinary code, UI details, refactoring | 1 `code-reviewer` on the whole pull request | Sonnet |
 | Domain rules, terms, legal texts, KI prompt | plus `fach-reviewer` (before implementing, Workflow 1) | Opus |
 | Amounts, statements, PDFs, QR-bills | plus `daten-pruefer` | Sonnet, effort high |
+| Sign-in, roles, an endpoint (`backend/src/routes`), an input or upload, the KI prompt, what data leaves the server (cookies, XSRF, JWT, files, `src/lib/server`) | plus `security-reviewer` (#1605) | Opus |
 | New screen or larger UI flow | plus 1 to 2 matching personas, once per feature | Sonnet |
 | Only tests, docs, texts a `fach-reviewer` report gives word for word | none | – |
 
@@ -19,7 +20,7 @@ The collected round of all personas runs per week or release, not in a pull requ
 
 ## 1. Worktree
 
-`code-reviewer`, `fach-reviewer`, `daten-pruefer` each get `git worktree add --detach <scratchpad>/review-<topic>-<reviewer> <commit>` of the reviewed local commit; personas only the app (`docs/design/tools/persona-stack.sh`). Reviewers run no tests. `node_modules` is denied: read a dependency via `node -e "import('<package>')…"`.
+`code-reviewer`, `fach-reviewer`, `daten-pruefer`, `security-reviewer` each get `git worktree add --detach <scratchpad>/review-<topic>-<reviewer> <commit>` of the reviewed local commit; personas only the app (`docs/design/tools/persona-stack.sh`). Reviewers run no tests. `node_modules` is denied: read a dependency via `node -e "import('<package>')…"`.
 
 ## 2. The prompt
 
@@ -27,6 +28,7 @@ Always the requirement (scenario, the issue's "Done means" or the request's word
 - `code-reviewer`: worktree, range of the whole pull request (`git diff origin/main...<commit>`; follow-up: the delta), checks run on that commit and their result. First check its three most frequent gaps yourself (#852): scenario or `No scenario` per visible change, rows per new screen state, a `backend_<code>` per refusal shown.
 - `fach-reviewer`: worktree, subject (`@wip` scenario, or diff and screens).
 - `daten-pruefer`: worktree, change, records, app running.
+- `security-reviewer` (Cloudflare's security-audit skill, pinned in `tools/security-review/security-review.sh`): you build the packet first, `tools/security-review/security-review.sh packet <worktree> <out-dir>` (exit 10: nothing to review, no run); give it worktree, packet path and requirement, no report path. It has no shell and no write: its whole reply is one JSON object; save it as `<out-dir>/review-output.txt` and run `security-review.sh gate <worktree> <out-dir>`; the report is `<out-dir>/review-comment.md`. Gate exit 1 (critical, or high with confidence medium or more) is a Blocker/Major, 4 (packet did not hold every changed line) a Major to split or re-run, 2 («review did not run», empty or broken reply): run it once more, never read it as «no findings». Medium and low findings are Minor. `THREAT-MODEL.md` is read from `origin/main`.
 - native read (`general-purpose`, fr/it/en, when an issue asks): the keys; returns changed keys only as `key | old | new`, placeholder or ICU-escape keys in a separate table to paste by hand; before the step-1 `fach-reviewer` closes, so legal-text changes join that round.
 - `persona`: persona, a task on what changed (no code), app on :3300, building, failure or SQL as `docs/design/personas/README.md`, "Running a review", says.
 
@@ -52,7 +54,7 @@ Without the Agent tool, send the starter one message per reviewer: reviewer, req
 
 ## 5. Reports in the pull request
 
-One collected comment (skill `pull-request`): per reviewer a section `## Reports: <reviewer> (round <n>, <commit>)`, per report a `<details>` block, then a line `Status: <IDs> <status>; …` with each finding's status: `fixed in <commit>`, `rejected: <reason>` (not confirmed) or `#<issue>` (Blocked on me included); IDs as `C-1, C-2` or `V-2 to V-6`. The outside review's findings count `G-1`, `G-2` … over its reviews, triaged in such a line too. Over about 60,000 characters (`wc -m`): one comment per reviewer, split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
+One collected comment (skill `pull-request`): per reviewer a section `## Reports: <reviewer> (round <n>, <commit>)`, per report a `<details>` block, then a line `Status: <IDs> <status>; …` with each finding's status: `fixed in <commit>`, `rejected: <reason>` (not confirmed) or `#<issue>` (Blocked on me included); IDs as `C-1, C-2` or `V-2 to V-6`. The `security-reviewer`'s section is `## Reports: security-reviewer (round <n>, <commit>)` with `review-comment.md`. The outside review's findings count `G-1`, `G-2` … over its reviews, triaged in such a line too. Over about 60,000 characters (`wc -m`): one comment per reviewer, split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
 
 **Check (#1598, #1607):** CI («Open work», «Gate check (main)», `tools/open-work/check-issues.mjs`, which lists the files) fails when a finding has no such status, and when the pull request changes what a `fach-reviewer` (added or changed keys in `messages/*.json`, `UBIQUITOUS_LANGUAGE.md`, KI prompt, legal pages) or `daten-pruefer` (amount logic, statement pages) reviews and no comment of its author holds `## Reports: <reviewer>`. Where the table above needs none (a button label only, texts a named `fach-reviewer` report gives word for word): `No fach-reviewer: <reason>` or `No daten-pruefer: <reason>` in the pull request text; the reviewer report lists it for the product owner.
 
