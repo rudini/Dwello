@@ -31,6 +31,7 @@ async function check(
 		fork?: boolean;
 		issueStatus?: number;
 		comments?: object[];
+		reviews?: object[];
 	}
 ) {
 	// the answer per path: the pull request (its text with the required sections unless a test sets them), the list of
@@ -49,6 +50,7 @@ async function check(
 			];
 		}
 		if (pull && path.endsWith(`/issues/${pull.number}/comments`)) return [200, page === 1 ? (pull.comments ?? []) : []];
+		if (pull && path.endsWith(`/pulls/${pull.number}/reviews`)) return [200, page === 1 ? (pull.reviews ?? []) : []];
 		if (path.endsWith('/issues')) return [listStatus, page === 1 ? open : []];
 		return [pull?.issueStatus ?? 200, pull?.issue ?? { state: 'open' }];
 	};
@@ -623,10 +625,13 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 		expect(result.out).toContain('or say "No fach-reviewer: <reason>" in its text');
 	});
 
-	it('lässt einen Pull Request wie #1592 durch: Berichte als <summary> mit dem Berichtsnamen (skill slice-review)', async () => {
+	// #1607, 7: the heading «## Reports: <reviewer>» is the only proof; a report's file name in a <summary> no longer counts
+	it('zählt einen Bericht nur unter «## Reports: <reviewer>», nicht als <summary> mit dem Berichtsnamen wie auf #1592', async () => {
 		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
 		const comment = '## Reviews of #1517\n\n<details><summary>1517-fachreview-1.md</summary>\n</details>\n<details><summary>1517-datenpruefung-1.md</summary>\n</details>';
-		expect(await reviewed(head, '', [by('## UI screenshots', 'github-actions[bot]'), by(comment)])).toMatchObject({ code: 0 });
+		const result = await reviewed(head, '', [by('## UI screenshots', 'github-actions[bot]'), by(comment)]);
+		expect(result.out).toContain(fach);
+		expect(result.out).toContain(daten);
 	});
 
 	it('lässt Abschnitte «## Reports: <reviewer>» durch, auch auf zwei Kommentare verteilt', async () => {
@@ -683,5 +688,46 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 			'src/lib/server/statements-list.ts': 'x\n'
 		};
 		expect(await reviewed(head)).toMatchObject({ code: 0 });
+	});
+});
+
+// #1607, 6 (decided 2026-12-10): a confirmed finding of any reviewer or of the outside review, any severity, has
+// «fixed in <commit>» or an issue as its status; «rejected: <reason>» closes one that is not confirmed
+describe('Jeder Befund hat einen Status (#1607)', () => {
+	const findings = (comments: object[], reviews: object[] = []) =>
+		check([], 200, { number: 5, body: '', cwd: gateRepo({ 'README.md': 'head\n' }), base: 'main', comments, reviews });
+	const by = (body: string, login = 'rudini') => ({ body, user: { login } });
+	const report = '## Reports: code-reviewer (round 1, abc1234)\n\n| ID | Schwere | Ort | Befund |\n|---|---|---|---|\n| C-1 | Major | a.ts:1 | x |\n| C-2 | Minor | b.ts:2 | y |\n';
+	const fach = '## Reports: fach-reviewer (round 1)\n\n| ID | Rolle | Schwere | Befund |\n|---|---|---|---|\n| V-1 | Verwalter | Minor | z |\n';
+	const gemini = { body: '<!-- gemini-review -->\n### Gemini review\n\n- **Low**, `a.ts:3`: title and comment contradict the assertion\n', user: { login: 'github-actions[bot]' } };
+
+	it('lässt Befunde durch, die behoben, abgelehnt oder in einem Issue sind', async () => {
+		const status = 'Status: C-1 (Major) fixed in acb8b6d; C-2 rejected: style only; V-1 → #1602; G-1 fixed in 0d61867';
+		expect(await findings([by(report), by(fach), by(status)], [gemini])).toMatchObject({ code: 0 });
+		expect(await findings([by(report), by('Status: C-1 to C-2 fixed in acb8b6d')])).toMatchObject({ code: 0 });
+	});
+
+	it('meldet einen Befund wie auf #1597, der als richtig bestätigt, aber weder behoben noch in einem Issue ist', async () => {
+		const result = await findings([by(report), by('Status: C-1 fixed in acb8b6d; C-2 (Minor) left: carried into the next change')], [gemini]);
+		expect(result.code).toBe(1);
+		expect(result.out).toContain('C-2 has no status «fixed in <commit>», «rejected: <reason>» or «#<issue>»');
+		expect(result.out).toContain('G-1 has no status');
+	});
+
+	it('schliesst keinen Befund, den ein Eintrag nur in seiner Begründung nennt', async () => {
+		const result = await findings([by(report), by('Status: C-2 rejected: same cause as C-1')]);
+		expect(result.out).toContain('C-1 has no status');
+		expect(result.out).not.toContain('C-2 has no status');
+	});
+
+	it('meldet einen Befund ohne Status-Zeile', async () => {
+		const result = await findings([by(fach)]);
+		expect(result.code).toBe(1);
+		expect(result.out).toContain('V-1 has no status');
+	});
+
+	it('liest Befunde nur aus Kommentaren des Autors und Prüfungen von Gemini', async () => {
+		const other = { body: '- **High**, `x.ts:1`: something', user: { login: 'someone' } };
+		expect(await findings([by(report, 'someone')], [other])).toMatchObject({ code: 0 });
 	});
 });

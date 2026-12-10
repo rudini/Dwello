@@ -47,6 +47,7 @@
 		{ "pattern": "^src/lib/ui/illustrations/.*", "module": "fe:ui/illustrations" },
 		{ "pattern": "^src/lib/ui/(Field|TextInput|Textarea|Select|EarlySelect|MoneyInput|DateInput|FileInput|Checkbox|RadioGroup)\\.svelte$|^src/lib/ui/(field|focus-error|sent-error\\.svelte)\\.ts$", "module": "fe:ui/form" },
 		{ "pattern": "^src/lib/ui/(Header|LanguageSwitcher|MobileNav|NavList|Navigation)\\.svelte$|^src/lib/ui/navigation\\.ts$", "module": "fe:ui/navigation" },
+		{ "pattern": "^src/lib/ui/EditDeleteActions\\.svelte$", "module": "fe:ui/record" },
 		{ "pattern": "^src/lib/ui/.*", "module": "fe:ui" },
 		{ "pattern": "^src/lib/([^/.]+)\\.(ts|svelte)$", "module": "fe:lib/$1" },
 		{ "pattern": "^src/lib/([^/]+)/.*", "module": "fe:lib/$1" },

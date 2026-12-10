@@ -6,7 +6,8 @@
 // `Spec change approved: #n` (CLAUDE.md, Workflow 1).
 // It also fails when it changes a gate file (a check, its config or the rules) without `Gate change approved: #n`, and
 // when it lowers a coverage floor, approved or not (#1269), and when it changes what a fach-reviewer or daten-pruefer reviews
-// without that reviewer's report in its reports comment or `No <reviewer>: <reason>` in its text (#1598).
+// without that reviewer's report in its reports comment or `No <reviewer>: <reason>` in its text (#1598), and when a
+// finding of a reviewer or of the outside review has no status «fixed in <commit>», «rejected: <reason>» or «#<issue>» (#1607).
 // CI runs the target branch's copy, so a pull request cannot switch it off.
 // CI runs it with GITHUB_TOKEN, GITHUB_REPOSITORY, PR_NUMBER, PR_BODY and BASE_REF; locally: GITHUB_TOKEN=… node tools/open-work/check-issues.mjs
 // With PR_NUMBER and a token the text comes from the API: the event's PR_BODY is the text from when the run started.
@@ -185,15 +186,41 @@ if (!gateApprovals.length)
 	for (const file of gateChanges)
 		failures.push(`${file} changes a check; ask the product owner and say "Gate change approved: #<issue>" in the pull request text`);
 
+/** #1607, 6: the findings without a status: each row of a reviewer table (`| C-1 | … | Minor |`) in the author's comments
+ * and each finding of the outside review (`- **Low**, …`, counted G-1, G-2 … over its reviews) needs, in a line
+ * `Status: <IDs> <status>; …` of the author, «fixed in <commit>», «rejected: <reason>» or an issue «#<n>» */
+const FINDING_ROW = /^\|\s*([A-Z]-\d+)\s*\|(?:[^|\n]*\|)*?\s*(?:Blocker|Major|Minor)\s*\|/gm;
+const OUTSIDE_FINDING = /^- \*\*(?:High|Medium|Low)\*\*/gm;
+const SETTLED = /fixed in [0-9a-f]{7,40}|rejected:\s*\S|#\d+/;
+const findingIds = (reports, outside) => [
+	...reports.flatMap((text) => [...text.matchAll(FINDING_ROW)].map(([, id]) => id)),
+	...outside.flatMap((body) => body.match(OUTSIDE_FINDING) ?? []).map((_, i) => `G-${i + 1}`)
+];
+const statusEntries = (reports) => reports.flatMap((text) => [...text.matchAll(/^Status:(.*)$/gm)].flatMap(([, line]) => line.split(';')));
+/** The IDs an entry names before its status (not those of its reason), «V-2 to V-6» as V-2 … V-6 */
+const idsOf = (entry) => {
+	const named = entry.split(/fixed in|rejected|→|#\d/)[0];
+	return [
+		...[...named.matchAll(/\b[A-Z]-\d+\b/g)].map(([id]) => id),
+		...[...named.matchAll(/\b([A-Z])-(\d+) to \1-(\d+)\b/g)].flatMap(([, x, from, to]) => Array.from({ length: to - from + 1 }, (_, i) => `${x}-${+from + i}`))
+	];
+};
+function unsettled(reports, outside) {
+	const settled = new Set(statusEntries(reports).filter((entry) => SETTLED.test(entry)).flatMap(idsOf));
+	return [...new Set(findingIds(reports, outside))]
+		.filter((id) => !settled.has(id))
+		.map((id) => `The finding ${id} has no status «fixed in <commit>», «rejected: <reason>» or «#<issue>» in a line "Status: …" of the reports comment (skill slice-review, 5)`);
+}
+
 // What a fach-reviewer and a daten-pruefer review (CLAUDE.md, Workflow 1 and 5; #1598), in this one place; tests are no logic
 const reviewed = {
 	'fach-reviewer': {
 		files: /^(UBIQUITOUS_LANGUAGE\.md|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|src\/routes\/(privacy|terms)\/.+)$/,
-		report: /^## Reports: fach-reviewer(?![\w-])|<summary>[^<]*-fachreview-\d+\.md/m
+		report: /^## Reports: fach-reviewer(?![\w-])/m
 	},
 	'daten-pruefer': {
 		files: /^(backend\/src\/services\/(payment-[^/]+|advance-payment\.service|counting-statements|pdf-[^/]+|pdf\.service|qr-bill\.service)\.ts|src\/routes\/statements\/.+|src\/lib\/server\/statement\.ts)$/,
-		report: /^## Reports: daten-pruefer(?![\w-])|<summary>[^<]*-datenpruefung-\d+\.md/m
+		report: /^## Reports: daten-pruefer(?![\w-])/m
 	}
 };
 const review = { 'fach-reviewer': [], 'daten-pruefer': [] };
@@ -210,19 +237,25 @@ if (base && process.env.PR_NUMBER) {
 	}
 }
 const due = Object.entries(review).filter(([reviewer, files]) => files.length && !new RegExp(`\\bno ${reviewer}:[ \\t]*\\S`, 'i').test(withoutHints(prBody)));
-if (due.length && process.env.GITHUB_TOKEN) {
-	// the reports comment of the pull request's author (skill slice-review, 5), on any commit
-	const reports = [];
+/** Every page of a list of the pull request (`issues/<n>/comments`, `pulls/<n>/reviews`) */
+async function listOf(path) {
+	const items = [];
 	for (let page = 1; ; page++) {
-		const response = await get(`issues/${process.env.PR_NUMBER}/comments?per_page=100&page=${page}`);
+		const response = await get(`${path}?per_page=100&page=${page}`);
 		if (!response.ok) {
-			failures.push(`Cannot read the comments of pull request #${process.env.PR_NUMBER} (HTTP ${response.status})`);
-			break;
+			failures.push(`Cannot read ${path} of pull request #${process.env.PR_NUMBER} (HTTP ${response.status})`);
+			return items;
 		}
-		const comments = await response.json();
-		if (!comments.length) break;
-		reports.push(...comments.filter((comment) => comment.user?.login === pull.user?.login).map((comment) => comment.body ?? ''));
+		const list = await response.json();
+		if (!list.length) return items;
+		items.push(...list);
 	}
+}
+if (process.env.PR_NUMBER && process.env.GITHUB_TOKEN) {
+	// the reports comment of the pull request's author (skill slice-review, 5), on any commit
+	const reports = (await listOf(`issues/${process.env.PR_NUMBER}/comments`)).filter((comment) => comment.user?.login === pull.user?.login).map((comment) => comment.body ?? '');
+	const outside = (await listOf(`pulls/${process.env.PR_NUMBER}/reviews`)).map((r) => r.body ?? '').filter((body) => body.includes('<!-- gemini-review -->'));
+	failures.push(...unsettled(reports, outside));
 	for (const [reviewer, files] of due)
 		if (!reports.some((text) => reviewed[reviewer].report.test(text)))
 			failures.push(

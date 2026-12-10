@@ -26,9 +26,7 @@ Tests that pass without checking what they claim, duplicate titles or bodies (`b
 
 ## Fitness (`fitness-gate.sh`)
 
-Commits touching `src/`, `backend/src/`, `tools/fitness/`: `bun run fitness -- --base origin/main` (fat files, layer direction, loosened ratchet; `docs/architecture/fitness-functions.md`). Fix before the code review; new files count once added (`git add -N`).
-
-Before pushing also `--structure` (maintainability of a changed file drops at most 1). It measures HEAD: commit first; shallow clone: `git fetch --unshallow origin main`. To raise a score, cut branches (`??`, `?.`, `||`, `&&`, ternaries) in touched functions (`bunx fallow health --format json`); never split a file for the score (#1411).
+Commits touching `src/`, `backend/src/`, `tools/fitness/`: `bun run fitness -- --base origin/main --structure --working-tree` (fat files, layer direction, loosened ratchet, maintainability of each changed file on the tree being committed; `docs/architecture/fitness-functions.md`). Fix what its message names; new files count once added (`git add -N`); shallow clone: `git fetch --unshallow origin main`.
 
 ## Commit subject (`commit-msg-gate.mjs`)
 

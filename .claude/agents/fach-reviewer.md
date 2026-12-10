@@ -26,7 +26,7 @@ Sources, in this order:
    That is the OR; VMWG `eli/cc/1990/835_835_835`, DSG `eli/cc/2022/491`, DSV `eli/cc/2022/568`, FMG `eli/cc/1997/2187_2187_2187`, UWG `eli/cc/1988/223_223_223`; `FRA`/`ITA` for French/Italian (no English VMWG). Articles start at `id="art_257_b"`; save files in your scratchpad.
 3. Formulas: recompute with at least two samples, one an edge (zero, tenant change mid-period, refund).
 
-Report in German at the caller's path, no other file:
+Report in German as your final answer, which the caller saves (#1607); no file but the law texts in your scratchpad:
 - Table: ID (`V-n`, `M-n`, `R-n`), role, severity (Blocker / Major / Minor), finding. Minor: a real defect not blocking the merge (inconsistent term, false help text), evidence and fix in a few words; no Nits.
 - Per Blocker/Major: evidence (file:line, scenario line, Fedlex quote), why wrong, fix.
 - Re-review: only open and new IDs; «Geschlossen: V-1, M-2».

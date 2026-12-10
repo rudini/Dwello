@@ -60,7 +60,7 @@ End every run with **Blocked on me**, **Changed** (files, commits), **Found** (f
 
 ## Open work
 
-GitHub issues from the templates; `needs-decision` while undecided; label `domain`, `product`, `bug` or one `nfr:`. A point found but not fixed becomes an issue (search first; reviews: skill `slice-review`); CI checks markers, labels. Lifecycle: skill `issue-work`.
+GitHub issues from the templates; `needs-decision` while undecided; label `domain`, `product`, `bug` or one `nfr:`. A point found but not fixed becomes an issue (search first); CI checks markers, labels. Lifecycle: skill `issue-work`.
 
 ## Gotchas
 

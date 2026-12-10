@@ -516,6 +516,27 @@ describe('Strukturkennzahlen pro Pull Request (#1272)', () => {
 		expect(findings[0].message).toContain('src/lib/a.ts: maintainability 90 → 89.5');
 	});
 
+	// #1607, 1: the message names value, limit and the file's complex functions, and says not to split the file (#1411)
+	it('nennt Wert, Grenze und die komplexen Funktionen der Datei und rät, Verzweigungen zu kürzen statt die Datei zu teilen', () => {
+		const head = { ...base, maintainability: { 'src/lib/a.ts': 87 }, functions: { 'src/lib/a.ts': ['save (line 12, cyclomatic 22, cognitive 30)'] } };
+		const [finding] = structureFindings(base, head, { changed: [['src/lib/a.ts', 'src/lib/a.ts']], added: [] }, ratchet);
+		expect(finding.message).toContain('src/lib/a.ts: maintainability 90 → 87 (at least 89 needed');
+		expect(finding.message).toContain('save (line 12, cyclomatic 22, cognitive 30)');
+		expect(finding.message).toContain('cut branches');
+		expect(finding.message).toContain('never split a file for the score (#1411)');
+		expect(finding.message).not.toContain('split long or deeply nested functions');
+	});
+
+	// #1607, 1: fallow's index subtracts min(4·ln(fan-out + 1), 15); a drop that new imports alone explain does not block
+	it('meldet einen Rückgang, den nur neue Importe erklären, als Hinweis, einen aus mehr Verzweigungen als Fehler', () => {
+		const was = { ...base, maintainability: { 'src/lib/a.ts': 90 }, fanOut: { 'src/lib/a.ts': 2 } };
+		const imports = { ...base, maintainability: { 'src/lib/a.ts': 87.2 }, fanOut: { 'src/lib/a.ts': 6 } };
+		const files = { changed: [['src/lib/a.ts', 'src/lib/a.ts']] as [string, string][], added: [] };
+		expect(structureFindings(was, imports, files, ratchet).map((f) => [f.check, f.hint])).toEqual([['structure-maintainability', true]]);
+		const branches = { ...imports, maintainability: { 'src/lib/a.ts': 85 } };
+		expect(structureFindings(was, branches, files, ratchet).map((f) => [f.check, f.hint])).toEqual([['structure-maintainability', undefined]]);
+	});
+
 	it('meldet einen sinkenden Health-Score und ein steigendes XS, andere Kennzahlen nicht', () => {
 		const head = { ...base, kpis: kpis({ xs: 4.1, health: 86.9, duplication: 9 }) };
 		const findings = structureFindings({ ...base, kpis: kpis({ xs: 4, health: 87, duplication: 1 }) }, head, { changed: [], added: [] }, ratchet);

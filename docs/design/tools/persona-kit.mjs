@@ -3,6 +3,7 @@
 //   const { page, close } = await open({ viewport: 'mobile' | 'desktop', zoom: 1.5 });
 //   await page.goto('/dashboard'); await shot(page, '/tmp/persona-x/01-start.png'); await close();
 /* global TextEncoder, URL, crypto, process -- Node 20 globals */
+import { existsSync, readFileSync } from 'fs';
 import { createRequire } from 'module';
 // Resolved from this file, so it works wherever the repo is checked out; import it in place, do not copy it.
 const require = createRequire(new URL('../../../package.json', import.meta.url));
@@ -13,9 +14,14 @@ const BASE = 'http://localhost:3300';
 const SECRET = 'persona-secret-key-at-least-32-characters-long';
 const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 
+// The role persona-stack.sh --role gave the persona's account, and a person's name to match (#1607); none: Vera Verwalter
+const NAMES = { administrator: 'Ada Administrator', manager: 'Vera Verwalter', viewer: 'Bea Betrachter' };
+const ROLE_FILE = '/tmp/persona-app/persona-role';
+const stackRole = () => (existsSync(ROLE_FILE) ? readFileSync(ROLE_FILE, 'utf8').trim() : undefined);
+
 // The session cookie of the persona stack's Liegenschaftsverwalter (also docs/marketing-video/rec.mjs)
-export const sessionToken = () =>
-	new SignJWT({ email: 'verwalter@example.com', name: 'Vera Verwalter', provider: 'google' })
+export const sessionToken = (role = stackRole()) =>
+	new SignJWT({ email: 'verwalter@example.com', name: NAMES[role] ?? NAMES.manager, provider: 'google' })
 		.setProtectedHeader({ alg: 'HS256' })
 		.setSubject('persona')
 		.setIssuer('dwello')

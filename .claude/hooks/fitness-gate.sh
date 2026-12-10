@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Blocks a Claude Code git commit that changes src/, backend/src/ or tools/fitness/ when the architecture fitness
 # check (tools/fitness, `bun run fitness -- --base origin/main`, as CI runs it) reports an error, so a slice meets
-# the ratchet when it is committed, not after its review (workflow-rules-review-2026-11-07.md, 1). A push is left
+# the ratchet when it is committed, not after its review (workflow-rules-review-2026-11-07.md, 1; #1607, 1). A push is left
 # to CI. A missing jq, node or bun, or a run without its summary line, passes with a notice.
 
 if ! command -v jq >/dev/null 2>&1; then
@@ -32,7 +32,8 @@ if ! command -v bun >/dev/null 2>&1; then
 fi
 
 ARGS=()
-git rev-parse -q --verify origin/main >/dev/null && ARGS=(--base origin/main)
+# with a base also the maintainability of the changed files, on the working tree about to be committed (#1607, 1)
+git rev-parse -q --verify origin/main >/dev/null && ARGS=(--base origin/main --structure --working-tree)
 OUT="$(bun tools/fitness/fitness.ts "${ARGS[@]}" 2>&1 || true)"
 
 if grep -qE '^Fitness: [1-9][0-9]* errors' <<<"$OUT"; then

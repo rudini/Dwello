@@ -1,6 +1,6 @@
 ---
 name: slice-review
-description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, security-reviewer, persona) - which by risk, worktree, prompt, report path, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
+description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, security-reviewer, persona) - which by risk, worktree, prompt, report, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
 ---
 
 # Review by risk
@@ -24,7 +24,7 @@ The collected round of all personas runs per week or release, not in a pull requ
 
 ## 2. The prompt
 
-Always the requirement (scenario, the issue's "Done means" or the request's words) and the report path in your scratchpad: `<topic>-review-<n>.md`, `<topic>-fachreview-<n>.md`, `<topic>-datenpruefung-<n>.md`, `<persona>-<topic>.md`; never in the repository. Plus:
+Always the requirement (scenario, the issue's "Done means" or the request's words). The reviewer hands its report back as its answer; you save it in your scratchpad as `<topic>-review-<n>.md`, `<topic>-fachreview-<n>.md`, `<topic>-datenpruefung-<n>.md` or `<persona>-<topic>.md`, never in the repository (#1607). Plus:
 - `code-reviewer`: worktree, range of the whole pull request (`git diff origin/main...<commit>`; follow-up: the delta), checks run on that commit and their result. First check its three most frequent gaps yourself (#852): scenario or `No scenario` per visible change, rows per new screen state, a `backend_<code>` per refusal shown.
 - `fach-reviewer`: worktree, subject (`@wip` scenario, or diff and screens).
 - `daten-pruefer`: worktree, change, records, app running.
@@ -41,21 +41,21 @@ Follow-up round: delta, open IDs, previous report. Never amend or rebase reviewe
 ## 3. Triage
 
 1. A changed help or error text is behaviour (test first). A translation wording fix a reviewer named and checked needs no test; any other fixed persona finding is closed by a test seen red. A persona's follow-up runs only for a new text or state its fix adds, only on those screens.
-2. Persona "Beobachtungen": check on the base commit; caused or made more visible by the change (met in its task): a finding. A Minor stays in the report, even met by several personas; small, in the touched place, no decision of mine: fix it here.
+2. Persona "Beobachtungen": check on the base commit; caused or made more visible by the change (met in its task): a finding. A Minor, even met by several personas: small, in the touched place, no decision of mine: fix it here; else an issue (4).
 3. A round is one run of one reviewer on the pull request; merge `origin/main` before the first. Blocker/Major fixes go into the one follow-up round of the reviewer that found them; Minor fixes get no round. App code changed after the `code-reviewer`'s review (a merge conflict resolved, `git show --remerge-diff <merge>`; a CI fix) joins its follow-up round while one is open, else the reports comment names it with its commit. After the follow-up nothing is reviewed again.
-4. Open at the end only a Blocker/Major needing a product decision (contradicts the issue) or pre-existing (on the base commit, not made more visible or contradictory): "Blocked on me" and an issue, merge after the product owner answered or freed the merge. Minor: fix if trivial, else it stays. Breaking `tests/e2e/CLAUDE.md`, "Rules": Major.
+4. Open at the end only a Blocker/Major needing a product decision (contradicts the issue) or pre-existing (on the base commit, not made more visible or contradictory): "Blocked on me" and an issue, merge after the product owner answered or freed the merge. Any other confirmed finding, Minor and the outside review's Low included: fixed, or an issue (#1607). Breaking `tests/e2e/CLAUDE.md`, "Rules": Major.
 5. One cause, one fix and test. Rejected findings with reasons: "Found". Then `git worktree remove <path>` (no `--force`).
 
 Reviewer stopped without review: fix the cause, start once more. `worktree remove` refuses: `git -C <path> status`, remove only yours. Second failure: "Blocked on me".
 
 ## 4. Hand-over
 
-Without the Agent tool, send the starter one message per reviewer: reviewer, requirement, worktree (as in 1), range (as in 2), checks, report path, round, open IDs. It answers with the report path; triage stays with you.
+Without the Agent tool, send the starter one message per reviewer: reviewer, requirement, worktree (as in 1), range (as in 2), checks, round, open IDs. It answers with the report, which you save (as in 2); triage stays with you.
 
 ## 5. Reports in the pull request
 
-One collected comment (skill `pull-request`): per reviewer a section `## Reports: <reviewer> (round <n>, <commit>)`, per report a `<details>` block, each finding with its status (fixed in `<commit>`, rejected: reason, Blocked on me: #n). The `security-reviewer`'s section is `## Reports: security-reviewer (round <n>, <commit>)` with `review-comment.md`. Over about 60,000 characters (`wc -m`): one comment per reviewer, split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
+One collected comment (skill `pull-request`): per reviewer a section `## Reports: <reviewer> (round <n>, <commit>)`, per report a `<details>` block, then a line `Status: <IDs> <status>; …` with each finding's status: `fixed in <commit>`, `rejected: <reason>` (not confirmed) or `#<issue>` (Blocked on me included); IDs as `C-1, C-2` or `V-2 to V-6`. The `security-reviewer`'s section is `## Reports: security-reviewer (round <n>, <commit>)` with `review-comment.md`. The outside review's findings count `G-1`, `G-2` … over its reviews, triaged in such a line too. Over about 60,000 characters (`wc -m`): one comment per reviewer, split by round if needed. Until then in the scratchpad; the checklist gets one item per round.
 
-**Check (#1598):** CI («Open work», «Gate check (main)», `tools/open-work/check-issues.mjs`, which lists the files) fails when the pull request changes what a `fach-reviewer` (added or changed keys in `messages/*.json`, `UBIQUITOUS_LANGUAGE.md`, KI prompt, legal pages) or `daten-pruefer` (amount logic, statement pages) reviews and no comment of its author holds `## Reports: <reviewer>`. Where the table above needs none (a button label only, texts a named `fach-reviewer` report gives word for word): `No fach-reviewer: <reason>` or `No daten-pruefer: <reason>` in the pull request text; the reviewer report lists it for the product owner.
+**Check (#1598, #1607):** CI («Open work», «Gate check (main)», `tools/open-work/check-issues.mjs`, which lists the files) fails when a finding has no such status, and when the pull request changes what a `fach-reviewer` (added or changed keys in `messages/*.json`, `UBIQUITOUS_LANGUAGE.md`, KI prompt, legal pages) or `daten-pruefer` (amount logic, statement pages) reviews and no comment of its author holds `## Reports: <reviewer>`. Where the table above needs none (a button label only, texts a named `fach-reviewer` report gives word for word): `No fach-reviewer: <reason>` or `No daten-pruefer: <reason>` in the pull request text; the reviewer report lists it for the product owner.
 
 Done when the reports are ready, every Blocker/Major fixed, rejected or under "Blocked on me", and the worktrees removed.
