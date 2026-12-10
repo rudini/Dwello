@@ -19,7 +19,7 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 - A4 The operator's host (updater, backup, files).
 
 ## Wanted
-- W1 A signed-in person or an AI program does something their role does not allow (a Betrachter changes data, a Verwalter calls an Administrator route, a route without session). Where: S1, S2.
+- W1 A signed-in person or an AI program does something their role does not allow (a Betrachter changes data, a Verwalter calls an Administrator route, a route without session). Where: S1, S2, S4, S5.
 - W2 Data of one tenant or building reaches a person or program not entitled, or leaves the server unasked (a new external call, a log, a response field). Where: S1, S3, S5.
 - W3 A request the server makes to a URL or host a user controls (SSRF), or a file or path a user controls reaches the file system. Where: S3, S4.
 - W4 Injection of any kind (SQL, template, PDF, header, prompt reaching a tool or an action). Where: S3, S5.
@@ -38,8 +38,8 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 
 ## Surfaces
 ### S1 Backend routes
-- paths: `backend/src/routes/**`, `backend/src/app.ts`
-- reached by: P2, P3, P4, P5
+- paths: `backend/src/routes/**`, `backend/src/middleware/**`, `backend/src/app.ts`
+- reached by: P1, P2, P3, P4, P5
 - input: query, path, body and headers of the API; reached only through the web app (BFF proxy, `/mcp` pass-through), never on its own port
 - invariants:
   - I1 Every route except the listed public ones requires a session. Enforced: `backend/src/middleware/auth.ts` `authMiddleware`; checked by `auth.pg.test.ts`.
@@ -71,7 +71,7 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 
 ### S5 MCP for AI programs
 - paths: `backend/src/routes/mcp.ts`, `backend/src/services/access-key.service.ts`, `src/routes/mcp/+server.ts`
-- reached by: P5
+- reached by: P1, P5
 - invariants:
   - I10 Read only; no tool returns a file; each tool calls GET routes in-process with the same checks. Enforced: `mcp.ts` (`Tool.omit`, `accessKeyToken`).
 
