@@ -13,6 +13,6 @@ Before the pull request opens (blocked: before the closing report). From the ite
 
 ## Collected review
 
-When asked, or at the end of a multi-issue request (last session). Find the last review (`gh api -X GET search/issues -f q='repo:rudini/Dwello is:pr "Workflow rules review"'`), then the notes since (`… is:pr is:merged "Workflow notes" merged:>=<its date>'`; older: branch `archive/reviews`). Group by rule; post `## Workflow rules review <YYYY-MM-DD>` on the session's pull request (or in the closing report): pull requests covered, one proposal per group with its count. A proposal may cut a rule, naming its cost and what it caught.
+When asked, or at the end of a multi-issue request (last session). Find the last review by its issue title (`gh api -X GET search/issues -f q='repo:rudini/Dwello is:issue in:title "Workflow rules review"' -f sort=created -f order=desc`); the date in the newest title is the cutoff. Then the notes since (`… is:pr is:merged "Workflow notes" merged:>=<cutoff>'`; older: branch `archive/reviews`). Group by rule; post the review as a new issue titled `Workflow rules review <YYYY-MM-DD>` (template `nfr.md`, label `nfr:maintainability`): pull requests covered, one proposal per group with its count. A proposal may cut a rule, naming its cost and what it caught.
 
 Done when posted, or clearly nothing came up.
