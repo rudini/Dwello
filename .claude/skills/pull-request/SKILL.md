@@ -26,7 +26,7 @@ Before the code review and again before the first push merge `origin/main` (no r
 - Red CI: fix, push. Read only failing check runs of the latest commit, a log's end or `grep`; one log subagent per round at most.
 - Outside review: «Gemini review» (`gemini-review.yml`, Gemini via OpenRouter, #1571) after CI; treat it as a report (Workflow 6). Status «Outside review» (required) is green only with its review; «No review: …» leaves it failed: re-run it once, still none: «Blocked on me» (only the product owner releases it, never set the status yourself). None 15 minutes after CI: re-run the branch's latest «Gemini review»; `workflow_dispatch` (input `pr`) only without any review.
 - Before merging read again the check runs, the latest `main` run and open findings. Merge commit once green, review answered, mergeable; or auto-merge once only CI is left and the review is answered, whatever a brief says (#1411). Auto-merge `blocked` 10 minutes after the last required status, all required green: merge directly, never admin bypass. Name the CI screenshot comment (or none) in the closing report.
-- A changed `workflow_run` workflow (`gemini-review.yml`, `pr-comments.yml`) runs from `main`: name the next pull request and read its run.
+- A changed `workflow_run` workflow (`gemini-review.yml`, `pr-comments.yml`) runs from `main`, so this pull request still gets the old one: show the new one before the merge by a local dry run of its script against this pull request, extracted as its test does (`tools/ci/gemini-review.test.ts`, `pr-comments.test.ts`), with `gh` writes intercepted (a stub that logs them); name the run and what it would have written in the reports comment (#1607).
 
 ## After the merge
 
