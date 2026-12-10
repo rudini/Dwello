@@ -1,6 +1,6 @@
 ---
 name: slice-review
-description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, persona) - which by risk, worktree, prompt, report path, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
+description: How to run the reviewer subagents of a Dwello pull request (code-reviewer, fach-reviewer, daten-pruefer, persona) - which by risk, worktree, prompt, report, triage. Load before starting any reviewer subagent (CLAUDE.md, Workflow steps 1, 4 to 7), or when the user says "slice-review", "review the slice" or "run the reviewers".
 ---
 
 # Review by risk
@@ -23,7 +23,7 @@ The collected round of all personas runs per week or release, not in a pull requ
 
 ## 2. The prompt
 
-Always the requirement (scenario, the issue's "Done means" or the request's words) and the report path in your scratchpad: `<topic>-review-<n>.md`, `<topic>-fachreview-<n>.md`, `<topic>-datenpruefung-<n>.md`, `<persona>-<topic>.md`; never in the repository. Plus:
+Always the requirement (scenario, the issue's "Done means" or the request's words). The reviewer hands its report back as its answer; you save it in your scratchpad as `<topic>-review-<n>.md`, `<topic>-fachreview-<n>.md`, `<topic>-datenpruefung-<n>.md` or `<persona>-<topic>.md`, never in the repository (#1607). Plus:
 - `code-reviewer`: worktree, range of the whole pull request (`git diff origin/main...<commit>`; follow-up: the delta), checks run on that commit and their result. First check its three most frequent gaps yourself (#852): scenario or `No scenario` per visible change, rows per new screen state, a `backend_<code>` per refusal shown.
 - `fach-reviewer`: worktree, subject (`@wip` scenario, or diff and screens).
 - `daten-pruefer`: worktree, change, records, app running.
@@ -48,7 +48,7 @@ Reviewer stopped without review: fix the cause, start once more. `worktree remov
 
 ## 4. Hand-over
 
-Without the Agent tool, send the starter one message per reviewer: reviewer, requirement, worktree (as in 1), range (as in 2), checks, report path, round, open IDs. It answers with the report path; triage stays with you.
+Without the Agent tool, send the starter one message per reviewer: reviewer, requirement, worktree (as in 1), range (as in 2), checks, round, open IDs. It answers with the report, which you save (as in 2); triage stays with you.
 
 ## 5. Reports in the pull request
 
