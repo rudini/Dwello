@@ -1484,6 +1484,8 @@
 	"statements_mark_paid": "Marquer comme payé",
 	"statements_no_reminder_after": "Vous ne pourrez ensuite plus envoyer de rappel.",
 	"statements_paid_on": "Payé le",
+	"statements_paid_in_full": "Payé : {amount}",
+	"statements_history_from_bank": "{entry}, du relevé bancaire",
 	"statements_row_name": "Décompte {number} de {tenant}",
 	"statements_reminded_on": "Rappel envoyé le {date}",
 	"statements_next_reminder_on": "Prochain rappel possible dès le {date}",

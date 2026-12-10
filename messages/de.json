@@ -1484,6 +1484,8 @@
 	"statements_mark_paid": "Als bezahlt markieren",
 	"statements_no_reminder_after": "Danach können Sie keine Mahnung mehr senden.",
 	"statements_paid_on": "Bezahlt am",
+	"statements_paid_in_full": "Bezahlt: {amount}",
+	"statements_history_from_bank": "{entry}, aus Bankauszug",
 	"statements_row_name": "Abrechnung {number} von {tenant}",
 	"statements_reminded_on": "Gemahnt am {date}",
 	"statements_next_reminder_on": "Nächste Mahnung möglich ab {date}",

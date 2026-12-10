@@ -120,7 +120,7 @@ describe('Abrechnung aus dem Backend', () => {
 		expect(toStatement(resetStatement).paymentResets).toEqual([
 			{ resetOn: '2025-02-10', paidDate: '2025-02-05', paidAmount: 945, part: false }
 		]);
-		expect(toStatement(resetStatement).payments).toEqual([{ date: '2025-01-20', amount: 100 }]);
+		expect(toStatement(resetStatement).payments).toEqual([{ date: '2025-01-20', amount: 100, fromBank: false }]);
 		expect(toStatement(backendStatement).paymentResets).toEqual([]);
 		expect(toStatement(backendStatement).payments).toEqual([]);
 	});

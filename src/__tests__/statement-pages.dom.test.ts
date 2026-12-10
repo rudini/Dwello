@@ -819,7 +819,7 @@ describe('Abrechnungsdetail', () => {
 		document.body.innerHTML = '';
 		detail({ balance: 3, status: 'paid', paidDate: '2026-02-01', paidAmount: 3, final: true });
 		expect(byTestId('statement-payment-deadline')).not.toBeNull();
-		expect(text()).toContain('Bezahlt am');
+		expect(byTestId("statement-paid")!.textContent!.replace(/\s+/g, " ")).toContain("Bezahlt: CHF 3.00");
 	});
 
 	// #403 (2, 3): erledigt heisst ohne Zahlung: nichts zu markieren, zurückzusetzen oder zu mahnen
@@ -3010,7 +3010,19 @@ describe('Abrechnungsdetail', () => {
 
 		document.body.innerHTML = '';
 		detail({ status: 'paid', statementDate: '2025-01-15', paidDate: '2025-02-05', balance: 442.9, paidAmount: 442.9, payments: payments.slice(1) });
-		expect(text().replace(/\s+/g, ' ')).toContain('Versendet 15.01.2025Bezahlt 05.02.2025');
+		expect(text().replace(/\s+/g, ' ')).toContain('Versendet 15.01.2025Zahlung über CHF 342.90 05.02.2025Bezahlt 05.02.2025');
+	});
+
+	// #1591: paid in full shows the amount paid with the day; an entry from a bank statement says so
+	it('nennt bei einer voll bezahlten Abrechnung den bezahlten Betrag und im Verlauf die Herkunft der Zahlung', () => {
+		const payments = [{ date: '2025-02-05', amount: 442.9, fromBank: true }];
+		detail({ status: 'paid', statementDate: '2025-01-15', paidDate: '2025-02-05', balance: 442.9, paidAmount: 442.9, payments });
+		expect(byTestId('statement-paid')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Bezahlt: CHF 442.90 05.02.2025');
+		expect(text().replace(/\s+/g, ' ')).toContain('Zahlung über CHF 442.90, aus Bankauszug 05.02.2025Bezahlt 05.02.2025');
+
+		document.body.innerHTML = '';
+		detail({ status: 'paid', paidDate: '2025-02-05', balance: 442.9, paidAmount: 442.9, payments: [{ date: '2025-02-05', amount: 442.9 }] });
+		expect(text()).not.toContain('Bankauszug');
 	});
 
 	// #999 (Fachreview 999-1 V-1 A, V-2): das Zurücksetzen mit Datum und Betrag; die zurückgesetzte Teilzahlung hat keine Zeile mehr

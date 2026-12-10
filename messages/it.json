@@ -1484,6 +1484,8 @@
 	"statements_mark_paid": "Segnare come pagato",
 	"statements_no_reminder_after": "In seguito non potrà più inviare solleciti.",
 	"statements_paid_on": "Pagato il",
+	"statements_paid_in_full": "Pagato: {amount}",
+	"statements_history_from_bank": "{entry}, dall'estratto conto",
 	"statements_row_name": "Conteggio {number} di {tenant}",
 	"statements_reminded_on": "Sollecitato il {date}",
 	"statements_next_reminder_on": "Prossimo sollecito possibile dal {date}",

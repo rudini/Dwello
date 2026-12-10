@@ -30,7 +30,7 @@
 		sentOn?: string | null;
 		paidOn?: string | null;
 		paymentResets?: PaymentReset[]; // payments taken back (#92)
-		payments?: { date: string; amount: number }[]; // recorded payments, part payments too (#959)
+		payments?: { date: string; amount: number; fromBank?: boolean }[]; // recorded payments, part payments too (#959)
 		refund?: boolean; // a negative Saldo: its part payments are refunds
 		correctionDeclinedOn?: string | null; // «Nicht berichtigen» (#454)
 		delivery?: Delivery | null; // without a Dokument (before #449, or no PDF) only «Versendet»
@@ -98,15 +98,16 @@
 	// #999 (#959 Regel 1, Fachreview 999-1 M-1): each part payment; the one that reached the Saldo after parts too
 	const chf = (amount: number) => formatCurrency(Math.abs(amount));
 	const paymentRows = $derived(
-		payments.map((payment, index) => ({
-			label:
+		payments.map((payment, index) => {
+			const label =
 				paidOn && index === payments.length - 1
 					? m.statements_history_payment({ amount: chf(payment.amount) })
 					: refund
 						? m.statements_history_part_refund({ amount: chf(payment.amount) })
-						: m.statements_history_part_payment({ amount: chf(payment.amount) }),
-			date: formatDate(payment.date)
-		}))
+						: m.statements_history_part_payment({ amount: chf(payment.amount) });
+			// #1591: where a payment came from a bank statement, the entry says so
+			return { label: payment.fromBank ? m.statements_history_from_bank({ entry: label }) : label, date: formatDate(payment.date) };
+		})
 	);
 	// with its amount since #959; a payment recorded before has none (#999, Fachreview 999-1 V-1 A)
 	const resetLabel = ({ paidDate, paidAmount, part }: PaymentReset) => {
@@ -126,7 +127,7 @@
 			...afterKept,
 			...(newPdf ? [newPdfRow] : []),
 			...(newPdfMadeAt ? [madeRow(newPdfMadeAt)] : []),
-			...(paidOn && payments.length < 2 ? [] : paymentRows),
+			...paymentRows,
 			...paymentResets.map((reset) => ({
 				label: resetLabel(reset),
 				date: formatDate(reset.resetOn)

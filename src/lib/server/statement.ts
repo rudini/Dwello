@@ -143,7 +143,7 @@ export function toStatement(
 			paidAmount: amountOrNull(paidAmount),
 			part: !!part
 		})),
-		payments: (data.payments ?? []).map(({ date, amount }: BackendStatement) => ({ date, amount: Number(amount) })), // #999
+		payments: (data.payments ?? []).map(({ date, amount, bankRef }: BackendStatement) => ({ date, amount: Number(amount), fromBank: !!bankRef })), // #999, #1591
 		correctionDeclined: data.correctionDeclined ? { on: data.correctionDeclined.on } : null,
 		// what it allows, the backend decides it (#788)
 		editable: data.editable === true,

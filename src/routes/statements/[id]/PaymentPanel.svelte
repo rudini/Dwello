@@ -58,7 +58,17 @@
 		[
 			deadline,
 			{ label: m.statements_statement_date(), date: statement.statementDate },
-			{ label: m.statements_paid_on(), date: noPayment ? null : statement.paidDate },
+			{
+					// #1591: paid in full: what was paid, with the day
+					label:
+						statement.paidDate && statement.paidAmount
+							? refund
+								? m.statements_history_part_refund({ amount: formatCurrency(Math.abs(statement.paidAmount)) })
+								: m.statements_paid_in_full({ amount: formatCurrency(Math.abs(statement.paidAmount)) })
+							: m.statements_paid_on(),
+					date: noPayment ? null : statement.paidDate,
+					wrap: 'statement-paid'
+				},
 			{ label: m.statements_last_reminder(), date: statement.lastReminderDate, testid: 'statement-last-reminder' }
 		].filter((row) => row.date)
 	);
@@ -80,7 +90,7 @@
 	{/if}
 	<dl class="grid gap-4 sm:grid-cols-2">
 		{#each rows as row (row.label)}
-			<div class="flex flex-col gap-1">
+			<div class="flex flex-col gap-1" data-testid={'wrap' in row ? row.wrap : undefined}>
 				<dt class="text-ink-muted">{row.label}</dt>
 				<dd class="font-semibold text-ink" data-testid={'testid' in row ? row.testid : undefined}>
 					{formatDate(row.date!)}
