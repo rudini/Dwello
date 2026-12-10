@@ -2996,9 +2996,9 @@ describe('Abrechnungsdetail', () => {
 		expect(text().replace(/\s+/g, ' ')).toContain('Zurückerstattet: CHF 50.00 01.02.2025');
 	});
 
-	// #999 (Fachreview 999-1 M-1): in Teilen bezahlt, die Zahlung, die den Saldo erreichte, mit ihrem Betrag; mit einer
-	// einzigen Zahlung genügt «Bezahlt», ihr Betrag ist der Saldo
-	it('nennt im Verlauf die letzte Zahlung mit Betrag nur nach Teilzahlungen', () => {
+	// #999 (Fachreview 999-1 M-1), #1591: in Teilen bezahlt, die Zahlung, die den Saldo erreichte, mit ihrem Betrag; auch
+	// eine einzige Zahlung steht mit ihrem Betrag im Verlauf, vor «Bezahlt»
+	it('nennt im Verlauf jede Zahlung mit Betrag, auch eine einzige', () => {
 		const payments = [
 			{ date: '2025-02-01', amount: 100 },
 			{ date: '2025-02-05', amount: 342.9 }
@@ -3011,6 +3011,14 @@ describe('Abrechnungsdetail', () => {
 		document.body.innerHTML = '';
 		detail({ status: 'paid', statementDate: '2025-01-15', paidDate: '2025-02-05', balance: 442.9, paidAmount: 442.9, payments: payments.slice(1) });
 		expect(text().replace(/\s+/g, ' ')).toContain('Versendet 15.01.2025Zahlung über CHF 342.90 05.02.2025Bezahlt 05.02.2025');
+	});
+
+	// #1599 (Fachreview 1599 V-3): a refund paid in full is a refund in the history too, not a «Zahlung»
+	it('nennt im Verlauf eine voll erstattete Rückerstattung als Rückerstattung', () => {
+		detail({ status: 'paid', paidDate: '2025-02-05', balance: -120, paidAmount: -120, payments: [{ date: '2025-02-05', amount: -120 }] });
+		const history = text().replace(/\s+/g, ' ');
+		expect(history).toContain('Rückerstattung über CHF 120.00 05.02.2025');
+		expect(history).not.toContain('Zahlung über CHF 120.00');
 	});
 
 	// #1591: paid in full shows the amount paid with the day; an entry from a bank statement says so
