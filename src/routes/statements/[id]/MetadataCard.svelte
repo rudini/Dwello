@@ -101,7 +101,7 @@
 		payments.map((payment, index) => {
 			const label =
 				paidOn && index === payments.length - 1
-					? m.statements_history_payment({ amount: chf(payment.amount) })
+					? (refund ? m.statements_history_refund : m.statements_history_payment)({ amount: chf(payment.amount) })
 					: refund
 						? m.statements_history_part_refund({ amount: chf(payment.amount) })
 						: m.statements_history_part_payment({ amount: chf(payment.amount) });

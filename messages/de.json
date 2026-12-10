@@ -1383,6 +1383,7 @@
 	"statements_history_part_payment_reset": "Teilzahlung vom {date} über {amount} zurückgesetzt",
 	"statements_history_payment_reset_amount": "Zahlung vom {date} über {amount} zurückgesetzt",
 	"statements_history_payment": "Zahlung über {amount}",
+	"statements_history_refund": "Rückerstattung über {amount}",
 	"statements_step_period": "Abrechnungsperiode",
 	"statements_step_buildings": "Gebäude",
 	"statements_step_settings": "Heizprofil und Verwaltungspauschale",
