@@ -16,9 +16,18 @@ BASE="${SECURITY_REVIEW_BASE:-origin/main}"
 mode=$1 worktree=$2 out=$3
 
 if [ ! -f "$SKILL_DIR/skills/security-audit/diff-review/gate.cjs" ]; then
+	# a directory given by SECURITY_AUDIT_SKILL_DIR is never fetched into or deleted; the default cache is cloned beside
+	# itself and moved in, so a failed clone leaves nothing behind (status 2, not git's 128)
+	[ -z "${SECURITY_AUDIT_SKILL_DIR:-}" ] || { echo "security-review: $SKILL_DIR holds no copy of the skill" >&2; exit 2; }
+	rm -rf "$SKILL_DIR.part"
+	if ! { GIT_LFS_SKIP_SMUDGE=1 git clone -q https://github.com/cloudflare/security-audit-skill "$SKILL_DIR.part" &&
+		git -C "$SKILL_DIR.part" checkout -q "$SKILL_SHA"; }; then
+		rm -rf "$SKILL_DIR.part"
+		echo "security-review: could not fetch the skill at $SKILL_SHA" >&2
+		exit 2
+	fi
 	rm -rf "$SKILL_DIR"
-	GIT_LFS_SKIP_SMUDGE=1 git clone -q https://github.com/cloudflare/security-audit-skill "$SKILL_DIR"
-	git -C "$SKILL_DIR" checkout -q "$SKILL_SHA"
+	mv "$SKILL_DIR.part" "$SKILL_DIR"
 fi
 [ "$(git -C "$SKILL_DIR" rev-parse HEAD)" = "$SKILL_SHA" ] || { echo "security-review: $SKILL_DIR is not at $SKILL_SHA" >&2; exit 2; }
 diff_review="$SKILL_DIR/skills/security-audit/diff-review"

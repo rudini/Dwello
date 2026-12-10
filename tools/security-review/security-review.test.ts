@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -23,5 +25,16 @@ describe('security review', () => {
 		const result = spawnSync('bash', [path('./security-review.sh'), 'other', '.', '.'], { encoding: 'utf8' });
 		expect(result.status).toBe(2);
 		expect(result.stderr).toContain('usage:');
+	});
+
+	it('fails with status 2 and keeps a directory it was given when that is no copy of the skill', () => {
+		const given = mkdtempSync(join(tmpdir(), 'security-review-'));
+		writeFileSync(join(given, 'mine.txt'), 'x');
+		const result = spawnSync('bash', [path('./security-review.sh'), 'packet', '.', join(given, 'out')], {
+			encoding: 'utf8',
+			env: { ...process.env, SECURITY_AUDIT_SKILL_DIR: given }
+		});
+		expect(result.status).toBe(2);
+		expect(existsSync(join(given, 'mine.txt'))).toBe(true);
 	});
 });
