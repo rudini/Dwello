@@ -3023,6 +3023,10 @@ describe('Abrechnungsdetail', () => {
 		document.body.innerHTML = '';
 		detail({ status: 'paid', paidDate: '2025-02-05', balance: 442.9, paidAmount: 442.9, payments: [{ date: '2025-02-05', amount: 442.9 }] });
 		expect(text()).not.toContain('Bankauszug');
+
+		document.body.innerHTML = '';
+		detail({ status: 'paid', paidDate: '2025-02-05', balance: -120, paidAmount: -120, payments: [{ date: '2025-02-05', amount: -120 }] });
+		expect(byTestId('statement-paid')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Zurückerstattet: CHF 120.00 05.02.2025');
 	});
 
 	// #999 (Fachreview 999-1 V-1 A, V-2): das Zurücksetzen mit Datum und Betrag; die zurückgesetzte Teilzahlung hat keine Zeile mehr
