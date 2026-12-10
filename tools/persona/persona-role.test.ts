@@ -1,7 +1,9 @@
 import { decodeJwt } from 'jose';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error -- plain ES module without types (docs/design/tools)
-import { sessionToken } from '../../docs/design/tools/persona-kit.mjs';
+
+// loaded by URL, so the type check leaves the plain ES module of docs/design/tools alone
+const kit: string = new URL('../../docs/design/tools/persona-kit.mjs', import.meta.url).href;
+const sessionToken = async (role: string | undefined): Promise<string> => (await import(kit)).sessionToken(role);
 
 // #1607, 5: persona-stack.sh --role sets the persona's role; the kit's session names a person of that role
 describe('Rolle der Persona', () => {
