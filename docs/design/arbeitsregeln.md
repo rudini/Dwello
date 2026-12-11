@@ -33,7 +33,7 @@ Everything a new session needs to continue the redesign without the original pro
 ## Working method per code change
 
 1. Acceptance scenario first when behaviour changes (`tests/e2e/features`, `@wip` until green).
-2. Skill `/tdd`: failing unit/DOM test (`*.dom.test.ts` for components: states, interaction, roles, labels, focus) → implementation → refactor.
+2. Skill `/dwello-tdd`: failing unit/DOM test (`*.dom.test.ts` for components: states, interaction, roles, labels, focus) → implementation → refactor.
 3. Skill `/ponytail`: the shortest diff that works; check the finished change against it.
 4. Pure styles/assets need no unit test but the automated checks and a visual check.
 
@@ -56,7 +56,7 @@ Axe: `@axe-core/playwright`, tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`
 
 1. Finish, checks green, commit, push, wait for `ui-screenshots`, update `docs/archive/redesign/progress.md`.
 2. Start an independent read-only reviewer agent with fresh context (Plan for analysis/plan, general-purpose for code/design, Explore for remnant searches). Give it: stage goal, changed files/diff, brief requirements, glossary, axe result, ui-screenshots result, review criteria (correctness, tests, readability, tokens only, a11y incl. contrast/focus/roles/keyboard/touch size, consistency, no logic changes, old-design remnants, terminology).
-3. Wait for it. Findings: Blocker / Major / Minor. Fix all Blockers and Majors (with /tdd + /ponytail), Minors if cheap, else they stay in the review report (`CLAUDE.md`, "Open work"). Rerun checks. Follow-up review after large changes, max. 3 rounds.
+3. Wait for it. Findings: Blocker / Major / Minor. Fix all Blockers and Majors (with /dwello-tdd + /ponytail), Minors if cheap, else they stay in the review report (`CLAUDE.md`, "Open work"). Rerun checks. Follow-up review after large changes, max. 3 rounds.
 4. Write `docs/archive/redesign/reviews/<stage>-review-<n>.md`: findings, changes, deliberate non-changes.
 
 ## Personas (from stage 4, after every stage with operable UI)
