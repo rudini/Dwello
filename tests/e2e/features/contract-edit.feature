@@ -652,3 +652,13 @@ Funktionalität: Mietvertrag bearbeiten
       |                  | 106.9       | 2024-03 | keine   | 2024-04-01  | Zum Landesindex fehlt die Basis. Wählen Sie die Basis, die beim Landesindex steht, zum Beispiel Dezember 2020 = 100. |
       | 1.75             |             |         |         |             | Zur Mietzinsgrundlage fehlt das Datum der letzten Mietzinsfestsetzung. Tragen Sie den Vertragsbeginn ein oder den Tag, ab dem die letzte Anpassung gilt. |
       |                  |             |         |         | 2099-01-01  | Die letzte Mietzinsfestsetzung liegt in der Zukunft. Tragen Sie eine Mietzinsanpassung erst ein, wenn sie gilt. |
+
+  # #1627: der erste Absatz zu Mieter und Wohnung steht am Abschnitt, die drei weiteren unverändert hinter «Mehr dazu»,
+  # anfangs zugeklappt; der Hinweis «Laufender Mietvertrag» bleibt sichtbar
+  @wip
+  Szenario: Mieter und Wohnung zeigen den ersten Absatz und den Rest hinter «Mehr dazu»
+    Dann zeigt die Hilfe zu "Mieter und Wohnung" gleich "Mieter und Wohnung lassen sich nicht ändern."
+    Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Haben Sie den falschen Mieter oder die falsche Wohnung gewählt"
+    Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Stirbt der Mieter, endet der Mietvertrag nicht von selbst"
+    Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Tritt jemand anders in den Mietvertrag ein"
+    Und bleibt der Hinweis "Laufender Mietvertrag" sichtbar

@@ -219,3 +219,18 @@ Funktionalität: Absender und Konto
     Angenommen der Liegenschaftsverwalter hat in der Hilfe gelesen, was "Verwaltungspauschale" heisst
     Und der Liegenschaftsverwalter ist auf der Seite "Absender und Konto"
     Dann beginnt die Hilfe zu "der Einstellung «Verwaltungspauschale»" mit der Erklärung aus der Hilfe
+
+  # #1627: von einer langen Hilfe stehen die ersten zwei Sätze am Feld, der Rest unverändert hinter «Mehr dazu»,
+  # anfangs zugeklappt
+  @wip
+  Szenario: Die langen Hilfen der Einstellungen zeigen zwei Sätze und den Rest hinter «Mehr dazu»
+    Dann zeigt die Hilfe zu "IBAN" gleich "Mit einer QR-IBAN, die Sie bei Ihrer Bank erhalten, tragen die QR-Rechnungen eine QR-Referenz; Zahlungen darauf ordnet Dwello aus dem Bankauszug selbst den Abrechnungen zu."
+    Und steht in der Hilfe zu "IBAN" hinter «Mehr dazu» "Mit einer IBAN braucht es Firmenname, PLZ und Ort."
+    Und zeigt die Hilfe zu "Kontoinhaber ist der Absender" gleich "Die QR-Rechnung nennt ihn unter «Konto / Zahlbar an»; der Kopf von Abrechnungen und Mahnungen nennt weiter den Absender."
+    Und steht in der Hilfe zu "Kontoinhaber ist der Absender" hinter «Mehr dazu» "Entfernen Sie das Häkchen, wenn das Konto jemand anderem gehört oder unter einer anderen Adresse geführt wird."
+    Und zeigt die Hilfe zu "Verwaltungspauschale in %" gleich "Nur zulässig, wenn im Mietvertrag vereinbart; das tragen Sie beim Mietvertrag ein."
+    Und steht in der Hilfe zu "Verwaltungspauschale in %" hinter «Mehr dazu» "Üblich sind bis 3 %; ein höherer Satz muss Ihrem tatsächlichen Aufwand entsprechen (Art. 4 Absatz 3 VMWG)."
+    Und zeigt die Hilfe zu "Zahlungsfrist (Tage)" gleich "Erlaubt sind 7 bis 90 Tage, Vorgabe: 30 Tage."
+    Und steht in der Hilfe zu "Zahlungsfrist (Tage)" hinter «Mehr dazu» "Gilt für Abrechnungen, die Sie ab jetzt versenden"
+    Und zeigt die Hilfe zu "Mahnfrist (Tage)" gleich "Erlaubt sind 7 bis 60 Tage, Vorgabe: 14 Tage."
+    Und steht in der Hilfe zu "Mahnfrist (Tage)" hinter «Mehr dazu» "Überfällig ist die Abrechnung schon ab dem Tag nach der Zahlungsfrist, und mahnen können Sie ab dann."

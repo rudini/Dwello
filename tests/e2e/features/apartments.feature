@@ -184,3 +184,11 @@ Funktionalität: Wohnungsliste
     Und der Liegenschaftsverwalter über die Adresszeile eine andere Seite öffnet
     Und der Liegenschaftsverwalter im Browser zurückgeht
     Dann zeigt die Suche "Ahornhof"
+
+  # #1627: die Überschrift der Legende bleibt sichtbar, die Erklärungen öffnen sich auf Wunsch
+  @wip
+  Szenario: Die Legende zum Mietstatus ist anfangs zugeklappt
+    Dann zeigt die Seite die Legende "Was bedeutet der Mietstatus?" zugeklappt
+    Wenn der Liegenschaftsverwalter die Legende zum Mietstatus öffnet
+    Dann erklärt die Legende den Mietstatus "Leer" mit "Es läuft kein Mietvertrag, die Wohnung kann vermietet werden."
+    Und erklärt die Legende "Leer und Gesperrt setzen Sie beim Bearbeiten der Wohnung."

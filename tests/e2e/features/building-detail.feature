@@ -125,3 +125,21 @@ Funktionalität: Gebäudedetail
       | Rechnungen ansehen: Birkenhof |
       | Bearbeiten: Birkenhof         |
       | Löschen: Birkenhof            |
+
+  # #1627: die Hilfe zum Tankbestand ist ein Absatz von sieben Sätzen; bis zur Anweisung, was zu erfassen ist, steht
+  # er im Abschnitt, der Rest unverändert hinter «Mehr dazu», anfangs zugeklappt
+  @wip
+  Szenario: Der Tankbestand zeigt den Anfang der Hilfe und den Rest hinter «Mehr dazu»
+    Angenommen der Liegenschaftsverwalter ist auf der Detailseite von "Birkenhof"
+    Dann zeigt die Hilfe zu "Tankbestand" gleich "Erfassen Sie dafür am letzten Tag jeder Abrechnungsperiode, bei diesem Gebäude am 31.12., den Wert im Tank oder Lager in Franken."
+    Und steht in der Hilfe zu "Tankbestand" hinter «Mehr dazu» "Den Wert berechnen Sie so: Menge im Tank oder Lager mal Preis pro Einheit (Liter, kg oder Ster) der letzten Lieferung."
+    Und steht in der Hilfe zu "Tankbestand" hinter «Mehr dazu» "erfassen Sie den Wert trotzdem per 31.12."
+
+  # #1627: die Überschrift der Legende bleibt sichtbar, die Erklärungen öffnen sich auf Wunsch
+  @wip
+  Szenario: Die Legende zum Mietstatus eines Gebäudes ist anfangs zugeklappt
+    Angenommen im Gebäude "Birkenhof" gibt es die leere Wohnung "1.01"
+    Und der Liegenschaftsverwalter ist auf der Detailseite von "Birkenhof"
+    Dann zeigt die Seite die Legende "Was bedeutet der Mietstatus?" zugeklappt
+    Wenn der Liegenschaftsverwalter die Legende zum Mietstatus öffnet
+    Dann erklärt die Legende den Mietstatus "Leer" mit "Es läuft kein Mietvertrag, die Wohnung kann vermietet werden."
