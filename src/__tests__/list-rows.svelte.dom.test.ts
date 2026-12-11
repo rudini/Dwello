@@ -87,6 +87,13 @@ describe('Zeilen der Listen', () => {
 		expect(text(part(item, row.status))).toBe('Aktiv');
 	});
 
+	it('hält bei einem Mieter ohne Mietvertrag die Spalte des Status frei', () => {
+		show(TenantRow, { tenant: { ...tenant, isActive: false } } as never);
+		const status = byTestId('tenant-card-t1')!.lastElementChild as HTMLElement;
+		expect(status.className).toBe(row.status);
+		expect(text(status)).toBe('');
+	});
+
 	it('zeigt einen Mietvertrag mit Mieter, Dauer, Beträgen und Status in dieser Reihenfolge', () => {
 		show(ContractRow, { contract } as never);
 		const item = byTestId('contract-row-c1')!;

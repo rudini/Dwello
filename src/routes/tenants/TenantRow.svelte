@@ -27,13 +27,12 @@
 				? m.tenants_contract_from({ date: formatDate(tenant.nextContractStart) })
 				: m.tenants_no_rent()}
 	</span>
-	{#if tenant.isActive}
-		<span class={row.status}>
+	<!-- without a status the column stays, so the context stands where it does in the other rows -->
+	<span class={row.status}>
+		{#if tenant.isActive}
 			<Badge tone="positive" label={m.tenants_active()} testid="tenant-status" />
-		</span>
-	{:else if tenant.isFuture}
-		<span class={row.status}>
+		{:else if tenant.isFuture}
 			<Badge tone="info" label={m.tenants_future()} testid="tenant-status" />
-		</span>
-	{/if}
+		{/if}
+	</span>
 </li>
