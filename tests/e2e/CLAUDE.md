@@ -1,6 +1,6 @@
 # Acceptance tests (Playwright + playwright-bdd)
 
-Scenarios say what the Liegenschaftsverwalter wants (`docs/test-pyramid.md`). Writing one: skill `bdd-acceptance`.
+Scenarios say what the Liegenschaftsverwalter wants (`docs/test-pyramid.md`). Writing one: skill `dwello-bdd`.
 
 ## Run
 
@@ -14,7 +14,7 @@ On a fresh checkout run `bunx svelte-kit sync` once before a bare `bddgen` (`tes
 
 Locally run the affected feature files and the axe and language rows of their screens (`-g "Bildschirm ohne .* <screen> "`); CI runs the rest. Set `LANG=C.UTF-8`, give the run a Bash timeout and stop servers by port (`fuser -k 3100/tcp`), never `pkill -f`. While a run waits or builds, run neither `bun run i18n`, `check` nor `vitest` (they regenerate `src/lib/paraglide/`), and do not merge `main`.
 
-The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; 3101–3103 must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Before a long run, run one feature file. Another browser (a change for one starts `ci.yml` by `workflow_dispatch` before the merge), cloud and persona details: skill `bdd-acceptance`.
+The run starts its own stack against `dwello_e2e`, recreated from the migrations, and never touches the dev servers or `dwello` (only PostgreSQL on 5432 must run; 3101–3103 must be free): mail catcher, KI stand-in on 2527, backend 3101, production frontend build 3100; for `accessibility`, `sprachen-bildschirme` and `demo` also an empty instance (3102/3103) and the demo frontend (3104). Locally the build runs only when the frontend changed (`tools/e2e/build-if-changed.mjs`), and a frontend already on 3100 is reused: stop it after code changes. Only `console.error` of the backend shows. Before a long run, run one feature file. Another browser (a change for one starts `ci.yml` by `workflow_dispatch` before the merge), cloud and persona details: skill `dwello-bdd`.
 
 ## Layers (Screenplay)
 
@@ -53,6 +53,6 @@ The fix of a red `main` whose failing scenario covers it unchanged says `No scen
 - **Isolation:** each scenario creates and removes its own data; `seed.names` adds 12 hex digits (#424). Never rely on other scenarios or demo data; enter periods and dates matching the seeded records, never a default moving with today; name a choice the app preselects.
 - **Global records** (`configuration`, local accounts): take the lock (`fixtures/settings-lock.ts`) and restore in a `finally` (#657).
 - **Negative checks** need a positive anchor first (else they pass on an error page) and name the shortest word every wrong variant contains.
-- **Failure states:** the only mock: `FailRequests.to(path, query)` answers one endpoint with 500 at the browser boundary, never invented data, not in `@api`. Details: skill `bdd-acceptance`.
+- **Failure states:** the only mock: `FailRequests.to(path, query)` answers one endpoint with 500 at the browser boundary, never invented data, not in `@api`. Details: skill `dwello-bdd`.
 - **`@api`** for rules and calculations independent of the UI (`docs/test-pyramid.md`); workflows, navigation, forms stay UI-only; a new `@api` step needs both paths (`tasks/<area>-api.ts`).
 - **Pages outside the app** (`+server.ts` HTML) set `body[data-hydrated]` themselves.

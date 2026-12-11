@@ -1,5 +1,5 @@
 ---
-name: bdd-acceptance
+name: dwello-bdd
 description: Write or change Dwello's Gherkin acceptance scenarios and their playwright-bdd steps in tests/e2e. Load before writing or changing a scenario (CLAUDE.md, Workflow 1), and when the user wants BDD tests, acceptance criteria or step files.
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: grill-me
-description: Interview the product owner about one Dwello issue, or a request that has none yet, until every decision it needs is settled, then write the answers into the issue's "Decided (product owner)" section. Use when the user says "grill me", "/grill-me", "interview me about #n" or asks to settle the open questions of an issue before it is implemented.
+name: dwello-grill
+description: Interview the product owner about one Dwello issue, or a request that has none yet, until every decision it needs is settled, then write the answers into the issue's "Decided (product owner)" section. Use when the user says "grill me", "/dwello-grill", "interview me about #n" or asks to settle the open questions of an issue before it is implemented.
 ---
 
 # Grill me
