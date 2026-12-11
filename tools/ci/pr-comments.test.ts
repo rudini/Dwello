@@ -46,6 +46,14 @@ describe('Kommentare zu Pull Requests aus Forks (#1274)', () => {
 		expect(comments).toContain("cp artifacts/ui-screenshots/ui-screenshots/*.png");
 	});
 
+	// #1510: the artifact is the pull request's; its names become file paths and image addresses
+	it('nimmt aus dem Artefakt der Screenshots nur Namen aus Buchstaben, Ziffern, _ und -, nie einen Pfad', () => {
+		expect(comments).toContain("if (!/^[\\w-]+$/.test(name)) return [];");
+		// the title is shown as text: no HTML, no link of its own
+		expect(comments).toContain(".replace(/[<>]/g, '').replace(/\\]\\(/g, '] (')");
+		expect(comments.indexOf('.test(name)')).toBeLessThan(comments.indexOf('fs.existsSync(`ui-screenshots/${name}.png`)'));
+	});
+
 	it('prüft Änderungen an Prüfdateien mit dem Skript von main und setzt dafür einen Status am Pull Request', () => {
 		expect(comments).toContain('-f context="Gate check (main)"');
 		// exactly the commit the status goes on, not the pull request's head at the time of the job (review 1274-review-1 C-1)
@@ -65,7 +73,7 @@ describe('Kommentare aus Daten eines Forks (Fallback-Review von #1386)', () => {
 		expect(comments).toContain("unchanged.join(', ').slice(0, 2000)");
 		expect(comments).toContain('count > 0 && listed.length + same.length > 60000');
 		// one title of shots.txt cannot fill the comment either (review 1274b-review-1 C-1)
-		expect(comments).toContain("const [name, title] = line.split('\\t').map((part) => part.slice(0, 200));");
+		expect(comments).toContain("const [name, rawTitle] = line.split('\\t').map((part) => part.slice(0, 200));");
 	});
 
 	it('liest höchstens 300 Screenshots und kürzt den fertigen Kommentar unter die Grenze von GitHub (Fallback-Review von #1391)', () => {

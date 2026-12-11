@@ -1,4 +1,7 @@
-# Weekly update pull requests, minor and patch versions grouped into one per ecosystem; CI tests them like any other
+# Weekly update pull requests, minor and patch versions grouped into one per ecosystem; CI tests them like any other.
+# Dependabot security updates (the repository setting) run through the npm_and_yarn updater, which cannot write bun.lock
+# (#1534): they fail. An advisory of high or critical severity is reported by the CI step «Dependency advisories»
+# (`bun audit`) instead, which fails the pull request; the update is then made by hand or by the weekly bun update above.
 version: 2
 updates:
   - package-ecosystem: bun
