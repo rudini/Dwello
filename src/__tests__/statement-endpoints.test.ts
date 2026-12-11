@@ -213,13 +213,15 @@ describe('GET /statements/[id]/pdf', () => {
 
 // All PDFs of an Abrechnungslauf as one download, e.g. to print them in one go (#356)
 describe('GET /statements/zip', () => {
+	const S1 = '00000000-0000-4000-8000-000000000001';
+	const S2 = '00000000-0000-4000-8000-000000000002';
 	const pdfOf = (id: string) =>
 		new Response(new TextEncoder().encode(`%PDF-${id}`), {
 			headers: {
-				'Content-Disposition': `attachment; filename="NK-1A2B3C4D-2024-000${id.slice(1)}.pdf"`
+				'Content-Disposition': `attachment; filename="NK-1A2B3C4D-2024-000${id.slice(-1)}.pdf"`
 			}
 		});
-	const get = (fetch: unknown, ids = 's1,s2') =>
+	const get = (fetch: unknown, ids = `${S1},${S2}`) =>
 		getZip({
 			fetch,
 			request: new Request('http://localhost/statements/zip'),
@@ -242,31 +244,35 @@ describe('GET /statements/zip', () => {
 		expect(
 			Object.entries(files).map(([name, pdf]) => [name, new TextDecoder().decode(pdf)])
 		).toEqual([
-			['NK-1A2B3C4D-2024-0001.pdf', '%PDF-s1'],
-			['NK-1A2B3C4D-2024-0002.pdf', '%PDF-s2']
+			['NK-1A2B3C4D-2024-0001.pdf', `%PDF-${S1}`],
+			['NK-1A2B3C4D-2024-0002.pdf', `%PDF-${S2}`]
 		]);
 		expect(calls).toEqual([
-			'http://localhost:3001/api/v1/statements/s1/pdf',
-			'http://localhost:3001/api/v1/statements/s2/pdf'
+			`http://localhost:3001/api/v1/statements/${S1}/pdf`,
+			`http://localhost:3001/api/v1/statements/${S2}/pdf`
 		]);
 	});
 
 	// a statement of the run deleted in the meantime: the refusal page of a single PDF, not a broken ZIP
 	it('sagt in Worten, wenn es eine Abrechnung des Laufs nicht mehr gibt', async () => {
 		const response = await get(async (url: string) =>
-			url.includes('/s2/') ? Response.json(refusedPdf, { status: 404 }) : pdfOf('s1')
+			url.includes(`/${S2}/`) ? Response.json(refusedPdf, { status: 404 }) : pdfOf(S1)
 		);
 		expect(sentenceOf(response)).toBe('Diese Abrechnung gibt es nicht mehr. Wahrscheinlich wurde sie gelöscht.');
 	});
 
-	// an id from the address stays one path segment: it cannot reach another backend route
+	// an id from the address is the UUID of a statement: it cannot reach another backend route (#1496, #1508)
 	it('fragt nur PDFs von Abrechnungen ab', async () => {
-		const calls: string[] = [];
-		await get(async (url: string) => {
-			calls.push(url);
-			return pdfOf('s1');
-		}, '..%2Fconfig%3F');
-		expect(calls).toEqual(['http://localhost:3001/api/v1/statements/..%2Fconfig%3F/pdf']);
+		const fetch = vi.fn(async () => pdfOf(S1));
+		const response = await get(fetch, `${S1},..%2Fconfig%3F`);
+		expect(fetch).not.toHaveBeenCalled();
+		expect(sentenceOf(response)).toBe('Diese Abrechnung gibt es nicht mehr. Wahrscheinlich wurde sie gelöscht.');
+	});
+
+	it('packt nicht mehr als 100 Abrechnungen in eine ZIP-Datei', async () => {
+		const fetch = vi.fn(async () => pdfOf(S1));
+		await get(fetch, Array.from({ length: 101 }, () => S1).join(','));
+		expect(fetch).not.toHaveBeenCalled();
 	});
 });
 

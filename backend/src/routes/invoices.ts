@@ -189,8 +189,8 @@ export const invoiceRoutes = new Elysia({ prefix: '/api/v1/invoices' })
 			body: t.Object({
 				buildingId: t.String({ format: 'uuid' }),
 				fileName: t.String({ maxLength: 255 }),
-				// at most a few pages, each an image as a data URL
-				pages: t.Array(t.String({ pattern: '^data:image/(png|jpeg);base64,' }), { minItems: 1, maxItems: 3 })
+				// at most a few pages, each an image as a data URL of about 10 MB at most
+				pages: t.Array(t.String({ pattern: '^data:image/(png|jpeg);base64,', maxLength: 14_000_000 }), { minItems: 1, maxItems: 3 })
 			})
 		}
 	)

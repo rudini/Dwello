@@ -59,7 +59,7 @@ export const distributionKeyRoutes = new Elysia({ prefix: '/api/v1/distribution-
 		},
 		{
 			body: t.Object({
-				formula: t.String()
+				formula: t.String({ maxLength: 1000 })
 			})
 		}
 	)
@@ -73,7 +73,7 @@ export const distributionKeyRoutes = new Elysia({ prefix: '/api/v1/distribution-
 		},
 		{
 			body: t.Object({
-				formula: t.String()
+				formula: t.String({ maxLength: 1000 })
 			})
 		}
 	)
@@ -87,7 +87,7 @@ export const distributionKeyRoutes = new Elysia({ prefix: '/api/v1/distribution-
 		},
 		{
 			body: t.Object({
-				formula: t.String()
+				formula: t.String({ maxLength: 1000 })
 			})
 		}
 	)

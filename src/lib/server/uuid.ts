@@ -4,5 +4,8 @@
  */
 const GROUPS = '8,4,4,4,12';
 
+/** A list of at most `max` UUIDs, e.g. the ids of a download */
+export const isUuidList = (ids: string[], max: number) => ids.length <= max && ids.every(isUuid);
+
 export const isUuid = (value: unknown): value is string =>
 	typeof value === 'string' && value.split('-').map((part) => part.length).join() === GROUPS && !/[^0-9a-f-]/i.test(value);
