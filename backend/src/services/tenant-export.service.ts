@@ -23,7 +23,9 @@ export const safe = (name: string) => name.replace(/[\\/:*?"<>|]/g, '_');
 /** The files of a ZIP; two of the same name both stay: the second gets a counter */
 export function zipFiles() {
 	const files: { path: string; content: string }[] = [];
-	const file = (folder: string, name: string, content: string, extension = 'pdf') => {
+	const file = (folder: string, name: string, content: string, rawExtension = 'pdf') => {
+		// #1497: an extension never carries a path (Zip Slip)
+		const extension = rawExtension.replace(/[^a-z0-9]/gi, '') || 'pdf';
 		const base = `${folder}/${safe(name)}`;
 		let path = `${base}.${extension}`;
 		for (let n = 2; files.some((taken) => taken.path === path); n++) path = `${base} (${n}).${extension}`;

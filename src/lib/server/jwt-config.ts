@@ -71,7 +71,8 @@ export const cookieConfig = {
 	xsrfName: 'dwello_xsrf',
 	oauthStateName: 'dwello_oauth_state',
 	get secure() {
-		return env.COOKIE_SECURE === 'true';
+		// #1506: in production Secure unless it is switched off on purpose (an installation without HTTPS)
+		return env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production';
 	},
 	get sameSite() {
 		return (env.COOKIE_SAME_SITE || 'lax') as 'lax' | 'strict' | 'none';

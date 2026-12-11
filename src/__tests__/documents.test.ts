@@ -24,7 +24,7 @@ function backend(answer: Response) {
 
 describe('Dokumente', () => {
 	it('zeigt nur die zu versendenden Dokumente, wenn so gefiltert', async () => {
-		const { urls, fetch } = backend(Response.json({ data: [{ id: 'd1' }] }));
+		const { urls, fetch } = backend(Response.json({ data: [{ id: '00000000-0000-4000-8000-000000000201' }] }));
 
 		const data = await load({
 			fetch,
@@ -32,7 +32,7 @@ describe('Dokumente', () => {
 		} as never);
 
 		expect(urls).toEqual([`${API}?status=to_send`, TENANTS]);
-		expect(data).toMatchObject({ documents: [{ id: 'd1' }], status: 'to_send' });
+		expect(data).toMatchObject({ documents: [{ id: '00000000-0000-4000-8000-000000000201' }], status: 'to_send' });
 	});
 
 	it('zeigt ohne Filter alle Dokumente', async () => {
@@ -64,36 +64,36 @@ describe('Dokumente', () => {
 		const fetch = (async (url: string) =>
 			url === TENANTS
 				? new Response(null, { status: 500 })
-				: Response.json({ data: [{ id: 'd1' }] })) as typeof globalThis.fetch;
+				: Response.json({ data: [{ id: '00000000-0000-4000-8000-000000000201' }] })) as typeof globalThis.fetch;
 
 		const data = await load({ fetch, url: new URL('http://localhost/documents') } as never);
 
-		expect(data).toMatchObject({ documents: [{ id: 'd1' }], tenants: [] });
+		expect(data).toMatchObject({ documents: [{ id: '00000000-0000-4000-8000-000000000201' }], tenants: [] });
 	});
 
 	it('hält fest, dass ein Brief versendet wurde', async () => {
-		const { calls, result } = runAction(actions.markSent, '', 200, { id: 'd1' });
+		const { calls, result } = runAction(actions.markSent, '', 200, { id: '00000000-0000-4000-8000-000000000201' });
 		await result;
 
-		expect(calls).toEqual([{ method: 'PUT', url: `${API}/d1/sent`, body: undefined }]);
+		expect(calls).toEqual([{ method: 'PUT', url: `${API}/00000000-0000-4000-8000-000000000201/sent`, body: undefined }]);
 	});
 
 	// #193: the letter is remade on marking; its new PDF is offered to print, also under «Zu versenden»
 	it('nennt den eben markierten Brief, damit er jetzt gedruckt wird', async () => {
-		const sent = { ...documentList.data[0], id: 'd1', type: 'reminder', reminderLevel: 2 };
-		const { result } = runAction(actions.markSent, '', 200, { id: 'd1' }, sent);
+		const sent = { ...documentList.data[0], id: '00000000-0000-4000-8000-000000000201', type: 'reminder', reminderLevel: 2 };
+		const { result } = runAction(actions.markSent, '', 200, { id: '00000000-0000-4000-8000-000000000201' }, sent);
 
 		expect(await result).toEqual({
-			sent: { id: 'd1', title: '2. Mahnung', tenantName: 'Marco Bernasconi', newPdf: false }
+			sent: { id: '00000000-0000-4000-8000-000000000201', title: '2. Mahnung', tenantName: 'Marco Bernasconi', newPdf: false }
 		});
 	});
 
 	// Fachreview 534-2 V-1, Code-Review 534-3 C-19: the new PDF of a statement is named as one, its notice differs
 	it('nennt ein eben markiertes neues PDF als neues PDF', async () => {
-		const sent = { ...documentList.data[0], id: 'd2', type: 'new_pdf', reminderLevel: null };
-		const { result } = runAction(actions.markSent, '', 200, { id: 'd2' }, sent);
+		const sent = { ...documentList.data[0], id: '00000000-0000-4000-8000-000000000202', type: 'new_pdf', reminderLevel: null };
+		const { result } = runAction(actions.markSent, '', 200, { id: '00000000-0000-4000-8000-000000000202' }, sent);
 
-		expect(await result).toMatchObject({ sent: { id: 'd2', newPdf: true } });
+		expect(await result).toMatchObject({ sent: { id: '00000000-0000-4000-8000-000000000202', newPdf: true } });
 	});
 
 	// #969 (Code-Review 969-1 C-1): stored in the tenant's language, named in the UI's
@@ -105,7 +105,7 @@ describe('Dokumente', () => {
 
 	// #450, Fachreview V-1: a reminder still to send is remade on marking; without the Firmenadresse it is refused
 	it('sagt beim Markieren einer Mahnung, dass für den Zahlteil die Firmenadresse fehlt', async () => {
-		const { result } = runAction(actions.markSent, '', 400, { id: 'd1' }, creditorRefused);
+		const { result } = runAction(actions.markSent, '', 400, { id: '00000000-0000-4000-8000-000000000201' }, creditorRefused);
 
 		expect(await result).toMatchObject({
 			status: 400,
@@ -118,7 +118,7 @@ describe('Dokumente', () => {
 
 	// #449 (Entscheid in #404, Punkt 3): die Abrechnung ist bezahlt, der Brief geht nicht mehr hinaus
 	it('sagt beim Markieren einer Mahnung, dass die Abrechnung schon bezahlt ist', async () => {
-		const { result } = runAction(actions.markSent, '', 400, { id: 'd1' }, paidRefused);
+		const { result } = runAction(actions.markSent, '', 400, { id: '00000000-0000-4000-8000-000000000201' }, paidRefused);
 
 		expect(await result).toMatchObject({
 			data: { actionError: 'Die Abrechnung ist bereits bezahlt. Schicken Sie diese Mahnung nicht mehr ab.' }
@@ -127,7 +127,7 @@ describe('Dokumente', () => {
 
 	// #852: a document deleted meanwhile, e.g. in a second tab
 	it('sagt beim Markieren eines inzwischen gelöschten Dokuments, dass es das Dokument nicht mehr gibt', async () => {
-		const { result } = runAction(actions.markSent, '', 404, { id: 'd1' }, notFound);
+		const { result } = runAction(actions.markSent, '', 404, { id: '00000000-0000-4000-8000-000000000201' }, notFound);
 
 		expect(await result).toMatchObject({
 			data: { actionError: 'Das Dokument gibt es nicht mehr. Laden Sie die Seite neu.' }
@@ -143,9 +143,9 @@ describe('Dokumente', () => {
 		});
 		const { urls, fetch } = backend(file);
 
-		const response = await pdf({ fetch, params: { id: 'd1' } } as never);
+		const response = await pdf({ fetch, params: { id: '00000000-0000-4000-8000-000000000201' } } as never);
 
-		expect(urls).toEqual([`${API}/d1/pdf`]);
+		expect(urls).toEqual([`${API}/00000000-0000-4000-8000-000000000201/pdf`]);
 		expect(response.headers.get('content-type')).toBe('application/pdf');
 		expect(response.headers.get('content-disposition')).toBe('attachment; filename="Mahnung.pdf"');
 		expect(await response.text()).toBe('%PDF-1.4');

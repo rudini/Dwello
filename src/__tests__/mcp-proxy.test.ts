@@ -34,6 +34,25 @@ describe('/mcp in der Web-App', () => {
 		expect(headers.get('cookie')).toBeNull();
 	});
 
+	// #1508: a public route
+	it('antwortet mit 502, wenn das Backend nicht erreichbar ist', async () => {
+		vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('fetch failed')));
+		const request = new Request('http://localhost/mcp', { method: 'POST', body: JSON.stringify(call) });
+
+		const response = await (POST as (event: never) => Promise<Response>)({ request } as never);
+
+		expect(response.status).toBe(502);
+	});
+
+	it('antwortet mit 502, wenn das Backend nicht rechtzeitig antwortet', async () => {
+		vi.stubGlobal('fetch', async () => Promise.reject(new DOMException('timed out', 'TimeoutError')));
+		const request = new Request('http://localhost/mcp', { method: 'POST', body: JSON.stringify(call) });
+
+		const response = await (POST as (event: never) => Promise<Response>)({ request } as never);
+
+		expect(response.status).toBe(502);
+	});
+
 	it('nimmt nur POST an', async () => {
 		const response = await (GET as () => Response)();
 

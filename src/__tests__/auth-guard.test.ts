@@ -72,6 +72,20 @@ describe('Zugang nur mit Anmeldung', () => {
 		expect(response.headers.get('location')).toBe('/login?redirectTo=%2Fdashboard');
 	});
 
+	// #1509: only HS256 counts, whatever the header of the token says
+	it('behandelt eine mit HS384 signierte Sitzung wie keine Anmeldung', async () => {
+		const forged = await new SignJWT({ ...user })
+			.setProtectedHeader({ alg: 'HS384' })
+			.setIssuer('dwello')
+			.setAudience('dwello-app')
+			.setExpirationTime('1h')
+			.sign(new TextEncoder().encode(env.JWT_SECRET));
+
+		const { response } = await request('/dashboard', forged);
+
+		expect(response.status).toBe(303);
+	});
+
 	it('beantwortet API-Aufrufe ohne Anmeldung mit 401', async () => {
 		const { response } = await request('/api/buildings');
 

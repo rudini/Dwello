@@ -7,6 +7,7 @@ import available from '../../tests/contracts/auth-password-available.json';
 import account from '../../tests/contracts/auth-password.json';
 import invalid from '../../tests/contracts/auth-password-invalid.json';
 import locked from '../../tests/contracts/auth-password-locked.json';
+import me from '../../tests/contracts/users-me.json';
 import deactivated from '../../tests/contracts/user-deactivated.json';
 
 // Konto mit Passwort (#576): the sign-in page asks the backend, issues the session itself, and names a Sperre's end
@@ -143,7 +144,8 @@ describe('Anmeldung mit Passwort', () => {
 				headers: { 'X-XSRF-TOKEN': jar.get('dwello_xsrf')! }
 			});
 
-			expect((await refresh({ request, cookies } as never)).status).toBe(200);
+			const fetch = async () => Response.json(me); // the backend still takes the session (#1505)
+			expect((await refresh({ request, cookies, fetch } as never)).status).toBe(200);
 
 			const renewed = await verifyJwt(jar.get('dwello_session')!);
 			expect(signedInAt).toBe(Date.parse('2026-10-21T10:00:00Z') / 1000);

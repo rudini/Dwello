@@ -2,6 +2,7 @@ import { backendMessage } from '$lib/backend-error';
 import { FRANCS } from '$lib/contract-form';
 import { localToday } from '$lib/contract-status';
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import { localTitle } from '$lib/server/documents';
 import { paidDateError } from '$lib/statement';
 import type { StatementDocument } from '$lib/types';
@@ -147,6 +148,7 @@ export async function redeliverStatement(fetch: Fetch, id: string): Promise<Refu
 
 /** #968: the new PDF after a change marked sent, as under «Dokumente»: null, or what to tell the user */
 export async function markNewPdfSent(fetch: Fetch, documentId: string): Promise<Refusal | null> {
+	if (!isUuid(documentId)) return { status: 404, message: m.ui_action_failed() };
 	const response = await fetch(`${DOCUMENTS}/${documentId}/sent`, { method: 'PUT' });
 	if (response.ok) return null;
 	return { status: response.status, message: await refusalOf(response, m.ui_action_failed()) };

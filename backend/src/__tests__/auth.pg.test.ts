@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, it } from 'bun:test';
+import * as jose from 'jose';
 import { app } from '../app';
 import { signToken as token } from './helpers/auth';
 
@@ -94,5 +95,22 @@ describe('API-Zugriff', () => {
 	it('kennt jede öffentliche Route der Ausnahmeliste noch', () => {
 		const registered = new Set(app.routes.map((route) => `${route.method} ${route.path}`));
 		expect(Object.keys(PUBLIC).filter((route) => !registered.has(route))).toEqual([]);
+	});
+});
+
+describe('JWT-Algorithmus', () => {
+	// #1509: only HS256 is accepted, whatever the header of the token says
+	it('weist ein mit HS384 signiertes Token mit dem gleichen Geheimnis ab', async () => {
+		const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'development-secret-key-change-in-production');
+		const token = await new jose.SignJWT({ email: 'verwalter@example.com', name: 'Verwalter', provider: 'google' })
+			.setProtectedHeader({ alg: 'HS384' })
+			.setSubject('verwalter')
+			.setIssuer('dwello')
+			.setAudience('dwello-app')
+			.setIssuedAt()
+			.setExpirationTime('1h')
+			.sign(secret);
+		const response = await app.handle(new Request('http://localhost/api/v1/config', { headers: { authorization: `Bearer ${token}` } }));
+		expect(response.status).toBe(401);
 	});
 });

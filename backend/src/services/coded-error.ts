@@ -38,7 +38,9 @@ export function codedBody(error: unknown, code: string, message: string): Refusa
 export function errorBody(error: unknown, fallback: string): { error: string } | Refusal {
 	if (error instanceof CodedError)
 		return { ...refusal(error.code, error.message, error.params), ...(error.causes && { causes: error.causes }) };
-	return { error: error instanceof Error ? error.message : fallback };
+	// #1509: an unexpected error (a PostgreSQL or Drizzle text) stays in the Protokoll, the client gets the fallback
+	console.error(fallback, error);
+	return { error: fallback };
 }
 
 /** A route's answer to a coded refusal with the status its code has in `status`; any other error is thrown on */

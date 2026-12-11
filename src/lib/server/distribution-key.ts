@@ -1,6 +1,7 @@
 import { backendMessage, type BackendError } from '$lib/backend-error';
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import type { FormulaTest } from '$lib/distribution-key';
 import type { DistributionKey, Json } from '$lib/types';
 import type { DistributionKeyWithUsage } from '../../../backend/src/api/distribution-key';
@@ -94,7 +95,9 @@ export async function updateDistributionKey(
 }
 
 export const deleteDistributionKey = (fetch: typeof globalThis.fetch, id: string) =>
-	deleteRecord(fetch, `${API}/${id}`, m.keys_delete_failed(), LIST);
+	isUuid(id)
+		? deleteRecord(fetch, `${API}/${id}`, m.keys_delete_failed(), LIST)
+		: fail(404, { error: m.keys_delete_failed() });
 
 type Sample = { apartment: { area: number; rooms: number }; share: string };
 

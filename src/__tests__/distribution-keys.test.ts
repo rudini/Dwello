@@ -29,7 +29,7 @@ describe('Verteilschlüssel anzeigen', () => {
 			Response.json({
 				data: [
 					{
-						id: 'k1',
+						id: '00000000-0000-4000-8000-000000000208',
 						name: 'Per Area (m²)',
 						nameDE: 'Pro Fläche (m²)',
 						type: 'predefined',
@@ -44,7 +44,7 @@ describe('Verteilschlüssel anzeigen', () => {
 
 		expect(data.keys).toEqual([
 			{
-				id: 'k1',
+				id: '00000000-0000-4000-8000-000000000208',
 				name: 'Pro Fläche (m²)',
 				type: 'predefined',
 				formula: '{area}',
@@ -199,7 +199,7 @@ describe('Neuer Verteilschlüssel', () => {
 
 describe('Verteilschlüssel bearbeiten', () => {
 	it('ändert den deutschen Namen und die Übersetzungen und behält den Namen für Rechnungen', async () => {
-		const { calls, result } = runAction(editActions.save, 'k1', 200, form);
+		const { calls, result } = runAction(editActions.save, '00000000-0000-4000-8000-000000000208', 200, form);
 
 		await expect(result).rejects.toMatchObject({
 			status: 303,
@@ -208,7 +208,7 @@ describe('Verteilschlüssel bearbeiten', () => {
 		expect(calls).toEqual([
 			{
 				method: 'PUT',
-				url: `${API}/k1`,
+				url: `${API}/00000000-0000-4000-8000-000000000208`,
 				body: {
 					nameDE: 'Fläche und Zimmer',
 					description: 'Gemischt',
@@ -222,17 +222,17 @@ describe('Verteilschlüssel bearbeiten', () => {
 
 describe('Verteilschlüssel löschen', () => {
 	it('löscht den Schlüssel', async () => {
-		const { calls, result } = runAction(listActions.delete, '', 204, { id: 'k1' });
+		const { calls, result } = runAction(listActions.delete, '', 204, { id: '00000000-0000-4000-8000-000000000208' });
 
 		await expect(result).rejects.toMatchObject({
 			status: 303,
 			location: '/config/distribution-keys'
 		});
-		expect(calls).toEqual([{ method: 'DELETE', url: `${API}/k1`, body: undefined }]);
+		expect(calls).toEqual([{ method: 'DELETE', url: `${API}/00000000-0000-4000-8000-000000000208`, body: undefined }]);
 	});
 
 	it('erklärt, warum der Standard-Verteilschlüssel bleibt', async () => {
-		const { result } = runAction(listActions.delete, '', 409, { id: 'k1' }, keyDefault);
+		const { result } = runAction(listActions.delete, '', 409, { id: '00000000-0000-4000-8000-000000000208' }, keyDefault);
 
 		expect(await result).toMatchObject({
 			status: 409,
@@ -242,7 +242,7 @@ describe('Verteilschlüssel löschen', () => {
 
 	// #1255
 	it('erklärt, warum ein Verteilschlüssel in einer Abrechnung bleibt', async () => {
-		const { result } = runAction(listActions.delete, '', 409, { id: 'k1' }, inStatement);
+		const { result } = runAction(listActions.delete, '', 409, { id: '00000000-0000-4000-8000-000000000208' }, inStatement);
 
 		expect(await result).toMatchObject({
 			status: 409,

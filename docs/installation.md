@@ -162,7 +162,7 @@ Over plain `http` the password and every page cross the network unencrypted, and
 
    and remove `COOKIE_SECURE=false`.
 4. With Google (section 3): add `https://dwello.example.ch/auth/callback` as redirect URI.
-5. Besides Caddy, `compose.yaml` publishes only the web app (3000). Block every port but 22, 80 and 443 in the firewall of your provider or router: Docker's published ports bypass `ufw`.
+5. Besides Caddy, `compose.yaml` publishes only the web app (3000), by default on this machine only (`127.0.0.1`), so behind Caddy nobody reaches it over plain `http`. A reverse proxy of your own on the same machine reaches it there as well. Still block every port but 22, 80 and 443 in the firewall of your provider or router: Docker's published ports bypass `ufw`.
 
 Without HTTPS, only inside your home network (not recommended: the password and every page cross the network unencrypted, and the sign-in page says so), skip Caddy and set in `.env` the address the other devices open, e.g. `homeserver.local`:
 
@@ -172,7 +172,7 @@ COOKIE_DOMAIN=homeserver.local
 CORS_ORIGIN=http://homeserver.local:3000
 ```
 
-and keep `COOKIE_SECURE=false`. Dwello accepts the sign-in only at the address in `PUBLIC_APP_URL`.
+and keep `COOKIE_SECURE=false`. Add `DWELLO_BIND=0.0.0.0` so the other devices reach port 3000: by default it answers on this machine only (#1501). Dwello accepts the sign-in only at the address in `PUBLIC_APP_URL`.
 
 For a home server that should stay out of the internet, a Caddy you install yourself (with the module of your DNS provider; the one in `compose.yaml` has none) can get the certificate through the DNS of the domain instead (see the Caddy documentation, «DNS challenge»); access from outside then goes through a VPN such as Tailscale.
 

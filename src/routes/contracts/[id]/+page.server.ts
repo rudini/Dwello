@@ -1,4 +1,5 @@
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import type {
 	RentalContract,
 	Tenant,
@@ -258,6 +259,7 @@ async function endOn(
 // The draft named, for the wizard afterwards; whether it may be deleted is the backend's (H-28, #717): only a draft
 // of this contract that the change touches, never a sent statement
 async function namedDraft(fetch: typeof globalThis.fetch, statementId: string) {
+	if (!isUuid(statementId)) return null;
 	const response = await fetch(`${BACKEND_URL}/api/v1/statements/${statementId}`);
 	return response.ok ? ((await response.json()) as Row) : null;
 }

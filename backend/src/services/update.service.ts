@@ -8,7 +8,7 @@ import { DATABASE_URL } from '../db/connection';
 import { backupState, createBackup } from './backup.service';
 import { CodedError } from './coded-error';
 import { getConfig } from './config.service';
-import type { UpdateStatus } from '../updater/updater';
+import { updaterToken, type UpdateStatus } from '../updater/updater';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -66,13 +66,16 @@ let starting = false;
 export async function startUpdate() {
 	const updater = process.env.UPDATER_URL;
 	if (!updater) throw new CodedError('UPDATE_UNAVAILABLE', 'This installation has no update service');
+	const key = process.env.ENCRYPTION_KEY;
+	if (!key) throw new CodedError('UPDATE_UNAVAILABLE', 'This installation has no update service');
+	const headers = { authorization: `Bearer ${updaterToken(key)}` }; // #1499
 	if (starting) throw new CodedError('UPDATE_RUNNING', 'An update is starting');
 	starting = true;
 	try {
 		const { backup } = await backupState(DATABASE_URL);
 		if (backup !== 'ok' && backup !== 'stale') throw new CodedError('UPDATE_BACKUP_MISSING', 'The Sicherung is not set up');
 		// asked first, so a second click makes no Sicherung of its own (Fachreview backup-first-1 V-3)
-		const { state } = (await (await fetch(`${updater}/status`)).json()) as UpdateStatus;
+		const { state } = (await (await fetch(`${updater}/status`, { headers })).json()) as UpdateStatus;
 		if (!['idle', 'done', 'failed'].includes(state)) throw new CodedError('UPDATE_RUNNING', 'An update is running');
 		try {
 			await createBackup(DATABASE_URL, process.env.BACKUP_DIR!);
@@ -80,7 +83,7 @@ export async function startUpdate() {
 			console.error(`Sicherung vor dem Update fehlgeschlagen: ${error instanceof Error ? error.message : error}`);
 			throw new CodedError('UPDATE_BACKUP_FAILED', 'The Sicherung before the update failed');
 		}
-		const response = await fetch(`${updater}/update`, { method: 'POST' });
+		const response = await fetch(`${updater}/update`, { method: 'POST', headers });
 		if (response.status === 409) throw new CodedError('UPDATE_RUNNING', 'An update is running');
 		if (!response.ok) throw new Error(`update service: ${response.status}`);
 	} finally {

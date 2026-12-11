@@ -332,3 +332,34 @@ describe('Adresse mit einer ID, die keine ist', () => {
 		expect({ resolved, status: response.status }).toEqual({ resolved: false, status: 404 });
 	});
 });
+
+describe('Sicherheits-Header auf jeder Antwort (#1506)', () => {
+	const answer = (path: string, jwt?: string) => {
+		const url = new URL(`http://localhost${path}`);
+		return handle({
+			event: { url, request: new Request(url), cookies: { get: () => jwt }, locals: {}, params: {} },
+			resolve: async () => new Response('page')
+		} as never);
+	};
+	const expected = {
+		'cache-control': 'no-store',
+		'x-content-type-options': 'nosniff',
+		'x-robots-tag': 'noindex, nofollow',
+		'referrer-policy': 'strict-origin-when-cross-origin',
+		'x-frame-options': 'DENY'
+	};
+
+	it('stehen auch auf dem 401 einer API-Anfrage ohne Anmeldung', async () => {
+		const response = await answer('/api/buildings');
+
+		expect(response.status).toBe(401);
+		expect(Object.fromEntries(Object.keys(expected).map((name) => [name, response.headers.get(name)]))).toEqual(expected);
+	});
+
+	it('stehen auch auf der Weiterleitung zur Anmeldeseite', async () => {
+		const response = await answer('/buildings');
+
+		expect(response.status).toBe(303);
+		expect(Object.fromEntries(Object.keys(expected).map((name) => [name, response.headers.get(name)]))).toEqual(expected);
+	});
+});

@@ -52,7 +52,8 @@ describe('Versendete Abrechnung', () => {
 	it('lässt sich nicht von Hand auf überfällig setzen', async () => {
 		const response = await sendJson('PUT', `/api/v1/statements/${sentId}/status`, { status: 'overdue' });
 
-		await expectRejection(response, 400, 'Invalid status transition from sent to overdue');
+		// #1509: the client gets the route's fallback, the reason stays in the Protokoll
+		await expectRejection(response, 400, 'Failed to update status');
 	});
 });
 
@@ -73,7 +74,7 @@ describe('Überfällige Abrechnung', () => {
 				items: [{ description: 'Nachtrag', totalAmount: '50.00', tenantShare: '50.00' }]
 			}),
 			400,
-			'Cannot add line items to a statement that is no longer a draft'
+			'Failed to add line items' // #1509: the client gets the fallback, the reason stays in the Protokoll
 		);
 	});
 

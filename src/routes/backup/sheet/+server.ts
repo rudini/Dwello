@@ -10,7 +10,8 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 	return new Response(response.body, {
 		headers: {
 			'Content-Type': 'application/pdf',
-			'Content-Disposition': response.headers.get('content-disposition') ?? 'attachment'
+			'Content-Disposition': response.headers.get('content-disposition') ?? 'attachment',
+			'Content-Security-Policy': "frame-ancestors 'none'" // #1506: no sandbox, Chromium would not show the PDF in its viewer
 		}
 	});
 };

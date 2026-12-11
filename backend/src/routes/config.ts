@@ -36,7 +36,7 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 	.get(
 		'/:key',
 		async ({ params, set }) => {
-			if (!(params.key in CONFIG_KEYS)) {
+			if (!Object.hasOwn(CONFIG_KEYS, params.key)) {
 				set.status = 404;
 				return { error: `Unknown configuration key: ${params.key}` };
 			}
@@ -107,7 +107,7 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 	.put(
 		'/:key',
 		async ({ params, body, set }) => {
-			if (!(params.key in CONFIG_KEYS)) {
+			if (!Object.hasOwn(CONFIG_KEYS, params.key)) {
 				set.status = 404;
 				return { error: `Unknown configuration key: ${params.key}` };
 			}
@@ -138,7 +138,7 @@ export const configRoutes = new Elysia({ prefix: '/api/v1/config' })
 	.delete(
 		'/:key',
 		async ({ params, set }) => {
-			if (!(params.key in CONFIG_KEYS)) {
+			if (!Object.hasOwn(CONFIG_KEYS, params.key)) {
 				set.status = 404;
 				return { error: `Unknown configuration key: ${params.key}` };
 			}

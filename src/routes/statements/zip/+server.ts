@@ -1,14 +1,20 @@
 import { zipSync } from 'fflate';
 import { pdfFileName, pdfRefusal } from '$lib/server/statement';
+import { isUuidList } from '$lib/server/uuid';
 import type { RequestHandler } from './$types';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
+const MAX_STATEMENTS = 100;
+
 /** The PDFs of an Abrechnungslauf's statements (?ids=) as one ZIP, named after its period (#356) */
 export const GET: RequestHandler = async ({ fetch, url, request }) => {
 	const files: Record<string, Uint8Array> = {};
+	const ids = (url.searchParams.get('ids') ?? '').split(',').filter(Boolean);
+	// #1508: every PDF is held in memory, so a run has a bound; #1496: an id is a UUID, never another path
+	if (!isUuidList(ids, MAX_STATEMENTS)) return pdfRefusal(request, { code: 'STATEMENT_NOT_FOUND' });
 	try {
-		for (const id of (url.searchParams.get('ids') ?? '').split(',').filter(Boolean)) {
+		for (const id of ids) {
 			// the backend makes a missing PDF first
 			const response = await fetch(
 				`${BACKEND_URL}/api/v1/statements/${encodeURIComponent(id)}/pdf`
