@@ -10,7 +10,7 @@ function request(query: string) {
 		set: () => {}
 	};
 	const url = new URL(`http://localhost:3000/auth/callback${query}`);
-	return GET({ url, cookies } as never).then(
+	return Promise.resolve(GET({ url, cookies } as never)).then(
 		() => ({ deleted }),
 		(redirected: { status: number; location: string }) => ({ deleted, redirected })
 	);

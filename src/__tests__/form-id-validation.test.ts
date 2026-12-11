@@ -43,7 +43,7 @@ describe('Kennungen aus Formularen', () => {
 
 describe('Anfragen mit Zeitraum', () => {
 	it('kodiert den Zeitraum im Query-String', async () => {
-		const fetch = vi.fn(async () => Response.json([]));
+		const fetch = vi.fn(async (_url: string) => Response.json([]));
 		await invoicesInPeriod(fetch as never, {
 			buildingIds: ['5e2b1b1e-6f1d-4b0e-9a64-0d3f0f0f0f0f'],
 			periodStart: '2026-01-01&limit=all',
