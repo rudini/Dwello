@@ -5,7 +5,7 @@
 # browser at the setup. Run it again to update Dwello by hand; the data stays. From then on
 # Dwello updates itself after the landlord confirms it in the browser (the service updater of compose.yaml, #1453). The steps by hand: docs/installation.md.
 & {
-	$source = if ($env:DWELLO_SOURCE) { $env:DWELLO_SOURCE } else { 'https://raw.githubusercontent.com/rudini/Dwello/main' }
+	$source = if ($env:DWELLO_SOURCE) { $env:DWELLO_SOURCE } else { 'https://github.com/rudini/Dwello/releases/latest/download' }
 	$dir = Join-Path $HOME 'dwello'
 	# #1503: what is downloaded here is run afterwards: only over https (plain http only for this machine, a test)
 	if ($source -notmatch '^(https://|http://(localhost|127\.0\.0\.1)(:\d+)?(/|$))') { throw "DWELLO_SOURCE is $source: Dwello is downloaded only over https.`nWhat to do: unset DWELLO_SOURCE, or give an address starting with https://." }
@@ -48,6 +48,12 @@
 		New-Item -ItemType Directory -Force $dir -ErrorAction Stop | Out-Null
 		Set-Location $dir -ErrorAction Stop
 		Invoke-WebRequest -UseBasicParsing "$source/compose.yaml" -OutFile compose.yaml -ErrorAction Stop
+		# #1503: it starts a container with the Docker socket: nothing runs unless the file is the one that was published
+		$published = ((Invoke-WebRequest -UseBasicParsing "$source/compose.yaml.sha256" -ErrorAction Stop).Content -split '\s+')[0]
+		if ((Get-FileHash compose.yaml -Algorithm SHA256).Hash -ne $published) {
+			Remove-Item compose.yaml
+			Stop-Install 'the checksum of compose.yaml does not match the published one.' 'paste the line again; if it stops again, do not use this download and report it at github.com/rudini/Dwello/issues.'
+		}
 
 		Say 'Starting Dwello. The first time this downloads about 4 GB and takes a few minutes.'
 		Invoke-Docker compose pull --quiet

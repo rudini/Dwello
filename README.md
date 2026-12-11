@@ -272,7 +272,7 @@ docker-compose -f docker-compose.dev.yml up
 
 **Production, from the published images (#578):** every release publishes `ghcr.io/rudini/dwello-frontend` and `ghcr.io/rudini/dwello-backend` for amd64 and arm64, tagged with its version and `latest`. `compose.yaml` starts them, one file to download, no clone:
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/rudini/Dwello/main/compose.yaml
+curl -fsSLO https://github.com/rudini/Dwello/releases/latest/download/compose.yaml   # checksum: docs/installation.md, section 2
 docker compose up -d                          # update: docker compose pull && docker compose up -d
 ```
 `DWELLO_VERSION` in `.env` fixes a version. CI starts `compose.yaml` with the images of each pull request that changes what they read (job «Docker images», #1241). The one-line install scripts in `install/` (`docs/installation.md`, «One line per platform», #579): CI runs `install/linux.sh` in a fresh Ubuntu container, twice (job «Installer (Linux)»); macOS and Windows are tested by hand. On a server, `COMPOSE_PROFILES=https` and `DWELLO_DOMAIN` in `.env` start Caddy with it, which gets the certificate itself (`docs/installation.md`, section 7, #722).

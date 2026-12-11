@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -16,6 +17,8 @@ function repo(commits: [message: string, tag?: string][]) {
 	execFileSync('git', ['clone', '-q', join(dir, 'remote.git'), join(dir, 'work')], { stdio: 'ignore' });
 	git('config', 'user.email', 'test@example.com');
 	git('config', 'user.name', 'Test');
+	// the workflow's checkout holds compose.yaml; it is the file the release publishes with its checksum (#1503)
+	writeFileSync(join(dir, 'work', 'compose.yaml'), 'services: {}\n');
 	for (const [message, tag] of commits) {
 		git('commit', '-q', '--allow-empty', '-m', message);
 		if (tag) git('tag', tag);
@@ -64,7 +67,7 @@ function repo(commits: [message: string, tag?: string][]) {
 			return '';
 		}
 	};
-	return { run, ghCalls, remoteTags, output };
+	return { run, ghCalls, remoteTags, output, dir };
 }
 
 describe('release', () => {
@@ -101,7 +104,15 @@ describe('release', () => {
 	it('gibt einem Merge die nächste Version aus seinen Commits', () => {
 		const { run, ghCalls } = repo([['chore(ci): start', 'v0.1.0'], ['feat(tenants): add a phone number']]);
 		expect(run().status).toBe(0);
-		expect(ghCalls()).toEqual([expect.stringMatching(/^release create v0\.2\.0 --target \w+ --title v0\.2\.0 --generate-notes$/)]);
+		expect(ghCalls()).toEqual([expect.stringMatching(/^release create v0\.2\.0 --target \w+ --title v0\.2\.0 --generate-notes compose\.yaml compose\.yaml\.sha256$/)]);
+	});
+
+	// #1503: the installers run compose.yaml only when its SHA-256 matches the one published next to it
+	it('veröffentlicht compose.yaml mit seiner Prüfsumme', () => {
+		const { run, dir } = repo([['chore(ci): start', 'v0.1.0'], ['feat(tenants): add a phone number']]);
+		expect(run().status).toBe(0);
+		const hash = createHash('sha256').update('services: {}\n').digest('hex');
+		expect(readFileSync(join(dir, 'work', 'compose.yaml.sha256'), 'utf8')).toBe(`${hash}  compose.yaml\n`);
 	});
 
 	it('lässt einen schon getaggten Stand wie er ist', () => {

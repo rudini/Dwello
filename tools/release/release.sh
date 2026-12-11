@@ -29,6 +29,8 @@ else
   last=$(git describe --tags --abbrev=0 --match 'v*')
   next=$(git log --format=%B%x00 "$last"..HEAD | node "$(dirname "$0")/next-version.mjs" "$last")
 fi
-gh release create "v$next" --target "$GITHUB_SHA" --title "v$next" --generate-notes
+# compose.yaml with its SHA-256: the installers run it only when the checksum matches (#1503)
+sha256sum compose.yaml > compose.yaml.sha256
+gh release create "v$next" --target "$GITHUB_SHA" --title "v$next" --generate-notes compose.yaml compose.yaml.sha256
 # the version the images of this release are tagged with (#578)
 echo "version=$next" >> "${GITHUB_OUTPUT:-/dev/null}"

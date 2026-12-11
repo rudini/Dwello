@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -33,5 +34,41 @@ describe.each(['install/linux.sh', 'install/macos.sh'])('%s', (script) => {
 
 	it.each(['https://raw.githubusercontent.com/rudini/Dwello/main', 'http://localhost:8080', 'http://127.0.0.1:8080/x'])('lässt die Quelle %s zu', (source) => {
 		expect(run(script, source).stderr).not.toContain('only over https');
+	});
+});
+
+// #1503: compose.yaml starts a root container, so the installer runs it only when its SHA-256 matches the one published
+// next to it. `curl` here serves the files of a folder and `docker` writes down what it was asked to run.
+describe.each(['install/linux.sh', 'install/macos.sh'])('%s: Prüfsumme von compose.yaml', (script) => {
+	const served = join(home, 'served');
+	const compose = 'services: {}\n';
+	const sum = (text: string) => createHash('sha256').update(text).digest('hex');
+	const serve = (checksum: string) => {
+		rmSync(join(home, 'dwello'), { recursive: true, force: true });
+		rmSync(join(home, 'docker.log'), { force: true });
+		mkdirSync(served, { recursive: true });
+		writeFileSync(join(served, 'compose.yaml'), compose);
+		writeFileSync(join(served, 'compose.yaml.sha256'), `${checksum}  compose.yaml\n`);
+		writeFileSync(join(bin, 'curl'), `#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in -o) out=$2; shift;; http*) url=$1;; esac; shift; done\n[ "$out" = /dev/null ] && { echo 000; exit 0; }\ncp "${served}/$(basename "$url")" "$out"\n`);
+		writeFileSync(join(bin, 'open'), '#!/bin/sh\nexit 0\n');
+		writeFileSync(join(bin, 'docker'), `#!/bin/sh\necho "$@" >> "${join(home, 'docker.log')}"\n`);
+	};
+	const started = () => existsSync(join(home, 'docker.log')) && readFileSync(join(home, 'docker.log'), 'utf8').includes('up -d');
+
+	it('startet Dwello mit der passenden Prüfsumme', () => {
+		serve(sum(compose));
+		const result = run(script, 'http://localhost:8080');
+
+		expect(result.status, result.stderr).toBe(0);
+		expect(started()).toBe(true);
+	});
+
+	it('startet Dwello nicht, wenn die Prüfsumme nicht passt', () => {
+		serve(sum('services: {evil: {}}\n'));
+		const result = run(script, 'http://localhost:8080');
+
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain('checksum');
+		expect(started()).toBe(false);
 	});
 });
