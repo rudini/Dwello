@@ -292,6 +292,11 @@ describe('KI in den Einstellungen', () => {
 			['http://10.example.com/v1', 'KI_ADDRESS_NOT_HTTPS'],
 			['http://192.168.1.10.example.com/v1', 'KI_ADDRESS_NOT_HTTPS'],
 			['http://[fc::1]/v1', 'KI_ADDRESS_NOT_HTTPS'],
+			// #1498: the metadata service of a cloud and other link-local addresses, also over https
+			['http://169.254.169.254/v1', 'KI_ADDRESS_INVALID'],
+			['https://169.254.169.254/v1', 'KI_ADDRESS_INVALID'],
+			['http://[fe80::1]/v1', 'KI_ADDRESS_INVALID'],
+			['http://0.0.0.0/v1', 'KI_ADDRESS_INVALID'],
 			['kein url', 'KI_ADDRESS_INVALID'],
 			['file:///etc/passwd', 'KI_ADDRESS_INVALID']
 		];

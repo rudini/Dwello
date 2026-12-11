@@ -6,6 +6,7 @@
  * Every change goes into the Protokoll (F-4).
  */
 
+import { lookup as dnsLookup } from 'node:dns/promises';
 import { llmConfig, onOperatorServer } from '../config/llm';
 import { db } from '../db/connection';
 import { kiSettings } from '../db/schema';
@@ -154,13 +155,27 @@ export function addressProblem(baseUrl: string) {
 	if (!url || !['http:', 'https:'].includes(url.protocol)) return 'KI_ADDRESS_INVALID';
 	if (/[?#]/.test(baseUrl)) return 'KI_ADDRESS_SUFFIX';
 	if (`${url.username}${url.password}`) return 'KI_ADDRESS_CREDENTIALS';
+	if (isLinkLocal(url.hostname)) return 'KI_ADDRESS_INVALID';
 	if (url.protocol === 'http:' && !OWN_NETWORK.test(url.hostname)) return 'KI_ADDRESS_NOT_HTTPS';
 	return null;
 }
 
-function checkAddress(baseUrl: string) {
+// #1498: the cloud's metadata service (169.254.169.254) and other link-local or unspecified addresses are no KI provider,
+// neither written as an address nor behind a name that resolves to one (the own network of #580 stays allowed)
+const LINK_LOCAL = /^(169\.254(\.\d+){2}|0(\.\d+){3}|\[?fe[89ab][\da-f]:[^\]]*\]?|\[?::\]?|\[?::ffff:(169\.254|0)[.:][^\]]*\]?)$/i;
+export const isLinkLocal = (address: string) => LINK_LOCAL.test(address);
+
+export async function resolvesToLinkLocal(
+	hostname: string,
+	lookup: (name: string) => Promise<{ address: string }[]> = (name) => dnsLookup(name, { all: true })
+) {
+	return (await lookup(hostname.replace(/^\[|\]$/g, '')).catch(() => [])).some(({ address }) => isLinkLocal(address));
+}
+
+async function checkAddress(baseUrl: string) {
 	const problem = addressProblem(baseUrl);
-	if (problem) throw new CodedError(problem, 'Diese Adresse kann Dwello nicht verwenden.');
+	const blocked = !problem && (await resolvesToLinkLocal(new URL(baseUrl).hostname));
+	if (problem || blocked) throw new CodedError(problem ?? 'KI_ADDRESS_INVALID', 'Diese Adresse kann Dwello nicht verwenden.');
 }
 
 const locked = () => new CodedError('KI_SET_BY_OPERATOR', 'Die KI ist vom Betreiber festgelegt.');
@@ -189,7 +204,7 @@ export async function saveKiSettings(input: KiInput) {
 		throw new CodedError('KI_PROVIDER_INCOMPLETE', 'Es fehlen Angaben zum Anbieter der KI.', {
 			missing: missing.join(',')
 		});
-	checkAddress(values.baseUrl);
+	await checkAddress(values.baseUrl);
 	const apiKey = await keyFor(values.baseUrl, values.apiKey);
 	const apiKeyEncrypted = apiKey ? await encrypt(apiKey) : null;
 	const { provider, providerCountry: country } = values;
@@ -213,7 +228,7 @@ export async function checkKiConnection(
 ): Promise<{ result: 'ok' | 'wrong-key' | 'unreachable' | 'no-images' }> {
 	if (llmConfig.byOperator) throw locked();
 	const { baseUrl, model, apiKey: entered } = trimmed(input);
-	checkAddress(baseUrl);
+	await checkAddress(baseUrl);
 	const apiKey = await keyFor(baseUrl, entered);
 	let response: Response;
 	try {
