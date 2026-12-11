@@ -37,7 +37,7 @@ case "$*" in
   *compare/*) [ -z "$COMPARE_FAILS" ] || exit 1; printf '%s\\n' $CHANGED ;;
   *statuses/*|*issues/*/comments*|*reviews\\ -f\\ event*) ;;
   *pulls/7/reviews*) jq -r "\${@: -1}" <<< "$REVIEWS" ;;
-  *pulls/7/files*) if [[ "$*" == *--jq* ]]; then printf '%s\\n' $OWN; else echo '[]'; fi ;;
+  *pulls/7/files*) if [[ "$*" == *--jq* ]]; then [ -z "$OWN_FAILS" ] || [[ "$*" != *"'.[].filename'"* && "$*" != *" .[].filename" ]] || exit 1; printf '%s\\n' $OWN; else echo '[]'; fi ;;
   *contents/*) exit 1 ;;
   *--jq\\ .draft*) echo false ;;
   *--jq\\ .head.sha*) echo headsha ;;
@@ -51,6 +51,7 @@ function run({
 	changed = '' as string,
 	own = undefined as string | undefined,
 	compareFails = false,
+	ownFails = false,
 	apiKey = 'key',
 	reportCall = 1,
 	reportAt = '2026-11-09T10:02:00Z',
@@ -70,7 +71,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 	const log = join(dir, 'gh.log');
 	writeFileSync(log, '');
 	writeFileSync(`${log}.curl`, '');
-	spawnSync('bash', ['-e', '-c', script()], {
+	spawnSync('bash', ['-eo', 'pipefail', '-c', script()], {
 		cwd: dir,
 		env: {
 			PATH: `${bin}:${process.env.PATH}`,
@@ -91,6 +92,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			REPORT_AT: reportAt,
 			CHANGED: changed,
 			OWN: own ?? changed,
+			OWN_FAILS: ownFails ? '1' : '',
 			COMPARE_FAILS: compareFails ? '1' : '',
 			REVIEWS: JSON.stringify(reviews)
 		}
@@ -196,6 +198,11 @@ describe('gemini-review: erneute Prüfung nach Änderung am App-Code', () => {
 
 	it('prüft den neuen Stand, wenn der Vergleich nicht möglich ist', () => {
 		const { calls } = run({ reviews: [review()], compareFails: true });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
+	});
+
+	it('prüft den neuen Stand, wenn die Dateien des Pull Requests nicht gelesen werden können', () => {
+		const { calls } = run({ reviews: [review()], changed: 'tests/unit/a.test.ts', ownFails: true });
 		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
 	});
 
