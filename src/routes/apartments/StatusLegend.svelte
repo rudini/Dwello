@@ -10,20 +10,23 @@
 </script>
 
 <Panel title={m.apartments_legend_title()} testid="apartment-status-legend">
-	<dl class="grid gap-4 md:grid-cols-2">
-		{#each statuses as status (status)}
-			<div class="flex flex-col items-start gap-2">
-				<dt>
-					<Badge
-						tone={statusTones[status]}
-						icon={statusIcons[status]}
-						label={statusLabels[status]}
-					/>
-				</dt>
-				<dd class="text-ink-muted">{statusHelp[status]}</dd>
-			</div>
-		{/each}
-	</dl>
+	<!-- by the width of its card: narrow beside the Wohnungen of a Gebäude (#1625) -->
+	<div class="@container">
+		<dl class="grid gap-4 @2xl:grid-cols-2">
+			{#each statuses as status (status)}
+				<div class="flex flex-col items-start gap-2">
+					<dt>
+						<Badge
+							tone={statusTones[status]}
+							icon={statusIcons[status]}
+							label={statusLabels[status]}
+						/>
+					</dt>
+					<dd class="text-ink-muted">{statusHelp[status]}</dd>
+				</div>
+			{/each}
+		</dl>
+	</div>
 	<p class="text-ink-muted">
 		{m.apartments_legend_text()}
 	</p>

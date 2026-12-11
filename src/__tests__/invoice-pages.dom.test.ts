@@ -406,6 +406,17 @@ describe('Rechnungsdetail', () => {
 		);
 	});
 
+	// #1625: the template of the detail pages; the content carries the master data of a Rechnung, so it comes first
+	it('zeigt die Angaben in der breiten Spalte zuerst, Beleg und Löschen in der schmalen', () => {
+		show(InvoicePage, { data: { invoice: invoice(), returnTo: null } });
+		const main = byTestId('detail-main')!;
+		const side = byTestId('detail-side')!;
+
+		expect(main.contains(byTestId('invoice-amount'))).toBe(true);
+		expect(side.contains(byTestId('invoice-delete-button'))).toBe(true);
+		expect(main.nextElementSibling).toBe(side);
+	});
+
 	it('führt sonst über die Brotkrumen zur Rechnungsliste', () => {
 		show(InvoicePage, { data: { invoice: invoice(), returnTo: null } });
 

@@ -52,6 +52,12 @@ describe('Bestätigung einer Seitenaktion', () => {
 		expect(submitted).toHaveBeenCalledOnce();
 	});
 
+	// #1625: closed, its form took a place in the page's stack of cards and left a gap between two of them
+	it('nimmt in der Seite keinen Platz ein', () => {
+		open({ open: false });
+		expect(document.querySelector('form')!.hidden).toBe(true);
+	});
+
 	it('schliesst nach Erfolg', async () => {
 		const onsuccess = open();
 		await answer('success');

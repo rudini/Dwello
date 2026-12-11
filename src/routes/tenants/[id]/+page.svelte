@@ -5,6 +5,7 @@
 	import { addToast } from '$lib/stores';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import DetailColumns from '$lib/ui/DetailColumns.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import TenantAnonymiseCard from './TenantAnonymiseCard.svelte';
 	import TenantContactCard from './TenantContactCard.svelte';
@@ -65,8 +66,8 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-		<div class="flex flex-col gap-6">
+	<DetailColumns>
+		{#snippet side()}
 			<TenantContactCard {tenant} />
 			<TenantRentalCard rental={data.rental} />
 			<!-- #1527: exports are the Administrators' -->
@@ -81,8 +82,8 @@
 					error={form?.anonymiseError}
 				/>
 			{/if}
-		</div>
-		<div class="flex flex-col gap-6 lg:col-span-2">
+		{/snippet}
+		{#snippet main()}
 			<TenantContracts contracts={data.contractHistory} />
 			<TenantDocumentsCard
 				documents={data.documents}
@@ -91,8 +92,8 @@
 				{form}
 				demo={data.demo}
 			/>
-		</div>
-	</div>
+		{/snippet}
+	</DetailColumns>
 </div>
 
 <ActionDialog
