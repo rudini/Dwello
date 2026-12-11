@@ -1843,6 +1843,22 @@ describe('Abrechnungsdetail', () => {
 		).toBeTruthy();
 	});
 
+	// #1624 (code review C-2): the panels below the costs share one row; with two columns the last two share the
+	// second row, so none stands beside an empty cell
+	it('stellt die Felder unter der Kostenaufstellung ohne leere Zelle nebeneinander', () => {
+		detail();
+		const side = byTestId('statement-side-panels')!;
+		const classes = (element: Element) => element.className.split(/\s+/);
+
+		expect(classes(side.parentElement!)).toEqual(
+			expect.arrayContaining(['grid', '@3xl:grid-cols-2', '@5xl:grid-cols-3'])
+		);
+		expect(classes(side)).toEqual(
+			expect.arrayContaining(['@3xl:col-span-2', '@3xl:grid-cols-2', '@5xl:col-span-1', '@5xl:grid-cols-1'])
+		);
+		expect(side.closest('.\\@container')).not.toBeNull();
+	});
+
 	it('bricht weder Prozente noch ein Minus von seinem Betrag um', () => {
 		detail();
 		const nowrap = (element: Element) =>

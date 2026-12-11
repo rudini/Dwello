@@ -29,6 +29,14 @@ describe('Tabelle', () => {
 		expect(document.querySelector('caption')).toBeNull();
 	});
 
+	// code review 1624 C-4: a caption in view names the table itself
+	it('benennt eine Tabelle mit sichtbarer Beschriftung nicht doppelt', () => {
+		show(Table, { caption: 'Positionen', columns: [{ label: 'Betrag' }], children: markup('<tr><td>1</td></tr>') });
+
+		expect(document.querySelector('table')!.hasAttribute('aria-label')).toBe(false);
+		expect(document.querySelector('caption')!.textContent).toBe('Positionen');
+	});
+
 	// #1624: a table of many numeric columns keeps them closer
 	it('rückt die Spalten einer dichten Tabelle enger zusammen', () => {
 		show(Table, { caption: 'Positionen', columns: [{ label: 'Betrag', numeric: true }], children: markup('<tr><td>1</td></tr>'), dense: true });

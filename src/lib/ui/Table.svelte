@@ -36,7 +36,7 @@
 	     where the table just fits (#1624) -->
 	<table
 		class="w-full border-collapse text-left"
-		aria-label={caption}
+		aria-label={captionHidden ? caption : undefined}
 		data-testid={testid}
 	>
 		{#if !captionHidden}

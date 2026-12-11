@@ -288,7 +288,11 @@
 		<div class="flex min-w-0 flex-col gap-8">
 			<PartiesPanel {statement} />
 		</div>
-		<div class="flex min-w-0 flex-col gap-8">
+		<!-- with two columns these two share the second row, so no cell stays empty (code review 1624 C-2) -->
+		<div
+			class="grid min-w-0 items-start gap-8 @3xl:col-span-2 @3xl:grid-cols-2 @5xl:col-span-1 @5xl:grid-cols-1"
+			data-testid="statement-side-panels"
+		>
 			<MoreActions
 				{statement}
 				splitKeys={data.later?.splitKeys ?? []}
