@@ -34,10 +34,10 @@ report() {
 }
 case "$*" in
   *--paginate\\ repos/rudini/Dwello/issues/7/comments*) report ;;
-  *compare/*) printf '%s\\n' $CHANGED ;;
+  *compare/*) [ -z "$COMPARE_FAILS" ] || exit 1; printf '%s\\n' $CHANGED ;;
   *statuses/*|*issues/*/comments*|*reviews\\ -f\\ event*) ;;
   *pulls/7/reviews*) jq -r "\${@: -1}" <<< "$REVIEWS" ;;
-  *pulls/7/files*) [[ "$*" == *--jq* ]] || echo '[]' ;;
+  *pulls/7/files*) if [[ "$*" == *--jq* ]]; then printf '%s\\n' $OWN; else echo '[]'; fi ;;
   *contents/*) exit 1 ;;
   *--jq\\ .draft*) echo false ;;
   *--jq\\ .head.sha*) echo headsha ;;
@@ -49,6 +49,8 @@ esac
 function run({
 	reviews = [] as { user: { login: string; type: string }; body: string; id?: number; commit_id?: string }[],
 	changed = '',
+	own = changed,
+	compareFails = false,
 	apiKey = 'key',
 	reportCall = 1,
 	reportAt = '2026-11-09T10:02:00Z',
@@ -88,6 +90,8 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			REPORT_CALL: String(reportCall),
 			REPORT_AT: reportAt,
 			CHANGED: changed,
+			OWN: own,
+			COMPARE_FAILS: compareFails ? '1' : '',
 			REVIEWS: JSON.stringify(reviews)
 		}
 	});
@@ -188,6 +192,21 @@ describe('gemini-review: erneute Prüfung nach Änderung am App-Code', () => {
 		const states = calls.filter((call) => call.includes('/statuses/'));
 		expect(states[0]).toContain('state=pending');
 		expect(states.at(-1)).toEqual(passed);
+	});
+
+	it('prüft den neuen Stand, wenn der Vergleich nicht möglich ist', () => {
+		const { calls } = run({ reviews: [review()], compareFails: true });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
+	});
+
+	it('prüft nicht erneut, wenn der Review schon den aktuellen Stand betraf', () => {
+		const { calls } = run({ reviews: [{ ...review(), commit_id: 'headsha' }], changed: 'src/lib/api.ts' });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
+	});
+
+	it('prüft nicht erneut, wenn App-Code nur durch einen Merge von main kam', () => {
+		const { calls } = run({ reviews: [review()], changed: 'src/lib/api.ts', own: 'tests/unit/a.test.ts' });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
 	});
 
 	it('prüft nicht erneut, wenn danach nur Tests, Docs, Texte oder .claude geändert wurden', () => {

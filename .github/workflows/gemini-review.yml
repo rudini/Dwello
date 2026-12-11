@@ -67,13 +67,14 @@ jobs:
           }
           # the pull request has a Gemini review
           reviewed() { [ -n "$(reviews)" ]; }
-          # app code changed between the commit of the last review and the head (#1593); app code is anything outside
-          # tests/ (with the e2e features and steps), docs/, *.md and .claude/. A commit that cannot be compared (history
-          # rewritten) counts as changed.
+          # app code of the pull request changed between the commit of the last review and the head (#1593); app code is
+          # anything outside tests/ (with the e2e features and steps), docs/, *.md and .claude/. Files that came in by a
+          # merge of main are not the pull request's. A commit that cannot be compared (history rewritten) counts as changed.
           app_changed_since() {
-            local files
+            local files own
             files=$(gh api --paginate "repos/$GH_REPO/compare/$1...$2" --jq '.files[].filename') || return 0
-            printf '%s' "$files" | grep -qvE '^(tests/|docs/|\.claude/)|\.md$'
+            own=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename')
+            printf '%s\n' "$files" | grep -Fxf <(printf '%s\n' "$own") | grep -v '^$' | grep -qvE '^(tests/|docs/|\.claude/)|\.md$'
           }
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # the head the review belongs to, or, before one is read, the pull request's head now; a new push needs it again
