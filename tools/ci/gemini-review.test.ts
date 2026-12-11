@@ -48,8 +48,8 @@ esac
 /** Runs the step after CI finished and returns its folder (request.json) and the gh calls it made */
 function run({
 	reviews = [] as { user: { login: string; type: string }; body: string; id?: number; commit_id?: string }[],
-	changed = '',
-	own = changed,
+	changed = '' as string,
+	own = undefined as string | undefined,
 	compareFails = false,
 	apiKey = 'key',
 	reportCall = 1,
@@ -90,7 +90,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			REPORT_CALL: String(reportCall),
 			REPORT_AT: reportAt,
 			CHANGED: changed,
-			OWN: own,
+			OWN: own ?? changed,
 			COMPARE_FAILS: compareFails ? '1' : '',
 			REVIEWS: JSON.stringify(reviews)
 		}
