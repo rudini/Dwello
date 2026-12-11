@@ -17,7 +17,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	try {
 		response = await fetch(MCP, { method: 'POST', headers, body: await request.text(), signal: AbortSignal.timeout(TIMEOUT_MS) });
 	} catch {
-		return Response.json({ error: 'Bad Gateway' }, { status: 502 });
+		return Response.json({ error: 'Backend not reachable' }, { status: 502 });
 	}
 	return new Response(response.body, {
 		status: response.status,

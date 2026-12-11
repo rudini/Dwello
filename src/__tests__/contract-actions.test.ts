@@ -21,6 +21,9 @@ import contractMissing from '../../tests/contracts/contract-missing-statements.j
 import { overLimit, page as listPage } from './helpers/paged-list';
 import contractsMissing from '../../tests/contracts/contracts-missing-statements.json';
 
+// the id of a statement is a UUID (#1496)
+const DRAFT = '00000000-0000-4000-8000-000000000001';
+
 describe('Vertragsstatus', () => {
 	it('gibt dem Detail den Tag des Servers mit', async () => {
 		const urls: string[] = [];
@@ -539,14 +542,14 @@ describe('Entwurf löschen und Mietvertrag beenden', () => {
 		return { calls, result };
 	}
 	const draft = {
-		id: 's1',
+		id: DRAFT,
 		contractId: 'c1',
 		status: 'draft',
 		periodStart: '2025-01-01',
 		periodEnd: '2025-12-31',
 		building: { id: 'b1' }
 	};
-	const fields = { endDate: '2025-03-31', pastConfirmed: 'on', statementId: 's1' };
+	const fields = { endDate: '2025-03-31', pastConfirmed: 'on', statementId: DRAFT };
 
 	// #141: one request, so the backend keeps the draft when it refuses the end
 	it('löscht den Entwurf mit dem Beenden in einem Schritt und öffnet den Assistenten', async () => {
@@ -560,7 +563,7 @@ describe('Entwurf löschen und Mietvertrag beenden', () => {
 			[
 				'PUT',
 				'http://localhost:3001/api/v1/contracts/c1',
-				{ endDate: '2025-03-31', terminated: true, confirmPastEnd: true, deleteDraft: 's1' }
+				{ endDate: '2025-03-31', terminated: true, confirmPastEnd: true, deleteDraft: DRAFT }
 			]
 		]);
 	});
@@ -589,7 +592,7 @@ describe('Entwurf löschen und Mietvertrag beenden', () => {
 
 	// the backend asks for the confirmation (#788) and keeps the draft when it refuses
 	it('verlangt auch hier die Bestätigung eines vergangenen Vertragsendes', async () => {
-		const { result } = run({ endDate: '2025-03-31', statementId: 's1' }, draft, 400, endPast);
+		const { result } = run({ endDate: '2025-03-31', statementId: DRAFT }, draft, 400, endPast);
 		expect(await result).toMatchObject({
 			status: 400,
 			data: {
@@ -817,7 +820,7 @@ describe('Entwurf löschen und Mietvertrag unbefristet weiterführen', () => {
 			return Response.json(answer, { status: init?.method === 'PUT' ? put : 200 });
 		}) as typeof globalThis.fetch;
 		const form = new FormData();
-		form.append('statementId', 's1');
+		form.append('statementId', DRAFT);
 		const request = new Request('http://localhost:3000', { method: 'POST', body: form });
 		const result = (actions.continueDeletingDraft as (event: never) => Promise<unknown>)({
 			params: { id: 'c1' },
@@ -827,7 +830,7 @@ describe('Entwurf löschen und Mietvertrag unbefristet weiterführen', () => {
 		return { calls, result };
 	}
 	const draft = {
-		id: 's1',
+		id: DRAFT,
 		contractId: 'c1',
 		status: 'draft',
 		periodStart: '2025-01-01',
@@ -844,7 +847,7 @@ describe('Entwurf löschen und Mietvertrag unbefristet weiterführen', () => {
 			location: '/statements/generate?building=b1&start=2025-01-01&end=2025-12-31'
 		});
 		expect(calls.filter((call) => call.method).map((c) => [c.method, c.url, c.body])).toEqual([
-			['PUT', 'http://localhost:3001/api/v1/contracts/c1', { endDate: null, deleteDraft: 's1' }]
+			['PUT', 'http://localhost:3001/api/v1/contracts/c1', { endDate: null, deleteDraft: DRAFT }]
 		]);
 	});
 
