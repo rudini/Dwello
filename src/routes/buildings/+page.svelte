@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
-	import { showAppliedFilter } from '$lib/utils/list-filter';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import type { BuildingsListData } from '$lib/types';
 	import Button from '$lib/ui/Button.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import ResultList from '$lib/ui/ResultList.svelte';
 	import TextInput from '$lib/ui/TextInput.svelte';
@@ -28,9 +28,6 @@
 		goto('/buildings');
 	}
 
-	let form = $state<HTMLFormElement>();
-	showAppliedFilter(() => form);
-
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
@@ -50,15 +47,8 @@
 	</PageHeader>
 
 	<!-- a plain GET form: the browser sends a search made before the app reacts, the router one made after (#754) -->
-	<form
-		bind:this={form}
-		method="GET"
-		action="/buildings"
-		role="search"
-		aria-label={m.list_search_label()}
-		class="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6"
-	>
-		<div class="grid gap-4 md:grid-cols-2">
+	<FilterBar action="/buildings" chosen={[param('city')]}>
+		{#snippet searchField()}
 			<TextInput
 				id="search"
 				name="search"
@@ -68,6 +58,8 @@
 				required={false}
 				testid="building-search-input"
 			/>
+		{/snippet}
+		{#snippet moreFilters()}
 			<TextInput
 				id="city"
 				name="city"
@@ -76,8 +68,8 @@
 				required={false}
 				testid="building-city-filter"
 			/>
-		</div>
-		<div class="flex flex-wrap gap-4">
+		{/snippet}
+		{#snippet buttons()}
 			<Button type="submit" icon="search" testid="building-search-submit"
 				>{m.buildings_search_submit()}</Button
 			>
@@ -87,8 +79,8 @@
 					>{m.buildings_reset_filters()}</Button
 				>
 			{/if}
-		</div>
-	</form>
+		{/snippet}
+	</FilterBar>
 
 	{#if data.buildings.length === 0}
 		<section class="rounded-panel border border-line bg-surface">

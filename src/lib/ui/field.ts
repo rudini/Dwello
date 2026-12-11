@@ -10,3 +10,6 @@ export interface FieldControl {
 	describedBy: string | undefined;
 	invalid: boolean;
 }
+
+/** Context a FilterBar sets: its fields show their help below the control, so a row's labels and controls line up (#1622) */
+export const helpBelowKey = Symbol('help below the control');

@@ -1,7 +1,15 @@
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
-import { announcedResult, focusedFilter, listHeading, listSearchText, offeredResets } from '../questions/list';
-import { chooseInListFilter, typeIntoListSearch } from '../tasks/list';
+import {
+	announcedResult,
+	focusedFilter,
+	listFilterShown,
+	listHeading,
+	listSearchShown,
+	listSearchText,
+	offeredResets
+} from '../questions/list';
+import { chooseInListFilter, openListFilters, reloadList, typeIntoListSearch } from '../tasks/list';
 
 const { When, Then } = createBdd(test);
 
@@ -38,3 +46,26 @@ Then('sagt die Seite das Ergebnis {string} an', async ({ verwalter }, result: st
 Then('zeigt die Suche {string}', async ({ verwalter, names }, term: string) => {
 	await verwalter.sees(listSearchText).toBe(names.get(term) ?? term);
 });
+
+// #1622: on the phone only the search shows until «Filter» opens the other filters
+Then(
+	'sieht der Liegenschaftsverwalter die Suche der Liste, aber den Filter {string} nicht',
+	async ({ verwalter }, filter: string) => {
+		await verwalter.sees(listSearchShown).toBe(true);
+		await verwalter.sees(listFilterShown(filter)).toBe(false);
+	}
+);
+
+When('der Liegenschaftsverwalter die Filter der Liste öffnet', async ({ verwalter }) => {
+	await verwalter.attemptsTo(openListFilters);
+});
+
+// #1622: a set filter keeps the filters open, also on a page opened with it
+Then(
+	'sieht der Liegenschaftsverwalter den Filter {string} auch nach erneutem Laden der Seite',
+	async ({ verwalter }, filter: string) => {
+		await verwalter.sees(listFilterShown(filter)).toBe(true);
+		await verwalter.attemptsTo(reloadList);
+		await verwalter.sees(listFilterShown(filter)).toBe(true);
+	}
+);

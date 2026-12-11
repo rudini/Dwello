@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { applyFilterChoice, showAppliedFilter } from '$lib/utils/list-filter';
 	import { m } from '$lib/paraglide/messages';
 	import Button from '$lib/ui/Button.svelte';
+	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import Field from '$lib/ui/Field.svelte';
 	import { controlClass } from '$lib/ui/field';
 
@@ -20,21 +20,10 @@
 		{ value: 'future', label: m.tenants_future_filter() },
 		{ value: 'inactive', label: m.tenants_former_filter() }
 	];
-
-	let form = $state<HTMLFormElement>();
-	showAppliedFilter(() => form);
 </script>
 
-<form
-	bind:this={form}
-	method="GET"
-	action="/tenants"
-	role="search"
-	onchange={applyFilterChoice}
-	aria-label={m.list_search_label()}
-	class="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6 lg:flex-row lg:items-end"
->
-	<div class="lg:flex-1">
+<FilterBar action="/tenants" chosen={[filters.status]}>
+	{#snippet searchField()}
 		<Field id="search" label={m.buildings_search()} help={m.tenants_search_help()}>
 			{#snippet children(control)}
 				<input
@@ -48,28 +37,30 @@
 				/>
 			{/snippet}
 		</Field>
-	</div>
-	<Field id="status" label={m.nav_tenants()}>
-		{#snippet children(control)}
-			<select
-				id={control.id}
-				name="status"
-				class={controlClass(false)}
-				data-testid="tenants-status-filter"
-			>
-				<option value="" selected={!filters.status}>{m.tenants_all()}</option>
-				{#each statuses as status (status.value)}
-					<option value={status.value} selected={status.value === filters.status}
-						>{status.label}</option
-					>
-				{/each}
-			</select>
-		{/snippet}
-	</Field>
-	<div class="flex flex-wrap gap-4">
+	{/snippet}
+	{#snippet moreFilters()}
+		<Field id="status" label={m.nav_tenants()}>
+			{#snippet children(control)}
+				<select
+					id={control.id}
+					name="status"
+					class={controlClass(false)}
+					data-testid="tenants-status-filter"
+				>
+					<option value="" selected={!filters.status}>{m.tenants_all()}</option>
+					{#each statuses as status (status.value)}
+						<option value={status.value} selected={status.value === filters.status}
+							>{status.label}</option
+						>
+					{/each}
+				</select>
+			{/snippet}
+		</Field>
+	{/snippet}
+	{#snippet buttons()}
 		<Button type="submit" icon="search" testid="tenants-search-submit"
 			>{m.buildings_search_submit()}</Button
 		>
 		{#if reset}<Button variant="ghost" href="/tenants">{m.buildings_reset_filters()}</Button>{/if}
-	</div>
-</form>
+	{/snippet}
+</FilterBar>

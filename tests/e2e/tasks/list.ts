@@ -1,7 +1,7 @@
 import type { Activity } from '../screenplay/actor';
-import { Enter, Select, Wait } from '../screenplay/interactions';
+import { Click, Enter, Navigate, Select, Wait } from '../screenplay/interactions';
 import { Attribute, Value } from '../screenplay/questions';
-import { listFilter, listSearchField } from '../targets/list';
+import { listFilter, listFilterToggle, listSearchField } from '../targets/list';
 
 // #662: typed, not searched yet
 export const typeIntoListSearch = (term: string) => Enter.theValue(term).into(listSearchField);
@@ -14,3 +14,7 @@ export const chooseInListFilter = (label: string, option: string): Activity => a
 	const [name, value] = [await actor.answer(Attribute.named('name').of(filter)), await actor.answer(Value.of(filter))];
 	await actor.attemptsTo(Wait.forUrl((url) => url.searchParams.get(name ?? '') === value));
 };
+
+// #1622: on the phone, the filters beside the search
+export const openListFilters = Click.on(listFilterToggle);
+export const reloadList = Navigate.reload;

@@ -864,6 +864,10 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 		await actor.attemptsTo(Click.on(on.mobileMenuButton));
 		await actor.attemptsTo(Wait.until(on.mainNavigationDialog(await say(actor, 'Hauptnavigation'))));
 	},
+	'filters-open': (_, viewport) => async (actor) => {
+		if (viewport !== 'mobile') return; // wider, every filter always shows (#1622)
+		await actor.attemptsTo(Click.on(on.filterBarToggle), Wait.until(on.filterBarMore));
+	},
 	'language-menu-open': () => (actor) => actor.attemptsTo(openLanguageChoice, Wait.until(on.languageOptions)),
 	'user-menu-open': () => (actor) => actor.attemptsTo(Click.on(userMenuButton), Wait.until(on.userMenuSettings)),
 	'logout-refused': () => (actor) => actor.attemptsTo(loseXsrfToken, refusedSignOut),

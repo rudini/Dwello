@@ -6,6 +6,7 @@
 	import type { StatementDocument } from '$lib/types';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import Field from '$lib/ui/Field.svelte';
+	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import { controlClass } from '$lib/ui/field';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import DocumentItem from './DocumentItem.svelte';
@@ -99,25 +100,29 @@
 		</ul>
 	</nav>
 
-	<Field id="documents-tenant" label={m.contracts_tenant()}>
-		{#snippet children(control)}
-			<select
-				id={control.id}
-				aria-describedby={control.describedBy}
-				class={controlClass(false)}
-				value={data.tenantId ?? ''}
-				onchange={chooseTenant}
-				data-testid="documents-tenant-filter"
-			>
-				<option value="">{m.tenants_all()}</option>
-				{#each data.tenants as tenant (tenant.id)}
-					<option value={tenant.id}
-						>{tenant.place ? `${tenant.name}, ${tenant.place}` : tenant.name}</option
+	<FilterBar>
+		{#snippet moreFilters()}
+			<Field id="documents-tenant" label={m.contracts_tenant()}>
+				{#snippet children(control)}
+					<select
+						id={control.id}
+						aria-describedby={control.describedBy}
+						class={controlClass(false)}
+						value={data.tenantId ?? ''}
+						onchange={chooseTenant}
+						data-testid="documents-tenant-filter"
 					>
-				{/each}
-			</select>
+						<option value="">{m.tenants_all()}</option>
+						{#each data.tenants as tenant (tenant.id)}
+							<option value={tenant.id}
+								>{tenant.place ? `${tenant.name}, ${tenant.place}` : tenant.name}</option
+							>
+						{/each}
+					</select>
+				{/snippet}
+			</Field>
 		{/snippet}
-	</Field>
+	</FilterBar>
 
 	<!-- a refusal of «Als versendet markieren» shows in its open confirmation (Code-Review 534-2 C-15) -->
 
