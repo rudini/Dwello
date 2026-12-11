@@ -1,6 +1,6 @@
 import type { Activity } from '../screenplay/actor';
 import { Click, Enter, Navigate, Select, Wait } from '../screenplay/interactions';
-import { Attribute, Value } from '../screenplay/questions';
+import { Attribute, Value, Visibility } from '../screenplay/questions';
 import { listFilter, listFilterToggle, listSearchField } from '../targets/list';
 
 // #662: typed, not searched yet
@@ -17,4 +17,8 @@ export const chooseInListFilter = (label: string, option: string): Activity => a
 
 // #1622: on the phone, the filters beside the search
 export const openListFilters = Click.on(listFilterToggle);
+// where the filters are folded (phone), the user opens them before choosing one
+export const openFoldedListFilters: Activity = async (actor) => {
+	if (await actor.answer(Visibility.of(listFilterToggle))) await actor.attemptsTo(openListFilters);
+};
 export const reloadList = Navigate.reload;

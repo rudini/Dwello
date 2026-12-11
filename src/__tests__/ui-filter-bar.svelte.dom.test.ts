@@ -19,7 +19,7 @@ describe('Filterleiste', () => {
 	it('zeigt unter der breiten Ansicht nur die Suche, bis «Filter» die übrigen Filter öffnet', () => {
 		show(FilterBar, { action: '/invoices', searchField, moreFilters });
 
-		expect(more().className.split(' ')).toEqual(expect.arrayContaining(['hidden', '@2xl:contents']));
+		expect(more().className.split(' ')).toEqual(expect.arrayContaining(['hidden', '@lg:contents']));
 		expect(toggle()!.textContent).toContain('Filter');
 		expect(toggle()!.getAttribute('aria-expanded')).toBe('false');
 

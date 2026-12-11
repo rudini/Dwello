@@ -54,12 +54,12 @@
 		aria-label={searchField ? m.list_search_label() : undefined}
 		onchange={searchField ? applyFilterChoice : undefined}
 		{...form}
-		class="grid items-start gap-4 rounded-panel border border-line bg-surface p-6 @2xl:grid-cols-2 @5xl:grid-cols-4"
+		class="grid items-start gap-4 rounded-panel border border-line bg-surface p-6 @2xl:grid-cols-2 @5xl:grid-cols-3"
 	>
 		{#if searchField}<div class="@2xl:col-span-2">{@render searchField()}</div>{/if}
 		<div
 			bind:this={more}
-			class={shown ? 'contents' : 'hidden @2xl:contents'}
+			class={shown ? 'contents' : 'hidden @lg:contents'}
 			data-testid="filter-bar-more"
 		>
 			{@render moreFilters?.()}
@@ -69,7 +69,7 @@
 				{@render buttons?.()}
 				{#if searchField && moreFilters && !set}
 					<!-- hidden where the wide layout shows every filter -->
-					<div class="@2xl:hidden">
+					<div class="@lg:hidden">
 						<Button icon="sliders" expanded={opened} onclick={toggle} testid="filter-bar-toggle">
 							{m.list_filters_toggle()}
 						</Button>
