@@ -11,6 +11,7 @@
 	} from '$lib/statement';
 	import Badge from '$lib/ui/Badge.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import { row } from '$lib/ui/ResultList.svelte';
 	import { formatCurrency, formatDate } from '$lib/utils/format';
 
 	// One statement: the whole row opens it, named by tenant and number; PDF and payment stay buttons of their own
@@ -29,12 +30,9 @@
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
-<!-- Stacked while the column is narrower than 56rem (#658); side by side only where all columns fit, the actions never shrink -->
-<li
-	class="relative flex flex-col gap-2 p-4 hover:bg-sunken @4xl:flex-row @4xl:items-center @4xl:gap-4"
-	data-testid="statement-row-{statement.id}"
->
-	<div class="flex min-w-0 flex-col gap-2 break-words @4xl:flex-1">
+<!-- #1626: on the phone the balance beside the name, then the status, then the actions -->
+<li class={row.item} data-testid="statement-row-{statement.id}">
+	<div class={row.name}>
 		<a
 			href="/statements/{statement.id}"
 			class="flex flex-col after:absolute after:inset-0"
@@ -58,9 +56,7 @@
 			>
 		</p>
 	</div>
-	<p
-		class="flex gap-2 tabular-nums @4xl:w-40 @4xl:shrink-0 @4xl:flex-col @4xl:gap-0 @4xl:text-right"
-	>
+	<p class="{row.amount} flex flex-col">
 		<span class="text-ink-muted">{balanceLabel(statement.balance)}</span>
 		<span class="font-semibold text-ink">{formatCurrency(Math.abs(statement.balance))}</span>
 		{#if partPaid(statement)}
@@ -69,7 +65,7 @@
 			>
 		{/if}
 	</p>
-	<div class="flex flex-col items-start gap-1 @4xl:w-40 @4xl:shrink-0">
+	<div class={row.status}>
 		<Badge
 			tone={statusTones[statement.status]}
 			icon={statementIcons[statement.status]}
@@ -91,8 +87,7 @@
 			>
 		{/if}
 	</div>
-	<!-- Above the row link, so these stay their own buttons -->
-	<div class="relative flex flex-wrap gap-2 @4xl:w-64 @4xl:shrink-0 @4xl:flex-col @4xl:items-end">
+	<div class="{row.action} @4xl:w-64 @4xl:flex-col @4xl:flex-nowrap @4xl:items-end">
 		{#if statement.pdfGeneratedAt}
 			<Button
 				href="/api/statements/{statement.id}/pdf"

@@ -3,6 +3,7 @@
 	import { contractPeriod, statusBadges } from '$lib/contract-status';
 	import type { ContractWithDetails } from '$lib/types';
 	import Badge from '$lib/ui/Badge.svelte';
+	import { row } from '$lib/ui/ResultList.svelte';
 	import { formatCurrency } from '$lib/utils/format';
 
 	// One contract in the list: the tenant's name opens it, the whole row is its link; its status from the backend
@@ -12,11 +13,8 @@
 	const badge = $derived(statusBadges[status]);
 </script>
 
-<li
-	class="relative flex flex-col gap-2 px-6 py-4 hover:bg-sunken @2xl:flex-row @2xl:items-center @2xl:gap-6"
-	data-testid="contract-row-{contract.id}"
->
-	<div class="flex flex-col gap-1 @2xl:w-1/4">
+<li class={row.item} data-testid="contract-row-{contract.id}">
+	<div class={row.name}>
 		<a
 			href="/contracts/{contract.id}"
 			class="font-semibold text-accent underline underline-offset-4 after:absolute after:inset-0"
@@ -26,9 +24,8 @@
 			>{m.buildings_apartment_number({ number: contract.apartmentNumber })} · {contract.buildingName}</span
 		>
 	</div>
-	<div class="flex flex-col items-start gap-1 @2xl:flex-1">
-		<Badge tone={badge.tone} label={badge.label} />
-		<span class="tabular-nums text-ink"
+	<div class="{row.context} flex flex-col items-start gap-1">
+		<span class="tabular-nums"
 			>{contractPeriod(contract.startDate, contract.endDate, status, contract.terminated, contract.byAgreement)}</span
 		>
 		<!-- after the Vertragsdauer, not read as one phrase with it (persona Helga #211) -->
@@ -40,7 +37,7 @@
 			/>
 		{/if}
 	</div>
-	<dl class="flex flex-col gap-1 tabular-nums @2xl:items-end">
+	<dl class="{row.amounts} flex flex-col items-end gap-1">
 		<div class="flex gap-2">
 			<dt class="text-ink-muted">{m.common_net_rent()}</dt>
 			<dd class="font-semibold text-ink">{formatCurrency(Number(contract.baseRent))}</dd>
@@ -50,4 +47,5 @@
 			<dd class="text-ink">{formatCurrency(contract.totalRent)}</dd>
 		</div>
 	</dl>
+	<div class={row.status}><Badge tone={badge.tone} label={badge.label} /></div>
 </li>

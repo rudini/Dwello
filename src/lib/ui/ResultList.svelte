@@ -1,3 +1,24 @@
+<script lang="ts" module>
+	// #1626: the parts of a row, the same in every list: name with its addition, context, amount, status, action.
+	// On the phone the amount stands beside the name, below them the context and the status, then the action;
+	// side by side where the list is 56rem wide. The order in the page stays the reading order.
+	const context =
+		'order-3 min-w-0 break-words text-ink @4xl:order-none @4xl:flex-none @4xl:shrink-0';
+	const amount = 'order-2 text-right tabular-nums @4xl:order-none @4xl:shrink-0';
+	export const row = {
+		item: 'relative flex flex-wrap items-start gap-x-4 gap-y-2 p-4 hover:bg-sunken @4xl:flex-nowrap @4xl:items-center',
+		name: 'order-1 flex min-w-0 flex-1 basis-1/2 flex-col gap-1 break-words @4xl:order-none @4xl:basis-0',
+		context: `${context} flex-1 basis-1/2 @4xl:w-1/4`,
+		contextLine: `${context} basis-full @4xl:w-1/5`, // a line of its own, where status and action need one together
+		amount: `${amount} @4xl:w-40`,
+		amounts: `${amount} @4xl:w-64`, // two amounts with their labels
+		status: 'order-4 flex flex-col items-start gap-1 @4xl:order-none @4xl:w-40 @4xl:shrink-0',
+		// above the row link, so its buttons stay buttons of their own
+		action:
+			'relative order-5 ml-auto flex flex-wrap justify-end gap-2 @4xl:order-none @4xl:ml-0 @4xl:shrink-0'
+	};
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Pagination from './Pagination.svelte';
@@ -50,7 +71,7 @@
 	});
 </script>
 
-<section aria-labelledby={id} class="flex flex-col gap-4">
+<section aria-labelledby={id} class="flex flex-col gap-4 @container">
 	<h2 {id} tabindex="-1" data-results data-testid="list-results" class="text-xl font-bold text-ink">{heading}</h2>
 	<ul class={listClass}>
 		{@render children()}
