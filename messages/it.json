@@ -392,6 +392,7 @@
 	"buildings_search": "Ricerca",
 	"buildings_search_help": "Cerchi per nome o indirizzo dell’immobile.",
 	"list_search_label": "Ricerca e filtri",
+	"list_filters_toggle": "Filtri",
 	"buildings_city": "Località",
 	"buildings_search_submit": "Cercare",
 	"buildings_reset_filters": "Reimpostare i filtri",

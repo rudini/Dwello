@@ -205,6 +205,7 @@ Funktionalität: Barrierefreiheit
       | invoices               | empty               |
       | invoices               | empty-year          |
       | invoices               | filtered-empty      |
+      | invoices               | filters-open        |
       | invoices               | period-filter       |
       | invoices               | retention-passed    |
       | invoices               | upload-dialog       |

@@ -5,6 +5,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
+	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import Select from '$lib/ui/Select.svelte';
 	import ReportSection from './ReportSection.svelte';
 	import type { PageData } from './$types';
@@ -37,28 +38,32 @@
 			actionHref="/buildings/new"
 		/>
 	{:else}
-		<form method="GET" class="flex flex-col gap-4 sm:flex-row sm:items-end">
-			<Select
-				id="annual-report-building"
-				name="building"
-				label={m.analytics_building_label()}
-				options={data.buildings}
-				bind:value={building}
-				testid="annual-report-building"
-			/>
-			<Select
-				id="annual-report-year"
-				name="year"
-				label={m.analytics_year_label()}
-				help={m.analytics_year_help()}
-				options={data.years.map((year) => ({ value: year, label: year }))}
-				bind:value={year}
-				testid="annual-report-year"
-			/>
-			<Button type="submit" variant="primary" testid="annual-report-show"
-				>{m.analytics_show()}</Button
-			>
-		</form>
+		<FilterBar>
+			{#snippet moreFilters()}
+				<Select
+					id="annual-report-building"
+					name="building"
+					label={m.analytics_building_label()}
+					options={data.buildings}
+					bind:value={building}
+					testid="annual-report-building"
+				/>
+				<Select
+					id="annual-report-year"
+					name="year"
+					label={m.analytics_year_label()}
+					help={m.analytics_year_help()}
+					options={data.years.map((year) => ({ value: year, label: year }))}
+					bind:value={year}
+					testid="annual-report-year"
+				/>
+			{/snippet}
+			{#snippet buttons()}
+				<Button type="submit" variant="primary" testid="annual-report-show"
+					>{m.analytics_show()}</Button
+				>
+			{/snippet}
+		</FilterBar>
 
 		<section aria-labelledby="annual-report-heading" class="flex flex-col gap-8">
 			<h2

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import type { Snippet } from 'svelte';
+	import { getContext, type Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
-	import type { FieldControl } from './field';
+	import { helpBelowKey, type FieldControl } from './field';
 
 	// Label above, visible help with example, the control, then the error: the frame of every form field
 	let {
@@ -68,6 +68,8 @@
 		};
 	});
 
+	// in a FilterBar the help follows the control (shown last; filters have no note or error), read in the same order
+	const helpPlace = getContext<boolean>(helpBelowKey) ? 'order-last' : '';
 	const helpId = $derived(`${id}-help`);
 	const errorId = $derived(`${id}-error`);
 	const noteId = $derived(`${id}-note`);
@@ -98,7 +100,7 @@
 		{#if optional}<span class="font-normal text-ink-muted">{m.ui_optional()}</span>{/if}
 	</label>
 	{#if hasHelp}
-		<p id={helpId} class="text-ink-muted" data-testid={helpTestid}>
+		<p id={helpId} class="text-ink-muted {helpPlace}" data-testid={helpTestid}>
 			{help ?? ''}
 			{#if example}<span class="whitespace-nowrap">{m.ui_example({ example })}</span>{/if}
 		</p>

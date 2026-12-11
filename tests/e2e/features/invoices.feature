@@ -31,6 +31,16 @@ Funktionalität: Rechnungsliste
     Und zeigt die Suche "Dachdecker Meier"
     Und bleibt der Fokus im Filter "Umlagefähigkeit"
 
+  # #1622: auf dem Telefon stehen nur die Suche und «Suchen»; die übrigen Filter öffnen sich hinter «Filter» und bleiben
+  # offen, solange einer gesetzt ist
+  Szenario: Filter auf dem Telefon öffnen sich hinter «Filter»
+    Angenommen der Liegenschaftsverwalter benutzt ein Telefon
+    Dann sieht der Liegenschaftsverwalter die Suche der Liste, aber den Filter "Gebäude" nicht
+    Wenn der Liegenschaftsverwalter die Filter der Liste öffnet
+    Und der Liegenschaftsverwalter im Filter "Gebäude" "Seeblick" wählt
+    Dann die Rechnungsliste enthält genau 1 Rechnung
+    Und sieht der Liegenschaftsverwalter den Filter "Gebäude" auch nach erneutem Laden der Seite
+
   Szenario: Rechnungen eines Jahres anzeigen
     Angenommen im Gebäude "Seeblick" gibt es eine Heizkostenrechnung über "3600.00" Franken für 2024
     Und im Gebäude "Seeblick" gibt es eine Heizkostenrechnung über "4100.00" Franken für 2025

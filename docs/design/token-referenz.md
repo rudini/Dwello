@@ -65,7 +65,7 @@ Rows, filters and tables that switch layout do so by the width of their own regi
 | Forms | `Field` (label, help, example, error, optional), `TextInput`, `MoneyInput`, `Select`, `EarlySelect` (keeps a choice made before hydration), `Textarea`, `Checkbox`, `RadioGroup`; `focus-error.ts` (focus the first faulty field) |
 | Feedback | `Alert`, `Badge`, `EmptyState`, `ToastRegion` (live region, `addToast` in `$lib/stores`), `SaveStatus`, `ProgressBar`, `DraftNotice` |
 | Overlays | `Dialog` (focus trap, Escape, inert background), `ActionDialog` (dialog posting a form action) |
-| Lists | `Table`, `Pagination`, `ResultList` (the records of a list page: the heading that counts them, the list, its `Pagination`) |
+| Lists | `Table`, `Pagination`, `ResultList` (the records of a list page: the heading that counts them, the list, its `Pagination`), `FilterBar` (the search and filters of a list in one panel: labels on one line, a field's help below it, the buttons after the fields; on the phone the filters beside the search open behind «Filter», #1622) |
 | Wizards | `Stepper`, `WizardNav` |
 | Data | `HeatingProfileChart` |
 | Icons and illustrations | `Icon` with the names of `icons.ts` (Lucide), `Illustration` with 10 motifs in `illustrations/` (building, apartment, contract, receipts, meter, statement, envelope, done, no results, problem) |

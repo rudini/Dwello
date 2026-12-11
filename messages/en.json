@@ -392,6 +392,7 @@
 	"buildings_search": "Search",
 	"buildings_search_help": "Search by building name or address.",
 	"list_search_label": "Search and filters",
+	"list_filters_toggle": "Filters",
 	"buildings_city": "Town",
 	"buildings_search_submit": "Search",
 	"buildings_reset_filters": "Reset filters",

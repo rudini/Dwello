@@ -13,3 +13,7 @@ export const listFilter = (label: string) =>
 	target(`Filter «${label}»`, (page) => listSearch.locate(page).getByLabel(label, { exact: true }));
 // #662 (persona Sven S-1): what a screen reader hears after a choice that keeps the focus in the filter
 export const listResultStatus = target('Ansage des Ergebnisses', (page) => page.getByTestId('list-result-status'));
+// #1622: on the phone the filters beside the search open behind «Filter»
+export const listFilterToggle = target('«Filter»', (page) =>
+	listSearch.locate(page).getByRole('button', { name: 'Filter', exact: true })
+);

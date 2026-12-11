@@ -1,5 +1,6 @@
 import type { Activity } from '../screenplay/actor';
 import { Click, DownloadFrom, Enter, Focus, Navigate, Select, Wait } from '../screenplay/interactions';
+import { openFoldedListFilters } from './list';
 import { statementStatus } from '../targets/statement-detail';
 import {
 	draftFilter,
@@ -37,7 +38,11 @@ export const searchStatements = (term: string): Activity => (actor) =>
 
 // the choice alone loads the list (#662); a click on «Suchen» after it loaded it again, after a later step's change (#1440)
 export const showStatementsOfBuilding = (buildingId: string): Activity => (actor) =>
-	actor.attemptsTo(Select.option(buildingId).from(statementBuildingFilter), filteredBy({ building: buildingId }));
+	actor.attemptsTo(
+		openFoldedListFilters,
+		Select.option(buildingId).from(statementBuildingFilter),
+		filteredBy({ building: buildingId })
+	);
 
 // The building is chosen before the page is hydrated; the search runs once it is
 export const showStatementsOfBuildingWhileLoading = (buildingId: string): Activity => (actor) =>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { applyFilterChoice, showAppliedFilter } from '$lib/utils/list-filter';
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { goto } from '$app/navigation';
@@ -8,6 +7,7 @@
 	import { statusLabels } from '$lib/apartment';
 	import { listSearchUrl } from '$lib/list-url';
 	import Button from '$lib/ui/Button.svelte';
+	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import TextInput from '$lib/ui/TextInput.svelte';
 	import EarlySelect from '$lib/ui/EarlySelect.svelte';
 
@@ -40,7 +40,7 @@
 	);
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
 
-	function search(event: SubmitEvent) {
+	function submit(event: SubmitEvent) {
 		event.preventDefault();
 		goto(listSearchUrl('/apartments', filters));
 	}
@@ -49,22 +49,10 @@
 		filters = { search: '', building: '', status: '' };
 		goto('/apartments');
 	}
-
-	let form = $state<HTMLFormElement>();
-	showAppliedFilter(() => form);
 </script>
 
-<form
-	bind:this={form}
-	method="GET"
-	action="/apartments"
-	role="search"
-	onchange={applyFilterChoice}
-	aria-label={m.list_search_label()}
-	onsubmit={search}
-	class="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6"
->
-	<div class="grid gap-4 md:grid-cols-3">
+<FilterBar action="/apartments" onsubmit={submit} chosen={[filters.building, filters.status]}>
+	{#snippet searchField()}
 		<TextInput
 			id="search"
 			name="search"
@@ -75,6 +63,8 @@
 			required={false}
 			testid="apartments-search-input"
 		/>
+	{/snippet}
+	{#snippet moreFilters()}
 		<EarlySelect
 			id="building"
 			name="building"
@@ -97,13 +87,13 @@
 			testid="apartments-status-filter"
 			onchange={(value) => (filters.status = value)}
 		/>
-	</div>
-	<div class="flex flex-wrap gap-4">
+	{/snippet}
+	{#snippet buttons()}
 		<Button type="submit" icon="search" testid="apartments-search-submit"
 			>{m.buildings_search_submit()}</Button
 		>
 		{#if reset}
 			<Button variant="ghost" icon="close" onclick={clear}>{m.buildings_reset_filters()}</Button>
 		{/if}
-	</div>
-</form>
+	{/snippet}
+</FilterBar>
