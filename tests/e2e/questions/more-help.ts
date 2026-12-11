@@ -14,6 +14,9 @@ import { settingHelpAtOnce } from './settings';
 
 // #1627: where a long help text shows its start, and where its rest stands behind «Mehr dazu»
 type Help = { start: Question<string | null>; more?: string };
+/** Two paragraphs that show one after the other */
+const both = (first: Question<string | null>, second: Question<string | null>) =>
+	question(`${first} and ${second}`, async (actor) => `${await first.answeredBy(actor)} ${await second.answeredBy(actor)}`);
 const setting = (name: string, folded = true): Help => ({
 	start: settingHelpAtOnce(name),
 	more: folded ? `${name}-help-more` : undefined
@@ -21,9 +24,12 @@ const setting = (name: string, folded = true): Help => ({
 const HELPS: Record<string, Help> = {
 	Tankbestand: { start: Text.of(helpStart('fuel-stocks-intro-first')), more: 'fuel-stocks-intro-more' },
 	Dokumente: { start: Text.of(helpStart('page-purpose')), more: 'page-purpose-more' },
-	'Mieter und Wohnung': { start: Text.of(helpStart('contract-parties-first')), more: 'contract-parties-more' },
-	'Verwaltungspauschale in %': setting('managementFeePercent'),
-	'Zahlungsfrist (Tage)': setting('paymentDeadlineDays'),
+	'Mieter und Wohnung': {
+		start: both(Text.of(helpStart('contract-parties-first')), Text.of(helpStart('contract-parties-mistake'))),
+		more: 'contract-parties-more'
+	},
+	'Verwaltungspauschale in %': setting('managementFeePercent', false),
+	'Zahlungsfrist (Tage)': setting('paymentDeadlineDays', false),
 	'Mahnfrist (Tage)': setting('reminderAfterDays'),
 	IBAN: setting('iban', false),
 	'Kontoinhaber ist der Absender': setting('accountHolderIsSender', false)

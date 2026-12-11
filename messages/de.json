@@ -2897,6 +2897,7 @@
 	"contracts_deposit_remove_confirm": "Dwello entfernt das Mietzinsdepot von {name} mit allen Angaben. Bei der Bank ändert sich nichts.",
 	"contracts_deposit_removed": "Das Mietzinsdepot von {name} ist entfernt.",
 	"ui_more": "Mehr dazu",
+	"ui_more_about": "Mehr dazu: {about}",
 	"buildings_fuel_more": "Mehr dazu: Wert berechnen, Ablesen nach dem Stichtag",
-	"contracts_parties_fixed_more": "Mehr dazu: falsch gewählt, Tod des Mieters, Eintritt eines anderen"
+	"contracts_parties_fixed_more": "Mehr dazu: Tod des Mieters, Eintritt eines anderen"
 }

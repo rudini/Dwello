@@ -62,6 +62,10 @@ describe('«Mehr dazu»', () => {
 		expect(more.open).toBe(false);
 		expect(more.textContent).toContain('Gilt für Abrechnungen, die Sie ab jetzt versenden.');
 		expect(help.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		// persona Sven on #1627, P-1: several «Mehr dazu» on a page are told apart by their field
+		const summary = more.querySelector('summary')!;
+		expect(summary.getAttribute('aria-label')).toBe('Mehr dazu: Zahlungsfrist (Tage)');
+		expect(summary.textContent!.trim()).toBe('Mehr dazu');
 	});
 
 	it('zeigt unter dem Seitentitel den Anfang und den Rest dahinter', () => {
@@ -95,8 +99,6 @@ describe('Schnitt einer langen Hilfe', () => {
 		[['buildings_fuel_intro'], 3, 7],
 		[['buildings_fuel_intro_july_june'], 3, 7],
 		[['buildings_fuel_intro_november_october'], 3, 7],
-		[['glossary_fee_text', 'settings_fee_suggestion'], 3, 5],
-		[['settings_payment_days_help'], 2, 3],
 		[['settings_reminder_days_help'], 2, 4],
 		[['documents_upload_where', 'documents_purpose'], 2, 4]
 	];
@@ -118,17 +120,17 @@ describe('Schnitt einer langen Hilfe', () => {
 			'Mehr dazu: Wert berechnen, Ablesen nach dem Stichtag',
 			'En savoir plus : calculer la valeur, relevé après la date de référence',
 			'Maggiori informazioni: calcolare il valore, lettura dopo la data di riferimento',
-			'More about this: calculating the value, reading after the reference date'
+			'More about this: calculating the value, reading the level after the reading date'
 		]);
 		expect(
 			[de, fr, it_, en].map(
 				(messages) => (messages as Record<string, string>).contracts_parties_fixed_more
 			)
 		).toEqual([
-			'Mehr dazu: falsch gewählt, Tod des Mieters, Eintritt eines anderen',
-			'En savoir plus : mauvais choix, décès du locataire, reprise du bail par un tiers',
-			'Maggiori informazioni: scelta sbagliata, decesso dell’inquilino, subentro di un terzo',
-			'More about this: wrong choice, death of the tenant, someone else taking over'
+			'Mehr dazu: Tod des Mieters, Eintritt eines anderen',
+			'En savoir plus : décès du locataire, reprise du bail par un tiers',
+			'Maggiori informazioni: decesso dell’inquilino, subentro di un terzo',
+			'More about this: death of the tenant, someone else taking over'
 		]);
 		expect(
 			[de, fr, it_, en].map((messages) => (messages as Record<string, string>).ui_more)

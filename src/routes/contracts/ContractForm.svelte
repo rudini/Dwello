@@ -311,8 +311,8 @@
 					? m.contracts_parties_fixed_ended({ date: endedSince(contract.endDate) })
 					: m.contracts_parties_fixed_open()}
 			</p>
+			<p data-testid="contract-parties-mistake">{m.contracts_parties_fixed_mistake()}</p>
 			<MoreHelp label={m.contracts_parties_fixed_more()} testid="contract-parties-more">
-				<p>{m.contracts_parties_fixed_mistake()}</p>
 				<p>{m.contracts_parties_fixed_by_law()}</p>
 				<p>{m.contracts_parties_fixed_transfer()}</p>
 			</MoreHelp>

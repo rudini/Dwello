@@ -108,7 +108,7 @@
 			{#if example}<span class="whitespace-nowrap" data-testid="{helpId}-example">{m.ui_example({ example })}</span>{/if}
 		</p>
 		{#if more}
-			<MoreHelp testid="{helpId}-more"><p>{more}</p></MoreHelp>
+			<MoreHelp about={label} testid="{helpId}-more"><p>{more}</p></MoreHelp>
 		{/if}
 	{/if}
 	{@render children({ id, describedBy, invalid })}

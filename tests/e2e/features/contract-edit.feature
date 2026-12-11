@@ -653,12 +653,12 @@ Funktionalität: Mietvertrag bearbeiten
       | 1.75             |             |         |         |             | Zur Mietzinsgrundlage fehlt das Datum der letzten Mietzinsfestsetzung. Tragen Sie den Vertragsbeginn ein oder den Tag, ab dem die letzte Anpassung gilt. |
       |                  |             |         |         | 2099-01-01  | Die letzte Mietzinsfestsetzung liegt in der Zukunft. Tragen Sie eine Mietzinsanpassung erst ein, wenn sie gilt. |
 
-  # #1627: der erste Absatz zu Mieter und Wohnung steht am Abschnitt, die drei weiteren unverändert hinter «Mehr dazu»,
-  # anfangs zugeklappt; der Hinweis «Laufender Mietvertrag» bleibt sichtbar
-  Szenario: Mieter und Wohnung zeigen den ersten Absatz und den Rest hinter «Mehr dazu»
+  # #1627: Mieterwechsel und falsche Wahl stehen am Abschnitt (Persona Helga zu #1627, P-1), die zwei seltenen Fälle
+  # unverändert hinter «Mehr dazu», anfangs zugeklappt; der Hinweis «Laufender Mietvertrag» bleibt sichtbar
+  Szenario: Mieter und Wohnung zeigen Mieterwechsel und falsche Wahl und die seltenen Fälle hinter «Mehr dazu»
     Dann zeigt die Hilfe zu "Mieter und Wohnung" ohne Aufklappen "Mieter und Wohnung lassen sich nicht ändern."
-    Und heisst «Mehr dazu» in der Hilfe zu "Mieter und Wohnung" "Mehr dazu: falsch gewählt, Tod des Mieters, Eintritt eines anderen"
-    Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Haben Sie den falschen Mieter oder die falsche Wohnung gewählt"
+    Und zeigt die Hilfe zu "Mieter und Wohnung" ohne Aufklappen "Haben Sie den falschen Mieter oder die falsche Wohnung gewählt, löschen Sie den Mietvertrag auf seiner Seite und erfassen Sie ihn neu."
+    Und heisst «Mehr dazu» in der Hilfe zu "Mieter und Wohnung" "Mehr dazu: Tod des Mieters, Eintritt eines anderen"
     Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Stirbt der Mieter, endet der Mietvertrag nicht von selbst"
     Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Tritt jemand anders in den Mietvertrag ein"
     Und bleibt der Hinweis "Laufender Mietvertrag" sichtbar

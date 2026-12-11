@@ -141,6 +141,11 @@ describe('Wohnungsliste', () => {
 	it('erklärt die vier Mietstatus', () => {
 		list([apartment()]);
 		const legend = byTestId('apartment-status-legend')!.textContent!;
+		// #1627: the heading stays, the explanations open on request
+		const more = byTestId('apartment-status-legend-more') as HTMLDetailsElement;
+		expect(more.open).toBe(false);
+		expect(more.querySelector('summary h2')!.textContent).toBe('Was bedeutet der Mietstatus?');
+		expect(more.querySelectorAll('dd')).toHaveLength(more.querySelectorAll('dt').length);
 		for (const words of [
 			'Leer',
 			'Vermietet',

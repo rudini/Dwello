@@ -87,7 +87,7 @@
 <div class="flex flex-col gap-8">
 	<PageHeader title={m.nav_documents()} purpose={purpose[0]}>
 		{#snippet purposeMore()}
-			<MoreHelp testid="page-purpose-more"><p>{purpose[1]}</p></MoreHelp>
+			<MoreHelp about={m.nav_documents()} testid="page-purpose-more"><p>{purpose[1]}</p></MoreHelp>
 		{/snippet}
 	</PageHeader>
 

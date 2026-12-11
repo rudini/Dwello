@@ -402,6 +402,14 @@ describe('Mietvertrag bearbeiten', () => {
 		const help = byTestId('contract-parties-help')!.textContent!;
 		expect(help).toContain('Mieter und Wohnung lassen sich nicht ändern.');
 		expect(help).toContain('mit «Enddatum erfassen»');
+		// #1627: the change of tenant and the wrong choice show (persona Helga on #1627, P-1: the first paragraph alone
+		// sends a wrong choice to «Enddatum erfassen»); the two rare cases stand behind «Mehr dazu», closed at first
+		const more = byTestId('contract-parties-more') as HTMLDetailsElement;
+		expect(more.open).toBe(false);
+		expect(byTestId('contract-parties-first')!.textContent).toContain('mit «Enddatum erfassen»');
+		expect(byTestId('contract-parties-mistake')!.textContent).toContain('Haben Sie den falschen Mieter');
+		expect(more.textContent).not.toContain('Haben Sie den falschen Mieter');
+		expect(more.textContent).toContain('Stirbt der Mieter');
 		// Fachreview V-1, V-6: ein Erfassungsfehler ist kein Mieterwechsel; auch ein begonnener wird gelöscht (#116)
 		expect(help).toContain(
 			'Haben Sie den falschen Mieter oder die falsche Wohnung gewählt, löschen Sie den Mietvertrag auf seiner Seite und erfassen Sie ihn neu. Gibt es dazu schon den Entwurf einer Nebenkostenabrechnung, löschen Sie zuerst den Entwurf.'
