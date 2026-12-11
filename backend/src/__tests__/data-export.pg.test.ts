@@ -431,3 +431,15 @@ describe('Alle Daten exportieren', () => {
 		}
 	});
 });
+
+describe('Beleg mit Pfad im Dateinamen (#1497)', () => {
+	it('bleibt im Ordner der Belege', async () => {
+		const [, invoice] = await db.select().from(invoices).where(eq(invoices.buildingId, rental.building));
+		await db.insert(invoiceDocuments).values({ invoiceId: invoice.id, fileName: 'x.pdf/../../../evil', mimeType: 'application/pdf', content: pdf('evil') });
+
+		const paths = (await exportIn()).files.map((file) => file.path);
+
+		expect(paths.filter((path) => path.split('/').includes('..'))).toEqual([]);
+		for (const path of paths.filter((path) => path.startsWith('belege/'))) expect(path.split('/')).toHaveLength(2);
+	});
+});
