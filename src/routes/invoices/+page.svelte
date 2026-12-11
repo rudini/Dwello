@@ -62,11 +62,11 @@
 	<PageHeader title={m.nav_invoices()} purpose={m.invoices_purpose()}>
 		{#snippet action()}
 			{#if !viewer()}
+				<Button href="/invoices/new" icon="add" testid="invoice-new-button">{m.dashboard_add_invoice()}</Button>
 				<!-- a link to the address that opens the dialog: a click before the page's scripts run works too (#268) -->
 				<Button variant="primary" icon="document" href="?upload" onclick={openUpload} testid="invoice-upload-button"
 					>{m.invoices_upload_open()}</Button
 				>
-				<Button href="/invoices/new" icon="add" testid="invoice-new-button">{m.dashboard_add_invoice()}</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>

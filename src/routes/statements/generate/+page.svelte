@@ -32,7 +32,7 @@
 	<title>{m.dashboard_create_statements()} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8">
+<div class="flex max-w-3xl flex-col gap-8">
 	<PageHeader
 		title={m.dashboard_create_statements()}
 		purpose={m.statements_generate_purpose()}

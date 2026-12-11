@@ -59,7 +59,7 @@
 </svelte:head>
 
 <!-- #1456: the form of the settings, on its own page -->
-<div class="mx-auto flex max-w-3xl flex-col gap-8" data-testid="config-sender-page">
+<div class="flex max-w-3xl flex-col gap-8" data-testid="config-sender-page">
 	<PageHeader
 		title={m.settings_sender_account()}
 		purpose={m.settings_sender_account_text()}

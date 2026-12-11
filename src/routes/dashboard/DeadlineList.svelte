@@ -14,7 +14,7 @@
 </script>
 
 <section aria-labelledby="deadlines-heading" class="flex flex-col gap-4">
-	<h2 id="deadlines-heading" class="text-2xl font-bold text-ink">
+	<h2 id="deadlines-heading" class="text-xl font-bold text-ink md:text-2xl">
 		{m.dashboard_deadlines_heading()}
 	</h2>
 	{#if deadlines.length}

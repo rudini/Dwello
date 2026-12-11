@@ -16,7 +16,7 @@
 </svelte:head>
 
 <!-- #1456: three groups of links; the form is on «Absender und Konto» -->
-<div class="mx-auto flex max-w-3xl flex-col gap-8" data-testid="config-page">
+<div class="flex max-w-3xl flex-col gap-8" data-testid="config-page">
 	<PageHeader title={m.nav_settings()} purpose={m.settings_purpose()} />
 
 	{#if administrator}

@@ -54,7 +54,7 @@
 			focusFirstError(formElement);
 		};
 	}}
-	class="mx-auto flex max-w-3xl flex-col gap-8"
+	class="flex max-w-3xl flex-col gap-8"
 	novalidate
 >
 	<PageHeader

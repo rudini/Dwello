@@ -11,7 +11,7 @@
 	<title>{m.categories_new()} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8">
+<div class="flex max-w-3xl flex-col gap-8">
 	<PageHeader
 		title={m.categories_new()}
 		purpose={m.categories_new_purpose()}

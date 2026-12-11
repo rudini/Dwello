@@ -18,7 +18,7 @@
 	<title>{m.contracts_edit_title({ name: data.tenant })} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8">
+<div class="flex max-w-3xl flex-col gap-8">
 	<PageHeader
 		title={m.contracts_edit_title({ name: data.tenant })}
 		purpose={m.contracts_edit_purpose()}
