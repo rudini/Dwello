@@ -39,9 +39,10 @@ export const safeTarget = (target: string | null) => {
 export function rememberLoginFlow(
 	cookies: Cookies,
 	provider: OAuthProvider,
-	redirectTo: string | null
+	redirectTo: string | null,
+	reauth = false
 ) {
-	cookies.set(COOKIE, JSON.stringify({ provider, redirectTo: safeTarget(redirectTo) }), {
+	cookies.set(COOKIE, JSON.stringify({ provider, redirectTo: safeTarget(redirectTo), reauth }), {
 		path: '/',
 		httpOnly: true,
 		secure: cookieConfig.secure,
@@ -53,12 +54,12 @@ export function rememberLoginFlow(
 /** The flow started by /auth/login, read once; null if none was started */
 export function takeLoginFlow(
 	cookies: Cookies
-): { provider: OAuthProvider; redirectTo: string } | null {
+): { provider: OAuthProvider; redirectTo: string; reauth: boolean } | null {
 	const stored = cookies.get(COOKIE);
 	cookies.delete(COOKIE, { path: '/' });
 	try {
-		const { provider, redirectTo } = JSON.parse(stored ?? '');
-		return isValidProvider(provider) ? { provider, redirectTo: safeTarget(redirectTo) } : null;
+		const { provider, redirectTo, reauth } = JSON.parse(stored ?? '');
+		return isValidProvider(provider) ? { provider, redirectTo: safeTarget(redirectTo), reauth: reauth === true } : null;
 	} catch {
 		return null;
 	}

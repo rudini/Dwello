@@ -140,7 +140,7 @@ describe('Auth Routes Integration Tests', () => {
 
 			await Promise.resolve(GET(event as never)).catch(() => {});
 
-			expect(JSON.parse(cookies._store.get('dwello_login')!)).toEqual({ provider: 'google', redirectTo: '/buildings?search=See' });
+			expect(JSON.parse(cookies._store.get('dwello_login')!)).toEqual({ provider: 'google', redirectTo: '/buildings?search=See', reauth: false });
 		});
 
 		// #1374: the URL parser drops tab and newlines, so "/<tab>/host" is "//host"
@@ -281,7 +281,8 @@ describe('Auth Routes Integration Tests', () => {
 
 			expect(redirect).toMatchObject({ status: 303, location: '/login?error=failed' });
 			expect(authModule.setSessionCookie).not.toHaveBeenCalled();
-			expect(authModule.clearAuthCookies).toHaveBeenCalled();
+			// #1504: a page of another site can send the browser here: the running session stays
+			expect(authModule.clearAuthCookies).not.toHaveBeenCalled();
 		});
 
 		// Protokoll (#357): nur der Anbieter, keine weiteren Angaben über den Liegenschaftsverwalter

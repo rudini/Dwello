@@ -35,7 +35,8 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 		// Store state in secure cookie
 		setOAuthStateCookie(cookies, state);
-		rememberLoginFlow(cookies, provider, url.searchParams.get('redirectTo'));
+		const reauth = url.searchParams.get('reauth') === '1';
+		rememberLoginFlow(cookies, provider, url.searchParams.get('redirectTo'), reauth);
 
 		// Log the event
 		logOAuthEvent('login_initiated', provider, {
@@ -43,7 +44,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		});
 
 		// Generate OAuth URL and redirect
-		const authUrl = generateOAuthUrl(provider, state, { again: url.searchParams.get('reauth') === '1' });
+		const authUrl = generateOAuthUrl(provider, state, { again: reauth });
 
 		// Redirect to OAuth provider
 		throw redirect(302, authUrl);
