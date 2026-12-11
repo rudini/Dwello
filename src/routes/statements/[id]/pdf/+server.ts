@@ -21,6 +21,7 @@ export const GET: RequestHandler = async ({ params, fetch, url, request }) => {
 			status: 200,
 			headers: {
 				'Content-Type': 'application/pdf',
+				'Content-Security-Policy': "sandbox; frame-ancestors 'none'", // #1506
 				'Content-Disposition': `${view ? 'inline' : 'attachment'}; filename="${pdfFileName(response.headers)}"`
 			}
 		});

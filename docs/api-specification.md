@@ -415,7 +415,7 @@ The root layout (`src/routes/+layout.svelte`) calls `/auth/refresh` every 50 min
 | `dwello_oauth_state` | OAuth state | HTTPOnly; 10 min |
 | `dwello_login` | provider and `redirectTo` during login | 10 min |
 
-All on path `/`; `Secure` from `COOKIE_SECURE`, `SameSite` from `COOKIE_SAME_SITE` (default `lax`), domain from `COOKIE_DOMAIN`.
+All on path `/`; `Secure` from `COOKIE_SECURE` (default: on in production), `SameSite` from `COOKIE_SAME_SITE` (default `lax`), domain from `COOKIE_DOMAIN`.
 
 ### JWT
 

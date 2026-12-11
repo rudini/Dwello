@@ -43,6 +43,17 @@ const foreignId = ({ egid: _egid, ...ids }: Partial<Record<string, string>>) =>
 	!Object.values(ids).map(String).every(UUID.test, UUID);
 const NOT_FOUND = { error: { code: 'NOT_FOUND', message: 'Not found' } };
 
+const SECURITY_HEADERS = {
+	// A landlord's own app: no page of it (the sign-in page included) belongs in a search engine
+	'X-Robots-Tag': 'noindex, nofollow',
+	// Private and changing data: back, forward and another tab load it anew, never a deleted record (#679)
+	'Cache-Control': 'no-store',
+	// a file (a Beleg, an export) is shown only as the kind it is sent with (#1377)
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'X-Frame-Options': 'DENY'
+};
+
 const redirectTo = (location: string) => new Response(null, { status: 303, headers: { location } });
 
 // #1527: every page of a signed-in person asks for the role; a deactivated user's session ends at the next one (the API:
@@ -105,9 +116,9 @@ const session: Handle = async ({ event, resolve }) => {
 
 // UI language from the cookie, else the browser's, else German, around the session check; <html lang> follows it
 export const handle: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
+	paraglideMiddleware(event.request, async ({ request, locale }) => {
 		event.request = request;
-		return session({
+		const response = await session({
 			event,
 			resolve: async (event) => {
 				const response =
@@ -118,18 +129,15 @@ export const handle: Handle = ({ event, resolve }) =>
 							});
 				// Without a cookie the answer depends on the browser language: no cache may hand it to another
 				response.headers.append('Vary', 'Accept-Language');
-				// A landlord's own app: no page of it (the sign-in page included) belongs in a search engine
-				response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-				// Private and changing data: back, forward and another tab load it anew, never a deleted record (#679)
-				response.headers.set('Cache-Control', 'no-store');
-				// a file (a Beleg, an export) is shown only as the kind it is sent with (#1377)
-				response.headers.set('X-Content-Type-Options', 'nosniff');
 				// The page names the modules to preload itself; as a header, over 16 KB on a large page, a client of Node and
 				// a reverse proxy refuse the whole answer
 				response.headers.delete('link');
 				return response;
 			}
 		});
+		// #1506: on every answer, the early 401 and the redirect of the sign-in check included
+		for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
+		return response;
 	});
 
 // Server-side loads and actions call the backend directly; forward the session JWT, but only to the backend.

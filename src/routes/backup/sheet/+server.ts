@@ -10,7 +10,8 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 	return new Response(response.body, {
 		headers: {
 			'Content-Type': 'application/pdf',
-			'Content-Disposition': response.headers.get('content-disposition') ?? 'attachment'
+			'Content-Disposition': response.headers.get('content-disposition') ?? 'attachment',
+			'Content-Security-Policy': "sandbox; frame-ancestors 'none'" // #1506
 		}
 	});
 };
