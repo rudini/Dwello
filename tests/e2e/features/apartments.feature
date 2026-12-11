@@ -186,7 +186,6 @@ Funktionalität: Wohnungsliste
     Dann zeigt die Suche "Ahornhof"
 
   # #1627: die Überschrift der Legende bleibt sichtbar, die Erklärungen öffnen sich auf Wunsch
-  @wip
   Szenario: Die Legende zum Mietstatus ist anfangs zugeklappt
     Dann zeigt die Seite die Legende "Was bedeutet der Mietstatus?" zugeklappt
     Wenn der Liegenschaftsverwalter die Legende zum Mietstatus öffnet

@@ -1,7 +1,7 @@
 <script lang="ts">
+	import MoreHelp from '$lib/ui/MoreHelp.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import Alert from '$lib/ui/Alert.svelte';
-	import Icon from '$lib/ui/Icon.svelte';
 	import MoneyInput from '$lib/ui/MoneyInput.svelte';
 	import Select from '$lib/ui/Select.svelte';
 	import Textarea from '$lib/ui/Textarea.svelte';
@@ -91,20 +91,11 @@
 		<p data-testid="invoice-service-period-first">
 			{fuel ? m.invoices_service_period_fuel() : m.invoices_service_period_help({ year })}
 		</p>
-		<details class="group" data-testid="invoice-service-period-more">
-			<summary
-				class="flex min-h-12 cursor-pointer items-center gap-2 font-semibold text-accent-strong underline"
-			>
-				<!-- the browser's own triangle goes with display: flex -->
-				<span class="transition-transform group-open:rotate-90"><Icon name="chevron-right" /></span>
-				{m.invoices_service_period_more()}
-			</summary>
-			<div class="flex flex-col gap-2">
-				{#if fuel}<p>{m.invoices_service_period_help({ year })}</p>{/if}
-				<p>{m.invoices_service_period_years({ year, end: year + 5 })}</p>
-				<p>{m.invoices_service_period_boiler()}</p>
-			</div>
-		</details>
+		<MoreHelp label={m.invoices_service_period_more()} testid="invoice-service-period-more">
+			{#if fuel}<p>{m.invoices_service_period_help({ year })}</p>{/if}
+			<p>{m.invoices_service_period_years({ year, end: year + 5 })}</p>
+			<p>{m.invoices_service_period_boiler()}</p>
+		</MoreHelp>
 	</div>
 	<div class="grid gap-4 sm:grid-cols-2">
 		<DateInput

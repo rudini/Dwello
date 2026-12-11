@@ -655,9 +655,9 @@ Funktionalität: Mietvertrag bearbeiten
 
   # #1627: der erste Absatz zu Mieter und Wohnung steht am Abschnitt, die drei weiteren unverändert hinter «Mehr dazu»,
   # anfangs zugeklappt; der Hinweis «Laufender Mietvertrag» bleibt sichtbar
-  @wip
   Szenario: Mieter und Wohnung zeigen den ersten Absatz und den Rest hinter «Mehr dazu»
-    Dann zeigt die Hilfe zu "Mieter und Wohnung" gleich "Mieter und Wohnung lassen sich nicht ändern."
+    Dann zeigt die Hilfe zu "Mieter und Wohnung" ohne Aufklappen "Mieter und Wohnung lassen sich nicht ändern."
+    Und heisst «Mehr dazu» in der Hilfe zu "Mieter und Wohnung" "Mehr dazu: falsch gewählt, Tod des Mieters, Eintritt eines anderen"
     Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Haben Sie den falschen Mieter oder die falsche Wohnung gewählt"
     Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Stirbt der Mieter, endet der Mietvertrag nicht von selbst"
     Und steht in der Hilfe zu "Mieter und Wohnung" hinter «Mehr dazu» "Tritt jemand anders in den Mietvertrag ein"

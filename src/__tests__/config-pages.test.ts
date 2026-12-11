@@ -160,10 +160,14 @@ describe('Einstellungen', () => {
 	it('erklärt die Begriffe in Alltagssprache', () => {
 		const body = settingsPage().replace(/\s+/g, ' ');
 
-		expect(body).toContain(
-			// #698: the glossary's text, then what the field adds (fachreview 698-1, V-2)
-			'Üblich sind bis 3 %; ein höherer Satz muss Ihrem tatsächlichen Aufwand entsprechen (Art. 4 Absatz 3 VMWG). Den Satz wählen Sie beim Erstellen der Abrechnungen, ausser der Mietvertrag nennt einen eigenen. Dort schlägt Dwello den Satz vor, den Sie hier eintragen; Dwello nimmt höchstens 10 % an.'
-		);
+		// #698: the glossary's text, then what the field adds (fachreview 698-1, V-2);
+		// #1627: the field's own sentences stand behind «Mehr dazu»
+		for (const said of [
+			'Üblich sind bis 3 %; ein höherer Satz muss Ihrem tatsächlichen Aufwand entsprechen (Art. 4 Absatz 3 VMWG).',
+			'<p>Den Satz wählen Sie beim Erstellen der Abrechnungen, ausser der Mietvertrag nennt einen eigenen. Dort schlägt Dwello den Satz vor, den Sie hier eintragen; Dwello nimmt höchstens 10 % an.</p>'
+		]) {
+			expect(body).toContain(said);
+		}
 		expect(body).toContain('Verteilt die Heizkosten in Prozent auf die 12 Monate');
 		// #698: the glossary's text, then the field's own sentence (#452, point 7)
 		expect(body).toContain(

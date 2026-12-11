@@ -2,6 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { getContext, type Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
+	import MoreHelp from './MoreHelp.svelte';
 	import { helpBelowKey, type FieldControl } from './field';
 
 	// Label above, visible help with example, the control, then the error: the frame of every form field
@@ -9,6 +10,7 @@
 		id,
 		label,
 		help,
+		more,
 		example,
 		error,
 		optional = false,
@@ -23,6 +25,7 @@
 		id: string;
 		label: string;
 		help?: string;
+		more?: string; // the rest of a long help, behind «Mehr dazu» (#1627)
 		example?: string;
 		error?: string;
 		optional?: boolean;
@@ -102,8 +105,11 @@
 	{#if hasHelp}
 		<p id={helpId} class="text-ink-muted {helpPlace}" data-testid={helpTestid}>
 			{help ?? ''}
-			{#if example}<span class="whitespace-nowrap">{m.ui_example({ example })}</span>{/if}
+			{#if example}<span class="whitespace-nowrap" data-testid="{helpId}-example">{m.ui_example({ example })}</span>{/if}
 		</p>
+		{#if more}
+			<MoreHelp testid="{helpId}-more"><p>{more}</p></MoreHelp>
+		{/if}
 	{/if}
 	{@render children({ id, describedBy, invalid })}
 	{#if note}

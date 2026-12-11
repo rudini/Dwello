@@ -12,6 +12,7 @@
 	import DefaultsSection from './DefaultsSection.svelte';
 	import SettingField from './SettingField.svelte';
 	import { help } from '../help';
+	import { splitHelp } from '$lib/ui/field';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -52,6 +53,12 @@
 		if (data.missing.length) focusFirstError(settingsForm, data.missing);
 	});
 	let saving = $state(false);
+
+	// #1627: a long help keeps its first sentences at the field, the rest stands behind «Mehr dazu»; the
+	// Verwaltungspauschale keeps the usual rate too (Fachreview 1627-1 V-3)
+	const fee = $derived(splitHelp(`${help.managementFee} ${m.settings_fee_suggestion()}`, 3));
+	const paymentDays = $derived(splitHelp(m.settings_payment_days_help(), 2));
+	const reminderDays = $derived(splitHelp(m.settings_reminder_days_help(), 2));
 </script>
 
 <svelte:head>
@@ -205,7 +212,8 @@
 				label={m.settings_fee_label()}
 				value={settings.managementFeePercent}
 				error={errors.managementFeePercent}
-				help="{help.managementFee} {m.settings_fee_suggestion()}"
+				help={fee[0]}
+				more={fee[1]}
 				example="3"
 			/>
 		</Panel>
@@ -217,7 +225,8 @@
 				label={m.settings_payment_days_label()}
 				value={settings.paymentDeadlineDays}
 				error={errors.paymentDeadlineDays}
-				help={m.settings_payment_days_help()}
+				help={paymentDays[0]}
+				more={paymentDays[1]}
 			/>
 			<SettingField
 				type="number"
@@ -225,7 +234,8 @@
 				label={m.settings_reminder_days_label()}
 				value={settings.reminderAfterDays}
 				error={errors.reminderAfterDays}
-				help={m.settings_reminder_days_help()}
+				help={reminderDays[0]}
+				more={reminderDays[1]}
 			/>
 		</Panel>
 

@@ -9,6 +9,7 @@
 		name,
 		type = 'text',
 		help,
+		more,
 		example,
 		error,
 		optional = false,
@@ -31,6 +32,7 @@
 		name?: string;
 		type?: 'text' | 'email' | 'tel' | 'number' | 'url' | 'password'; // dates: DateInput
 		help?: string;
+		more?: string; // see Field
 		example?: string;
 		error?: string;
 		optional?: boolean;
@@ -49,7 +51,7 @@
 	} = $props();
 </script>
 
-<Field {id} {note} {label} {help} {example} {error} {optional} {helpTestid} {invalidBy}>
+<Field {id} {note} {label} {help} {more} {example} {error} {optional} {helpTestid} {invalidBy}>
 	{#snippet children(control)}
 		<input
 			id={control.id}

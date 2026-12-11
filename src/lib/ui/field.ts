@@ -13,3 +13,12 @@ export interface FieldControl {
 
 /** Context a FilterBar sets: its fields show their help below the control, so a row's labels and controls line up (#1622) */
 export const helpBelowKey = Symbol('help below the control');
+
+/**
+ * A long help text cut after its first sentences (#1627): what stays at the field, and the rest for «Mehr dazu»,
+ * word for word. A sentence ends before a capital letter or «; a date («31.12.,») or «Art. 4» does not end one.
+ */
+export function splitHelp(text: string, keep: number): [string, string] {
+	const sentences = text.split(/(?<=[.!?»])\s+(?=[A-ZÀ-ÝÉ«])/);
+	return [sentences.slice(0, keep).join(' '), sentences.slice(keep).join(' ')];
+}

@@ -1,6 +1,9 @@
 import { target } from '../screenplay/target';
 
 export const settingField = (name: string) => target(`Einstellung ${name}`, (page) => page.getByTestId(`setting-${name}`));
+// #1627: the rest of a long help behind «Mehr dazu», and the example that closes the visible part
+export const settingMore = (name: string) => target(`Mehr zur Einstellung ${name}`, (page) => page.getByTestId(`${name}-help-more-text`));
+export const settingExample = (name: string) => target(`Beispiel zur Einstellung ${name}`, (page) => page.getByTestId(`${name}-help-example`));
 export const saveSettingsButton = target('Einstellungen speichern', (page) => page.getByTestId('settings-submit'));
 export const savedNotice = target('Hinweis Einstellungen gespeichert', (page) => page.getByTestId('settings-saved'));
 export const masterDataLink = (label: string) =>

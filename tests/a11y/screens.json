@@ -46,6 +46,7 @@
 		"upload-discard-created": "«Rechnungen hochladen» after creating one of two invoices, cancelled: the confirmation that created invoices stay.",
 		"upload-ki-none": "«Rechnungen hochladen» open with «Keine KI» chosen on the fresh installation: the purpose says the property manager enters the details (#626).",
 		"upload-unreadable": "«Rechnungen hochladen» with a file the KI answered nothing readable for: the row with its note and «Erneut versuchen».",
+		"more-open": "Every «Mehr dazu» of the page opened (#1627): the rest of the long help texts, on lists of Wohnungen the legend of the Mietstatus.",
 		"fuel-stock-dialog": "Building page with a Tankbestand reading: the confirmation before deleting it open.",
 		"end-dialog": "The dialog that ends a rental contract open.",
 		"end-dialog-error": "The dialog that ends a rental contract confirmed without a Vertragsende: the error at the field.",
@@ -336,6 +337,7 @@
 				"default",
 				"delete-dialog",
 				"fuel-stock-dialog",
+				"more-open",
 				"betrachter"
 			]
 		},
@@ -371,6 +373,7 @@
 				"empty",
 				"filtered-empty",
 				"paged",
+				"more-open",
 				"betrachter"
 			]
 		},
@@ -602,6 +605,7 @@
 			"path": "/contracts/{contract}/edit",
 			"states": [
 				"default",
+				"more-open",
 				"submit-cleared",
 				"past-end-error",
 				"edit-refused",
@@ -1117,6 +1121,7 @@
 				"marked-sent",
 				"mark-sent-dialog",
 				"tenant-filtered",
+				"more-open",
 				"betrachter"
 			],
 			"queries": {
@@ -1165,6 +1170,7 @@
 			"path": "/config/sender",
 			"states": [
 				"default",
+				"more-open",
 				"account-holder",
 				"account-holder-missing",
 				"save-refused",

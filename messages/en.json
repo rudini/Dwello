@@ -2895,5 +2895,8 @@
 	"contracts_deposit_saved": "The rent deposit of {name} has been saved.",
 	"contracts_deposit_remove": "Remove rent deposit",
 	"contracts_deposit_remove_confirm": "Dwello removes the rent deposit of {name} with all its details. Nothing changes at the bank.",
-	"contracts_deposit_removed": "The rent deposit of {name} has been removed."
+	"contracts_deposit_removed": "The rent deposit of {name} has been removed.",
+	"ui_more": "More about this",
+	"buildings_fuel_more": "More about this: calculating the value, reading after the reference date",
+	"contracts_parties_fixed_more": "More about this: wrong choice, death of the tenant, someone else taking over"
 }
