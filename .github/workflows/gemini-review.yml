@@ -1,7 +1,8 @@
 name: Gemini review
 
 # Gemini via OpenRouter, the only outside reviewer (#1571, before it MiniMax: #1495), reviews each pull request's diff
-# after CI and posts one review comment (#1007): once per pull request, drafts skipped, by hand for any pull request.
+# after CI and posts one review comment (#1007): once per pull request, drafts skipped, by hand for any pull request;
+# again when app code changed after the last review (#1593), not for tests, docs or texts.
 # Needs the repository secret OPENROUTER_API_KEY.
 # Sets the commit status «Outside review» on the pull request's head to success once it has a Gemini review; the
 # ruleset of main requires it, so no pull request merges before its review (#1121). Without a review (provider
@@ -58,10 +59,24 @@ jobs:
       - name: Review the diff
         shell: bash
         run: |
+          # the Gemini reviews of the pull request, oldest first, as «id commit»
+          reviews() {
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" --jq '.[] |
+              select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- gemini-review -->"))) |
+              "\(.id) \(.commit_id)"'
+          }
           # the pull request has a Gemini review
-          reviewed() {
-            [ -n "$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" --jq '.[] |
-              select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- gemini-review -->"))) | .id')" ]
+          reviewed() { [ -n "$(reviews)" ]; }
+          # app code of the pull request changed between the commit of the last review and the head (#1593); app code is
+          # anything outside tests/ (with the e2e features and steps), docs/, *.md and .claude/. Files that came in by a
+          # merge of main are not the pull request's. A commit that cannot be compared (history rewritten) counts as changed.
+          app_changed_since() {
+            local files own app
+            files=$(gh api --paginate "repos/$GH_REPO/compare/$1...$2" --jq '.files[].filename') || return 0
+            own=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename') || return 0
+            # read to the end, never `grep -q`: its early exit breaks the pipe under pipefail
+            app=$(printf '%s\n' "$files" | grep -Fxf <(printf '%s\n' "$own") | grep -v '^$' | grep -vE '^(tests/|docs/|\.claude/)|\.md$' || true)
+            [ -n "$app" ]
           }
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # the head the review belongs to, or, before one is read, the pull request's head now; a new push needs it again
@@ -83,9 +98,18 @@ jobs:
             exit 0
           fi
           if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && reviewed; then
-            echo "Already reviewed by Gemini."
-            status success "Gemini reviewed this pull request."
-            exit 0
+            head=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .head.sha)
+            # the status below belongs to the head that was checked, not to one pushed meanwhile
+            sha=$head
+            last=$(reviews | tail -n1 | cut -d' ' -f2)
+            if [ "$last" = "$head" ] || ! app_changed_since "$last" "$head"; then
+              echo "Already reviewed by Gemini."
+              status success "Gemini reviewed this pull request."
+              exit 0
+            fi
+            echo "App code changed since the review of $last: reviewing $head."
+            # the earlier review belongs to an older head; green again only with the new review (#1593)
+            status pending "Gemini reviews the new head."
           fi
 
           fail() {

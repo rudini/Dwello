@@ -23,7 +23,7 @@ const env = (name: string) =>
 	readFileSync(WORKFLOW, 'utf8').match(new RegExp(`^ {6}${name}: (.+)$`, 'm'))?.[1] ?? '';
 
 // gh answers pull request 7 with head «headsha»; `reviews` are REVIEWS, filtered by the call's --jq; the comments hold
-// the reviewer report, updated at REPORT_AT, from the REPORT_CALL-th call on
+// CHANGED are the files changed since the last review's commit; the reviewer report, updated at REPORT_AT, from the REPORT_CALL-th call on
 const gh = `#!/bin/bash
 echo "gh $*" >> "$LOG"
 report() {
@@ -34,9 +34,10 @@ report() {
 }
 case "$*" in
   *--paginate\\ repos/rudini/Dwello/issues/7/comments*) report ;;
+  *compare/*) [ -z "$COMPARE_FAILS" ] || exit 1; printf '%s\\n' $CHANGED ;;
   *statuses/*|*issues/*/comments*|*reviews\\ -f\\ event*) ;;
   *pulls/7/reviews*) jq -r "\${@: -1}" <<< "$REVIEWS" ;;
-  *pulls/7/files*) [[ "$*" == *--jq* ]] || echo '[]' ;;
+  *pulls/7/files*) if [[ "$*" == *--jq* ]]; then [ -z "$OWN_FAILS" ] || [[ "$*" != *"'.[].filename'"* && "$*" != *" .[].filename" ]] || exit 1; printf '%s\\n' $OWN; else echo '[]'; fi ;;
   *contents/*) exit 1 ;;
   *--jq\\ .draft*) echo false ;;
   *--jq\\ .head.sha*) echo headsha ;;
@@ -46,7 +47,11 @@ esac
 
 /** Runs the step after CI finished and returns its folder (request.json) and the gh calls it made */
 function run({
-	reviews = [] as { user: { login: string; type: string }; body: string }[],
+	reviews = [] as { user: { login: string; type: string }; body: string; id?: number; commit_id?: string }[],
+	changed = '' as string,
+	own = undefined as string | undefined,
+	compareFails = false,
+	ownFails = false,
 	apiKey = 'key',
 	reportCall = 1,
 	reportAt = '2026-11-09T10:02:00Z',
@@ -66,7 +71,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 	const log = join(dir, 'gh.log');
 	writeFileSync(log, '');
 	writeFileSync(`${log}.curl`, '');
-	spawnSync('bash', ['-e', '-c', script()], {
+	spawnSync('bash', ['-eo', 'pipefail', '-c', script()], {
 		cwd: dir,
 		env: {
 			PATH: `${bin}:${process.env.PATH}`,
@@ -85,6 +90,10 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			CI_DONE: '2026-11-09T10:00:00Z',
 			REPORT_CALL: String(reportCall),
 			REPORT_AT: reportAt,
+			CHANGED: changed,
+			OWN: own ?? changed,
+			OWN_FAILS: ownFails ? '1' : '',
+			COMPARE_FAILS: compareFails ? '1' : '',
 			REVIEWS: JSON.stringify(reviews)
 		}
 	});
@@ -159,6 +168,58 @@ describe('gemini-review: Status «Outside review»', () => {
 echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'`;
 		const { calls, tries } = run({ answer });
 		expect(tries).toBe(2);
+		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
+	});
+});
+
+// #1593: app code changed after the last review needs a new review on the new head
+describe('gemini-review: erneute Prüfung nach Änderung am App-Code', () => {
+	const review = () => ({
+		user: { login: 'github-actions[bot]', type: 'Bot' },
+		body: readFileSync(join(run().dir, 'body.md'), 'utf8'),
+		id: 1,
+		commit_id: 'oldsha'
+	});
+	const reviewedAgain = (changed: string) => {
+		const { calls } = run({ reviews: [review()], changed });
+		return calls.some((call) => call.includes('-f event=COMMENT'));
+	};
+
+	it('prüft den neuen Stand, wenn danach App-Code geändert wurde', () => {
+		expect(reviewedAgain('backend/src/services/payment-choice.ts tests/unit/a.test.ts')).toBe(true);
+	});
+
+	it('setzt den Status bis zur neuen Prüfung nicht auf erfolgreich', () => {
+		const { calls } = run({ reviews: [review()], changed: 'src/lib/api.ts' });
+		const states = calls.filter((call) => call.includes('/statuses/'));
+		expect(states[0]).toContain('state=pending');
+		expect(states.at(-1)).toEqual(passed);
+	});
+
+	it('prüft den neuen Stand, wenn der Vergleich nicht möglich ist', () => {
+		const { calls } = run({ reviews: [review()], compareFails: true });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
+	});
+
+	it('prüft den neuen Stand, wenn die Dateien des Pull Requests nicht gelesen werden können', () => {
+		const { calls } = run({ reviews: [review()], changed: 'tests/unit/a.test.ts', ownFails: true });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(true);
+	});
+
+	it('prüft nicht erneut, wenn der Review schon den aktuellen Stand betraf', () => {
+		const { calls } = run({ reviews: [{ ...review(), commit_id: 'headsha' }], changed: 'src/lib/api.ts' });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
+	});
+
+	it('prüft nicht erneut, wenn App-Code nur durch einen Merge von main kam', () => {
+		const { calls } = run({ reviews: [review()], changed: 'src/lib/api.ts', own: 'tests/unit/a.test.ts' });
+		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
+	});
+
+	it('prüft nicht erneut, wenn danach nur Tests, Docs, Texte oder .claude geändert wurden', () => {
+		const changed = 'tests/unit/a.test.ts tests/e2e/features/a.feature tests/e2e/steps/a.ts docs/prd.md README.md .claude/skills/x/SKILL.md';
+		const { calls } = run({ reviews: [review()], changed });
+		expect(reviewedAgain(changed)).toBe(false);
 		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
 	});
 });
