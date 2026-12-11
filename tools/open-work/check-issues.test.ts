@@ -261,7 +261,7 @@ describe('Änderungen an Prüfungen brauchen eine Freigabe (#1269)', () => {
 		'.github/workflows/ci.yml',
 		'tools/fitness/fitness.ts',
 		'.claude/hooks/commit-msg-gate.mjs',
-		'.claude/skills/tdd/SKILL.md',
+		'.claude/skills/dwello-tdd/SKILL.md',
 		'CLAUDE.md',
 		'backend/CLAUDE.md',
 		'.fallowrc.json',
