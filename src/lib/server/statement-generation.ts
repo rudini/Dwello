@@ -1,5 +1,5 @@
 import { backendMessage } from '$lib/backend-error';
-import { otherPeriodText, overlapText, type AccountingPeriodType } from '$lib/accounting-period';
+import { otherPeriodText, overlapText, periodQuery, type AccountingPeriodType } from '$lib/accounting-period';
 import { m } from '$lib/paraglide/messages';
 import { localName } from '$lib/names';
 import { localSplitKeys, namesById, toStatement } from '$lib/server/statement';
@@ -9,6 +9,8 @@ import type { HeatingSum } from '$lib/heating-sum';
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1`;
 
 type Fetch = typeof globalThis.fetch;
+/** #1496: the period as a query string, its days encoded (they come from the address bar) */
+export const period = (start: string, end: string) => new URLSearchParams(periodQuery({ start, end }));
 type Contract = {
 	id: string;
 	tenantName: string;
@@ -64,7 +66,7 @@ async function contractsOf(fetch: Fetch, { buildingIds, periodStart, periodEnd }
 		buildingIds.map(async (buildingId) => {
 			const plan: Plan = await call(
 				fetch,
-				`statements/run?buildingId=${encodeURIComponent(buildingId)}&periodStart=${periodStart}&periodEnd=${periodEnd}`
+				`statements/run?buildingId=${encodeURIComponent(buildingId)}&${period(periodStart, periodEnd)}`
 			);
 			const billed = plan.contracts.filter((c) => c.billed);
 			return {
@@ -129,7 +131,7 @@ export async function contractAgreements(fetch: Fetch, request: Run) {
 		contracts.map(async ({ contract: { id, tenantName, apartmentNumber } }) => {
 			const answers: { categoryId: string; agreed: boolean | null }[] = await call(
 				fetch,
-				`contracts/${id}/agreements?periodStart=${periodStart}&periodEnd=${periodEnd}`
+				`contracts/${id}/agreements?${period(periodStart, periodEnd)}`
 			);
 			const named = (agreed: boolean | null) =>
 				answers
@@ -287,13 +289,13 @@ export async function invoicesInPeriod(fetch: Fetch, run: GenerationRequest) {
 					// the invoices the statement takes: by Leistungszeitraum, otherwise by Rechnungsdatum
 					call(
 						fetch,
-						`invoices/for-statement/${building}?periodStart=${periodStart}&periodEnd=${periodEnd}`
+						`invoices/for-statement/${building}?${period(periodStart, periodEnd)}`
 					),
 					call(fetch, `statements?buildingId=${building}&limit=all`),
 					// a hint only: without it the preview still shows
 					call(
 						fetch,
-						`invoices/completeness/${building}?periodStart=${periodStart}&periodEnd=${periodEnd}`
+						`invoices/completeness/${building}?${period(periodStart, periodEnd)}`
 					).catch(() => undefined)
 				]);
 				// an invoice with a Leistungszeitraum covers its days in the period, not its date

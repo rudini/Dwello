@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { backendMessage, type BackendError } from '$lib/backend-error';
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import { getLocale } from '$lib/paraglide/runtime';
 import { localName } from '$lib/names';
 import type { CategoryWithUsage, Json, Proposal } from '$lib/types';
@@ -149,4 +150,6 @@ export async function updateCategory(fetch: typeof globalThis.fetch, request: Re
 }
 
 export const deleteCategory = (fetch: typeof globalThis.fetch, id: string) =>
-	deleteRecord(fetch, `${API}/${id}`, m.categories_delete_failed(), LIST);
+	isUuid(id)
+		? deleteRecord(fetch, `${API}/${id}`, m.categories_delete_failed(), LIST)
+		: fail(404, { error: m.categories_delete_failed() });

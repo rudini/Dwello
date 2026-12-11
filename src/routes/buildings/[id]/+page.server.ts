@@ -1,4 +1,5 @@
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { countStatus, reletStarts } from '$lib/apartment';
 import { backendMessage, refusedFields, type BackendError } from '$lib/backend-error';
@@ -34,7 +35,6 @@ async function notSaved(response: Response) {
 	if (refused.causes) return refusedFields(refused);
 	return { form: backendMessage(refused, m.buildings_fuel_not_saved()) };
 }
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // The building's Tankbestand readings and the heating cost categories they can be billed in
 async function fuelStockData(fetch: Fetch, buildingId: string) {
@@ -144,7 +144,7 @@ export const actions: Actions = {
 			fail(status, {
 				fuelStockDeleteError: m.buildings_fuel_not_deleted()
 			});
-		if (!UUID.test(stockId)) return notDeleted(400);
+		if (!isUuid(stockId)) return notDeleted(400);
 		const response = await fetch(
 			`${BACKEND_URL}/api/v1/buildings/${params.id}/fuel-stocks/${stockId}`,
 			{
