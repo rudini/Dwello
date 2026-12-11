@@ -14,10 +14,11 @@ import {
 	setXsrfToken,
 	validateXsrfToken
 } from '$lib/server/auth';
+import { requireLiveSession } from '$lib/server/users';
 import { isAllowed } from '$lib/server/allowed-emails';
 import { JWTError, ValidationError, handleRequestError, logger } from '$lib/server/error-handler';
 
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 	try {
 		// Validate XSRF token for mutation requests
 		if (!validateXsrfToken(request, cookies)) {
@@ -43,6 +44,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		}
 		// #51: /auth/* passes the session check of hooks.server.ts, so the account is checked here
 		if (!isAllowed(payload)) throw new JWTError('Account not allowed', 401);
+		await requireLiveSession(fetch, cookies); // #1505
 
 		// Generate new JWT with same user data
 		const newJwt = await generateJwt({
