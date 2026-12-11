@@ -57,6 +57,10 @@ describe('Zeile einer Liste', () => {
 		expect(classes(row.action)).toEqual(expect.arrayContaining(['relative', 'order-5', 'ml-auto']));
 	});
 
+	it('lässt jedem Teil die Textfarbe seiner Zeile, damit ein Spaltenkopf gedämpft bleibt', () => {
+		for (const part of Object.values(row)) expect(part).not.toMatch(/(^| )text-ink/);
+	});
+
 	it('gibt dem Zusatz eine Zeile für sich, wo Status und Aktion zusammen eine brauchen', () => {
 		expect(classes(row.contextLine)).toContain('basis-full');
 		expect(classes(row.contextLine)).not.toContain('basis-1/2');

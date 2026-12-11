@@ -2,8 +2,7 @@
 	// #1626: the parts of a row, the same in every list: name with its addition, context, amount, status, action.
 	// On the phone the amount stands beside the name, below them the context and the status, then the action;
 	// side by side where the list is 56rem wide. The order in the page stays the reading order.
-	const context =
-		'order-3 min-w-0 break-words text-ink @4xl:order-none @4xl:flex-none @4xl:shrink-0';
+	const context = 'order-3 min-w-0 break-words @4xl:order-none @4xl:flex-none @4xl:shrink-0';
 	const amount = 'order-2 text-right tabular-nums @4xl:order-none @4xl:shrink-0';
 	export const row = {
 		item: 'relative flex flex-wrap items-start gap-x-4 gap-y-2 p-4 hover:bg-sunken @4xl:flex-nowrap @4xl:items-center',
