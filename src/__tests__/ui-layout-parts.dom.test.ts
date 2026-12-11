@@ -21,6 +21,22 @@ vi.mock('$app/stores', async () => {
 });
 
 describe('Tabelle', () => {
+	// #1624: a caption not shown names the table by aria-label, with no sr-only text as wide as the caption
+	it('benennt eine Tabelle ohne sichtbare Beschriftung für Screenreader', () => {
+		show(Table, { caption: 'Positionen', captionHidden: true, columns: [{ label: 'Betrag' }], children: markup('<tr><td>1</td></tr>') });
+
+		expect(document.querySelector('table')!.getAttribute('aria-label')).toBe('Positionen');
+		expect(document.querySelector('caption')).toBeNull();
+	});
+
+	// #1624: a table of many numeric columns keeps them closer
+	it('rückt die Spalten einer dichten Tabelle enger zusammen', () => {
+		show(Table, { caption: 'Positionen', columns: [{ label: 'Betrag', numeric: true }], children: markup('<tr><td>1</td></tr>'), dense: true });
+
+		expect(document.querySelector('th')!.className.split(' ')).toContain('px-2');
+		expect(document.querySelector('tbody')!.className).toContain('[&_td]:px-2');
+	});
+
 	it('hat eine Beschriftung und Spaltenköpfe, Beträge rechtsbündig', () => {
 		show(Table, {
 			caption: 'Abrechnungspositionen',

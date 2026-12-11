@@ -1631,28 +1631,28 @@ describe('Abrechnungsdetail', () => {
 	// #685 (Persona Dr. Weber): «12.6 %» stood next to «12.92 %»; the Anteil always with two decimals, as the PDF
 	it('nennt den Anteil in Tabelle und Karte mit zwei Stellen', () => {
 		detail({ lineItems: [line({ percentage: 12.6 })] });
-		const share = byTestId('statement-line-item')!.querySelectorAll('td')[5];
+		const share = byTestId('statement-line-item')!.querySelectorAll('td')[4];
 		expect(share.textContent!.trim()).toBe('12.60 %');
 		expect(byTestId('statement-line-card')!.textContent).toContain('12.60 %');
 	});
 
 	it('nennt den Zeitanteil in Prozent, wo er nicht in Tagen aufgeht', () => {
 		detail({ lineItems: [line()] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
 		expect(timeShare.textContent!.trim()).toBe('17.03 %');
 	});
 
 	// Persona Marco P-1: der Zeitanteil der Heizkosten kommt aus dem Heizprofil, nicht aus den Tagen
 	it('nennt beim Zeitanteil nach Heizprofil das Heizprofil', () => {
 		detail({ lineItems: [line({ periodShare: 0.558, byProfile: true })] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
 		expect(timeShare.textContent!.trim()).toBe('55.80 % nach Heizprofil');
 	});
 
 	// V-16: wer die ganze Periode mietet, trägt jeden Tag: «366/366 Tage», wie das PDF
 	it('nennt den Zeitanteil in Tagen, wo er die Mietstage der Periode sind', () => {
 		detail({ lineItems: [line({ periodShare: 1 })] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
 		expect(timeShare.textContent!.trim()).toBe('366/366 Tage');
 	});
 
@@ -1770,7 +1770,7 @@ describe('Abrechnungsdetail', () => {
 		detail({ lineItems: [line({ invoices, totalAmount: 0, apartmentShare: 0, periodShare: 0, tenantShare: 229.89 })] });
 		expect(invoicesText()).toContain('Ihr Anteil: (900.00 × 47/92 – 900.00 × 0/91) × Anteil Ihrer Wohnung nach dem Verteilschlüssel = 229.89');
 		expect(invoicesText()).not.toContain('/ 0.00');
-		expect(byTestId('statement-line-item')!.querySelectorAll('td')[4].textContent!.trim()).toBe('–');
+		expect(byTestId('statement-line-item')!.querySelectorAll('td')[3].textContent!.trim()).toBe('–');
 	});
 
 	it('nennt die Summe der Kosten «Ihre Nebenkosten», wie das PDF', () => {
@@ -1833,12 +1833,12 @@ describe('Abrechnungsdetail', () => {
 			),
 			expect.stringMatching(/Hauswartung.*Pro Wohnung/)
 		]);
-		// one copy per width of the region (#658): the list below 64rem, the table from there, inside a container
-		expect(cards[0].closest('.\\@5xl\\:hidden')?.closest('.\\@container')).toBeTruthy();
+		// one copy per width of the region (#658): the list below 56rem (#1624), the table from there, inside a container
+		expect(cards[0].closest('.\\@4xl\\:hidden')?.closest('.\\@container')).toBeTruthy();
 		expect(
 			document
 				.querySelector('[role="region"]')!
-				.closest('.hidden.\\@5xl\\:block')
+				.closest('.hidden.\\@4xl\\:block')
 				?.closest('.\\@container')
 		).toBeTruthy();
 	});

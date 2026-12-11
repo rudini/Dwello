@@ -63,4 +63,67 @@ describe('Kostenaufstellung', () => {
 		expect(allByTestId('statement-line-card')).toHaveLength(2);
 		expect(allByTestId('statement-line-item')).toHaveLength(2);
 	});
+	// #1624: the table from a region of 56rem (a 1440 px window), the cards below; in the table the invoices of a
+	// position fold behind its summary, a card keeps them open and names its Kategorie as its title
+	describe('als Tabelle und als Karten', () => {
+		const withInvoice = () => {
+			const [first, second] = statement().lineItems;
+			const invoice = { id: 'i1', description: 'Heizöl Lieferung', amount: 900, start: null, end: null };
+			return statement({ lineItems: [{ ...first, invoices: [invoice] }, second] as never });
+		};
+
+		it('zeigt die Tabelle ab der Breite, in der sie Platz hat, mit engeren Spalten', () => {
+			show(CostTable, { statement: statement() });
+			const row = allByTestId('statement-line-item')[0];
+
+			expect(row.closest('.hidden')!.className.split(' ')).toContain('@4xl:block');
+			expect(allByTestId('statement-line-card')[0].closest('ul')!.className.split(' ')).toContain('@4xl:hidden');
+			expect(row.closest('tbody')!.className).toContain('[&_td]:px-2');
+		});
+
+		it('klappt in der Tabelle die Rechnungen einer Position hinter «Rechnungen zu …» ein', () => {
+			show(CostTable, { statement: withInvoice() });
+			const category = withInvoice().lineItems[0].categoryName;
+			const folded = allByTestId('statement-line-item')[0].nextElementSibling!.querySelector('details')!;
+
+			expect(folded.open).toBe(false);
+			expect(folded.querySelector('summary')!.textContent!.trim()).toBe(`Rechnungen zu ${category}`);
+			expect(folded.querySelector('[data-testid="statement-line-invoice-link"]')!.textContent).toBe('Heizöl Lieferung');
+			// the card keeps them in view
+			expect(allByTestId('statement-line-card')[0].querySelector('details')).toBeNull();
+			expect(allByTestId('statement-line-card')[0].textContent).toContain('Heizöl Lieferung');
+		});
+
+		it('stellt in der Tabelle den Verteilschlüssel unter seine Kategorie', () => {
+			show(CostTable, { statement: statement() });
+			const [first] = statement().lineItems;
+			const cells = allByTestId('statement-line-item')[0].querySelectorAll('td');
+
+			expect(cells).toHaveLength(6);
+			expect([...cells[0].querySelectorAll('span')].map((part) => part.textContent)).toEqual([
+				first.categoryName,
+				first.distributionKeyName
+			]);
+			expect(document.querySelector('th')!.textContent!.trim()).toBe('Kategorie, Verteilschlüssel');
+		});
+
+		it('nennt die Kategorie als Titel ihrer Karte über die ganze Breite', () => {
+			show(CostTable, { statement: statement() });
+			const card = allByTestId('statement-line-card')[0];
+			const title = card.querySelector('dl > dd')!;
+
+			expect(title.textContent!.trim()).toBe(statement().lineItems[0].categoryName);
+			expect(title.className.split(' ')).toEqual(expect.arrayContaining(['col-span-2', 'text-lg']));
+			expect(title.className.split(' ')).not.toContain('text-right');
+			expect(card.querySelector<HTMLElement>('dl > dt')!.hidden).toBe(true);
+		});
+
+		it('stellt die Summen in breiter Ansicht schmal unter die Betragsspalte', () => {
+			show(CostTable, { statement: statement() });
+			const sums = allByTestId('statement-balance')[0].closest('dl')!;
+
+			expect(sums.className.split(' ')).toEqual(expect.arrayContaining(['@2xl:ml-auto', '@2xl:max-w-xl']));
+			expect(sums.closest('.\\@container')).not.toBeNull();
+		});
+	});
 });

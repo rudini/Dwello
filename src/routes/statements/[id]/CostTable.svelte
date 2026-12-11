@@ -11,10 +11,10 @@
 	// stacked: the lines one below the other at every width, for a page too narrow for the table (the edit page, #691)
 	let { statement, stacked = false }: { statement: StatementWithDetails; stacked?: boolean } =
 		$props();
-	// the list where its region is narrower than the table needs (64rem), else the table: by the region's width, not the
-	// window's (#658); stacked keeps the list
+	// the cards where its region is narrower than the dense table needs (56rem, #1624), else the table: by the region's
+	// width, not the window's (#658); stacked keeps the cards
 	const shown = $derived(
-		stacked ? { list: '', table: 'hidden' } : { list: '@5xl:hidden', table: 'hidden @5xl:block' }
+		stacked ? { list: '', table: 'hidden' } : { list: '@4xl:hidden', table: 'hidden @4xl:block' }
 	);
 
 	// keyed so that a recalculation updates each position instead of replacing it (#1366: WebKit moved the page)
@@ -116,8 +116,8 @@
 			: percent(item.periodShare);
 	};
 	const columns = [
-		{ label: m.buildings_category() },
-		{ label: m.glossary_key_term() },
+		// #1624: the Verteilschlüssel stands under its Kategorie, so the table fits a 1440 px window
+		{ label: `${m.buildings_category()}, ${m.glossary_key_term()}` },
 		{ label: m.statements_building_costs(), numeric: true },
 		{ label: m.statements_apartment_share(), numeric: true },
 		{ label: m.statements_time_share(), numeric: true },
@@ -135,8 +135,10 @@
 			{#each keyed as { item, key } (key)}
 				<li class="rounded-panel border border-line p-4" data-testid="statement-line-card">
 					<dl class="grid grid-cols-2 gap-x-4 gap-y-2 tabular-nums">
-						<dt class="text-ink-muted">{m.buildings_category()}</dt>
-						<dd class="hyphens-auto break-words text-right font-semibold text-ink">
+						<!-- #1624: the Kategorie is the card's title, over its whole width, so it does not break inside a word;
+						     its term is not shown (hidden, not sr-only, which would count as cut off sideways) -->
+						<dt hidden>{m.buildings_category()}</dt>
+						<dd class="col-span-2 break-words text-lg font-semibold text-ink">
 							{item.categoryName}
 						</dd>
 						<dt class="text-ink-muted">{m.glossary_key_term()}</dt>
@@ -160,14 +162,19 @@
 		</ul>
 
 		<div class={shown.table}>
-			<Table caption={m.statements_lines()} captionHidden {columns}>
+			<Table caption={m.statements_lines()} captionHidden {columns} dense>
 				{#each keyed as { item, key } (key)}
 					<tr data-testid="statement-line-item">
-						<td class="text-ink">{item.categoryName}</td>
-						<td class="text-ink-muted">{item.distributionKeyName}</td>
+						<td>
+							<span class="block text-ink">{item.categoryName}</span>
+							<span class="block text-ink-muted">{item.distributionKeyName}</span>
+						</td>
 						<td class="text-right text-ink-muted">{formatCurrency(item.totalAmount)}</td>
 						<td class="text-right text-ink-muted">{apartmentShare(item)}</td>
-						<td class="whitespace-nowrap text-right text-ink-muted">{timeShare(item)}</td>
+						<!-- «… nach Heizprofil» may wrap; days and a bare percentage stay on one line -->
+						<td class="{item.byProfile ? '' : 'whitespace-nowrap'} text-right text-ink-muted"
+							>{timeShare(item)}</td
+						>
 						<td class="whitespace-nowrap text-right text-ink-muted"
 							>{item.percentage.toFixed(2)} %</td
 						>
@@ -175,7 +182,17 @@
 					</tr>
 					{#if item.invoices.length}
 						<tr>
-							<td colspan={columns.length}><LineInvoices {item} /></td>
+							<!-- #1624: folded, so the amounts of the positions stand close enough to compare -->
+							<td colspan={columns.length}>
+								<details>
+									<summary
+										class="flex min-h-12 cursor-pointer items-center font-semibold text-accent underline underline-offset-4"
+										data-testid="statement-line-invoices-toggle"
+										>{m.statements_line_invoices({ category: item.categoryName })}</summary
+									>
+									<LineInvoices {item} />
+								</details>
+							</td>
 						</tr>
 					{/if}
 				{/each}
@@ -184,52 +201,55 @@
 	</div>
 {/if}
 
-<dl class="flex flex-col gap-2 tabular-nums">
-	{#if statement.heatingProfileName}
-		<div class="flex justify-between gap-4" data-testid="statement-heating-profile">
-			<dt class="text-ink-muted">{m.glossary_profile_term()}</dt>
-			<dd class="text-ink">{statement.heatingProfileName}</dd>
+<!-- #1624: in a wide region the sums stand under the amounts, each label near its value -->
+<div class="@container">
+	<dl class="flex flex-col gap-2 tabular-nums @2xl:ml-auto @2xl:max-w-xl">
+		{#if statement.heatingProfileName}
+			<div class="flex justify-between gap-4" data-testid="statement-heating-profile">
+				<dt class="text-ink-muted">{m.glossary_profile_term()}</dt>
+				<dd class="text-ink">{statement.heatingProfileName}</dd>
+			</div>
+		{/if}
+		<div class="flex justify-between gap-4">
+			<dt class="text-ink-muted">{m.statements_subtotal()}</dt>
+			<dd class="text-ink">{formatCurrency(subtotal)}</dd>
 		</div>
-	{/if}
-	<div class="flex justify-between gap-4">
-		<dt class="text-ink-muted">{m.statements_subtotal()}</dt>
-		<dd class="text-ink">{formatCurrency(subtotal)}</dd>
-	</div>
-	<!-- like the PDF: no line without a fee (no Verwaltungspauschale agreed, #89) -->
-	{#if Number(statement.managementFee) > 0}
-		<div class="flex justify-between gap-4" data-testid="statement-management-fee">
-			<dt class="flex flex-col text-ink-muted">
-				<span>{m.glossary_fee_term()}</span>
-				<!-- as the PDF says it: a share of the tenant's own costs -->
-				<span>{m.statements_fee_of_subtotal({ percent: statement.managementFeePercent })}</span>
-			</dt>
-			<dd class="text-ink">{formatCurrency(statement.managementFee)}</dd>
+		<!-- like the PDF: no line without a fee (no Verwaltungspauschale agreed, #89) -->
+		{#if Number(statement.managementFee) > 0}
+			<div class="flex justify-between gap-4" data-testid="statement-management-fee">
+				<dt class="flex flex-col text-ink-muted">
+					<span>{m.glossary_fee_term()}</span>
+					<!-- as the PDF says it: a share of the tenant's own costs -->
+					<span>{m.statements_fee_of_subtotal({ percent: statement.managementFeePercent })}</span>
+				</dt>
+				<dd class="text-ink">{formatCurrency(statement.managementFee)}</dd>
+			</div>
+		{/if}
+		<div class="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
+			<dt class="text-ink" data-testid="statement-total-costs-label">{m.statements_total_costs()}</dt>
+			<dd class="text-ink">{formatCurrency(statement.totalCosts)}</dd>
 		</div>
-	{/if}
-	<div class="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
-		<dt class="text-ink" data-testid="statement-total-costs-label">{m.statements_total_costs()}</dt>
-		<dd class="text-ink">{formatCurrency(statement.totalCosts)}</dd>
-	</div>
-	<div class="flex justify-between gap-4">
-		<dt class="text-ink-muted">{m.statements_advance_paid()}</dt>
-		<dd class="whitespace-nowrap text-ink" data-testid="statement-advance-paid">
-			− {formatCurrency(statement.totalAdvancePayments)}
-		</dd>
-	</div>
-	{#each adjustments as row (row.label)}
-		<!-- each pair directly in the list: a <dl> holds only groups of <dt> and <dd> -->
-		<div class="flex justify-between gap-4" data-testid={row.testid}>
-			<!-- the statement number may break: Firefox does not break it at its hyphens, so with the amount beside it the
-			     row was wider than a 390 px screen (#424) -->
-			<dt class="min-w-0 break-words text-ink-muted">{row.label}</dt>
-			<dd class="whitespace-nowrap text-ink">{row.value}</dd>
+		<div class="flex justify-between gap-4">
+			<dt class="text-ink-muted">{m.statements_advance_paid()}</dt>
+			<dd class="whitespace-nowrap text-ink" data-testid="statement-advance-paid">
+				− {formatCurrency(statement.totalAdvancePayments)}
+			</dd>
 		</div>
-	{/each}
-	<div
-		class="flex justify-between gap-4 border-t border-line pt-2 text-lg font-bold"
-		data-testid="statement-balance"
-	>
-		<dt class="text-ink">{m.statements_balance({ balance: balanceLabel(statement.balance) })}</dt>
-		<dd class="text-ink">{formatCurrency(Math.abs(statement.balance))}</dd>
-	</div>
-</dl>
+		{#each adjustments as row (row.label)}
+			<!-- each pair directly in the list: a <dl> holds only groups of <dt> and <dd> -->
+			<div class="flex justify-between gap-4" data-testid={row.testid}>
+				<!-- the statement number may break: Firefox does not break it at its hyphens, so with the amount beside it the
+				     row was wider than a 390 px screen (#424) -->
+				<dt class="min-w-0 break-words text-ink-muted">{row.label}</dt>
+				<dd class="whitespace-nowrap text-ink">{row.value}</dd>
+			</div>
+		{/each}
+		<div
+			class="flex justify-between gap-4 border-t border-line pt-2 text-lg font-bold"
+			data-testid="statement-balance"
+		>
+			<dt class="text-ink">{m.statements_balance({ balance: balanceLabel(statement.balance) })}</dt>
+			<dd class="text-ink">{formatCurrency(Math.abs(statement.balance))}</dd>
+		</div>
+	</dl>
+</div>

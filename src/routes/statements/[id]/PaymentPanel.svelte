@@ -88,30 +88,33 @@
 			>
 		</div>
 	{/if}
-	<dl class="grid gap-4 sm:grid-cols-2">
-		{#each rows as row (row.label)}
-			<div class="flex flex-col gap-1" data-testid={'wrap' in row ? row.wrap : undefined}>
-				<dt class="text-ink-muted">{row.label}</dt>
-				<dd class="font-semibold text-ink" data-testid={'testid' in row ? row.testid : undefined}>
-					{formatDate(row.date!)}
-				</dd>
-				<!-- #686 O-6: a draft's Zahlungsfrist counts from the sending -->
-				{#if row === deadline && draft && deadlineDays}
-					<dd class="text-ink-muted" data-testid="statement-payment-deadline-help">
-						{m.statements_payment_deadline_draft_help({ n: deadlineDays })}
+	<!-- two columns by the panel's own width: it is one of three in a row (#1624) -->
+	<div class="@container">
+		<dl class="grid gap-4 @lg:grid-cols-2">
+			{#each rows as row (row.label)}
+				<div class="flex flex-col gap-1" data-testid={'wrap' in row ? row.wrap : undefined}>
+					<dt class="text-ink-muted">{row.label}</dt>
+					<dd class="font-semibold text-ink" data-testid={'testid' in row ? row.testid : undefined}>
+						{formatDate(row.date!)}
 					</dd>
-				{/if}
-			</div>
-		{/each}
-		{#if nextReminder}
-			<div class="flex flex-col gap-1">
-				<dt class="text-ink-muted">{m.statements_next_reminder()}</dt>
-				<dd class="font-semibold text-ink" data-testid="statement-next-reminder">
-					{formatDate(nextReminder)}
-				</dd>
-			</div>
-		{/if}
-	</dl>
+					<!-- #686 O-6: a draft's Zahlungsfrist counts from the sending -->
+					{#if row === deadline && draft && deadlineDays}
+						<dd class="text-ink-muted" data-testid="statement-payment-deadline-help">
+							{m.statements_payment_deadline_draft_help({ n: deadlineDays })}
+						</dd>
+					{/if}
+				</div>
+			{/each}
+			{#if nextReminder}
+				<div class="flex flex-col gap-1">
+					<dt class="text-ink-muted">{m.statements_next_reminder()}</dt>
+					<dd class="font-semibold text-ink" data-testid="statement-next-reminder">
+						{formatDate(nextReminder)}
+					</dd>
+				</div>
+			{/if}
+		</dl>
+	</div>
 	{#if statement.reminderToPost}
 		<p class="text-ink" data-testid="statement-reminder-to-send">{m.statements_reminder_waits()}</p>
 	{/if}
