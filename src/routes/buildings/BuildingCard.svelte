@@ -55,11 +55,13 @@
 			rel="noopener noreferrer"
 			class="inline-flex min-h-12 items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
 			data-testid="building-route-link"
-			><Icon name="way" />{m.buildings_plan_route()}
-			<span class="sr-only"
-				>{m.buildings_route_to({ name: building.name || building.address })}</span
-			>
-			{m.ui_opens_new_tab()}</a
+			><Icon name="way" /><span
+				>{m.buildings_plan_route()}
+				<span class="sr-only"
+					>{m.buildings_route_to({ name: building.name || building.address })}</span
+				>
+				{m.ui_opens_new_tab()}</span
+			></a
 		>
 	</div>
 </li>
