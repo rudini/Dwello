@@ -681,7 +681,12 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 		['security-reviewer', 'src/lib/server/oauth.ts'],
 		['security-reviewer', 'src/hooks.server.ts'],
 		['security-reviewer', 'src/routes/auth/callback/+server.ts'],
-		['security-reviewer', 'src/routes/api/update/+server.ts']
+		['security-reviewer', 'src/routes/api/update/+server.ts'],
+		['security-reviewer', 'backend/src/services/ki-settings.service.ts'],
+		['security-reviewer', 'backend/src/services/access-key.service.ts'],
+		['security-reviewer', 'src/routes/mcp/+server.ts'],
+		['security-reviewer', 'backend/src/updater/updater.ts'],
+		['security-reviewer', 'src/routes/settings/+page.server.ts']
 	])('verlangt einen %s für %s', async (reviewer, file) => {
 		const result = await reviewed({ [file]: 'changed\n' });
 		expect(result.code).toBe(1);
