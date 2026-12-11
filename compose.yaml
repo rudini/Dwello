@@ -41,7 +41,9 @@ services:
     volumes:
       - dwello_secrets:/run/dwello:ro
     ports:
-      - "3000:3000"
+      # #1501: this machine only (also behind Caddy, which reaches the frontend on the network); DWELLO_BIND=0.0.0.0 in .env
+      # opens it to the local network
+      - "${DWELLO_BIND:-127.0.0.1}:3000:3000"
     environment:
       - NODE_ENV=production
       - BACKEND_URL=http://backend:3001

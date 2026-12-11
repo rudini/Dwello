@@ -41,7 +41,7 @@ describe('Installation mit compose.yaml', () => {
 
 	it('veröffentlicht ohne HTTPS nur den Port der Web-App', () => {
 		const withPorts = Object.entries(published.services).filter(([, service]) => service.ports && !service.profiles);
-		expect(withPorts.map(([name, service]) => [name, service.ports])).toEqual([['frontend', ['3000:3000']]]);
+		expect(withPorts.map(([name, service]) => [name, service.ports])).toEqual([['frontend', ['${DWELLO_BIND:-127.0.0.1}:3000:3000']]]);
 	});
 
 	// #722: on a server, HTTPS comes with the file: COMPOSE_PROFILES=https and the domain in .env start Caddy, which gets
