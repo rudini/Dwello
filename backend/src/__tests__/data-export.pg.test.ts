@@ -434,7 +434,7 @@ describe('Alle Daten exportieren', () => {
 
 describe('Beleg mit Pfad im Dateinamen (#1497)', () => {
 	it('bleibt im Ordner der Belege', async () => {
-		const [, invoice] = await db.select().from(invoices).where(eq(invoices.buildingId, rental.building));
+		const invoice = (await db.select().from(invoices).where(eq(invoices.buildingId, rental.building))).find((row) => row.invoiceDate === '2025-03-31')!; // the other one has its Beleg
 		await db.insert(invoiceDocuments).values({ invoiceId: invoice.id, fileName: 'x.pdf/../../../evil', mimeType: 'application/pdf', content: pdf('evil') });
 
 		const paths = (await exportIn()).files.map((file) => file.path);
