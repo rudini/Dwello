@@ -7,6 +7,8 @@
 & {
 	$source = if ($env:DWELLO_SOURCE) { $env:DWELLO_SOURCE } else { 'https://raw.githubusercontent.com/rudini/Dwello/main' }
 	$dir = Join-Path $HOME 'dwello'
+	# #1503: what is downloaded here is run afterwards: only over https (plain http only for this machine, a test)
+	if ($source -notmatch '^(https://|http://(localhost|127\.0\.0\.1)([:/]|$))') { throw "DWELLO_SOURCE is $source: Dwello is downloaded only over https.`nWhat to do: unset DWELLO_SOURCE, or give an address starting with https://." }
 	# no $ErrorActionPreference = 'Stop': Windows PowerShell 5.1 would stop on any line docker writes to stderr
 	function Say($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
 	function Stop-Install($what, $todo) { throw "$what`nWhat to do: $todo" }
