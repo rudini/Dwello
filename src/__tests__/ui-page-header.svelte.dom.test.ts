@@ -71,12 +71,12 @@ describe('Knopf im Seitenkopf', () => {
 	});
 
 	it('setzt «Löschen» von den übrigen Aktionen ab', () => {
-		expect(render('danger-ghost')).toContain('sm:ml-4');
-		expect(render('secondary')).not.toContain('sm:ml-4');
+		expect(render('danger-ghost')).toContain('md:ml-4');
+		expect(render('secondary')).not.toContain('md:ml-4');
 	});
 
 	it('steht ausserhalb des Seitenkopfs wie bisher', () => {
 		expect(render('primary', false)).not.toContain('order-first');
-		expect(render('danger-ghost', false)).not.toContain('sm:ml-4');
+		expect(render('danger-ghost', false)).not.toContain('md:ml-4');
 	});
 });
