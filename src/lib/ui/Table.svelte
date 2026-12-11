@@ -48,8 +48,10 @@
 					<th
 						scope="col"
 						class="{space.head} py-4 font-semibold text-ink {column.numeric ? 'text-right' : ''}"
-						><span class={column.hidden ? 'sr-only' : ''}>{column.label}</span></th
 					>
+						<!-- no inline element around a label shown: Firefox reads one as cut off sideways -->
+						{#if column.hidden}<span class="sr-only">{column.label}</span>{:else}{column.label}{/if}
+					</th>
 				{/each}
 			</tr>
 		</thead>
