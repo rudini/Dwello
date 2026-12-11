@@ -330,6 +330,33 @@ describe('Wohnungsdetail', () => {
 			link.getAttribute('href')
 		]);
 
+	// #1625: the template of the detail pages
+	const columnOf = (element: Element | null) =>
+		element!.closest('[data-testid="detail-main"], [data-testid="detail-side"]')?.getAttribute('data-testid');
+	it('zeigt die Mietverträge in der breiten Spalte, Angaben, Mieter und Miete in der schmalen', () => {
+		open();
+		expect(columnOf(byTestId('contract-history-row'))).toBe('detail-main');
+		expect(columnOf(byTestId('apartment-info-status'))).toBe('detail-side');
+		expect(columnOf(byTestId('current-tenant-profile'))).toBe('detail-side');
+		expect(columnOf(byTestId('monthly-costs-total'))).toBe('detail-side');
+		expect(byTestId('detail-side')!.nextElementSibling).toBe(byTestId('detail-main'));
+	});
+
+	// in the narrow column the facts follow its width, not the window's
+	it('ordnet die Angaben nach der Breite ihrer Karte', () => {
+		open();
+		const facts = byTestId('apartment-info-status')!.parentElement!;
+		expect(facts.className.split(' ')).toEqual(expect.arrayContaining(['grid', '@lg:grid-cols-2']));
+		expect(facts.className).not.toMatch(/(^| )(sm|lg):/);
+		expect(facts.parentElement!.className.split(' ')).toContain('@container');
+	});
+
+	it('gibt dem Link der E-Mail des Mieters eine Zeile von 48 px', () => {
+		open();
+		const email = document.querySelector('a[href^="mailto:"]')!;
+		expect(email.className.split(' ')).toEqual(expect.arrayContaining(['inline-flex', 'min-h-12', 'items-center']));
+	});
+
 	it('nennt Wohnung, Gebäude und Adresse', () => {
 		open();
 		expect(document.querySelector('h1')!.textContent).toBe('Wohnung 3.01');

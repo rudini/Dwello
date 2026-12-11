@@ -44,28 +44,34 @@
 </script>
 
 <Panel title={m.apartments_facts_title()}>
-	<dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-		<div class="flex flex-col items-start gap-2 sm:col-span-2" data-testid="apartment-info-status">
-			<dt class="text-ink-muted">{m.apartments_status()}</dt>
-			<dd class="flex flex-col items-start gap-2">
-				<Badge
-					tone={statusTones[apartment.status]}
-					icon={statusIcons[apartment.status]}
-					label={statusText(apartment)}
-				/>
-				<span class="text-ink-muted">{statusHelp[apartment.status]}</span>
-				{#if apartment.status === 'vacant'}
-					<span class="text-ink-muted">{m.apartments_vacancy_costs_help()}</span>
-				{/if}
-			</dd>
-		</div>
-		{#each facts as fact (fact.key)}
-			<div class="flex flex-col gap-2" data-testid="apartment-info-{fact.key}">
-				<dt class="text-ink-muted">{fact.label}</dt>
-				<dd class="text-xl font-semibold tabular-nums text-ink">{fact.value}</dd>
+	<!-- by the width of its card, which stands in the narrow column of the page (#1625) -->
+	<div class="@container">
+		<dl class="grid gap-6 @lg:grid-cols-2">
+			<div
+				class="flex flex-col items-start gap-2 @lg:col-span-2"
+				data-testid="apartment-info-status"
+			>
+				<dt class="text-ink-muted">{m.apartments_status()}</dt>
+				<dd class="flex flex-col items-start gap-2">
+					<Badge
+						tone={statusTones[apartment.status]}
+						icon={statusIcons[apartment.status]}
+						label={statusText(apartment)}
+					/>
+					<span class="text-ink-muted">{statusHelp[apartment.status]}</span>
+					{#if apartment.status === 'vacant'}
+						<span class="text-ink-muted">{m.apartments_vacancy_costs_help()}</span>
+					{/if}
+				</dd>
 			</div>
-		{/each}
-	</dl>
+			{#each facts as fact (fact.key)}
+				<div class="flex flex-col gap-2" data-testid="apartment-info-{fact.key}">
+					<dt class="text-ink-muted">{fact.label}</dt>
+					<dd class="text-xl font-semibold tabular-nums text-ink">{fact.value}</dd>
+				</div>
+			{/each}
+		</dl>
+	</div>
 	{#if apartment.earlierSizes?.length}
 		<SizeChanges sizes={apartment.earlierSizes} serverError={sizeChangeError} />
 	{/if}

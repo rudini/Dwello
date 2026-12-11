@@ -19,6 +19,7 @@
 	import { focusFirstError } from '$lib/ui/focus-error';
 	import { addToast } from '$lib/stores';
 	import Button from '$lib/ui/Button.svelte';
+	import DetailColumns from '$lib/ui/DetailColumns.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
@@ -192,79 +193,81 @@
 	<MoveOut moveOut={data.moveOut} />
 	<MissingStatement missing={data.missingStatements} />
 
-	<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-		<ContractParties
-			tenant={contract.tenant}
-			apartment={contract.apartment}
-			building={contract.building}
-		/>
-		<ContractTerms
-			startDate={contract.startDate}
-			endDate={contract.endDate}
-			end={contractEnd(contract.endDate, contract.terminated, contract.byAgreement)}
-			noticeReceivedOn={contract.noticeReceivedOn}
-			billedUntil={contract.billedUntil}
-			{status}
-			rent={data.rentBreakdown}
-			fee={managementFeeText(contract.managementFeeAgreed, contract.managementFeePercent)}
-			agreedCosts={data.agreedCosts}
-			advancePayments={contract.advancePayments}
-			advanceDelete={form?.advanceDeleteError
-				? { validFrom: String(form.validFrom), error: form.advanceDeleteError }
-				: null}
-		/>
-		<ContractDeposit
-			deposit={data.deposit}
-			monthlyTotal={data.rentBreakdown.total}
-			{name}
-			error={form?.depositError}
-			removeError={form?.depositRemoveError}
-		/>
-		<RentBasis shown={data.rentBasis} />
-	</div>
-
-	{#if !viewer()}
-		<!-- the Übergabeprotokoll of the Einzug, and of the Auszug once there is a Vertragsende (#1521) -->
-		<Panel title={m.handover_panel_title()} testid="contract-handover">
-			<div class="flex flex-col gap-4">
-				<p class="text-ink">{m.handover_panel_help()}</p>
-				<div class="flex flex-wrap gap-4">
+	<DetailColumns>
+		{#snippet side()}
+			<ContractParties
+				tenant={contract.tenant}
+				apartment={contract.apartment}
+				building={contract.building}
+			/>
+			<Panel title={m.contracts_related()}>
+				<div class="flex flex-col gap-4 hyphens-auto">
 					<Button
-						href="/handover/{contract.id}/move-in"
-						icon="edit"
-						testid="contract-handover-move-in">{m.handover_move_in_button()}</Button
+						href="/statements?contract={contract.id}"
+						icon="statement"
+						testid="contract-statements-link">{m.nav_statements()}</Button
 					>
-					{#if contract.endDate}
-						<Button
-							href="/handover/{contract.id}/move-out"
-							icon="edit"
-							testid="contract-handover-move-out">{m.handover_move_out_button()}</Button
-						>
-					{/if}
+					<Button
+						href="/invoices?building={contract.building.id}"
+						icon="invoice"
+						testid="contract-invoices-link">{m.contracts_building_invoices()}</Button
+					>
 				</div>
-				{#if !contract.endDate}
-					<p class="text-ink-muted" data-testid="contract-handover-move-out-unavailable">
-						{m.handover_move_out_unavailable()}
-					</p>
-				{/if}
-			</div>
-		</Panel>
-	{/if}
-
-	<Panel title={m.contracts_related()}>
-		<div class="flex flex-wrap gap-4">
-			<Button
-				href="/statements?contract={contract.id}"
-				icon="statement"
-				testid="contract-statements-link">{m.nav_statements()}</Button
-			>
-			<Button
-				href="/invoices?building={contract.building.id}"
-				icon="invoice"
-				testid="contract-invoices-link">{m.contracts_building_invoices()}</Button
-			>
-		</div>
-	</Panel>
+			</Panel>
+		{/snippet}
+		{#snippet main()}
+			<ContractTerms
+				startDate={contract.startDate}
+				endDate={contract.endDate}
+				end={contractEnd(contract.endDate, contract.terminated, contract.byAgreement)}
+				noticeReceivedOn={contract.noticeReceivedOn}
+				billedUntil={contract.billedUntil}
+				{status}
+				rent={data.rentBreakdown}
+				fee={managementFeeText(contract.managementFeeAgreed, contract.managementFeePercent)}
+				agreedCosts={data.agreedCosts}
+				advancePayments={contract.advancePayments}
+				advanceDelete={form?.advanceDeleteError
+					? { validFrom: String(form.validFrom), error: form.advanceDeleteError }
+					: null}
+			/>
+			<ContractDeposit
+				deposit={data.deposit}
+				monthlyTotal={data.rentBreakdown.total}
+				{name}
+				error={form?.depositError}
+				removeError={form?.depositRemoveError}
+			/>
+			<RentBasis shown={data.rentBasis} />
+			{#if !viewer()}
+				<!-- the Übergabeprotokoll of the Einzug, and of the Auszug once there is a Vertragsende (#1521) -->
+				<Panel title={m.handover_panel_title()} testid="contract-handover">
+					<div class="flex flex-col gap-4">
+						<p class="text-ink">{m.handover_panel_help()}</p>
+						<div class="flex flex-wrap gap-4">
+							<Button
+								href="/handover/{contract.id}/move-in"
+								icon="edit"
+								testid="contract-handover-move-in">{m.handover_move_in_button()}</Button
+							>
+							{#if contract.endDate}
+								<Button
+									href="/handover/{contract.id}/move-out"
+									icon="edit"
+									testid="contract-handover-move-out">{m.handover_move_out_button()}</Button
+								>
+							{/if}
+						</div>
+						{#if !contract.endDate}
+							<p class="text-ink-muted" data-testid="contract-handover-move-out-unavailable">
+								{m.handover_move_out_unavailable()}
+							</p>
+						{/if}
+					</div>
+				</Panel>
+			{/if}
+		{/snippet}
+	</DetailColumns>
 </div>
 
 <ActionDialog

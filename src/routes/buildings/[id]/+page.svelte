@@ -4,6 +4,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import EditDeleteActions from '$lib/ui/EditDeleteActions.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
+	import DetailColumns from '$lib/ui/DetailColumns.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import StatusLegend from '../../apartments/StatusLegend.svelte';
 	import ApartmentsByFloor from './ApartmentsByFloor.svelte';
@@ -47,45 +48,50 @@
 		{/snippet}
 	</PageHeader>
 
-	<BuildingFacts {building} />
+	<DetailColumns>
+		{#snippet side()}
+			<BuildingFacts {building} />
+			{#if data.apartments.length}<StatusLegend />{/if}
+		{/snippet}
+		{#snippet main()}
+			<section aria-labelledby="apartments-heading" class="flex flex-col gap-4">
+				<div class="flex flex-wrap items-center justify-between gap-4">
+					<h2 id="apartments-heading" class="text-xl font-bold text-ink md:text-2xl">{m.nav_apartments()}</h2>
+					{#if data.apartments.length}
+						<Button changes href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
+							>{m.buildings_add_apartment()}</Button
+						>
+					{/if}
+				</div>
+				{#if data.apartments.length}
+					<ApartmentsByFloor apartments={data.apartments} />
+				{:else}
+					<div class="rounded-panel border border-line bg-surface">
+						<EmptyState
+							title={m.buildings_no_apartments()}
+							text={m.buildings_no_apartments_text()}
+							illustration="apartment"
+							actionLabel={m.buildings_add_apartment()}
+							changes
+							actionHref={newApartment}
+							actionTestid="apartment-first-create-button"
+						/>
+					</div>
+				{/if}
+			</section>
 
-	<section aria-labelledby="apartments-heading" class="flex flex-col gap-4">
-		<div class="flex flex-wrap items-center justify-between gap-4">
-			<h2 id="apartments-heading" class="text-xl font-bold text-ink md:text-2xl">{m.nav_apartments()}</h2>
-			{#if data.apartments.length}
-				<Button changes href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
-					>{m.buildings_add_apartment()}</Button
-				>
-			{/if}
-		</div>
-		{#if data.apartments.length}
-			<ApartmentsByFloor apartments={data.apartments} />
-		{:else}
-			<div class="rounded-panel border border-line bg-surface">
-				<EmptyState
-					title={m.buildings_no_apartments()}
-					text={m.buildings_no_apartments_text()}
-					illustration="apartment"
-					actionLabel={m.buildings_add_apartment()}
-					changes
-					actionHref={newApartment}
-					actionTestid="apartment-first-create-button"
-				/>
-			</div>
-		{/if}
-	</section>
 
-	{#if data.apartments.length}<StatusLegend />{/if}
-
-	<FuelStocks
-		stocks={data.fuelStocks}
-		period={building.accountingPeriod ?? 'calendar'}
-		stockPeriods={building.stockPeriods!}
-		categories={data.heatingCategories}
-		errors={form?.fuelStockErrors}
-		saved={!!form?.fuelStockSaved}
-		deleteError={form?.fuelStockDeleteError}
-	/>
+			<FuelStocks
+				stocks={data.fuelStocks}
+				period={building.accountingPeriod ?? 'calendar'}
+				stockPeriods={building.stockPeriods!}
+				categories={data.heatingCategories}
+				errors={form?.fuelStockErrors}
+				saved={!!form?.fuelStockSaved}
+				deleteError={form?.fuelStockDeleteError}
+			/>
+		{/snippet}
+	</DetailColumns>
 </div>
 
 <DeleteBuildingDialog

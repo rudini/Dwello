@@ -102,6 +102,34 @@ function open(
 const text = (testid: string) => byTestId(testid)!.textContent!.replace(/\s+/g, ' ').trim();
 
 describe('Mieterdetail', () => {
+	// #1625: the template of the detail pages
+	const columnOf = (element: Element | null) =>
+		element!.closest('[data-testid="detail-main"], [data-testid="detail-side"]')?.getAttribute('data-testid');
+	it('zeigt Mietverträge und Dokumente in der breiten Spalte, Kontakt und Mietverhältnis in der schmalen', () => {
+		open();
+		expect(columnOf(byTestId('contract-history-empty'))).toBe('detail-main');
+		expect(columnOf(byTestId('tenant-documents'))).toBe('detail-main');
+		expect(columnOf(byTestId('tenant-email-link'))).toBe('detail-side');
+		expect(columnOf(byTestId('tenant-rental-apartment'))).toBe('detail-side');
+		expect(byTestId('detail-side')!.nextElementSibling).toBe(byTestId('detail-main'));
+	});
+
+	// at a tablet's width the row stood on one line by the window's width and cut its amount off
+	it('stellt einen Mietvertrag nach der Breite der Karte auf eine Zeile, nicht nach der des Fensters', () => {
+		open([history('c1', 'Wohnung 1.01', '2020-01-01', null, 'active')]);
+		const row = byTestId('contract-history-row')!;
+		expect(row.className.split(' ')).toEqual(expect.arrayContaining(['flex-col', '@2xl:flex-row']));
+		expect(row.className).not.toMatch(/(^| )sm:/);
+		expect(row.closest('.\\@container')).not.toBeNull();
+	});
+
+	it('gibt den Links der E-Mail und der Wohnung je eine Zeile von 48 px', () => {
+		open();
+		for (const link of [byTestId('tenant-email-link')!, byTestId('tenant-rental-apartment')!.querySelector('a')!]) {
+			expect(link.className.split(' ')).toEqual(expect.arrayContaining(['inline-flex', 'min-h-12', 'items-center']));
+		}
+	});
+
 	it('nennt die künftige Wohnung mit Einzug und Miete', () => {
 		open();
 		expect(text('tenant-rental-apartment')).toBe('Wohnung 2.01');

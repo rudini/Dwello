@@ -62,7 +62,7 @@ Rows, filters and tables that switch layout do so by the width of their own regi
 
 | Area | Components |
 |---|---|
-| Page frame | `Header`, `Navigation`, `MobileNav`, `NavList`, `Footer`, `PageHeader` (breadcrumb, h1, purpose, actions), `Panel`, `Tabs` |
+| Page frame | `Header`, `Navigation`, `MobileNav`, `NavList`, `Footer`, `PageHeader` (breadcrumb, h1, purpose, actions), `Panel`, `Tabs`, `DetailColumns` (the two columns of a detail page: content and lists wide on the left, master data and related links narrow on the right; below 56rem of its region one below the other, the master data first, #1625) |
 | Actions | `Button` (primary, secondary, ghost, danger, danger-ghost; busy: `sunken`, `ink-muted`, `line-strong` in every variant, no opacity, #1182), `IconButton`, `EditDeleteActions` («Bearbeiten» and «Löschen» of a record's page header) |
 | Forms | `Field` (label, help, example, error, optional), `TextInput`, `MoneyInput`, `Select`, `EarlySelect` (keeps a choice made before hydration), `Textarea`, `Checkbox`, `RadioGroup`; `focus-error.ts` (focus the first faulty field) |
 | Feedback | `Alert`, `Badge`, `EmptyState`, `ToastRegion` (live region, `addToast` in `$lib/stores`), `SaveStatus`, `ProgressBar`, `DraftNotice` |
