@@ -286,6 +286,24 @@ describe('Datumsfeld TT.MM.JJJJ', () => {
 		expect(bound.value).toBe('2025-03-15');
 		expect(field().value).toBe('15.03.2025');
 	});
+
+	// #1653: iOS opens its picker only for a tap that lands on the date field itself, not for a script call on a clipped one
+	it('legt das Datumsfeld des Browsers über die Kalender-Taste, damit der Tipp darauf landet (iOS)', () => {
+		date();
+		const calendar = document.querySelector<HTMLInputElement>('input[type="date"]')!;
+		const button = byTestId('date-input-calendar')!;
+
+		expect(calendar.parentElement).toBe(button.parentElement);
+		expect(calendar.className).toContain('absolute');
+		expect(calendar.className).toContain('opacity-0');
+		expect(calendar.className).not.toContain('sr-only');
+		expect(calendar.getAttribute('aria-hidden')).toBe('true');
+		expect(calendar.tabIndex).toBe(-1);
+
+		calendar.showPicker = vi.fn();
+		calendar.click(); // a mouse click on a desktop browser needs the call
+		expect(calendar.showPicker).toHaveBeenCalled();
+	});
 });
 
 // #743: a page error is said once: by the field's description where the focus lands in it, else by the live region

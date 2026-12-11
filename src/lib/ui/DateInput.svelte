@@ -173,28 +173,39 @@
 					class="{controlClass(control.invalid)} tabular-nums"
 					data-testid={testid}
 				/>
-				<IconButton
-					icon="calendar"
-					label={m.ui_date_open_calendar({ label })}
-					onclick={() => calendar?.showPicker?.()}
-					testid="{testid}-calendar"
-				/>
-				<!-- the browser's own calendar, opened by the button; typing stays in the text field. In no form (form=""): the page checks the date, a browser's own check (WebKit) stopped the form here (#566) -->
-				<input
-					bind:this={calendar}
-					type="date"
-					form=""
-					tabindex="-1"
-					aria-hidden="true"
-					class="sr-only"
-					{value}
-					{min}
-					oninput={(event) => {
-						// input, not change: the field's frame takes the error away on input, the date must be in by then
-						value = event.currentTarget.value;
-						text = toText(value);
-					}}
-				/>
+				<!-- the browser's own calendar lies invisibly over the button: on iOS only a tap that lands on the date field opens
+				     its picker (#1653); the button below stays for keyboard and screen reader. Typing stays in the text field.
+				     In no form (form=""): the page checks the date, a browser's own check (WebKit) stopped the form here (#566) -->
+				<div class="relative shrink-0">
+					<IconButton
+						icon="calendar"
+						label={m.ui_date_open_calendar({ label })}
+						onclick={() => calendar?.showPicker?.()}
+						testid="{testid}-calendar"
+					/>
+					<input
+						bind:this={calendar}
+						type="date"
+						form=""
+						tabindex="-1"
+						aria-hidden="true"
+						class="absolute inset-0 size-full opacity-0"
+						{value}
+						{min}
+						onclick={(event) => {
+							try {
+								event.currentTarget.showPicker?.(); // desktop browsers open it only by this call
+							} catch {
+								// already open, or not allowed now: the browser's own tap handling stays
+							}
+						}}
+						oninput={(event) => {
+							// input, not change: the field's frame takes the error away on input, the date must be in by then
+							value = event.currentTarget.value;
+							text = toText(value);
+						}}
+					/>
+				</div>
 			</div>
 		{/snippet}
 	</Field>
