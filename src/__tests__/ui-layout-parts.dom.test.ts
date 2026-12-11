@@ -45,6 +45,17 @@ describe('Tabelle', () => {
 		expect(document.querySelector('tbody')!.className).toContain('[&_td]:px-2');
 	});
 
+	// Firefox reads an inline box as wider than its room (scrollWidth of its text, clientWidth 0): the label of a
+	// column stood in one and counted as cut off sideways, in a table that fits (main's CI after #1624)
+	it('setzt den Titel einer Spalte ohne Inline-Element in die Kopfzelle', () => {
+		show(Table, { caption: 'Positionen', columns: [{ label: 'Betrag' }, { label: 'Aktionen', hidden: true }], children: markup('<tr><td>1</td></tr>') });
+		const [shown, hidden] = document.querySelectorAll('th');
+
+		expect(shown.textContent).toBe('Betrag');
+		expect(shown.children).toHaveLength(0);
+		expect(hidden.querySelector('.sr-only')!.textContent).toBe('Aktionen');
+	});
+
 	it('hat eine Beschriftung und Spaltenköpfe, Beträge rechtsbündig', () => {
 		show(Table, {
 			caption: 'Abrechnungspositionen',
