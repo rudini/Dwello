@@ -360,7 +360,7 @@ export async function exportAllData(language: Language) {
 	const belegRows = belege.map(({ content, ...beleg }) => {
 		const invoice = invoiceOf.get(beleg.invoiceId)!;
 		const dot = beleg.fileName.lastIndexOf('.');
-		const [base, extension] = dot > 0 ? [beleg.fileName.slice(0, dot), beleg.fileName.slice(dot + 1)] : [beleg.fileName, EXTENSIONS[beleg.mimeType] ?? 'pdf'];
+		const [base, extension] = [dot > 0 ? beleg.fileName.slice(0, dot) : beleg.fileName, EXTENSIONS[beleg.mimeType] ?? 'pdf']; // #1497: the type, never the typed name
 		return { ...beleg, file: file(folders.belege, `${invoice.invoiceDate} ${invoice.billingEntityName} ${base}`, content, extension) };
 	});
 

@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import { backendMessage } from '$lib/backend-error';
 import { loadDocuments, localTitle } from '$lib/server/documents';
 import { toTenantChoice } from '$lib/server/tenant';
@@ -31,6 +32,7 @@ export const actions: Actions = {
 	// The letter goes to the post today: remade with today's date (#193), it is named so its new PDF is printed now
 	markSent: async ({ request, fetch }) => {
 		const id = String((await request.formData()).get('id'));
+		if (!isUuid(id)) return fail(404, { actionError: m.documents_update_failed() });
 		const response = await fetch(`${API}/${id}/sent`, { method: 'PUT' });
 		if (!response.ok) {
 			// only a code the UI knows, never the backend's own text

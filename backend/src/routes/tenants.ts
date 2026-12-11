@@ -5,7 +5,7 @@
 
 import { Elysia, t } from 'elysia';
 import { swissToday } from '../services/today';
-import { fieldsRefused } from '../services/coded-error';
+import { fieldsRefused, errorBody } from '../services/coded-error';
 import { tenants } from '../db/schema';
 import { withTooLong } from '../services/text-length';
 import { newTenantFieldErrors, tenantFieldErrors } from '../services/tenant-fields';
@@ -22,7 +22,6 @@ import {
 import type { TenantResponse } from '../api/tenant';
 import { tenantExportRoutes } from './tenant-export';
 import { anonymisableFrom, anonymiseTenant } from '../services/tenant-anonymise.service';
-import { errorBody } from '../services/coded-error';
 import { pageLimit } from './page-limit';
 
 // Validation schemas
@@ -124,7 +123,7 @@ export const tenantRoutes = new Elysia({ prefix: '/api/v1/tenants' })
 				return tenant;
 			} catch (error) {
 				set.status = 400;
-				return { error: error instanceof Error ? error.message : 'Failed to create tenant' };
+				return errorBody(error, 'Failed to create tenant');
 			}
 		},
 		{

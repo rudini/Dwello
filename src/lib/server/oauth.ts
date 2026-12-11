@@ -4,6 +4,7 @@
  */
 
 import { env } from '$env/dynamic/private';
+import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey, type CryptoKey, type KeyObject } from 'jose';
 import type { JwtPayload } from './auth';
 
 export type OAuthProvider = 'google' | 'microsoft';
@@ -164,6 +165,43 @@ export async function exchangeCodeForToken(
 	}
 
 	return response.json();
+}
+
+const JWKS = {
+	google: 'https://www.googleapis.com/oauth2/v3/certs',
+	microsoft: () => `https://login.microsoftonline.com/${env.OAUTH_MICROSOFT_TENANT_ID || 'common'}/discovery/v2.0/keys`
+};
+const ISSUER = {
+	google: /^(https:\/\/)?accounts\.google\.com$/,
+	microsoft: /^https:\/\/login\.microsoftonline\.com\/[\w-]+\/v2\.0$/
+};
+const keySets = new Map<OAuthProvider, JWTVerifyGetKey>();
+const providerKeys = (provider: OAuthProvider) => {
+	if (!keySets.has(provider)) {
+		const url = provider === 'google' ? JWKS.google : JWKS.microsoft();
+		keySets.set(provider, createRemoteJWKSet(new URL(url)));
+	}
+	return keySets.get(provider)!;
+};
+
+/**
+ * #1500: when the person signed in at the provider, from the id_token's `auth_time`, checked against the provider's
+ * keys, our client and the provider's issuer. undefined when there is no such token or claim: the sign-in then counts
+ * as not recent, so a new Wiederherstellungscode asks for a new one
+ */
+export async function verifiedAuthTime(
+	idToken: string | undefined,
+	provider: OAuthProvider,
+	key: CryptoKey | KeyObject | JWTVerifyGetKey | Uint8Array = providerKeys(provider)
+): Promise<number | undefined> {
+	if (!idToken) return undefined;
+	try {
+		const { payload } = await jwtVerify(idToken, key as never, { audience: getClientCredentials(provider).clientId });
+		const fromProvider = ISSUER[provider].test(String(payload.iss));
+		return fromProvider && Number.isFinite(payload.auth_time) ? (payload.auth_time as number) : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /**

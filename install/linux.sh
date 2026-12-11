@@ -12,6 +12,12 @@ say() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nDwello installation stopped: %s\nWhat to do: %s\nHelp: https://github.com/rudini/Dwello/blob/main/docs/installation.md\n' "$1" "$2" >&2; exit 1; }
 trap 'fail "a step above failed (its message is above)." "fix what it names, then paste the line again; finished steps are skipped."' ERR
 
+# #1503: what is downloaded here is run afterwards: only over https (plain http only for this machine, a test)
+own='^http://(localhost|127\.0\.0\.1)(:[0-9]+)?(/|$)'
+if [[ $source_url != https://* && ! $source_url =~ $own ]]; then
+	fail "DWELLO_SOURCE is $source_url: Dwello is downloaded only over https." "unset DWELLO_SOURCE, or give an address starting with https://."
+fi
+
 sudo=
 [ "$(id -u)" -eq 0 ] || sudo=sudo
 

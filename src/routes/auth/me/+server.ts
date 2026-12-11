@@ -8,6 +8,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getJwtFromCookie, verifyJwt } from '$lib/server/auth';
 import { JWTError, handleRequestError, logger } from '$lib/server/error-handler';
+import { requireLiveSession } from '$lib/server/users';
 import { isAllowed } from '$lib/server/allowed-emails';
 
 /**
@@ -20,7 +21,7 @@ interface UserResponse {
 	provider: string;
 }
 
-export const GET: RequestHandler = async ({ cookies }) => {
+export const GET: RequestHandler = async ({ cookies, fetch }) => {
 	try {
 		// Extract JWT from session cookie
 		const jwt = getJwtFromCookie(cookies);
@@ -41,6 +42,7 @@ export const GET: RequestHandler = async ({ cookies }) => {
 		}
 		// #51: /auth/* passes the session check of hooks.server.ts, so the account is checked here
 		if (!isAllowed(payload)) throw new JWTError('Account not allowed', 401);
+		if (payload.provider === 'local') await requireLiveSession(fetch, cookies); // #1505
 
 		// Return user information (sanitized)
 		const user: UserResponse = {

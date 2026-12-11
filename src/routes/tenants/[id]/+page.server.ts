@@ -1,4 +1,5 @@
 import { m } from '$lib/paraglide/messages';
+import { isUuid } from '$lib/server/uuid';
 import { fail, redirect } from '@sveltejs/kit';
 import { deleteDocument, loadDocuments, uploadDocument } from '$lib/server/documents';
 import { loadTenant } from '$lib/server/tenant';
@@ -69,6 +70,7 @@ export const actions: Actions = {
 	// «Als geprüft markieren» (#459): stored on the last contract, so the overview task ends
 	checkDocuments: async ({ fetch, request }) => {
 		const contractId = (await request.formData()).get('contractId');
+		if (!isUuid(contractId)) return fail(404, { checkError: m.contracts_save_failed() });
 		const response = await fetch(`${API}/contracts/${contractId}`, {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },

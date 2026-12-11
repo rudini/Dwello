@@ -17,7 +17,7 @@ async function annualReport(
 	year: number
 ): Promise<AnnualReportBody> {
 	const response = await fetch(
-		`${BACKEND_URL}/api/v1/reports/annual?buildingId=${buildingId}&year=${year}`
+		`${BACKEND_URL}/api/v1/reports/annual?${new URLSearchParams({ buildingId, year: String(year) })}`
 	);
 	if (response.status === 404 || response.status === 422)
 		error(404, m.record_not_found({ record: m.analytics_title() }));

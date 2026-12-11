@@ -15,11 +15,21 @@ import {
 	setXsrfToken,
 	clearAuthCookies
 } from '$lib/server/auth';
-import { exchangeCodeForToken, fetchUserProfile } from '$lib/server/oauth';
+import { exchangeCodeForToken, fetchUserProfile, verifiedAuthTime } from '$lib/server/oauth';
 import { isAllowed } from '$lib/server/allowed-emails';
 import { logAuthError, logOAuthEvent } from '$lib/server/error-handler';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { loginPage, recordLogin, takeLoginFlow } from '$lib/server/login-flow';
+
+// #1504: any page can send the browser here, so a failure without a valid login flow ends only the flow's own
+// cookies, never a running session
+/** A sign-in the provider did not vouch for with an `auth_time` counts as long ago (1970) */
+const UNVERIFIED_SIGN_IN = 0;
+/** Seconds: a sign-in the person was asked to repeat is no older than this */
+const REAUTH_MAX_AGE = 300;
+
+const endFlow = (cookies: Parameters<typeof clearAuthCookies>[0]) =>
+	cookies.delete(cookieConfig.oauthStateName, { path: cookieConfig.path, domain: cookieConfig.domain });
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');
@@ -28,7 +38,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 	// The user cancelled at the provider (e.g. access_denied)
 	if (url.searchParams.get('error')) {
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('cancelled'));
 	}
 
@@ -37,7 +47,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		logAuthError(new Error('OAuth callback without a matching login'), {
 			operation: 'callback_state_validation'
 		});
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('failed'));
 	}
 
@@ -46,7 +56,11 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	try {
 		const token = await exchangeCodeForToken(code, flow.provider);
 		user = await fetchUserProfile(token.access_token, flow.provider);
-		jwt = await generateJwt(user);
+		// #1500: the time of the sign-in is the provider's, signed in its id_token; none counts as long ago, and a new
+		// sign-in asked for (reauth) must show a fresh one
+		const authTime = (await verifiedAuthTime(token.id_token, flow.provider)) ?? UNVERIFIED_SIGN_IN;
+		if (flow.reauth && Date.now() / 1000 - authTime > REAUTH_MAX_AGE) throw new Error('The provider did not sign the person in again');
+		jwt = await generateJwt({ ...user, auth_time: authTime });
 	} catch (error) {
 		logAuthError(error instanceof Error ? error : new Error(String(error)), {
 			operation: 'callback'

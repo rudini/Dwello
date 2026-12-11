@@ -79,7 +79,6 @@ const contractBodySchema = t.Object({
 	agreedCategoryIds: agreedList,
 	agreedFrom,
 	...rentBasis,
-	contractPdf: t.Optional(t.Nullable(t.String())),
 	notes: t.Optional(t.Nullable(t.String()))
 });
 
@@ -105,7 +104,6 @@ const contractUpdateSchema = t.Partial(
 		agreedCategoryIds: agreedList,
 		agreedFrom,
 		...rentBasis,
-		contractPdf: t.Optional(t.Nullable(t.String())),
 		notes: t.Optional(t.Nullable(t.String())),
 		// a draft of the contract to delete when it is the only statement the new dates change (#141)
 		deleteDraft: t.String({ format: 'uuid' })

@@ -112,7 +112,7 @@ describe('Neue Kategorie', () => {
 				? Response.json({ ...recipient, enabled: false })
 				: Response.json(contract)) as typeof globalThis.fetch;
 
-		const data = await loadEdit({ fetch, params: { id: 'c1' } } as never);
+		const data = await loadEdit({ fetch, params: { id: '00000000-0000-4000-8000-000000000200' } } as never);
 
 		expect(data).toEqual({
 			category: expect.objectContaining({ key: 'Internet' }),
@@ -338,17 +338,17 @@ describe('Vorschlag der KI', () => {
 
 describe('Kategorie bearbeiten', () => {
 	it('ändert den deutschen Namen und behält den Namen für die Rechnungserkennung', async () => {
-		const { calls, result } = runAction(editActions.default, 'c1', 200, form);
+		const { calls, result } = runAction(editActions.default, '00000000-0000-4000-8000-000000000200', 200, form);
 
 		await expect(result).rejects.toMatchObject({ status: 303, location: '/config/categories' });
 		expect(calls).toEqual([
-			{ method: 'PUT', url: `${API}/c1`, body: { nameDE: 'Treppenhausreinigung', ...saved } }
+			{ method: 'PUT', url: `${API}/00000000-0000-4000-8000-000000000200`, body: { nameDE: 'Treppenhausreinigung', ...saved } }
 		]);
 	});
 
 	// #672 (Helga P-9): ohne Zahl steht die Kategorie zuoberst, auch wenn sie vorher eine Zahl hatte
 	it('speichert eine geleerte Reihenfolge als 0', async () => {
-		const { calls, result } = runAction(editActions.default, 'c1', 200, { ...form, sortOrder: '' });
+		const { calls, result } = runAction(editActions.default, '00000000-0000-4000-8000-000000000200', 200, { ...form, sortOrder: '' });
 		await result.catch(() => {});
 
 		expect(calls[0].body).toMatchObject({ sortOrder: 0 });
@@ -357,15 +357,15 @@ describe('Kategorie bearbeiten', () => {
 
 describe('Kategorie löschen', () => {
 	it('löscht die Kategorie', async () => {
-		const { calls, result } = runAction(listActions.delete, '', 204, { id: 'c1' });
+		const { calls, result } = runAction(listActions.delete, '', 204, { id: '00000000-0000-4000-8000-000000000200' });
 
 		await expect(result).rejects.toMatchObject({ status: 303, location: '/config/categories' });
-		expect(calls).toEqual([{ method: 'DELETE', url: `${API}/c1`, body: undefined }]);
+		expect(calls).toEqual([{ method: 'DELETE', url: `${API}/00000000-0000-4000-8000-000000000200`, body: undefined }]);
 	});
 
 	// #100 (Fachreview V-2): eine Kategorie mit Tankbestand bleibt Brennstoff; das betrifft nicht den Namen
 	it('sagt für das ganze Formular, dass eine Kategorie mit Tankbestand Brennstoff bleibt', async () => {
-		const { result } = runAction(editActions.default, 'c1', 200, form, {}, { status: 400, answer: fuelRefused });
+		const { result } = runAction(editActions.default, '00000000-0000-4000-8000-000000000200', 200, form, {}, { status: 400, answer: fuelRefused });
 
 		expect(await result).toMatchObject({
 			status: 400,
@@ -380,7 +380,7 @@ describe('Kategorie löschen', () => {
 
 	// #1201: the edit sends the German name as nameDE; the form calls its field «Name»
 	it('zeigt beim Namen, dass der deutsche Name länger ist, als Dwello ihn speichert, und wie lang er ist', async () => {
-		const { result } = runAction(editActions.default, 'c1', 200, form, {}, { status: 400, answer: tooLong });
+		const { result } = runAction(editActions.default, '00000000-0000-4000-8000-000000000200', 200, form, {}, { status: 400, answer: tooLong });
 
 		expect(await result).toMatchObject({
 			status: 400,
@@ -389,7 +389,7 @@ describe('Kategorie löschen', () => {
 	});
 
 	it('erklärt, warum eine verwendete Kategorie bleibt', async () => {
-		const { result } = runAction(listActions.delete, '', 409, { id: 'c1' }, inUse);
+		const { result } = runAction(listActions.delete, '', 409, { id: '00000000-0000-4000-8000-000000000200' }, inUse);
 
 		expect(await result).toMatchObject({
 			status: 409,
@@ -399,7 +399,7 @@ describe('Kategorie löschen', () => {
 
 	// #1160
 	it('erklärt, warum eine Kategorie in einer Abrechnung bleibt', async () => {
-		const { result } = runAction(listActions.delete, '', 409, { id: 'c1' }, inStatement);
+		const { result } = runAction(listActions.delete, '', 409, { id: '00000000-0000-4000-8000-000000000200' }, inStatement);
 
 		expect(await result).toMatchObject({
 			status: 409,
@@ -413,12 +413,12 @@ describe('Kategorien, die ein Mietvertrag vereinbaren kann', () => {
 	const answer = (status = 200) =>
 		(async (url: string) =>
 			url === `${API}/allowed`
-				? Response.json([{ ...allowed[0], id: 'c1', nameDE: 'Internet' }], { status })
+				? Response.json([{ ...allowed[0], id: '00000000-0000-4000-8000-000000000200', nameDE: 'Internet' }], { status })
 				: Response.json({}, { status: 404 })) as typeof globalThis.fetch;
 
 	// every umlagefähige one, as the backend lists them without a limit (#522)
 	it('nennt die umlagefähigen beim Namen', async () => {
-		expect(await agreeableCategories(answer())).toEqual([{ id: 'c1', name: 'Internet' }]);
+		expect(await agreeableCategories(answer())).toEqual([{ id: '00000000-0000-4000-8000-000000000200', name: 'Internet' }]);
 	});
 
 	// a list that failed to load would save every category as not agreed

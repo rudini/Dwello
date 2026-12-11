@@ -32,7 +32,7 @@ async function verifyJwt(token: string): Promise<JwtPayload | null> {
 	try {
 		const secret = new TextEncoder().encode(JWT_SECRET);
 		// Issued by the BFF for this app (src/lib/server/jwt-config.ts)
-		const { payload } = await jose.jwtVerify(token, secret, { issuer: 'dwello', audience: 'dwello-app' });
+		const { payload } = await jose.jwtVerify(token, secret, { issuer: 'dwello', audience: 'dwello-app', algorithms: ['HS256'] });
 
 		// Validate payload structure with Zod
 		const result = JwtPayloadSchema.safeParse(payload);

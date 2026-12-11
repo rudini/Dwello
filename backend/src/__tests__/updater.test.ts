@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'bun:test';
-import { createUpdater, updateRequests, type UpdateStatus } from '../updater/updater';
+import { createUpdater, updateRequests, updaterToken, type UpdateStatus } from '../updater/updater';
 
 type Container = {
 	Id: string;
@@ -18,6 +18,7 @@ type Container = {
 
 const IMAGE_DEFAULTS = { Env: ['PATH=/usr/bin', 'BUN_VERSION=1.2'], WorkingDir: '/app', User: 'bun', Entrypoint: ['docker-entrypoint.sh'], Labels: { 'org.opencontainers.image.source': 'x' } };
 
+const TOKEN = updaterToken('k'.repeat(48));
 /** A Docker Engine with the two Dwello containers; `health` decides how a started container ends up */
 function fakeDocker(health: (name: string, image: string) => 'healthy' | 'exited' = () => 'healthy', pullFails = false) {
 	const images: Record<string, string> = { 'ghcr.io/rudini/dwello-backend:latest': 'sha-old-b', 'ghcr.io/rudini/dwello-frontend:latest': 'sha-old-f' };
@@ -179,12 +180,33 @@ describe('Update-Dienst', () => {
 	});
 
 	it('nimmt den Auftrag über HTTP an und meldet den Stand', async () => {
-		const handle = updateRequests(createUpdater(fakeDocker().docker, quick));
-		const send = (method: string, path: string) => handle(new Request(`http://updater${path}`, { method }));
+		const handle = updateRequests(createUpdater(fakeDocker().docker, quick), TOKEN);
+		const send = (method: string, path: string) =>
+			handle(new Request(`http://updater${path}`, { method, headers: { authorization: `Bearer ${TOKEN}` } }));
 
 		expect((await send('POST', '/update')).status).toBe(202);
 		expect((await send('POST', '/update')).status).toBe(409);
 		expect(await (await send('GET', '/status')).json()).toEqual({ state: 'pulling' });
 		expect((await send('GET', '/other')).status).toBe(404);
+	});
+
+	// #1499: a container on the network that is not the backend can start no update and read no status
+	it('verlangt für den Auftrag den Schlüssel des Backends; den Stand kennt auch die Web-App ohne Schlüssel', async () => {
+		const updater = createUpdater(fakeDocker().docker, quick);
+		const handle = updateRequests(updater, TOKEN);
+		const wrong = [undefined, 'Bearer falsch', `Bearer ${TOKEN}x`, TOKEN, `Basic ${TOKEN}`];
+
+		for (const authorization of wrong) {
+			const headers = authorization ? { authorization } : undefined;
+			expect((await handle(new Request('http://updater/update', { method: 'POST', headers }))).status).toBe(401);
+		}
+		expect(updater.status().state).toBe('idle');
+		expect((await handle(new Request('http://updater/status'))).status).toBe(200);
+	});
+
+	it('leitet den Schlüssel aus dem Verschlüsselungsschlüssel der Installation ab', () => {
+		expect(updaterToken('a'.repeat(48))).toMatch(/^[0-9a-f]{64}$/);
+		expect(updaterToken('a'.repeat(48))).not.toBe(updaterToken('b'.repeat(48)));
+		expect(updaterToken('a'.repeat(48))).not.toContain('a'.repeat(48));
 	});
 });

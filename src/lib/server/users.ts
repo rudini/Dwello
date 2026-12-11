@@ -2,6 +2,8 @@ import { error, fail } from '@sveltejs/kit';
 import { m } from '$lib/paraglide/messages';
 import { backendMessage } from '$lib/backend-error';
 import { roleName } from '$lib/roles';
+import { clearAuthCookies } from '$lib/server/auth';
+import { JWTError } from '$lib/server/error-handler';
 import type { Role } from '../../../backend/src/api/user';
 
 // #1527: the roles of a user; what a Verwalter may not do, the backend refuses as well
@@ -115,6 +117,14 @@ export async function sessionRole(
 			deactivated: ((await response.json()) as { code?: string }).code === 'USER_DEACTIVATED'
 		};
 	return { role: response?.ok ? ((await response.json()) as { role: Role }).role : 'manager' };
+}
+
+/** #1505: the BFF only checks a session's signature; the backend knows whether it was ended (a new password, a deleted
+ * or deactivated account). An ended one ends here as well: its cookies go, and it is no longer renewed or shown */
+export async function requireLiveSession(fetch: Fetch, cookies: Parameters<typeof clearAuthCookies>[0]) {
+	if (!('ended' in (await sessionRole(fetch)))) return;
+	clearAuthCookies(cookies);
+	throw new JWTError('Session ended', 401);
 }
 
 /** The pages of the Administrator: user management and the settings decided for the role (#1527) */

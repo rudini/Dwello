@@ -95,6 +95,37 @@ function kept(files: string[], now: Date) {
 // one Sicherung at a time: each removes the half files of a cut-off run, also those of one still writing
 let previous: Promise<unknown> = Promise.resolve();
 
+/** #1507: the connection for pg_dump and pg_restore in their environment: argv shows in `ps`, the password must not */
+export function pgEnv(url: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+	const { hostname, port, username, password, pathname, searchParams } = new URL(url);
+	const sslmode = searchParams.get('sslmode');
+	return {
+		...base,
+		PGHOST: decodeURIComponent(hostname),
+		PGPORT: port || '5432',
+		PGUSER: decodeURIComponent(username),
+		PGPASSWORD: decodeURIComponent(password),
+		PGDATABASE: decodeURIComponent(pathname.slice(1)),
+		...(sslmode && { PGSSLMODE: sslmode })
+	};
+}
+
+/** #1507: the header in front of the dump holds two secrets; its length comes from a file that may be crafted */
+export const MAX_HEAD = 64 * 1024;
+export async function readHead(file: string) {
+	const handle = await open(file);
+	try {
+		const length = Buffer.alloc(4);
+		await handle.read(length, 0, 4, 0);
+		if (length.readUInt32BE() > MAX_HEAD) throw new Error('Die Sicherung ist beschädigt: Ihr Kopf ist zu gross.');
+		const head = Buffer.alloc(length.readUInt32BE());
+		await handle.read(head, 0, head.length, 4);
+		return head;
+	} finally {
+		await handle.close();
+	}
+}
+
 export function createBackup(url: string, dir: string, secrets: Secrets = envSecrets(), now = new Date()) {
 	const run = previous.then(() => backUp(url, dir, secrets, now));
 	previous = run.catch(() => {});
@@ -113,12 +144,7 @@ async function backUp(url: string, dir: string, secrets: Secrets, now: Date) {
 		try {
 			// a run that was cut off (a restart, a full disk) leaves its half file; gone before it fills the disk again
 			for (const half of await readdir(dir)) if (half.endsWith('.backup.part')) await unlink(join(dir, half));
-			const dump = spawn('pg_dump', [
-				'--format=custom',
-				'--no-owner',
-				'--no-acl',
-				`--dbname=${url}`
-			]);
+			const dump = spawn('pg_dump', ['--format=custom', '--no-owner', '--no-acl'], { env: pgEnv(url) });
 			let stderr = '';
 			dump.stderr.on('data', (chunk) => (stderr += chunk));
 			const exited = new Promise<number>((resolve, reject) =>
@@ -180,24 +206,15 @@ export async function restoreBackup(
 		await copyFile(file, join(work, 'backup'));
 		await decryptFile(join(work, 'backup'), code, join(work, 'plain'), confirmUnsigned);
 		await rm(join(work, 'backup'));
-		const handle = await open(join(work, 'plain'));
-		const length = Buffer.alloc(4);
-		await handle.read(length, 0, 4, 0);
-		const head = Buffer.alloc(length.readUInt32BE());
-		await handle.read(head, 0, head.length, 4);
-		await handle.close();
+		const head = await readHead(join(work, 'plain'));
 		const { secrets } = JSON.parse(head.toString()) as { secrets: Secrets };
 		// the code in force stays in force: the landlord's newest Notfallblatt opens the Sicherungen that follow (#953)
 		const inForce = await withClient(url, confirmedCode);
 		await withClient(url, (client) =>
 			client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
 		);
-		const restore = spawn('pg_restore', [
-			'--no-owner',
-			'--no-acl',
-			'--exit-on-error',
-			`--dbname=${url}`
-		]);
+		// pg_restore needs a name to connect; the password stays in the environment
+		const restore = spawn('pg_restore', ['--no-owner', '--no-acl', '--exit-on-error', '--dbname', pgEnv(url, {}).PGDATABASE!], { env: pgEnv(url) });
 		let stderr = '';
 		restore.stderr.on('data', (chunk) => (stderr += chunk));
 		// an early exit of pg_restore closes its stdin: its exit code and stderr name the cause, not the EPIPE

@@ -8,6 +8,9 @@ import documentList from '../../tests/contracts/documents.json';
 import contractResponse from '../../tests/contracts/contract.json';
 import formerDocuments from '../../tests/contracts/tenant-former-documents.json';
 
+// the id of a contract is a UUID (#1496)
+const CONTRACT = '00000000-0000-4000-8000-000000000002';
+
 const API = 'http://localhost:3001/api/v1';
 const day = (offset: number) =>
 	new Date(Date.now() + offset * 86_400_000).toLocaleDateString('sv-SE', {
@@ -224,14 +227,14 @@ describe('Mieter löschen', () => {
 // #459 (#331): «Als geprüft markieren» stores today on the last contract
 describe('Dokumente als geprüft markieren', () => {
 	it('speichert die Prüfung am letzten Mietvertrag', async () => {
-		const { calls, result } = runAction(actions.checkDocuments, 't1', 200, { contractId: 'c1' }, contractResponse);
+		const { calls, result } = runAction(actions.checkDocuments, 't1', 200, { contractId: CONTRACT }, contractResponse);
 
 		expect(await result).toBeUndefined();
-		expect(calls).toEqual([{ method: 'PUT', url: `${API}/contracts/c1`, body: { documentsChecked: true } }]);
+		expect(calls).toEqual([{ method: 'PUT', url: `${API}/contracts/${CONTRACT}`, body: { documentsChecked: true } }]);
 	});
 
 	it('sagt, wenn die Prüfung nicht gespeichert wurde', async () => {
-		const { result } = runAction(actions.checkDocuments, 't1', 500, { contractId: 'c1' });
+		const { result } = runAction(actions.checkDocuments, 't1', 500, { contractId: CONTRACT });
 
 		expect(await result).toMatchObject({
 			status: 500,

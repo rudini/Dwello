@@ -129,7 +129,7 @@ export const apartmentRoutes = new Elysia({ prefix: '/api/v1/apartments' })
 					return numberTakenError(body.number);
 				}
 				set.status = 400;
-				return { error: error instanceof Error ? error.message : 'Failed to create apartment' };
+				return errorBody(error, 'Failed to create apartment');
 			}
 		},
 		{
