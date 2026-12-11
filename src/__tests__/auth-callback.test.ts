@@ -20,7 +20,10 @@ describe('Anmelde-Rückkehr ohne gültigen Ablauf', () => {
 	// #1504: any page can send the browser here, so a failed callback must not end a running session
 	for (const query of ['?error=access_denied', '', '?code=x&state=y']) {
 		it(`lässt die laufende Sitzung bestehen bei «${query || 'ohne Parameter'}»`, async () => {
-			const { deleted, redirected } = (await request(query)) as { deleted: string[]; redirected?: { status: number } };
+			const { deleted, redirected } = (await request(query)) as {
+				deleted: string[];
+				redirected?: { status: number };
+			};
 
 			expect(redirected?.status).toBe(303);
 			expect(deleted).not.toContain('dwello_session');

@@ -28,7 +28,13 @@ describe('Kennungen aus Formularen', () => {
 				refused(() => documentActions.markSent({ request: form({ id }), fetch } as never)));
 			it('markiert kein neues PDF als versendet', () => refused(() => markNewPdfSent(fetch, id)));
 			it('ändert keinen anderen Mietvertrag', () =>
-				refused(() => tenantActions.checkDocuments({ request: form({ contractId: id }), fetch, params: { id: 'a' } } as never)));
+				refused(() =>
+					tenantActions.checkDocuments({
+						request: form({ contractId: id }),
+						fetch,
+						params: { id: 'a' }
+					} as never)
+				));
 			it('liest keine andere Abrechnung als Entwurf', () =>
 				refused(() =>
 					contractActions.continueDeletingDraft({

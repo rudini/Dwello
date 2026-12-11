@@ -12,9 +12,23 @@ beforeAll(async () => {
 	env.OAUTH_GOOGLE_CLIENT_ID = 'client-1';
 });
 
-const idToken = (claims: Record<string, unknown>, { signWith = () => provider.privateKey, audience = 'client-1', issuer = 'https://accounts.google.com' } = {}) =>
-	new SignJWT(claims).setProtectedHeader({ alg: 'RS256' }).setIssuer(issuer).setAudience(audience).setIssuedAt().setExpirationTime('5m').sign(signWith());
-const timeOf = async (token: Promise<string> | string | undefined) => verifiedAuthTime(await token, 'google', provider.publicKey);
+const idToken = (
+	claims: Record<string, unknown>,
+	{
+		signWith = () => provider.privateKey,
+		audience = 'client-1',
+		issuer = 'https://accounts.google.com'
+	} = {}
+) =>
+	new SignJWT(claims)
+		.setProtectedHeader({ alg: 'RS256' })
+		.setIssuer(issuer)
+		.setAudience(audience)
+		.setIssuedAt()
+		.setExpirationTime('5m')
+		.sign(signWith());
+const timeOf = async (token: Promise<string> | string | undefined) =>
+	verifiedAuthTime(await token, 'google', provider.publicKey);
 
 describe('Zeit der Anmeldung aus dem id_token', () => {
 	it('nimmt auth_time eines Tokens, das der Anbieter signiert hat', async () => {
@@ -27,12 +41,18 @@ describe('Zeit der Anmeldung aus dem id_token', () => {
 	});
 
 	it('traut einem Token nicht, das ein anderer signiert hat', async () => {
-		expect(await timeOf(idToken({ auth_time: 1_700_000_000 }, { signWith: () => stranger.privateKey }))).toBeUndefined();
+		expect(
+			await timeOf(idToken({ auth_time: 1_700_000_000 }, { signWith: () => stranger.privateKey }))
+		).toBeUndefined();
 	});
 
 	it('traut einem Token nicht, das für eine andere Anwendung oder von einem anderen Aussteller ist', async () => {
-		expect(await timeOf(idToken({ auth_time: 1_700_000_000 }, { audience: 'client-2' }))).toBeUndefined();
-		expect(await timeOf(idToken({ auth_time: 1_700_000_000 }, { issuer: 'https://boese.example' }))).toBeUndefined();
+		expect(
+			await timeOf(idToken({ auth_time: 1_700_000_000 }, { audience: 'client-2' }))
+		).toBeUndefined();
+		expect(
+			await timeOf(idToken({ auth_time: 1_700_000_000 }, { issuer: 'https://boese.example' }))
+		).toBeUndefined();
 	});
 
 	it('traut keiner auth_time, die keine Zahl ist', async () => {
