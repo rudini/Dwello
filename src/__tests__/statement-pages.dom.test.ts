@@ -1631,28 +1631,29 @@ describe('Abrechnungsdetail', () => {
 	// #685 (Persona Dr. Weber): «12.6 %» stood next to «12.92 %»; the Anteil always with two decimals, as the PDF
 	it('nennt den Anteil in Tabelle und Karte mit zwei Stellen', () => {
 		detail({ lineItems: [line({ percentage: 12.6 })] });
-		const share = byTestId('statement-line-item')!.querySelectorAll('td')[5];
+		const share = byTestId('statement-line-item')!.querySelectorAll('td')[4];
 		expect(share.textContent!.trim()).toBe('12.60 %');
 		expect(byTestId('statement-line-card')!.textContent).toContain('12.60 %');
 	});
 
 	it('nennt den Zeitanteil in Prozent, wo er nicht in Tagen aufgeht', () => {
 		detail({ lineItems: [line()] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
 		expect(timeShare.textContent!.trim()).toBe('17.03 %');
 	});
 
 	// Persona Marco P-1: der Zeitanteil der Heizkosten kommt aus dem Heizprofil, nicht aus den Tagen
 	it('nennt beim Zeitanteil nach Heizprofil das Heizprofil', () => {
 		detail({ lineItems: [line({ periodShare: 0.558, byProfile: true })] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
-		expect(timeShare.textContent!.trim()).toBe('55.80 % nach Heizprofil');
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
+		// only «nach Heizprofil» may wrap in the dense table: the percent sign stays at its number (#1624)
+		expect(timeShare.textContent!.trim()).toBe('55.80\u00a0% nach Heizprofil');
 	});
 
 	// V-16: wer die ganze Periode mietet, trägt jeden Tag: «366/366 Tage», wie das PDF
 	it('nennt den Zeitanteil in Tagen, wo er die Mietstage der Periode sind', () => {
 		detail({ lineItems: [line({ periodShare: 1 })] });
-		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[4];
+		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
 		expect(timeShare.textContent!.trim()).toBe('366/366 Tage');
 	});
 
@@ -1770,7 +1771,7 @@ describe('Abrechnungsdetail', () => {
 		detail({ lineItems: [line({ invoices, totalAmount: 0, apartmentShare: 0, periodShare: 0, tenantShare: 229.89 })] });
 		expect(invoicesText()).toContain('Ihr Anteil: (900.00 × 47/92 – 900.00 × 0/91) × Anteil Ihrer Wohnung nach dem Verteilschlüssel = 229.89');
 		expect(invoicesText()).not.toContain('/ 0.00');
-		expect(byTestId('statement-line-item')!.querySelectorAll('td')[4].textContent!.trim()).toBe('–');
+		expect(byTestId('statement-line-item')!.querySelectorAll('td')[3].textContent!.trim()).toBe('–');
 	});
 
 	it('nennt die Summe der Kosten «Ihre Nebenkosten», wie das PDF', () => {
@@ -1833,14 +1834,30 @@ describe('Abrechnungsdetail', () => {
 			),
 			expect.stringMatching(/Hauswartung.*Pro Wohnung/)
 		]);
-		// one copy per width of the region (#658): the list below 64rem, the table from there, inside a container
-		expect(cards[0].closest('.\\@5xl\\:hidden')?.closest('.\\@container')).toBeTruthy();
+		// one copy per width of the region (#658): the list below 56rem (#1624), the table from there, inside a container
+		expect(cards[0].closest('.\\@4xl\\:hidden')?.closest('.\\@container')).toBeTruthy();
 		expect(
 			document
 				.querySelector('[role="region"]')!
-				.closest('.hidden.\\@5xl\\:block')
+				.closest('.hidden.\\@4xl\\:block')
 				?.closest('.\\@container')
 		).toBeTruthy();
+	});
+
+	// #1624 (code review C-2): the panels below the costs share one row; with two columns the last two share the
+	// second row, so none stands beside an empty cell
+	it('stellt die Felder unter der Kostenaufstellung ohne leere Zelle nebeneinander', () => {
+		detail();
+		const side = byTestId('statement-side-panels')!;
+		const classes = (element: Element) => element.className.split(/\s+/);
+
+		expect(classes(side.parentElement!)).toEqual(
+			expect.arrayContaining(['grid', '@3xl:grid-cols-2', '@5xl:grid-cols-3'])
+		);
+		expect(classes(side)).toEqual(
+			expect.arrayContaining(['@3xl:col-span-2', '@3xl:grid-cols-2', '@5xl:col-span-1', '@5xl:grid-cols-1'])
+		);
+		expect(side.closest('.\\@container')).not.toBeNull();
 	});
 
 	it('bricht weder Prozente noch ein Minus von seinem Betrag um', () => {
@@ -3170,10 +3187,8 @@ describe('Abrechnung bearbeiten', () => {
 		expect(byTestId<HTMLTextAreaElement>('statement-notes-input')!.value).toBe('Ratenzahlung');
 		// #691: the narrow form shows the lines one below the other at every width, the table never
 		expect(allByTestId('statement-line-card')).toHaveLength(2);
-		expect(byTestId('statement-line-card')!.closest('ul')!.className).not.toContain('@5xl:hidden');
-		expect(allByTestId('statement-line-item')[0].closest('.hidden')!.className).not.toContain(
-			'@5xl:block'
-		);
+		expect(byTestId('statement-line-card')!.closest('ul')!.className).not.toContain('hidden');
+		expect(allByTestId('statement-line-item')[0].closest('.hidden')!.className).toBe('hidden');
 		expect(byTestId('statement-recalculate-hint')).not.toBeNull();
 	});
 

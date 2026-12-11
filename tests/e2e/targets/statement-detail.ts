@@ -16,12 +16,13 @@ export const statementLineItem = (category: string) =>
 			.or(page.getByTestId('statement-line-card').filter({ has: page.locator('dl > dd:first-of-type', { hasText: category }) }))
 			.filter({ visible: true })
 	);
-// Columns of a position: Kategorie, Schlüssel, Kosten Gebäude, Wohnungsanteil, Zeitanteil, Anteil, Betrag; a card lists
-// the same values in the same order
+// Values of a position: Kategorie, Schlüssel, Kosten Gebäude, Wohnungsanteil, Zeitanteil, Anteil, Betrag; a card lists
+// them in this order, a row of the table has Kategorie and Schlüssel in its first cell (#1624)
 const lineItemCell = (category: string, column: number, name: string) =>
-	target(`${name} der Position «${category}»`, (page) =>
-		statementLineItem(category).locate(page).locator('td, dl > dd').nth(column)
-	);
+	target(`${name} der Position «${category}»`, (page) => {
+		const position = statementLineItem(category).locate(page);
+		return position.locator('td').nth(column - 1).or(position.locator('dl > dd').nth(column));
+	});
 export const lineItemApartmentShare = (category: string) => lineItemCell(category, 3, 'Wohnungsanteil');
 export const lineItemTimeShare = (category: string) => lineItemCell(category, 4, 'Zeitanteil');
 export const lineItemShare = (category: string) => lineItemCell(category, 5, 'Anteil');

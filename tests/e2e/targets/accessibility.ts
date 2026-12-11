@@ -91,6 +91,9 @@ export const firstAgreementFromDate = target('Erster Tag «Vereinbart ab»', (pa
 // #368: the first «Vereinbart ab» field of the contract form
 export const firstAgreedFromInput = target('Erstes Feld «Vereinbart ab»', (page) => page.getByTestId(/^contract-category-from-(?!.*-(field|help|calendar|words)$)/).first());
 export const costTableRow = target('Zeile der Kostenaufstellung', (page) => page.getByTestId('statement-line-item').first());
+// #1624: in the table the invoices of a position open behind «Rechnungen zu …»
+export const costTableInvoicesToggle = target('«Rechnungen zu …» der ersten Position', (page) => page.getByTestId('statement-line-invoices-toggle').first());
+export const costTableInvoice = target('Rechnung der ersten Position', (page) => page.locator('details[open]').getByTestId('statement-line-invoice').first());
 // #1622: «Filter» of a list on the phone, and the first of the filters it opens
 export const filterBarToggle = byTestId('«Filter» der Liste', 'filter-bar-toggle');
 export const filterBarMore = bySelector('Filter neben der Suche', '[data-testid="filter-bar-more"] select');

@@ -171,7 +171,7 @@
 	<title>{m.statements_title({ number: statement.statementNumber })} - Dwello</title>
 </svelte:head>
 
-<div class="flex flex-col gap-8">
+<div class="@container flex flex-col gap-8">
 	<PageHeader
 		title={m.statements_title({ number: statement.statementNumber })}
 		purpose="{statement.tenantName}, {statement.buildingName}, {m.buildings_apartment_number({
@@ -275,8 +275,9 @@
 			<DiscontinuedNotes apartments={statement.discontinued} sizeChanges={statement.sizeChanges} />
 		</Panel>
 	</div>
-	<div class="grid gap-8 lg:grid-cols-3">
-		<div class="flex min-w-0 flex-col gap-8 lg:col-span-2">
+	<!-- #1624: the panels in one row by the width of the page's column, none beside an empty area -->
+	<div class="grid items-start gap-8 @3xl:grid-cols-2 @5xl:grid-cols-3">
+		<div class="flex min-w-0 flex-col gap-8">
 			<PaymentPanel
 				{statement}
 				deadlineDays={data.paymentDeadlineDays}
@@ -286,6 +287,12 @@
 		</div>
 		<div class="flex min-w-0 flex-col gap-8">
 			<PartiesPanel {statement} />
+		</div>
+		<!-- with two columns these two share the second row, so no cell stays empty (code review 1624 C-2) -->
+		<div
+			class="grid min-w-0 items-start gap-8 @3xl:col-span-2 @3xl:grid-cols-2 @5xl:col-span-1 @5xl:grid-cols-1"
+			data-testid="statement-side-panels"
+		>
 			<MoreActions
 				{statement}
 				splitKeys={data.later?.splitKeys ?? []}
