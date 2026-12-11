@@ -294,6 +294,7 @@ describe('Datumsfeld TT.MM.JJJJ', () => {
 		const button = byTestId('date-input-calendar')!;
 
 		expect(calendar.parentElement).toBe(button.parentElement);
+		expect(button.parentElement!.className).toContain('hover:bg-sunken'); // the overlay takes the pointer: the button's hover shows on its frame
 		expect(calendar.className).toContain('absolute');
 		expect(calendar.className).toContain('opacity-0');
 		expect(calendar.className).not.toContain('sr-only');

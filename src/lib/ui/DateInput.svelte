@@ -176,7 +176,7 @@
 				<!-- the browser's own calendar lies invisibly over the button: on iOS only a tap that lands on the date field opens
 				     its picker (#1653); the button below stays for keyboard and screen reader. Typing stays in the text field.
 				     In no form (form=""): the page checks the date, a browser's own check (WebKit) stopped the form here (#566) -->
-				<div class="relative shrink-0">
+				<div class="relative shrink-0 rounded-control hover:bg-sunken">
 					<IconButton
 						icon="calendar"
 						label={m.ui_date_open_calendar({ label })}
