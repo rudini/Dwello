@@ -31,7 +31,7 @@
 			<dt class="text-ink-muted">{m.tenants_email()}</dt>
 			<dd class="text-ink">
 				{#if tenant.email}
-					<a href="mailto:{tenant.email}" class={link} data-testid="tenant-email-link"
+					<a href="mailto:{tenant.email}" class="{link} break-all" data-testid="tenant-email-link"
 						>{tenant.email}</a
 					>
 				{:else}
