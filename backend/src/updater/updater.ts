@@ -6,6 +6,8 @@
  * Linux as on Docker Desktop.
  */
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 export type Docker = (path: string, init?: RequestInit) => Promise<Response>;
 
 export type UpdateStatus =
@@ -148,10 +150,22 @@ export function createUpdater(docker: Docker, { pollMs = 2000, timeoutMs = TIMEO
 	};
 }
 
-/** The service's HTTP interface on the internal network: POST /update starts, GET /status says how far it is */
+/** #1499: what the backend sends the update service: derived from the installation's ENCRYPTION_KEY, which only the
+ * backend and this service read, so no other container on the network can start an update */
+export const updaterToken = (encryptionKey: string) => createHmac('sha256', encryptionKey).update('dwello-updater').digest('hex');
+
+const sameToken = (sent: string | null, token: string) => {
+	const given = Buffer.from(sent?.match(/^Bearer (.+)$/)?.[1] ?? '');
+	const expected = Buffer.from(token);
+	return given.length === expected.length && timingSafeEqual(given, expected);
+};
+
+/** The service's HTTP interface on the internal network: POST /update starts, GET /status says how far it is; both
+ * only with the backend's token (#1499) */
 export const updateRequests =
-	(updater: ReturnType<typeof createUpdater>) =>
+	(updater: ReturnType<typeof createUpdater>, token: string) =>
 	(request: Request): Response => {
+		if (!sameToken(request.headers.get('authorization'), token)) return new Response(null, { status: 401 });
 		const { pathname } = new URL(request.url);
 		if (request.method === 'POST' && pathname === '/update') return new Response(null, { status: updater.start() ? 202 : 409 });
 		if (request.method === 'GET' && pathname === '/status') return Response.json(updater.status());
@@ -161,6 +175,8 @@ export const updateRequests =
 // compose.yaml starts it on its own: bun src/updater/updater.ts
 if (import.meta.main) {
 	const port = Number(process.env.PORT ?? 3002);
-	Bun.serve({ port, fetch: updateRequests(createUpdater(dockerSocket())) });
+	const key = process.env.ENCRYPTION_KEY;
+	if (!key) throw new Error('ENCRYPTION_KEY missing: the update service answers only the backend');
+	Bun.serve({ port, fetch: updateRequests(createUpdater(dockerSocket()), updaterToken(key)) });
 	console.log(`[update] listening on ${port}`);
 }

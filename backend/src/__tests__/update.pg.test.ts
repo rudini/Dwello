@@ -4,6 +4,7 @@
  * setting is on; an update starts only with a set-up Sicherung, through the update service
  */
 
+import { updaterToken } from '../updater/updater';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtemp, rm } from 'fs/promises';
 import { tmpdir } from 'os';
@@ -17,6 +18,7 @@ import { callApi, sendJson, signToken } from './helpers/auth';
 
 // GitHub and the update service, at the boundary
 const asked: { path: string; agent: string | null }[] = [];
+const updaterCalls: (string | null)[] = [];
 let updaterAnswer = 202;
 let whenAsked = async () => {};
 let updaterState = 'idle';
@@ -27,6 +29,7 @@ const outside = Bun.serve({
 		const path = new URL(request.url).pathname;
 		// how far the update service is: asked before every update, not counted as a request
 		if (path === '/status') return whenStatusAsked().then(() => Response.json({ state: updaterState }));
+		if (path === '/update') updaterCalls.push(request.headers.get('authorization'));
 		asked.push({ path, agent: request.headers.get('user-agent') });
 		await whenAsked();
 		if (path === '/releases/latest') return Response.json({ tag_name: 'v1.5.0', html_url: 'https://github.com/rudini/Dwello/releases/tag/v1.5.0' });
@@ -37,10 +40,12 @@ const RELEASES = `http://localhost:${outside.port}/releases/latest`;
 
 let dir = '';
 beforeAll(async () => {
+	process.env.ENCRYPTION_KEY ||= 'k'.repeat(48);
 	dir = await mkdtemp(join(tmpdir(), 'dwello-update-'));
 });
 afterEach(async () => {
 	asked.length = 0;
+	updaterCalls.length = 0;
 	updaterAnswer = 202;
 	whenAsked = async () => {};
 	updaterState = 'idle';
@@ -138,6 +143,8 @@ describe('Update starten', () => {
 		const response = await sendJson('POST', '/api/v1/update');
 		expect(response.status).toBe(202);
 		expect(asked).toEqual([{ path: '/update', agent: expect.anything() }]);
+		// #1499: the update service takes only the backend's order
+		expect(updaterCalls).toEqual([`Bearer ${updaterToken(process.env.ENCRYPTION_KEY!)}`]);
 	});
 
 	// #1457: also a version that does not change the database

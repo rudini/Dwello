@@ -151,7 +151,8 @@ services:
     restart: unless-stopped
     # the socket belongs to root (Linux) or is handed over as root (Docker Desktop)
     user: root
-    command: ["bun", "src/updater/updater.ts"]
+    # #1499: answers only the backend, whose token comes from the installation's ENCRYPTION_KEY (read-only volume)
+    command: ["sh", "-c", "export ENCRYPTION_KEY=$$(cat /run/dwello/encryption_key) && exec bun src/updater/updater.ts"]
     # the image says 3001, the backend's port; UPDATER_URL of frontend and backend points here
     environment:
       - PORT=3002
@@ -160,6 +161,10 @@ services:
       disable: true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - dwello_secrets:/run/dwello:ro
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
     networks:
       - dwello-network
 
