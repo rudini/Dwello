@@ -212,7 +212,7 @@ function unsettled(reports, outside) {
 		.map((id) => `The finding ${id} has no status «fixed in <commit>», «rejected: <reason>» or «#<issue>» in a line "Status: …" of the reports comment (skill slice-review, 5)`);
 }
 
-// What a fach-reviewer and a daten-pruefer review (CLAUDE.md, Workflow 1 and 5; #1598), in this one place; tests are no logic
+// What a fach-reviewer, a daten-pruefer and a security-reviewer review (CLAUDE.md, Workflow 1 and 5; #1598, #1612), in this one place; tests are no logic
 const reviewed = {
 	'fach-reviewer': {
 		files: /^(UBIQUITOUS_LANGUAGE\.md|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|src\/routes\/(privacy|terms)\/.+)$/,
@@ -221,9 +221,14 @@ const reviewed = {
 	'daten-pruefer': {
 		files: /^(backend\/src\/services\/(payment-[^/]+|advance-payment\.service|counting-statements|pdf-[^/]+|pdf\.service|qr-bill\.service)\.ts|src\/routes\/statements\/.+|src\/lib\/server\/statement\.ts)$/,
 		report: /^## Reports: daten-pruefer(?![\w-])/m
+	},
+	// sign-in, roles, an endpoint, an input or upload, the KI prompt, what data leaves the server (CLAUDE.md, Workflow 5; #1612)
+	'security-reviewer': {
+		files: /^(backend\/src\/(routes|middleware)\/.+|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|src\/lib\/server\/.+|src\/hooks\.server\.ts|src\/routes\/(auth|api)\/.+)$/,
+		report: /^## Reports: security-reviewer(?![\w-])/m
 	}
 };
-const review = { 'fach-reviewer': [], 'daten-pruefer': [] };
+const review = { 'fach-reviewer': [], 'daten-pruefer': [], 'security-reviewer': [] };
 if (base && process.env.PR_NUMBER) {
 	for (const file of git('diff', '--name-only', '--no-renames', from, 'HEAD').split('\n').filter(Boolean)) {
 		if (/(^|\/)__tests__\/|\.test\.ts$/.test(file)) continue;

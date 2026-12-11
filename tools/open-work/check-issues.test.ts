@@ -636,7 +636,7 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 
 	it('lässt Abschnitte «## Reports: <reviewer>» durch, auch auf zwei Kommentare verteilt', async () => {
 		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
-		const comments = [by('## Reports: fach-reviewer (round 1, abc1234)\n\n…'), by('## Reports: daten-pruefer (round 1)\n\n…')];
+		const comments = [by('## Reports: fach-reviewer (round 1, abc1234)\n\n…'), by('## Reports: daten-pruefer (round 1)\n\n…'), by('## Reports: security-reviewer (round 1)\n\n…')];
 		expect(await reviewed(head, '', comments)).toMatchObject({ code: 0 });
 	});
 
@@ -652,9 +652,9 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 
 	it('lässt «No <reviewer>: <reason>» im Text durch, aber nicht in einem Hinweis der Vorlage', async () => {
 		const head = { 'messages/de.json': messages('drei'), 'src/lib/server/statement.ts': 'x\n' };
-		const body = '- No fach-reviewer: a button label only\n- No daten-pruefer: only the order of two imports';
+		const body = '- No fach-reviewer: a button label only\n- No daten-pruefer: only the order of two imports\n- No security-reviewer: no input, role or data flow changed';
 		expect(await reviewed(head, body)).toMatchObject({ code: 0 });
-		const hinted = await reviewed(head, '<!-- No fach-reviewer: <reason> -->\nNo daten-pruefer:');
+		const hinted = await reviewed(head, '<!-- No fach-reviewer: <reason> -->\nNo daten-pruefer:\nNo security-reviewer:');
 		expect(hinted.out).toContain(fach);
 		expect(hinted.out).toContain(daten);
 	});
@@ -672,11 +672,28 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 		['daten-pruefer', 'backend/src/services/pdf.service.ts'],
 		['daten-pruefer', 'backend/src/services/qr-bill.service.ts'],
 		['daten-pruefer', 'src/routes/statements/[id]/PaymentPanel.svelte'],
-		['daten-pruefer', 'src/lib/server/statement.ts']
+		['daten-pruefer', 'src/lib/server/statement.ts'],
+		// #1612: sign-in, roles, an endpoint, an input or upload, the KI prompt, what data leaves the server
+		['security-reviewer', 'backend/src/routes/buildings.ts'],
+		['security-reviewer', 'backend/src/middleware/auth.ts'],
+		['security-reviewer', 'backend/src/config/llm.ts'],
+		['security-reviewer', 'backend/src/services/llm.service.ts'],
+		['security-reviewer', 'src/lib/server/oauth.ts'],
+		['security-reviewer', 'src/hooks.server.ts'],
+		['security-reviewer', 'src/routes/auth/callback/+server.ts'],
+		['security-reviewer', 'src/routes/api/update/+server.ts']
 	])('verlangt einen %s für %s', async (reviewer, file) => {
 		const result = await reviewed({ [file]: 'changed\n' });
 		expect(result.code).toBe(1);
 		expect(result.out).toContain(`This pull request changes what a ${reviewer} reviews (${file})`);
+	});
+
+	it('zählt einen Bericht des security-reviewer nur unter «## Reports: security-reviewer»', async () => {
+		const file = { 'src/lib/server/oauth.ts': 'x\n' };
+		const lacking = 'This pull request changes what a security-reviewer reviews (src/lib/server/oauth.ts), but its reports comment holds no report of one;';
+		expect((await reviewed(file, '', [by('## Reports: code-reviewer (round 1)')])).out).toContain(lacking);
+		expect((await reviewed(file, '', [by('## Reports: security-reviewer-skipped')])).out).toContain(lacking);
+		expect(await reviewed(file, '', [by('## Reports: security-reviewer (round 1, abc1234)\n\n…')])).toMatchObject({ code: 0 });
 	});
 
 	it('verlangt keinen Bericht für entfernte Texte, Tests und andere Dateien', async () => {
@@ -685,7 +702,9 @@ describe('Fachliche Prüfung und Datenprüfung sind belegt (#1598)', () => {
 			'src/routes/statements/statement.test.ts': 'x\n',
 			'backend/src/__tests__/payment-match.test.ts': 'x\n',
 			'backend/src/services/statement.service.ts': 'x\n',
-			'src/lib/server/statements-list.ts': 'x\n'
+			'src/lib/format-list.ts': 'x\n',
+			'src/routes/buildings/+page.svelte': 'x\n',
+			'backend/src/services/building.service.ts': 'x\n'
 		};
 		expect(await reviewed(head)).toMatchObject({ code: 0 });
 	});
