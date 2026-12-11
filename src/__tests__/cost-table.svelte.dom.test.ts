@@ -88,6 +88,11 @@ describe('Kostenaufstellung', () => {
 
 			expect(folded.open).toBe(false);
 			expect(folded.querySelector('summary')!.textContent!.trim()).toBe(`Rechnungen zu ${category}`);
+			// display: flex drops the browser's triangle, so a sign of its own shows that it opens and turns when open
+			expect(folded.className.split(' ')).toContain('group');
+			expect(folded.querySelector('summary svg')!.parentElement!.className).toContain(
+				'group-open:rotate-90'
+			);
 			expect(folded.querySelector('[data-testid="statement-line-invoice-link"]')!.textContent).toBe('Heizöl Lieferung');
 			// the card keeps them in view
 			expect(allByTestId('statement-line-card')[0].querySelector('details')).toBeNull();

@@ -2,6 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { StatementWithDetails } from '$lib/types';
 	import { balanceLabel, withPositionKeys } from '$lib/statement';
+	import Icon from '$lib/ui/Icon.svelte';
 	import Table from '$lib/ui/Table.svelte';
 	import { formatCurrency } from '$lib/utils/format';
 	import { getLocale } from '$lib/paraglide/runtime';
@@ -184,12 +185,17 @@
 						<tr>
 							<!-- #1624: folded, so the amounts of the positions stand close enough to compare -->
 							<td colspan={columns.length}>
-								<details>
+								<details class="group">
 									<summary
-										class="flex min-h-12 cursor-pointer items-center font-semibold text-accent underline underline-offset-4"
+										class="flex min-h-12 cursor-pointer items-center gap-2 font-semibold text-accent underline underline-offset-4"
 										data-testid="statement-line-invoices-toggle"
-										>{m.statements_line_invoices({ category: item.categoryName })}</summary
 									>
+										<!-- the browser's own triangle goes with display: flex -->
+										<span class="transition-transform group-open:rotate-90"
+											><Icon name="chevron-right" /></span
+										>
+										{m.statements_line_invoices({ category: item.categoryName })}
+									</summary>
 									<LineInvoices {item} />
 								</details>
 							</td>
