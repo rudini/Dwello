@@ -396,3 +396,14 @@ describe('Eigener Kontoinhaber', () => {
 		expect(await getConfig('account_holder_name')).toBe('');
 	});
 });
+
+describe('Einstellungen: unbekannte Schlüssel', () => {
+	// #1509: `key in CONFIG_KEYS` also finds the keys every object inherits
+	for (const key of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+		it(`kennt den geerbten Objektschlüssel ${key} nicht`, async () => {
+			expect((await callApi(`/api/v1/config/${key}`)).status).toBe(404);
+			expect((await sendJson('PUT', `/api/v1/config/${key}`, { value: 'x' })).status).toBe(404);
+			expect((await callApi(`/api/v1/config/${key}`, { method: 'DELETE' })).status).toBe(404);
+		});
+	}
+});

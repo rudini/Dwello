@@ -52,7 +52,8 @@ describe('Versendete Abrechnung', () => {
 	it('lässt sich nicht von Hand auf überfällig setzen', async () => {
 		const response = await sendJson('PUT', `/api/v1/statements/${sentId}/status`, { status: 'overdue' });
 
-		await expectRejection(response, 400, 'Invalid status transition from sent to overdue');
+		// #1509: the client gets the route's fallback, the reason stays in the Protokoll
+		await expectRejection(response, 400, 'Failed to update status');
 	});
 });
 

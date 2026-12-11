@@ -65,7 +65,8 @@ export async function verifyJwt(token: string): Promise<DecodedJwt> {
 
 	const { payload } = await jose.jwtVerify(token, secret, {
 		issuer: jwtConfig.issuer,
-		audience: jwtConfig.audience
+		audience: jwtConfig.audience,
+		algorithms: ['HS256']
 	});
 
 	return payload as unknown as DecodedJwt;

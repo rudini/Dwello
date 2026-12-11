@@ -197,7 +197,7 @@ export async function getAllConfig(): Promise<Record<ConfigKey, string | null>> 
 
 	// Then override with actual values
 	for (const config of configs) {
-		if (config.key in CONFIG_KEYS) {
+		if (Object.hasOwn(CONFIG_KEYS, config.key)) {
 			result[config.key] = config.value;
 		}
 	}

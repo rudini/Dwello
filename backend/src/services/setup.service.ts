@@ -4,6 +4,7 @@
  * never leaves the server but through its log; 5 wrong codes lock the setup for 15 minutes (fach review 577 R-5).
  */
 
+import { timingSafeEqual } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
@@ -28,6 +29,8 @@ export function newSetupCode(): string {
 let made: string | undefined;
 const setupCode = () => process.env.SETUP_CODE ?? (made ??= newSetupCode());
 const normal = (code: string) => code.trim().toUpperCase();
+// #1509: the same time for every wrong code
+const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 let wrongCodes = 0;
 let lockedUntil = 0;
@@ -63,7 +66,7 @@ async function createFirstAccount(code: string, email: string, password: string)
 		if (await hasLocalAccount(tx)) throw done();
 		if (Date.now() < lockedUntil)
 			throw new CodedError('SETUP_LOCKED', 'Die Einrichtung ist gesperrt.', { until: new Date(lockedUntil).toISOString() });
-		if (normal(code) !== normal(setupCode())) {
+		if (!sameCode(normal(code), normal(setupCode()))) {
 			if (++wrongCodes >= MAX_WRONG_CODES) {
 				lockedUntil = Date.now() + LOCK_MS;
 				wrongCodes = 0;
