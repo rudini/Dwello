@@ -77,6 +77,13 @@ describe('Einrichtung', () => {
 		expect(await db.select().from(localAccounts)).toEqual([]);
 	});
 
+	it('lehnt einen Code mit Umlaut gleicher Länge wie der Einrichtungscode als falsch ab', async () => {
+		const response = await setUp({ code: `${CODE.slice(0, -1)}ä`, ...account });
+
+		expect(response.status).toBe(403);
+		expect(await codeOf(response)).toBe('SETUP_CODE_INVALID');
+	});
+
 	it('verlangt auch hier ein Passwort mit mindestens 8 Zeichen', async () => {
 		const response = await setUp({ code: CODE, email: account.email, password: 'kurz' });
 

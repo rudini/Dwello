@@ -30,7 +30,10 @@ let made: string | undefined;
 const setupCode = () => process.env.SETUP_CODE ?? (made ??= newSetupCode());
 const normal = (code: string) => code.trim().toUpperCase();
 // #1509: the same time for every wrong code
-const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const sameCode = (a: string, b: string) => {
+	const [left, right] = [Buffer.from(a), Buffer.from(b)];
+	return left.length === right.length && timingSafeEqual(left, right);
+};
 
 let wrongCodes = 0;
 let lockedUntil = 0;
