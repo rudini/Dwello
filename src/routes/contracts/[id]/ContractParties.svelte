@@ -12,7 +12,9 @@
 		building
 	}: { tenant: Tenant; apartment: Apartment; building: Building } = $props();
 
-	const link = 'font-semibold text-accent underline underline-offset-4 hover:text-accent-strong';
+	// a row of 48 px for each: a link alone on its line is a control (#1625)
+	const link =
+		'inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-strong';
 </script>
 
 <Panel title={m.contracts_tenant()}>

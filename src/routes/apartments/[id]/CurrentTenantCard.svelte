@@ -29,7 +29,7 @@
 				<span class="text-ink-muted"><Icon name="mail" /></span>
 				<a
 					href="mailto:{contract.tenantEmail}"
-					class="break-all text-accent underline underline-offset-4 hover:text-accent-strong"
+					class="inline-flex min-h-12 items-center break-all text-accent underline underline-offset-4 hover:text-accent-strong"
 					data-testid="tenant-email-link">{contract.tenantEmail}</a
 				>
 			</p>

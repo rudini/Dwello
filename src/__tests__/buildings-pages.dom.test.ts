@@ -197,6 +197,19 @@ describe('Gebäudedetail', () => {
 			form
 		} as never);
 
+	// #1625: the template of the detail pages
+	const columnOf = (element: Element | null) =>
+		element!.closest('[data-testid="detail-main"], [data-testid="detail-side"]')?.getAttribute('data-testid');
+	it('zeigt die Wohnungen in der breiten Spalte, die Angaben und die Legende in der schmalen', () => {
+		detail([flat('a1', '1.01', 1)]);
+		expect(columnOf(document.getElementById('apartments-heading'))).toBe('detail-main');
+		expect(columnOf(byTestId('fuel-stocks-intro'))).toBe('detail-main');
+		expect(columnOf(byTestId('building-address'))).toBe('detail-side');
+		expect(columnOf(byTestId('apartment-status-legend'))).toBe('detail-side');
+		// the master data first on the phone
+		expect(byTestId('detail-side')!.nextElementSibling).toBe(byTestId('detail-main'));
+	});
+
 	it('nennt ein Gebäude ohne Tank oder mit stillgelegtem Tank als solches (#72)', () => {
 		detail([]);
 		expect(byTestId('building-no-tank')).toBeNull();

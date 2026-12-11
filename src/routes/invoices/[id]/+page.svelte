@@ -11,6 +11,7 @@
 	import Button from '$lib/ui/Button.svelte';
 	import MissedWarning from '../MissedWarning.svelte';
 	import Dialog from '$lib/ui/Dialog.svelte';
+	import DetailColumns from '$lib/ui/DetailColumns.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import CategorizationPanel from './CategorizationPanel.svelte';
@@ -109,8 +110,8 @@
 
 	{#if data.missedIn?.length}<MissedWarning periods={data.missedIn} {invoice} />{/if}
 
-	<div class="grid gap-8 lg:grid-cols-3">
-		<div class="flex flex-col gap-8 lg:col-span-2">
+	<DetailColumns mainFirst>
+		{#snippet main()}
 			<InvoiceFacts {invoice} statements={data.statements ?? []} tank={data.tank} />
 			<CategorizationPanel
 				{invoice}
@@ -118,8 +119,8 @@
 				error={recategorizeError}
 				onrecategorize={recategorize}
 			/>
-		</div>
-		<div class="flex flex-col gap-8">
+		{/snippet}
+		{#snippet side()}
 			<!-- Only where the categorisation names no reason: an own category, or an invoice excluded from its category -->
 			{#if !invoice.isValidUtilityCost && !reasonOf(reasonCategory(invoice))}
 				<!-- Neutral: not allocable is a correct state, not a warning (#687) -->
@@ -142,8 +143,8 @@
 					>
 				</Panel>
 			{/if}
-		</div>
-	</div>
+		{/snippet}
+	</DetailColumns>
 </div>
 
 <Dialog

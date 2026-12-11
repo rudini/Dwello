@@ -143,6 +143,34 @@ describe('Mietvertragsdetail', () => {
 	});
 
 	// A-4: nach der Kündigung den Nachmieter erfassen und die neue Adresse eintragen
+	// #1625: the template of the detail pages
+	const columnOf = (element: Element | null) =>
+		element!.closest('[data-testid="detail-main"], [data-testid="detail-side"]')?.getAttribute('data-testid');
+	it('zeigt Vertragsdaten und Übergabe in der breiten Spalte, Mieter, Wohnung und Verknüpfungen in der schmalen', () => {
+		open();
+		expect(columnOf(byTestId('contract-total-rent'))).toBe('detail-main');
+		expect(columnOf(byTestId('contract-handover'))).toBe('detail-main');
+		expect(columnOf(byTestId('contract-tenant-link'))).toBe('detail-side');
+		expect(columnOf(byTestId('contract-apartment-link'))).toBe('detail-side');
+		expect(columnOf(byTestId('contract-statements-link'))).toBe('detail-side');
+		expect(byTestId('detail-side')!.nextElementSibling).toBe(byTestId('detail-main'));
+	});
+
+	// «Nebenkostenabrechnungen» is wider than the narrow column: one below the other, a long word may be divided
+	it('stellt die Verknüpfungen untereinander und trennt ein zu langes Wort', () => {
+		open();
+		expect(byTestId('contract-statements-link')!.parentElement!.className.split(' ')).toEqual(
+			expect.arrayContaining(['flex', 'flex-col', 'gap-4', 'hyphens-auto'])
+		);
+	});
+
+	it('gibt den Links zu Mieter, Telefon und Wohnung je eine Zeile von 48 px', () => {
+		open();
+		for (const id of ['contract-tenant-link', 'tenant-phone-link', 'contract-apartment-link']) {
+			expect(byTestId(id)!.className.split(' ')).toEqual(expect.arrayContaining(['inline-flex', 'min-h-12', 'items-center']));
+		}
+	});
+
 	it('nennt nach einer Kündigung die nächsten Schritte', () => {
 		open('2024-04-01', '2099-03-31', null, '2026-10-10', true);
 		const steps = byTestId('contract-next-steps')!;

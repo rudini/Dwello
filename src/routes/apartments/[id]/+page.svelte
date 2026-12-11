@@ -4,6 +4,7 @@
 	import CurrentTenantCard from './CurrentTenantCard.svelte';
 	import MonthlyCostsCard from './MonthlyCostsCard.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import DetailColumns from '$lib/ui/DetailColumns.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import { formatDate } from '$lib/utils/format';
@@ -67,10 +68,9 @@
 		{/snippet}
 	</PageHeader>
 
-	<ApartmentFacts {apartment} sizeChangeError={form?.sizeChangeError} />
-
-	<div class="grid gap-8 lg:grid-cols-5">
-		<div class="flex flex-col gap-8 lg:col-span-2">
+	<DetailColumns>
+		{#snippet side()}
+			<ApartmentFacts {apartment} sizeChangeError={form?.sizeChangeError} />
 			{#if data.currentContract}
 				<CurrentTenantCard contract={data.currentContract} />
 				<MonthlyCostsCard costs={data.monthlyCosts} />
@@ -93,11 +93,11 @@
 					</p>
 				</Panel>
 			{/if}
-		</div>
-		<div class="lg:col-span-3">
+		{/snippet}
+		{#snippet main()}
 			<ContractHistory contracts={data.contractHistory} />
-		</div>
-	</div>
+		{/snippet}
+	</DetailColumns>
 </div>
 
 <DeleteApartmentDialog

@@ -16,7 +16,7 @@
 				<dd data-testid="tenant-rental-apartment">
 					<a
 						href="/apartments/{rental.apartmentId}"
-						class="font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
+						class="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
 						data-testid="tenant-rental-apartment-link">{rental.apartment}</a
 					>
 				</dd>

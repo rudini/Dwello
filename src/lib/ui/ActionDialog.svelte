@@ -54,8 +54,10 @@
 	}
 </script>
 
+<!-- hidden: it only carries the request; shown, it would be an empty item in the stack of cards around it (#1625) -->
 <form
 	bind:this={form}
+	hidden
 	method="POST"
 	{action}
 	use:enhance={dialogSubmit(
