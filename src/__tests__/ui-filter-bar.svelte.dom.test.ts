@@ -78,7 +78,12 @@ describe('Feld in einer Filterleiste', () => {
 	const help = (below: boolean) => {
 		field = mount(Field, {
 			target: document.body,
-			props: { id: 'search', label: 'Suche', help: 'Name oder Adresse', children: markup('<input id="search" />') },
+			props: {
+				id: 'search',
+				label: 'Suche',
+				help: 'Name oder Adresse',
+				children: markup('<input id="search" />')
+			},
 			context: new Map([[helpBelowKey, below]])
 		});
 		flushSync();
