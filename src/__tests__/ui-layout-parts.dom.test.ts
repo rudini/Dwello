@@ -447,7 +447,7 @@ describe('Seitenkopf', () => {
 			title: 'Anna Keller',
 			action: markup('<a href="/a">Bearbeiten</a><a href="/b">Löschen</a><a href="/c">PDF</a>')
 		});
-		const titleColumn = document.querySelector('h1')!.parentElement!;
+		const titleColumn = document.querySelector('h1')!;
 		const row = titleColumn.parentElement!;
 		const actions = row.lastElementChild!;
 		const classes = (element: Element) => element.className.split(/\s+/);

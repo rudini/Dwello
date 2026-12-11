@@ -11,7 +11,7 @@
 </script>
 
 <section aria-labelledby="tasks-heading" class="flex flex-col gap-4">
-	<h2 id="tasks-heading" class="text-2xl font-bold text-ink">{m.dashboard_tasks_heading()}</h2>
+	<h2 id="tasks-heading" class="text-xl font-bold text-ink md:text-2xl">{m.dashboard_tasks_heading()}</h2>
 	{#if viewer}
 		<p class="text-ink" data-testid="dashboard-viewer-hint">{m.viewer_hint()}</p>
 	{:else if tasks.length}

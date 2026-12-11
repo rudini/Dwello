@@ -58,11 +58,17 @@
 		danger: 'bg-critical text-on-accent border-critical hover:opacity-90',
 		'danger-ghost': 'bg-transparent text-critical border-transparent hover:bg-critical-soft'
 	};
+	// #1623: in a page header the main action is the first row on the phone, and «Löschen» stands apart from the
+	// rest from md, where the actions share the title's line (below, it would only indent a «Löschen» wrapped alone)
+	const inHeader = getContext<boolean | undefined>('page-header');
+	const placed = $derived(
+		!inHeader ? '' : variant === 'primary' ? 'order-first sm:order-none' : variant.startsWith('danger') ? 'md:ml-4' : ''
+	);
 	// #1182 (persona Helga P-11): the grey of a disabled field, not opacity, which left «Bitte warten …» hard to read at
 	// 150 % zoom; no hover, so it does not look pressable
 	const busyLook = 'bg-sunken text-ink-muted border-line-strong cursor-progress';
 	const classes = $derived(
-		`inline-flex min-h-12 items-center justify-center gap-2 rounded-control border-2 px-6 py-2 text-base font-semibold transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-60 ${busy ? busyLook : variants[variant]} ${full ? 'w-full' : ''}`
+		`inline-flex min-h-12 items-center justify-center gap-2 rounded-control border-2 px-6 py-2 text-base font-semibold transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-60 ${busy ? busyLook : variants[variant]} ${full ? 'w-full' : ''} ${placed}`
 	);
 
 	// visible, as text right after the label so both wrap as one: a new tab can look as if Dwello had gone (personas

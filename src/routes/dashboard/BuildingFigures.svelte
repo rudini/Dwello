@@ -86,7 +86,7 @@
 </script>
 
 <section aria-labelledby="buildings-heading" class="flex flex-col gap-4">
-	<h2 id="buildings-heading" class="text-2xl font-bold text-ink">{m.dashboard_glance_heading()}</h2>
+	<h2 id="buildings-heading" class="text-xl font-bold text-ink md:text-2xl">{m.dashboard_glance_heading()}</h2>
 	<div class="grid gap-6 lg:grid-cols-2">
 		<Panel title={m.dashboard_buildings_apartments()} level={3}>
 			<ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">

@@ -131,7 +131,7 @@
 	<title>{m.invoices_new_title()} - Dwello</title>
 </svelte:head>
 
-<form onsubmit={save} class="mx-auto flex max-w-3xl flex-col gap-8" novalidate>
+<form onsubmit={save} class="flex max-w-3xl flex-col gap-8" novalidate>
 	<PageHeader
 		title={m.invoices_new_title()}
 		purpose={m.invoices_new_purpose()}

@@ -46,7 +46,7 @@
 	<title>{m.ki_settings_title()} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8" data-testid="ki-settings-page">
+<div class="flex max-w-3xl flex-col gap-8" data-testid="ki-settings-page">
 	<PageHeader title={m.ki_settings_title()} purpose={m.ki_settings_purpose()} />
 
 	{#if ki.byOperator}

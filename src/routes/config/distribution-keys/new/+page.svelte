@@ -14,7 +14,7 @@
 	<title>{m.keys_new()} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8">
+<div class="flex max-w-3xl flex-col gap-8">
 	<PageHeader
 		title={m.keys_new()}
 		purpose={m.keys_new_purpose()}

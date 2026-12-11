@@ -340,7 +340,7 @@
 		class="flex flex-col gap-6 rounded-panel border border-line bg-surface p-6"
 	>
 		<!-- focused on every step change: screen readers hear where they are -->
-		<h2 id="step-heading" tabindex="-1" class="text-2xl font-bold text-ink">
+		<h2 id="step-heading" tabindex="-1" class="text-xl font-bold text-ink md:text-2xl">
 			<span class="sr-only"
 				>{m.contracts_step_of({ current: step, total: contractSteps.length })}</span
 			>

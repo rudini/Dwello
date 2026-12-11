@@ -37,7 +37,7 @@
 	<!-- #1528: no control that changes data for a Betrachter -->
 	{#if !data.viewer}
 		<section aria-labelledby="quick-heading" class="flex flex-col gap-4">
-			<h2 id="quick-heading" class="text-2xl font-bold text-ink">{m.dashboard_quick_heading()}</h2>
+			<h2 id="quick-heading" class="text-xl font-bold text-ink md:text-2xl">{m.dashboard_quick_heading()}</h2>
 			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{#each quickActions as action (action.href)}
 					<li>

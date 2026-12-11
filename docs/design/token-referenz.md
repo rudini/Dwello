@@ -36,6 +36,8 @@ Tailwind's colour theme is replaced by these tokens (plus `transparent` and `cur
 | `text-2xl` | 24 px | section titles |
 | `text-3xl` | 30 px | page title (h1) |
 
+Below the width at which the menu folds in (`md`), titles are one step smaller (#1623): the page title `text-2xl md:text-3xl`, section titles `text-xl md:text-2xl`.
+
 Font: Inter Variable (`@fontsource-variable/inter`, bundled). Line height 1.5 for text (`--leading-text`), `leading-tight` (1.25) for headings. Amounts, dates and tables use `tabular-nums`.
 
 ## Space, shape, depth, motion

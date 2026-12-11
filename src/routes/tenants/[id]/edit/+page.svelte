@@ -14,7 +14,7 @@
 	<title>{m.tenants_edit_page_title({ name })} - Dwello</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-8">
+<div class="flex max-w-3xl flex-col gap-8">
 	<PageHeader
 		title={m.tenants_edit_title()}
 		purpose={m.tenants_edit_purpose({ name })}

@@ -51,7 +51,7 @@
 
 	<section aria-labelledby="apartments-heading" class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center justify-between gap-4">
-			<h2 id="apartments-heading" class="text-2xl font-bold text-ink">{m.nav_apartments()}</h2>
+			<h2 id="apartments-heading" class="text-xl font-bold text-ink md:text-2xl">{m.nav_apartments()}</h2>
 			{#if data.apartments.length}
 				<Button changes href={newApartment} variant="primary" icon="add" testid="apartment-add-button"
 					>{m.buildings_add_apartment()}</Button
