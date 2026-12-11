@@ -88,6 +88,7 @@
 	},
 	"overrides": {
 		"cookie": "^0.7.2",
+		"cross-spawn": "^7.1.2",
 		"postcss-selector-parser": "^7.1.6"
 	}
 }

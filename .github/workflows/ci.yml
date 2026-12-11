@@ -230,6 +230,15 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: bun run type-check
         working-directory: backend
+      # Dependabot security updates cannot write bun.lock (#1534, .github/dependabot.yml): an advisory of high or critical
+      # severity in the installed packages fails here. GHSA-3r8g-jcqq-3p5j (SvelteKit remote functions, which Dwello does
+      # not use) is fixed only in SvelteKit 3 (#1493): remove the ignore with that upgrade
+      - name: Dependency advisories
+        id: audit
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          bun audit --audit-level=high --ignore GHSA-3r8g-jcqq-3p5j
+          cd backend && bun audit --audit-level=high
       # An installation has applied every migration on the base branch and would not see a change to one (backend/CLAUDE.md)
       - name: Migrations unchanged
         id: migrations
