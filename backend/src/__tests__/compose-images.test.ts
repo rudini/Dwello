@@ -15,6 +15,7 @@ const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const published = Bun.YAML.parse(read('compose.yaml')) as Compose;
 const built = Bun.YAML.parse(read('docker-compose.prod.yml')) as Compose;
 
+console.error('DIAG', root, process.env.DWELLO_BIND, Bun.version, read('compose.yaml').split('\n').filter((l) => l.includes('3000:3000')), JSON.stringify(published.services.frontend.ports));
 const IMAGE = (part: string) => `ghcr.io/rudini/dwello-${part}:\${DWELLO_VERSION:-latest}`;
 
 describe('Installation mit compose.yaml', () => {
