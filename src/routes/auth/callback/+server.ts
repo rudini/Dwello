@@ -21,6 +21,11 @@ import { logAuthError, logOAuthEvent } from '$lib/server/error-handler';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { loginPage, recordLogin, takeLoginFlow } from '$lib/server/login-flow';
 
+// #1504: any page can send the browser here, so a failure without a valid login flow ends only the flow's own
+// cookies, never a running session
+const endFlow = (cookies: Parameters<typeof clearAuthCookies>[0]) =>
+	cookies.delete(cookieConfig.oauthStateName, { path: cookieConfig.path, domain: cookieConfig.domain });
+
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');
 	const state = url.searchParams.get('state');
@@ -28,7 +33,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 	// The user cancelled at the provider (e.g. access_denied)
 	if (url.searchParams.get('error')) {
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('cancelled'));
 	}
 
@@ -37,7 +42,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		logAuthError(new Error('OAuth callback without a matching login'), {
 			operation: 'callback_state_validation'
 		});
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('failed'));
 	}
 
