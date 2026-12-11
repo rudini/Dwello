@@ -1,7 +1,6 @@
 import { json, redirect, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { decodeJwt } from 'jose';
-import { UUID } from '$lib/server/uuid';
 import { clearAuthCookies, getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { isAllowed } from '$lib/server/allowed-emails';
@@ -39,6 +38,7 @@ export const init: ServerInit = () => {
 
 // Every route param but the EGID (a number for the Gebäuderegister) is the UUID of a record and goes into a backend
 // address: anything else («x%2Fexport», «..») would point the signed-in request at another path there (#1377)
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const foreignId = ({ egid: _egid, ...ids }: Partial<Record<string, string>>) =>
 	!Object.values(ids).map(String).every(UUID.test, UUID);
 const NOT_FOUND = { error: { code: 'NOT_FOUND', message: 'Not found' } };
