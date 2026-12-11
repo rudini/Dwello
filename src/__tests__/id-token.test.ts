@@ -27,8 +27,8 @@ const idToken = (
 		.setIssuedAt()
 		.setExpirationTime('5m')
 		.sign(signWith());
-const timeOf = async (token: Promise<string> | string | undefined) =>
-	verifiedAuthTime(await token, 'google', provider.publicKey);
+const timeOf = async (token: Promise<string> | string | undefined, askedAgain = false) =>
+	verifiedAuthTime(await token, 'google', provider.publicKey, askedAgain);
 
 describe('Zeit der Anmeldung aus dem id_token', () => {
 	it('nimmt auth_time eines Tokens, das der Anbieter signiert hat', async () => {
@@ -53,6 +53,22 @@ describe('Zeit der Anmeldung aus dem id_token', () => {
 		expect(
 			await timeOf(idToken({ auth_time: 1_700_000_000 }, { issuer: 'https://boese.example' }))
 		).toBeUndefined();
+	});
+
+	// #1652: Microsoft may send no auth_time; for a sign-in asked for again the token just issued is the proof
+	it('nimmt bei einer erneut verlangten Anmeldung ohne auth_time die Ausstellzeit des Tokens', async () => {
+		const before = Math.floor(Date.now() / 1000);
+		const at = await timeOf(idToken({}), true);
+		expect(at).toBeGreaterThanOrEqual(before - 1);
+		expect(at).toBeLessThanOrEqual(before + 5);
+	});
+
+	it('nimmt ohne erneut verlangte Anmeldung die Ausstellzeit nicht als Anmeldezeit', async () => {
+		expect(await timeOf(idToken({}))).toBeUndefined();
+	});
+
+	it('nimmt die Ausstellzeit nicht von einem fremden Aussteller', async () => {
+		expect(await timeOf(idToken({}, { issuer: 'https://boese.example' }), true)).toBeUndefined();
 	});
 
 	it('traut keiner auth_time, die keine Zahl ist', async () => {

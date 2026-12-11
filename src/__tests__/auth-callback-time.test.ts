@@ -3,6 +3,7 @@ import { decodeJwt } from 'jose';
 
 // #1500: what the callback stamps as the sign-in time of the session
 let authTime: number | undefined;
+let askedAgain: unknown;
 vi.mock('$lib/server/oauth', async (original) => ({
 	...(await original<typeof import('$lib/server/oauth')>()),
 	exchangeCodeForToken: async () => ({
@@ -18,7 +19,10 @@ vi.mock('$lib/server/oauth', async (original) => ({
 		provider: 'google',
 		emailVerified: true
 	}),
-	verifiedAuthTime: async () => authTime
+	verifiedAuthTime: async (...args: unknown[]) => {
+		askedAgain = args[3];
+		return authTime;
+	}
 }));
 vi.mock('$lib/server/login-flow', async (original) => ({
 	...(await original<typeof import('$lib/server/login-flow')>()),
@@ -94,5 +98,14 @@ describe('Zeit der Anmeldung in der Sitzung', () => {
 		});
 		expect(redirected?.location).toBe('/backup');
 		expect(signedInAt(jar)).toBe(NOW - 20);
+	});
+
+	// #1652: a provider without auth_time is then taken at the issue time of the token it has just issued
+	it('meldet dem Prüfer, dass die Anmeldung erneut verlangt wurde', async () => {
+		authTime = NOW - 20;
+		await callback({ provider: 'microsoft', redirectTo: '/backup', reauth: true });
+		expect(askedAgain).toBe(true);
+		await callback({ provider: 'microsoft', redirectTo: '/dashboard' });
+		expect(askedAgain).toBeFalsy();
 	});
 });
