@@ -9,6 +9,7 @@ describe('Webseite hochladen', () => {
 	it('lädt über SFTP nur hoch, wenn der Host-Schlüssel hinterlegt ist, und liest ihn nie aus dem Netz', () => {
 		expect(deploy).toContain('if [ -z "$KNOWN_HOSTS" ]; then');
 		expect(deploy).toContain('SITE_SFTP_KNOWN_HOSTS is not set');
-		expect(deploy).not.toMatch(/ssh-keyscan -/);
+		// no call of ssh-keyscan on the run: only comments and the error text name it
+		expect(deploy.split('\n').filter((line) => line.includes('ssh-keyscan') && !line.trim().startsWith('#') && !line.includes('::error::'))).toEqual([]);
 	});
 });

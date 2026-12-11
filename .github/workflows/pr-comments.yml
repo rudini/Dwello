@@ -144,9 +144,11 @@ jobs:
               ? fs.readFileSync('ui-screenshots/shots.txt', 'utf8').split('\n').filter(Boolean).slice(0, 300).sort()
               : [];
             const shots = taken.flatMap((line) => {
-              const [name, title] = line.split('\t').map((part) => part.slice(0, 200));
-              // the name comes from the artifact of a pull request: a file name of ours, never a path (#1510)
+              const [name, rawTitle] = line.split('\t').map((part) => part.slice(0, 200));
+              // name and title come from the artifact of a pull request: the name is a file name of ours, never a path,
+              // the title no HTML and no link of its own (#1510)
               if (!/^[\w-]+$/.test(name)) return [];
+              const title = (rawTitle ?? '').replace(/[<>]/g, '').replace(/\]\(/g, '] (');
               if (!fs.existsSync(`ui-screenshots/${name}.png`)) return (unchanged.push(title), []);
               return [shot(title, name)];
             });

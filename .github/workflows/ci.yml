@@ -236,9 +236,12 @@ jobs:
       - name: Dependency advisories
         id: audit
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: |
-          bun audit --audit-level=high --ignore GHSA-3r8g-jcqq-3p5j
-          cd backend && bun audit --audit-level=high
+        run: bun audit --audit-level=high --ignore GHSA-3r8g-jcqq-3p5j
+      - name: Dependency advisories (backend)
+        id: audit-backend
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: bun audit --audit-level=high
+        working-directory: backend
       # An installation has applied every migration on the base branch and would not see a change to one (backend/CLAUDE.md)
       - name: Migrations unchanged
         id: migrations
