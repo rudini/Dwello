@@ -42,5 +42,5 @@ bun run llm:eval        # KI hit rate on the allocability cases (LLM_* variables
 
 ## Troubleshooting
 
-- `bun run dev` refuses with «Migrationen, die es nicht mehr gibt» or «ohne diese Migrationen»: `bun run db:reset`.
+- `bun run dev` refuses with «Migrationen, die es nicht mehr gibt» or «ohne diese Migrationen»: ask first, then `bun run db:reset` (it deletes the development database's data).
 - Categorization fails: provider in `LLM_BASE_URL` (default local Ollama, `src/config/llm.ts`) down, `LLM_API_KEY` wrong, or `LLM_MODEL` missing (`docker exec dwello-ollama-dev ollama pull <model>`).

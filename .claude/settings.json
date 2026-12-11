@@ -18,7 +18,7 @@
   },
   "enabledPlugins": {
     "fallow@fallow-skills": true,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": false
   },
   "deniedMcpServers": [
     {
