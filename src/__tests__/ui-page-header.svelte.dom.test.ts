@@ -21,7 +21,12 @@ describe('Seitenkopf', () => {
 
 		expect(heading.parentElement).toBe(actions.parentElement);
 		expect(classes(heading.parentElement!)).toEqual(
-			expect.arrayContaining(['md:flex-row', 'md:flex-wrap', 'md:items-start', 'md:justify-between'])
+			expect.arrayContaining([
+				'md:flex-row',
+				'md:flex-wrap',
+				'md:items-start',
+				'md:justify-between'
+			])
 		);
 		expect(classes(purpose)).toEqual(expect.arrayContaining(['md:order-last', 'md:basis-full']));
 	});
@@ -29,7 +34,9 @@ describe('Seitenkopf', () => {
 	it('zeigt den Titel unter der Breite des Menüs mit 24 px, darüber mit 30 px', () => {
 		show(PageHeader, { title: 'Nebenkostenabrechnungen' });
 
-		expect(classes(document.querySelector('h1')!)).toEqual(expect.arrayContaining(['text-2xl', 'md:text-3xl']));
+		expect(classes(document.querySelector('h1')!)).toEqual(
+			expect.arrayContaining(['text-2xl', 'md:text-3xl'])
+		);
 	});
 
 	it('lässt im Brotkrumenpfad auf dem Telefon die aktuelle Seite weg', () => {
@@ -41,7 +48,9 @@ describe('Seitenkopf', () => {
 			]
 		});
 		const entries = [...document.querySelectorAll('nav li')];
-		const separators = entries.map((entry) => entry.querySelector('[data-testid="breadcrumb-separator"]'));
+		const separators = entries.map((entry) =>
+			entry.querySelector('[data-testid="breadcrumb-separator"]')
+		);
 
 		expect(classes(entries[2])).toEqual(expect.arrayContaining(['hidden', 'md:block']));
 		expect(classes(separators[0]!)).not.toContain('hidden');
