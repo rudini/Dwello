@@ -46,6 +46,12 @@ describe('Kommentare zu Pull Requests aus Forks (#1274)', () => {
 		expect(comments).toContain("cp artifacts/ui-screenshots/ui-screenshots/*.png");
 	});
 
+	// #1510: the artifact is the pull request's; its names become file paths and image addresses
+	it('nimmt aus dem Artefakt der Screenshots nur Namen aus Buchstaben, Ziffern, _ und -, nie einen Pfad', () => {
+		expect(comments).toContain("if (!/^[\\w-]+$/.test(name)) return [];");
+		expect(comments.indexOf('.test(name)')).toBeLessThan(comments.indexOf('fs.existsSync(`ui-screenshots/${name}.png`)'));
+	});
+
 	it('prüft Änderungen an Prüfdateien mit dem Skript von main und setzt dafür einen Status am Pull Request', () => {
 		expect(comments).toContain('-f context="Gate check (main)"');
 		// exactly the commit the status goes on, not the pull request's head at the time of the job (review 1274-review-1 C-1)

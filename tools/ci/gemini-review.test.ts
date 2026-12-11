@@ -40,6 +40,7 @@ case "$*" in
   *pulls/7/files*) if [[ "$*" == *--jq* ]]; then [ -z "$OWN_FAILS" ] || [[ "$*" != *"'.[].filename'"* && "$*" != *" .[].filename" ]] || exit 1; printf '%s\\n' $OWN; else echo '[]'; fi ;;
   *contents/*) exit 1 ;;
   *--jq\\ .draft*) echo false ;;
+  *--jq\\ .head.repo.full_name*) echo "\${HEAD_REPO:-rudini/Dwello}" ;;
   *--jq\\ .head.sha*) echo headsha ;;
   *pulls/7\\ --jq*) printf '%s\\n' '# Titel' '## Type' 'fix' '## Decisions' 'Keine' '## Risks' 'Keine' ;;
 esac
@@ -53,6 +54,7 @@ function run({
 	compareFails = false,
 	ownFails = false,
 	apiKey = 'key',
+	headRepo = 'rudini/Dwello',
 	reportCall = 1,
 	reportAt = '2026-11-09T10:02:00Z',
 	answer = `echo 'data: {"choices":[{"delta":{"content":"No issues found"}}]}'
@@ -88,6 +90,7 @@ echo 'data: {"choices":[{"delta":{}}],"usage":{"prompt_tokens":1200,"completion_
 			MAX_DIFF_BYTES: '400000',
 			MAX_FILES_BYTES: '200000',
 			CI_DONE: '2026-11-09T10:00:00Z',
+			HEAD_REPO: headRepo,
 			REPORT_CALL: String(reportCall),
 			REPORT_AT: reportAt,
 			CHANGED: changed,
@@ -121,6 +124,16 @@ describe('gemini-review: Status «Outside review»', () => {
 		const { calls } = run({ reviews: [{ user: { login: 'github-actions[bot]', type: 'Bot' }, body }] });
 		expect(calls.filter((call) => call.includes('/statuses/'))).toEqual([passed]);
 		expect(calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
+	});
+
+	// #1510: a fork's pull request is neither sent to the paid model nor released by the workflow
+	it('schickt einen Pull Request aus einem Fork nicht an das Modell und setzt den Status auf fehlgeschlagen', () => {
+		const result = run({ headRepo: 'fremd/Dwello' });
+		expect(result.curl).toBe('');
+		expect(result.calls.filter((call) => call.includes('/statuses/'))).toEqual([
+			expect.stringMatching(/statuses\/headsha -f state=failure -f context=Outside review -f description=Pull request from a fork/)
+		]);
+		expect(result.calls.some((call) => call.includes('-f event=COMMENT'))).toBe(false);
 	});
 
 	it('setzt den Status, nachdem Gemini geprüft hat', () => {

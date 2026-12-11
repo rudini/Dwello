@@ -7,7 +7,8 @@ name: Gemini review
 # Sets the commit status «Outside review» on the pull request's head to success once it has a Gemini review; the
 # ruleset of main requires it, so no pull request merges before its review (#1121). Without a review (provider
 # error, rate limit, no usable answer) it sets failure with a «No review» comment (#1571): re-running this workflow
-# or the product owner releases the pull request.
+# or the product owner releases the pull request. A pull request from a fork gets no review at all (#1510): the
+# status is failed and only the product owner releases it.
 on:
   pull_request:
     types: [ready_for_review]
@@ -95,6 +96,13 @@ jobs:
           fi
           if [ "$(gh api "repos/$GH_REPO/pulls/$PR" --jq .draft)" = true ]; then
             echo "Draft, reviewed once it is ready for review."
+            exit 0
+          fi
+          # a fork's pull request is not sent to the paid model: its text is the author's, and the key is the repository's
+          # (#1510); «Outside review» stays failed, only the product owner releases it
+          if [ "$(gh api "repos/$GH_REPO/pulls/$PR" --jq .head.repo.full_name)" != "$GH_REPO" ]; then
+            echo "Pull request from a fork: no outside review."
+            status failure "Pull request from a fork: no outside review, the product owner releases it."
             exit 0
           fi
           if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && reviewed; then

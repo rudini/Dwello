@@ -145,6 +145,8 @@ jobs:
               : [];
             const shots = taken.flatMap((line) => {
               const [name, title] = line.split('\t').map((part) => part.slice(0, 200));
+              // the name comes from the artifact of a pull request: a file name of ours, never a path (#1510)
+              if (!/^[\w-]+$/.test(name)) return [];
               if (!fs.existsSync(`ui-screenshots/${name}.png`)) return (unchanged.push(title), []);
               return [shot(title, name)];
             });
