@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { splitHelp } from '$lib/ui/field';
 	import { readOnly } from '$lib/ui/read-only';
 	import { goto } from '$app/navigation';
 	import { m } from '$lib/paraglide/messages';
@@ -8,6 +9,7 @@
 	import Field from '$lib/ui/Field.svelte';
 	import FilterBar from '$lib/ui/FilterBar.svelte';
 	import { controlClass } from '$lib/ui/field';
+	import MoreHelp from '$lib/ui/MoreHelp.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import DocumentItem from './DocumentItem.svelte';
 	import MarkSentButton from './MarkSentButton.svelte';
@@ -73,6 +75,9 @@
 	);
 
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
+
+	// #1627: two sentences under the title, how a letter is marked as sent behind «Mehr dazu»
+	const purpose = $derived(splitHelp(`${m.documents_upload_where()} ${m.documents_purpose()}`, 2));
 </script>
 
 <svelte:head>
@@ -80,10 +85,11 @@
 </svelte:head>
 
 <div class="flex flex-col gap-8">
-	<PageHeader
-		title={m.nav_documents()}
-		purpose={`${m.documents_upload_where()} ${m.documents_purpose()}`}
-	/>
+	<PageHeader title={m.nav_documents()} purpose={purpose[0]}>
+		{#snippet purposeMore()}
+			<MoreHelp about={m.nav_documents()} testid="page-purpose-more"><p>{purpose[1]}</p></MoreHelp>
+		{/snippet}
+	</PageHeader>
 
 	<nav aria-label={m.documents_filter()}>
 		<ul class="flex flex-wrap gap-4">

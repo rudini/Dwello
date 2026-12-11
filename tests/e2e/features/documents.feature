@@ -87,3 +87,10 @@ Funktionalität: Dokumente
     Und "Anna Keller" hat das hochgeladene Dokument "Ausweiskopie"
     Wenn der Liegenschaftsverwalter alle Dokumente ansieht
     Dann heissen die Dokumente zu "Anna Keller" "Ausweiskopie (1 von 2)" und "Ausweiskopie (2 von 2)", auch auf ihren Schaltflächen
+
+  # #1627: unter dem Titel stehen die ersten zwei Sätze; wie ein Brief als versendet markiert wird, steht unverändert
+  # hinter «Mehr dazu», anfangs zugeklappt
+  Szenario: Die Seite Dokumente zeigt zwei Sätze und den Rest hinter «Mehr dazu»
+    Dann zeigt die Hilfe zu "Dokumente" ohne Aufklappen "Mahnungen, Nebenkostenabrechnungen und andere Schreiben an Mieter sowie Dokumente, die Sie zu Mietern hochgeladen haben."
+    Und steht in der Hilfe zu "Dokumente" hinter «Mehr dazu» "Markieren Sie einen Brief am Tag, an dem Sie ihn zur Post bringen, als versendet"
+    Und steht in der Hilfe zu "Dokumente" hinter «Mehr dazu» "Drucken Sie den Brief danach aus und schicken Sie ihn am selben Tag."

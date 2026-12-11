@@ -7,6 +7,8 @@
 	import MoneyInput from '$lib/ui/MoneyInput.svelte';
 	import Panel from '$lib/ui/Panel.svelte';
 	import Select from '$lib/ui/Select.svelte';
+	import MoreHelp from '$lib/ui/MoreHelp.svelte';
+	import { splitHelp } from '$lib/ui/field';
 	import DateInput from '$lib/ui/DateInput.svelte';
 	import { fuelStockIntro, type AccountingPeriodType } from '$lib/accounting-period';
 	import { formatDate } from '$lib/utils/format';
@@ -39,12 +41,18 @@
 	const category = $derived(stocks?.at(-1)?.categoryId ?? choice[0]?.id ?? '');
 
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
+
+	const intro = $derived(splitHelp(fuelStockIntro(period, stockPeriods), 3));
 </script>
 
 <Panel title={m.buildings_fuel_title()} testid="fuel-stocks">
-	<p class="text-ink-muted" data-testid="fuel-stocks-intro">
-		{fuelStockIntro(period, stockPeriods)}
-	</p>
+	<!-- #1627: up to what to enter and when; how to value the stock behind «Mehr dazu», named in its title (Fachreview 1627-1 V-6) -->
+	<div class="flex flex-col gap-2 text-ink-muted" data-testid="fuel-stocks-intro">
+		<p data-testid="fuel-stocks-intro-first">{intro[0]}</p>
+		<MoreHelp label={m.buildings_fuel_more()} testid="fuel-stocks-intro-more">
+			<p>{intro[1]}</p>
+		</MoreHelp>
+	</div>
 
 	{#if stocks === null}
 		<Alert tone="critical" title={m.buildings_not_loaded()} testid="fuel-stock-load-error">

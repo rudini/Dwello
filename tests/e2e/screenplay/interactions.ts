@@ -155,6 +155,11 @@ export const Wait = {
 	/** a fixed time, for what must still hold after it, e.g. a message that must not leave by itself (#669) */
 	forSeconds: (seconds: number): Activity => (actor) => pageOf(actor).waitForTimeout(seconds * 1000)
 };
+/** Opens every `<details>` the target finds, e.g. each «Mehr dazu» of a page (#1627) */
+export const Unfold = {
+	all: (target: Target) =>
+		on(target, (elements) => elements.evaluateAll((all) => all.forEach((one) => ((one as HTMLDetailsElement).open = true))))
+};
 export const Focus = { on: (target: Target) => on(target, (element) => element.focus()) };
 
 /** Clicks a link that downloads a file and keeps the download for `DownloadedFile` */

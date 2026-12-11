@@ -2895,5 +2895,9 @@
 	"contracts_deposit_saved": "Il deposito di garanzia di {name} è salvato.",
 	"contracts_deposit_remove": "Rimuovere il deposito di garanzia",
 	"contracts_deposit_remove_confirm": "Dwello rimuove il deposito di garanzia di {name} con tutti i dati. Presso la banca non cambia nulla.",
-	"contracts_deposit_removed": "Il deposito di garanzia di {name} è rimosso."
+	"contracts_deposit_removed": "Il deposito di garanzia di {name} è rimosso.",
+	"ui_more": "Maggiori informazioni",
+	"ui_more_about": "Maggiori informazioni: {about}",
+	"buildings_fuel_more": "Maggiori informazioni: calcolare il valore, lettura dopo la data di riferimento",
+	"contracts_parties_fixed_more": "Maggiori informazioni: decesso dell’inquilino, subentro di un terzo"
 }

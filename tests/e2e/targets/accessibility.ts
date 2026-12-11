@@ -28,6 +28,8 @@ export const firstDeleteButton = bySelector('Erstes Löschen', '[data-testid$="-
 export const sizeChangeRemoveButton = byTestId('Änderung entfernen', 'apartment-size-change-remove'); // #1301
 export { nextPageLink } from './statements'; // #746
 export const firstRevokeButton = bySelector('Ersten Zugangsschlüssel widerrufen', '[data-testid="access-key-revoke-button"]');
+// #1627: every «Mehr dazu» of the page
+export const moreHelps = target('Alle «Mehr dazu»', (page) => page.locator('main details'));
 export const firstFuelStockDelete = bySelector('Ersten Tankbestand löschen', '[data-testid^="fuel-stock-delete-"]');
 // Confirmation dialogs end with a button whose test id ends in -confirm
 export const dialogConfirm = bySelector('Bestätigen im Dialog', '[data-testid$="-confirm"]');
