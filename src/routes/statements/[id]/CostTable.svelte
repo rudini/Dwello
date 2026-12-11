@@ -113,7 +113,8 @@
 		if (rentedShare(item))
 			return m.statements_share_days({ days: statement.rentalDays, total: periodDays });
 		return item.byProfile
-			? m.statements_time_share_profile({ percent: percent(item.periodShare) })
+			? // its cell may wrap, but not between the number and its percent sign
+				m.statements_time_share_profile({ percent: percent(item.periodShare).replace(' ', '\u00a0') })
 			: percent(item.periodShare);
 	};
 	const columns = [
@@ -187,10 +188,10 @@
 							<td colspan={columns.length}>
 								<details class="group">
 									<summary
-										class="flex min-h-12 cursor-pointer items-center gap-2 font-semibold text-accent underline underline-offset-4"
+										class="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold text-accent underline underline-offset-4 [&::-webkit-details-marker]:hidden"
 										data-testid="statement-line-invoices-toggle"
 									>
-										<!-- the browser's own triangle goes with display: flex -->
+										<!-- the browser's own triangle goes with display: flex; Safari before 18.4 needs it hidden -->
 										<span class="transition-transform group-open:rotate-90"
 											><Icon name="chevron-right" /></span
 										>

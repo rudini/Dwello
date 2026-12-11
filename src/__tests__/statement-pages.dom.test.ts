@@ -1646,7 +1646,8 @@ describe('Abrechnungsdetail', () => {
 	it('nennt beim Zeitanteil nach Heizprofil das Heizprofil', () => {
 		detail({ lineItems: [line({ periodShare: 0.558, byProfile: true })] });
 		const timeShare = byTestId('statement-line-item')!.querySelectorAll('td')[3];
-		expect(timeShare.textContent!.trim()).toBe('55.80 % nach Heizprofil');
+		// only «nach Heizprofil» may wrap in the dense table: the percent sign stays at its number (#1624)
+		expect(timeShare.textContent!.trim()).toBe('55.80\u00a0% nach Heizprofil');
 	});
 
 	// V-16: wer die ganze Periode mietet, trägt jeden Tag: «366/366 Tage», wie das PDF

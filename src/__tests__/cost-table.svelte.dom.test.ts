@@ -90,6 +90,10 @@ describe('Kostenaufstellung', () => {
 			expect(folded.querySelector('summary')!.textContent!.trim()).toBe(`Rechnungen zu ${category}`);
 			// display: flex drops the browser's triangle, so a sign of its own shows that it opens and turns when open
 			expect(folded.className.split(' ')).toContain('group');
+			// Safari before 18.4 keeps its own triangle on a flex summary: hidden, so one sign shows
+			expect(folded.querySelector('summary')!.className.split(' ')).toEqual(
+				expect.arrayContaining(['list-none', '[&::-webkit-details-marker]:hidden'])
+			);
 			expect(folded.querySelector('summary svg')!.parentElement!.className).toContain(
 				'group-open:rotate-90'
 			);
