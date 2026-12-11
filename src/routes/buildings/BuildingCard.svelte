@@ -3,7 +3,6 @@
 	import { occupancyParts } from '$lib/apartment';
 	import { buildingTypeLabel } from '$lib/building-type';
 	import type { BuildingWithStats } from '$lib/types';
-	import Button from '$lib/ui/Button.svelte';
 	import Icon from '$lib/ui/Icon.svelte';
 
 	// The whole card opens the building; its name is the link text. The route opens Google Maps.
@@ -49,11 +48,20 @@
 		{#each occupancyParts(building) as part (part)}<li>{part}</li>{/each}
 	</ul>
 	<div class="relative z-10">
-		<Button href={routeUrl} target="_blank" icon="way" testid="building-route-link"
-			>{m.buildings_plan_route()}
-			<span class="sr-only"
-				>{m.buildings_route_to({ name: building.name || building.address })}</span
-			></Button
+		<!-- #1626: a text link, so the label with its note on the new tab stays on one line on the phone -->
+		<a
+			href={routeUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="inline-flex min-h-12 items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
+			data-testid="building-route-link"
+			><Icon name="way" /><span
+				>{m.buildings_plan_route()}
+				<span class="sr-only"
+					>{m.buildings_route_to({ name: building.name || building.address })}</span
+				>
+				{m.ui_opens_new_tab()}</span
+			></a
 		>
 	</div>
 </li>

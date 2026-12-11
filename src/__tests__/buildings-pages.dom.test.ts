@@ -125,6 +125,15 @@ describe('Gebäudeliste', () => {
 			'Route planen zu Lindenhof (öffnet in neuem Tab)'
 		);
 		expect(route.getAttribute('target')).toBe('_blank');
+		expect(route.getAttribute('rel')).toBe('noopener noreferrer');
+		// #1626: a text link, 48 px high: a button's label with the note on the new tab broke in two on the phone
+		expect(route.className).toContain('min-h-12');
+		expect(route.className).not.toMatch(/border-2|px-6/);
+		// icon and one text: label and note flow as one line and break as one text
+		expect([...route.children].map((child) => child.tagName.toLowerCase())).toEqual(['svg', 'span']);
+		expect(route.lastElementChild!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+			'Route planen zu Lindenhof (öffnet in neuem Tab)'
+		);
 		expect(route.getAttribute('href')).toBe(
 			`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Testweg 1, 8400 Winterthur, Switzerland')}`
 		);

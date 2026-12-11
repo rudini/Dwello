@@ -29,7 +29,7 @@
 				{#if tenant.email}
 					<a
 						href="mailto:{tenant.email}"
-						class="inline-flex min-h-12 items-center text-accent underline underline-offset-4 hover:text-accent-strong"
+						class="inline-flex min-h-12 items-center break-all text-accent underline underline-offset-4 hover:text-accent-strong"
 						data-testid="tenant-email-link">{tenant.email}</a
 					>
 				{:else}

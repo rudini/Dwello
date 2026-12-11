@@ -6,7 +6,7 @@
 	import EmptyState from '$lib/ui/EmptyState.svelte';
 	import PageHeader from '$lib/ui/PageHeader.svelte';
 	import ResultList from '$lib/ui/ResultList.svelte';
-	import ApartmentCard from './ApartmentCard.svelte';
+	import ApartmentRow from './ApartmentRow.svelte';
 	import ApartmentFilters from './ApartmentFilters.svelte';
 	import StatusLegend from './StatusLegend.svelte';
 
@@ -69,14 +69,13 @@
 				pageMany: m.apartments_count_page_many
 			}}
 			shown={data.apartments.length}
-			listClass="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
 			url={$page.url}
 			page={data.page}
 			pageSize={data.pageSize}
 			total={data.total}
 		>
 			{#each data.apartments as apartment (apartment.id)}
-				<ApartmentCard {apartment} />
+				<ApartmentRow {apartment} />
 			{/each}
 		</ResultList>
 		<StatusLegend />

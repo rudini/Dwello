@@ -1,3 +1,4 @@
+import ContractParties from '../routes/contracts/[id]/ContractParties.svelte';
 import { describe, it, expect, vi } from 'vitest';
 
 // enhance as SvelteKit wires it: the test plays the server's answer to an action of the page
@@ -162,6 +163,16 @@ describe('Mietvertragsdetail', () => {
 		expect(byTestId('contract-statements-link')!.parentElement!.className.split(' ')).toEqual(
 			expect.arrayContaining(['flex', 'flex-col', 'gap-4', 'hyphens-auto'])
 		);
+	});
+
+	it('bricht eine lange E-Mail-Adresse des Mieters in ihrer Zeile um', () => {
+		// Firefox widened the page with it at 390 px
+		show(ContractParties, {
+			tenant: { id: 't1', firstName: 'Anna', lastName: 'Keller', email: 'anna@example.ch' },
+			apartment: { id: 'a1', number: '2.01', rooms: '3.5', area: '70' },
+			building: { name: 'Ahornhof', address: 'Testweg 1', postalCode: '8400', city: 'Winterthur' }
+		} as never);
+		expect(byTestId('tenant-email-link')!.classList.contains('break-all')).toBe(true);
 	});
 
 	it('gibt den Links zu Mieter, Telefon und Wohnung je eine Zeile von 48 px', () => {

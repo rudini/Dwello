@@ -83,7 +83,7 @@
 		<!-- the list of every tenant's documents is «Dokumente» itself -->
 		{#if document.deliveryError}<DeliveryFailure {document} documentsLink={!showTenant} />{/if}
 	</div>
-	<div class="flex flex-wrap gap-4">
+	<div class="flex flex-wrap gap-4 md:shrink-0">
 		{@render children?.()}
 		<Button
 			href="/documents/{document.id}/pdf"

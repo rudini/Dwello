@@ -128,6 +128,8 @@ describe('Mieterdetail', () => {
 		for (const link of [byTestId('tenant-email-link')!, byTestId('tenant-rental-apartment')!.querySelector('a')!]) {
 			expect(link.className.split(' ')).toEqual(expect.arrayContaining(['inline-flex', 'min-h-12', 'items-center']));
 		}
+		// a long address breaks inside its row; Firefox widened the page with it at 390 px
+		expect(byTestId('tenant-email-link')!.classList.contains('break-all')).toBe(true);
 	});
 
 	it('nennt die künftige Wohnung mit Einzug und Miete', () => {
