@@ -73,6 +73,7 @@ Funktionalität: Barrierefreiheit
       | building-detail        | default             |
       | building-detail        | delete-dialog       |
       | building-detail        | fuel-stock-dialog   |
+      | building-detail        | more-open           |
       | building-detail        | betrachter          |
       | building-detail-other-period | default       |
       | building-edit          | default             |
@@ -84,6 +85,7 @@ Funktionalität: Barrierefreiheit
       | apartments             | empty               |
       | apartments             | filtered-empty      |
       | apartments             | paged               |
+      | apartments             | more-open           |
       | apartments             | betrachter          |
       | apartment-new          | default             |
       | apartment-new          | submit-empty        |
@@ -168,6 +170,7 @@ Funktionalität: Barrierefreiheit
       | contract-moved-out-detail | default          |
       | contract-final-due-detail | default          |
       | contract-edit          | default             |
+      | contract-edit          | more-open           |
       | contract-edit          | submit-cleared      |
       | contract-edit          | past-end-error      |
       | contract-edit          | edit-refused        |
@@ -342,11 +345,13 @@ Funktionalität: Barrierefreiheit
       | documents              | marked-sent         |
       | documents              | mark-sent-dialog    |
       | documents              | tenant-filtered     |
+      | documents              | more-open           |
       | documents              | betrachter          |
       | config                 | default             |
       | config                 | backup-links        |
       | config                 | update-check-saved  |
       | config-sender          | default             |
+      | config-sender          | more-open           |
       | config-sender          | account-holder      |
       | config-sender          | account-holder-missing |
       | config-sender          | save-refused        |

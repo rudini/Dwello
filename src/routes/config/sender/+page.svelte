@@ -12,6 +12,7 @@
 	import DefaultsSection from './DefaultsSection.svelte';
 	import SettingField from './SettingField.svelte';
 	import { help } from '../help';
+	import { splitHelp } from '$lib/ui/field';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -52,6 +53,10 @@
 		if (data.missing.length) focusFirstError(settingsForm, data.missing);
 	});
 	let saving = $state(false);
+
+	// #1627: the long help of the Mahnfrist keeps its first two sentences at the field, the rest stands behind
+	// «Mehr dazu»; Verwaltungspauschale and Zahlungsfrist stay whole (persona Helga on #1627, P-2 and P-3)
+	const reminderDays = $derived(splitHelp(m.settings_reminder_days_help(), 2));
 </script>
 
 <svelte:head>
@@ -225,7 +230,8 @@
 				label={m.settings_reminder_days_label()}
 				value={settings.reminderAfterDays}
 				error={errors.reminderAfterDays}
-				help={m.settings_reminder_days_help()}
+				help={reminderDays[0]}
+				more={reminderDays[1]}
 			/>
 		</Panel>
 

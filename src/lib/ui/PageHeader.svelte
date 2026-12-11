@@ -7,11 +7,13 @@
 	let {
 		title,
 		purpose,
+		purposeMore,
 		trail = [],
 		action
 	}: {
 		title: string;
 		purpose?: string;
+		purposeMore?: Snippet; // the rest of a long purpose: a MoreHelp of the page (#1627)
 		trail?: { href: string; label: string }[];
 		action?: Snippet;
 	} = $props();
@@ -57,6 +59,7 @@
 		<!-- a block of its own at full width: on the text, max-w-prose would cap the basis and let it stand beside a short title -->
 		{#if purpose}<div class="md:order-last md:basis-full">
 				<p class="max-w-prose text-lg text-ink-muted" data-testid="page-purpose">{purpose}</p>
+				{#if purposeMore}<div class="max-w-prose">{@render purposeMore()}</div>{/if}
 			</div>{/if}
 		<!-- below 640 px one action per row, all as wide as the page: a block, no button alone on a line (#740) -->
 		{#if action}<div

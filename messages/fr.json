@@ -2895,5 +2895,9 @@
 	"contracts_deposit_saved": "La garantie de loyer de {name} est enregistrée.",
 	"contracts_deposit_remove": "Retirer la garantie de loyer",
 	"contracts_deposit_remove_confirm": "Dwello retire la garantie de loyer de {name} avec toutes ses données. Rien ne change à la banque.",
-	"contracts_deposit_removed": "La garantie de loyer de {name} est retirée."
+	"contracts_deposit_removed": "La garantie de loyer de {name} est retirée.",
+	"ui_more": "En savoir plus",
+	"ui_more_about": "En savoir plus : {about}",
+	"buildings_fuel_more": "En savoir plus : calculer la valeur, relevé après la date de référence",
+	"contracts_parties_fixed_more": "En savoir plus : décès du locataire, reprise du bail par un tiers"
 }

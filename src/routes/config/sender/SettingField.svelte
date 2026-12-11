@@ -8,6 +8,7 @@
 		value = $bindable(),
 		error,
 		help,
+		more,
 		example,
 		invalidBy,
 		optional,
@@ -18,6 +19,7 @@
 		value: string;
 		error?: string;
 		help?: string;
+		more?: string; // see Field
 		example?: string;
 		invalidBy?: string; // see Field
 		optional?: boolean;
@@ -34,6 +36,7 @@
 	bind:value
 	{error}
 	{help}
+	{more}
 	{example}
 	{invalidBy}
 	{optional}

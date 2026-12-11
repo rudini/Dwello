@@ -404,6 +404,12 @@ describe('Tankbestand', () => {
 			const help = byTestId('fuel-stocks-intro')!.textContent!;
 			expect(help).toContain(`am letzten Tag jeder Abrechnungsperiode`);
 			expect(help).toContain(day);
+			// #1627: what to enter and when shows; how to calculate stands behind «Mehr dazu», closed at first
+			const more = byTestId('fuel-stocks-intro-more') as HTMLDetailsElement;
+			expect(more.open).toBe(false);
+			expect(byTestId('fuel-stocks-intro-first')!.textContent).toContain(day);
+			expect(byTestId('fuel-stocks-intro-first')!.textContent).not.toContain('Den Wert berechnen Sie so');
+			expect(more.textContent).toContain('Den Wert berechnen Sie so');
 			expect(help).not.toContain(other);
 		}
 	);

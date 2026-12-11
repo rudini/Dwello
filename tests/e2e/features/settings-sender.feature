@@ -219,3 +219,15 @@ Funktionalität: Absender und Konto
     Angenommen der Liegenschaftsverwalter hat in der Hilfe gelesen, was "Verwaltungspauschale" heisst
     Und der Liegenschaftsverwalter ist auf der Seite "Absender und Konto"
     Dann beginnt die Hilfe zu "der Einstellung «Verwaltungspauschale»" mit der Erklärung aus der Hilfe
+
+  # #1627: von der langen Hilfe zur Mahnfrist stehen die ersten zwei Sätze am Feld, der Rest unverändert hinter
+  # «Mehr dazu», anfangs zugeklappt. Ganz sichtbar bleiben: die Verwaltungspauschale (Höchstsatz und wo der Satz gewählt
+  # wird) und die Zahlungsfrist (für welche Abrechnungen sie gilt; Persona Helga zu #1627, P-2 und P-3), IBAN und
+  # Kontoinhaber (was es vor dem Speichern braucht und was gelöscht wird; #490, #1298; Fachreview 1627-1 V-1, V-2)
+  Szenario: Die lange Hilfe zur Mahnfrist zeigt den Anfang und den Rest hinter «Mehr dazu»
+    Dann zeigt die Hilfe zu "Mahnfrist (Tage)" ohne Aufklappen "Erlaubt sind 7 bis 60 Tage, Vorgabe: 14 Tage."
+    Und steht in der Hilfe zu "Mahnfrist (Tage)" hinter «Mehr dazu» "Überfällig ist die Abrechnung schon ab dem Tag nach der Zahlungsfrist, und mahnen können Sie ab dann."
+    Und zeigt die Hilfe zu "Verwaltungspauschale in %" ohne Aufklappen "Dort schlägt Dwello den Satz vor, den Sie hier eintragen; Dwello nimmt höchstens 10 % an."
+    Und zeigt die Hilfe zu "Zahlungsfrist (Tage)" ohne Aufklappen "Gilt für Abrechnungen, die Sie ab jetzt versenden"
+    Und zeigt die Hilfe zu "IBAN" ohne Aufklappen "Mit einer IBAN braucht es Firmenname, PLZ und Ort."
+    Und zeigt die Hilfe zu "Kontoinhaber ist der Absender" ohne Aufklappen "Mit Häkchen löscht Speichern einen eigenen Kontoinhaber."

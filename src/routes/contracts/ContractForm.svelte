@@ -45,6 +45,7 @@
 	import RentBasisFields from '$lib/contract-form/RentBasisFields.svelte';
 	import { rentBasisValues } from '$lib/contract-form/rent-basis';
 	import NoticeHint from './NoticeHint.svelte';
+	import MoreHelp from '$lib/ui/MoreHelp.svelte';
 	import LeaveConfirm from './LeaveConfirm.svelte';
 
 	// Form of a contract being edited, with the fields, help and checks of the wizard in ./new;
@@ -305,14 +306,16 @@
 			</div>
 		</dl>
 		<div class="flex flex-col gap-2 text-ink-muted" data-testid="contract-parties-help">
-			<p>
+			<p data-testid="contract-parties-first">
 				{contract.endDate
 					? m.contracts_parties_fixed_ended({ date: endedSince(contract.endDate) })
 					: m.contracts_parties_fixed_open()}
 			</p>
-			<p>{m.contracts_parties_fixed_mistake()}</p>
-			<p>{m.contracts_parties_fixed_by_law()}</p>
-			<p>{m.contracts_parties_fixed_transfer()}</p>
+			<p data-testid="contract-parties-mistake">{m.contracts_parties_fixed_mistake()}</p>
+			<MoreHelp label={m.contracts_parties_fixed_more()} testid="contract-parties-more">
+				<p>{m.contracts_parties_fixed_by_law()}</p>
+				<p>{m.contracts_parties_fixed_transfer()}</p>
+			</MoreHelp>
 			<a href={back} class={link} data-testid="contract-parties-link"
 				>{m.contracts_parties_fixed_link({ name: tenant })}</a
 			>
