@@ -28,7 +28,13 @@ describe('Seitenkopf', () => {
 				'md:justify-between'
 			])
 		);
-		expect(classes(purpose)).toEqual(expect.arrayContaining(['md:order-last', 'md:basis-full']));
+		// its own flex item at full width: on the text itself, max-w-prose would cap the basis and let it stand
+		// beside a short title (outside review G-1)
+		expect(classes(purpose.parentElement!)).toEqual(
+			expect.arrayContaining(['md:order-last', 'md:basis-full'])
+		);
+		expect(classes(purpose)).toContain('max-w-prose');
+		expect(purpose.parentElement!.parentElement).toBe(heading.parentElement);
 	});
 
 	it('zeigt den Titel unter der Breite des Menüs mit 24 px, darüber mit 30 px', () => {

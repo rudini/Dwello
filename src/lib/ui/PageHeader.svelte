@@ -54,12 +54,10 @@
 		>
 			{title}
 		</h1>
-		{#if purpose}<p
-				class="max-w-prose text-lg text-ink-muted md:order-last md:basis-full"
-				data-testid="page-purpose"
-			>
-				{purpose}
-			</p>{/if}
+		<!-- a block of its own at full width: on the text, max-w-prose would cap the basis and let it stand beside a short title -->
+		{#if purpose}<div class="md:order-last md:basis-full">
+				<p class="max-w-prose text-lg text-ink-muted" data-testid="page-purpose">{purpose}</p>
+			</div>{/if}
 		<!-- below 640 px one action per row, all as wide as the page: a block, no button alone on a line (#740) -->
 		{#if action}<div
 				class="flex flex-col gap-4 sm:flex-row sm:flex-wrap"
