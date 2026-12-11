@@ -6,7 +6,7 @@ const run = (script: string, source: string) =>
 	spawnSync('bash', [script], { env: { ...process.env, DWELLO_SOURCE: source, HOME: '/nonexistent' }, encoding: 'utf8', timeout: 10_000 });
 
 describe.each(['install/linux.sh', 'install/macos.sh'])('%s', (script) => {
-	it.each(['http://raw.example.com/main', 'ftp://raw.example.com', 'raw.example.com', 'http://localhost.evil.example/x'])('verweigert die Quelle %s', (source) => {
+	it.each(['http://raw.example.com/main', 'ftp://raw.example.com', 'raw.example.com', 'http://localhost.evil.example/x', 'http://localhost:@evil.example/', 'http://localhost:80@evil.example/'])('verweigert die Quelle %s', (source) => {
 		const result = run(script, source);
 
 		expect(result.status).toBe(1);

@@ -127,11 +127,11 @@ describe('GET /statements/[id]/pdf', () => {
 			url: new URL(`http://localhost/statements/s1/pdf${search}`)
 		} as never);
 
-	// #1506: a PDF opened in the browser runs in a sandbox and cannot be framed
+	// #1506: a PDF opened in the browser cannot be framed
 	for (const search of ['', '?ansehen']) {
 		it(`schützt das PDF der Abrechnung${search ? ' in der Ansicht' : ''} mit einer Content-Security-Policy`, async () => {
 			const response = await get(backend().fetch, search);
-			expect(response.headers.get('Content-Security-Policy')).toBe("sandbox; frame-ancestors 'none'");
+			expect(response.headers.get('Content-Security-Policy')).toBe("frame-ancestors 'none'");
 		});
 	}
 

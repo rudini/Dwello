@@ -162,7 +162,7 @@ export function addressProblem(baseUrl: string) {
 
 // #1498: the cloud's metadata service (169.254.169.254) and other link-local or unspecified addresses are no KI provider,
 // neither written as an address nor behind a name that resolves to one (the own network of #580 stays allowed)
-const LINK_LOCAL = /^(169\.254(\.\d+){2}|0(\.\d+){3}|\[?fe[89ab][\da-f]:[^\]]*\]?|\[?::\]?|\[?::ffff:(169\.254|0)[.:][^\]]*\]?)$/i;
+const LINK_LOCAL = /^(169\.254(\.\d+){2}|0(\.\d+){3}|\[?fe[89ab][\da-f]:[^\]]*\]?|\[?::\]?|\[?::ffff:(169\.254|0)[.:][^\]]*\]?|\[?::(ffff:)?a9fe:[\da-f]{1,4}\]?)$/i; // also the hex form the URL parser makes of an IPv4-mapped address
 export const isLinkLocal = (address: string) => LINK_LOCAL.test(address);
 
 export async function resolvesToLinkLocal(

@@ -213,7 +213,8 @@ export async function restoreBackup(
 		await withClient(url, (client) =>
 			client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
 		);
-		const restore = spawn('pg_restore', ['--no-owner', '--no-acl', '--exit-on-error', '--dbname', pgEnv(url, {}).PGDATABASE!], { env: pgEnv(url) }) // pg_restore needs a name to connect; the password stays in the environment;
+		// pg_restore needs a name to connect; the password stays in the environment
+		const restore = spawn('pg_restore', ['--no-owner', '--no-acl', '--exit-on-error', '--dbname', pgEnv(url, {}).PGDATABASE!], { env: pgEnv(url) });
 		let stderr = '';
 		restore.stderr.on('data', (chunk) => (stderr += chunk));
 		// an early exit of pg_restore closes its stdin: its exit code and stderr name the cause, not the EPIPE

@@ -150,8 +150,7 @@ export function createUpdater(docker: Docker, { pollMs = 2000, timeoutMs = TIMEO
 	};
 }
 
-/** #1499: what the backend sends the update service: derived from the installation's ENCRYPTION_KEY, which only the
- * backend and this service read, so no other container on the network can start an update */
+/** #1499: what the backend sends the update service: derived from the installation's ENCRYPTION_KEY, which the backend and this service read: a container without the keys cannot start an update (the frontend still mounts them until #1502) */
 export const updaterToken = (encryptionKey: string) => createHmac('sha256', encryptionKey).update('dwello-updater').digest('hex');
 
 const sameToken = (sent: string | null, token: string) => {
@@ -160,13 +159,14 @@ const sameToken = (sent: string | null, token: string) => {
 	return given.length === expected.length && timingSafeEqual(given, expected);
 };
 
-/** The service's HTTP interface on the internal network: POST /update starts, GET /status says how far it is; both
- * only with the backend's token (#1499) */
+/** The service's HTTP interface on the internal network: POST /update starts, only with the backend's token (#1499);
+ * GET /status says how far it is and stays open, the web app asks it while the backend restarts and holds no key */
 export const updateRequests =
 	(updater: ReturnType<typeof createUpdater>, token: string) =>
 	(request: Request): Response => {
-		if (!sameToken(request.headers.get('authorization'), token)) return new Response(null, { status: 401 });
 		const { pathname } = new URL(request.url);
+		if (request.method === 'POST' && pathname === '/update' && !sameToken(request.headers.get('authorization'), token))
+			return new Response(null, { status: 401 });
 		if (request.method === 'POST' && pathname === '/update') return new Response(null, { status: updater.start() ? 202 : 409 });
 		if (request.method === 'GET' && pathname === '/status') return Response.json(updater.status());
 		return new Response(null, { status: 404 });

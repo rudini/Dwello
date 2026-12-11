@@ -4,7 +4,7 @@
  */
 
 import { Elysia, t } from 'elysia';
-import { fieldsRefused, refusal, refusedWith } from '../services/coded-error';
+import { fieldsRefused, refusal, refusedWith, errorBody } from '../services/coded-error';
 import { apartmentFieldErrors, buildingFieldErrors, decimalOf } from '../services/building-fields';
 import { apartments as apartmentsTable, buildings } from '../db/schema';
 import { withTooLong } from '../services/text-length';
@@ -136,7 +136,7 @@ export const buildingRoutes = new Elysia({ prefix: '/api/v1/buildings' })
 				return building;
 			} catch (error) {
 				set.status = 400;
-				return { error: error instanceof Error ? error.message : 'Failed to create building' };
+				return errorBody(error, 'Failed to create building');
 			}
 		},
 		{

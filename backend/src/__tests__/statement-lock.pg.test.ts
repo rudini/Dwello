@@ -74,7 +74,7 @@ describe('Überfällige Abrechnung', () => {
 				items: [{ description: 'Nachtrag', totalAmount: '50.00', tenantShare: '50.00' }]
 			}),
 			400,
-			'Cannot add line items to a statement that is no longer a draft'
+			'Failed to add line items' // #1509: the client gets the fallback, the reason stays in the Protokoll
 		);
 	});
 

@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 		headers: {
 			'Content-Type': 'application/pdf',
 			'Content-Disposition': response.headers.get('content-disposition') ?? 'attachment',
-			'Content-Security-Policy': "sandbox; frame-ancestors 'none'" // #1506
+			'Content-Security-Policy': "frame-ancestors 'none'" // #1506: no sandbox, Chromium would not show the PDF in its viewer
 		}
 	});
 };

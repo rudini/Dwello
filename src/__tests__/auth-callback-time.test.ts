@@ -45,6 +45,14 @@ describe('Zeit der Anmeldung in der Sitzung', () => {
 		expect(jar.has('dwello_session')).toBe(false);
 	});
 
+	// the provider names no auth_time (e.g. it ignores max_age): no proof of a new sign-in, none is made up
+	it('verlangt bei einer erneuten Anmeldung ohne auth_time eine neue Anmeldung statt «jetzt» einzusetzen', async () => {
+		authTime = undefined;
+		const { jar, redirected } = await callback({ provider: 'google', redirectTo: '/backup', reauth: true });
+		expect(redirected?.location).toBe('/login?error=failed');
+		expect(jar.has('dwello_session')).toBe(false);
+	});
+
 	it('nimmt bei einer erneuten Anmeldung eine frische auth_time an', async () => {
 		authTime = NOW - 20;
 		const { jar, redirected } = await callback({ provider: 'google', redirectTo: '/backup', reauth: true });

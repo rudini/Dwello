@@ -297,6 +297,7 @@ describe('KI in den Einstellungen', () => {
 			['https://169.254.169.254/v1', 'KI_ADDRESS_INVALID'],
 			['http://[fe80::1]/v1', 'KI_ADDRESS_INVALID'],
 			['http://0.0.0.0/v1', 'KI_ADDRESS_INVALID'],
+			['https://[::ffff:169.254.169.254]/v1', 'KI_ADDRESS_INVALID'],
 			['kein url', 'KI_ADDRESS_INVALID'],
 			['file:///etc/passwd', 'KI_ADDRESS_INVALID']
 		];

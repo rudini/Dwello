@@ -425,7 +425,7 @@ export const statementRoutes = new Elysia({ prefix: '/api/v1/statements' })
 				};
 			} catch (error) {
 				set.status = 400;
-				return { error: error instanceof Error ? error.message : 'Failed to add line items' };
+				return errorBody(error, 'Failed to add line items');
 			}
 		},
 		{

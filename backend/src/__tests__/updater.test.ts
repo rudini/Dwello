@@ -191,7 +191,7 @@ describe('Update-Dienst', () => {
 	});
 
 	// #1499: a container on the network that is not the backend can start no update and read no status
-	it('verlangt für Auftrag und Stand den Schlüssel des Backends', async () => {
+	it('verlangt für den Auftrag den Schlüssel des Backends; den Stand kennt auch die Web-App ohne Schlüssel', async () => {
 		const updater = createUpdater(fakeDocker().docker, quick);
 		const handle = updateRequests(updater, TOKEN);
 		const wrong = [undefined, 'Bearer falsch', `Bearer ${TOKEN}x`, TOKEN, `Basic ${TOKEN}`];
@@ -199,9 +199,9 @@ describe('Update-Dienst', () => {
 		for (const authorization of wrong) {
 			const headers = authorization ? { authorization } : undefined;
 			expect((await handle(new Request('http://updater/update', { method: 'POST', headers }))).status).toBe(401);
-			expect((await handle(new Request('http://updater/status', { headers }))).status).toBe(401);
 		}
 		expect(updater.status().state).toBe('idle');
+		expect((await handle(new Request('http://updater/status'))).status).toBe(200);
 	});
 
 	it('leitet den Schlüssel aus dem Verschlüsselungsschlüssel der Installation ab', () => {
