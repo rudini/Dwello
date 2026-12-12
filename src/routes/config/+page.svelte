@@ -16,7 +16,8 @@
 </svelte:head>
 
 <!-- #1456: three groups of links; the form is on «Absender und Konto» -->
-<div class="flex max-w-3xl flex-col gap-8" data-testid="config-page">
+<!-- #1628: as wide as three tiles need for their text; running text keeps max-w-prose -->
+<div class="flex max-w-5xl flex-col gap-8" data-testid="config-page">
 	<PageHeader title={m.nav_settings()} purpose={m.settings_purpose()} />
 
 	{#if administrator}
@@ -29,7 +30,7 @@
 					href: '/config/sender',
 					label: m.settings_sender_account(),
 					text: m.settings_sender_account_text(),
-					icon: 'settings',
+					icon: 'send',
 					// #690: what the stored IBAN lacks; the form marks the fields
 					warnings: [
 						...(data.missing.company ? [m.settings_missing_company()] : []),
@@ -46,7 +47,10 @@
 		<AdministratorSettings {data} {form} />
 	{:else}
 		<!-- personas Anna, Dr. Weber (#1527): what is missing here, and whom to ask; in the demo nobody gave access -->
-		<div class="flex flex-col gap-2 text-ink-muted" data-testid="config-administrator-hint">
+		<div
+			class="flex max-w-prose flex-col gap-2 text-ink-muted"
+			data-testid="config-administrator-hint"
+		>
 			<!-- #1528: a Betrachter reads what his role allows, not what he would open as Verwalter -->
 			{#if data.user?.role === 'viewer'}<p>{m.viewer_hint()}</p>
 			{:else}<p>{m.settings_administrator_hint()}</p>

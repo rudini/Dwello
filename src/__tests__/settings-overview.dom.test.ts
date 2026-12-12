@@ -97,6 +97,64 @@ describe('Suche nach neuen Versionen auf der Übersicht der Einstellungen', () =
 	});
 });
 
+// #1628: tiles wide enough to read, none alone in a row, an icon of its own per entry
+describe('Kacheln auf der Übersicht der Einstellungen', () => {
+	const overview = (backup: 'off' | 'on') => {
+		show(OverviewPage, {
+			data: { missing: { company: false, holder: false }, backup, updateCheck: true, user: { role: 'administrator' } },
+			form: null
+		} as never);
+		const list = (testid: string) => document.querySelector(`[data-testid="${testid}"]`)!;
+		const tiles = (testid: string) => [...list(testid).children] as HTMLElement[];
+		return { list, tiles };
+	};
+	const classes = (element: Element) => element.className.split(' ');
+
+	it('zeigt jeden Eintrag mit einem eigenen Symbol', () => {
+		overview('on');
+		const shapes = [...document.querySelectorAll('[data-testid^="quick-link-"] > span svg')].map((svg) => svg.innerHTML);
+		expect(shapes).toHaveLength(9);
+		expect(new Set(shapes).size).toBe(9);
+	});
+
+	it('stellt drei Einträge zu dritt und vier zu zweit nebeneinander', () => {
+		const { list } = overview('off');
+		expect(classes(list('quick-links'))).toContain('@4xl:grid-cols-3');
+		expect(classes(list('data-links'))).toContain('@4xl:grid-cols-2');
+		expect(classes(list('data-links'))).not.toContain('@4xl:grid-cols-3');
+		// by the width of the group, not the window's
+		expect(classes(list('data-links').parentElement!)).toContain('@container');
+	});
+
+	it('lässt keinen Eintrag allein in einer halben Zeile: der letzte von fünf und der einzige nehmen die ganze', () => {
+		const { tiles } = overview('on');
+		expect(tiles('data-links')).toHaveLength(5);
+		// by CSS: the last entry, when it is the first, third or fifth
+		expect(classes(tiles('data-links').at(-1)!)).toContain('@4xl:last:odd:col-span-2');
+		expect(classes(tiles('own-links')[0])).toContain('@4xl:last:odd:col-span-2');
+		expect(classes(tiles('quick-links').at(-1)!)).not.toContain('@4xl:last:odd:col-span-2');
+	});
+
+	it('nutzt die Breite der Seite und hält die Texte lesbar schmal', () => {
+		overview('off');
+		expect(classes(document.querySelector('[data-testid="config-page"]')!)).toContain('max-w-5xl');
+		expect(classes(document.querySelector('[data-testid="config-export-help"]')!)).toContain('max-w-prose');
+	});
+
+	it('trennt «Updates» und «Alle Daten exportieren» als eigene Abschnitte der Gruppe ab', () => {
+		overview('off');
+		const sections = [...document.querySelectorAll('[data-testid="settings-section"]')];
+		expect(sections.map((section) => section.querySelector('h3')!.textContent!.trim())).toEqual([
+			'Updates',
+			'Alle Daten exportieren'
+		]);
+		for (const section of sections) {
+			expect(classes(section)).toEqual(expect.arrayContaining(['border-t', 'border-line', 'pt-6']));
+			expect(section.closest('[data-testid="settings-group"]')!.querySelector('h2')!.textContent).toBe('Daten und Sicherheit');
+		}
+	});
+});
+
 // #1527 (Fachreview 1527-3 V-21): demo visitors are Verwalter too, but nobody gave them access to ask
 describe('Hinweis für einen Verwalter auf der Übersicht der Einstellungen', () => {
 	const hint = (demo: boolean) => {

@@ -46,14 +46,24 @@
 		links = masterData(),
 		children
 	}: { title?: string; testid?: string; links?: Link[]; children?: Snippet } = $props();
+
+	// #1628: where the group is 56rem wide, three entries stand side by side, others two by two, wide enough for
+	// their text; the last of an odd number takes the whole row, so none stands alone in half a row
+	const layout = $derived(
+		links.length === 3
+			? { list: '@4xl:grid-cols-3', entry: '' }
+			: { list: '@4xl:grid-cols-2', entry: '@4xl:last:odd:col-span-2' }
+	);
 </script>
 
 <Panel {title} testid="settings-group">
-	<ul class="grid gap-4" class:md:grid-cols-3={links.length > 1} data-testid={testid}>
+	<!-- by the width of the group, not the window's: beside the menu the tiles would be too narrow for their text -->
+	<div class="@container">
+	<ul class="grid gap-4 {layout.list}" data-testid={testid}>
 		{#each links as link (link.key)}
 			<!-- The whole card opens the page; its name is the link -->
 			<li
-				class="relative flex items-start gap-4 rounded-panel border border-line p-4 hover:border-line-strong"
+				class="relative flex items-start gap-4 rounded-panel border border-line p-4 hover:border-line-strong {layout.entry}"
 				data-testid="quick-link-{link.key}"
 			>
 				<span class="text-accent"><Icon name={link.icon} size={24} /></span>
@@ -82,5 +92,6 @@
 			</li>
 		{/each}
 	</ul>
+	</div>
 	{@render children?.()}
 </Panel>

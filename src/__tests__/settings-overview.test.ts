@@ -132,12 +132,12 @@ describe('Übersicht der Einstellungen', () => {
 			expect(body).not.toContain(`"${page}"`);
 	});
 
-	// persona Helga settings-overview P-1: at 150 % a third of the width broke «Bezeichnungen» and let the hint leave the card
+	// persona Helga settings-overview P-1: at 150 % a third of the width broke «Bezeichnungen» and let the hint leave the card (#1628: by the width of the group)
 	it('gibt dem einzigen Link von «Ihre Angaben» die ganze Breite, den Stammdaten drei Spalten', () => {
 		const body = overview({ missing: { company: true, holder: false } });
 
 		const columns = (testid: string) =>
-			/md:grid-cols-3/.test(body.match(new RegExp(`<ul[^>]*data-testid="${testid}"[^>]*>`))![0]);
+			/@4xl:grid-cols-3/.test(body.match(new RegExp(`<ul[^>]*data-testid="${testid}"[^>]*>`))![0]);
 		expect([columns('own-links'), columns('quick-links')]).toEqual([false, true]);
 	});
 

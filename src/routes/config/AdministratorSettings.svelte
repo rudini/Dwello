@@ -23,7 +23,7 @@
 		href: '/config/users',
 		label: m.settings_users_title(),
 		text: m.settings_users_link(),
-		icon: 'settings' as const
+		icon: 'user-roles' as const
 	});
 </script>
 
@@ -48,7 +48,7 @@
 						href: '/config/backup',
 						label: m.backup_new_title(),
 						text: m.backup_new_link(),
-						icon: 'settings' as const
+						icon: 'backup' as const
 					}
 				]
 			: []),
@@ -58,23 +58,25 @@
 			href: '/config/access-keys',
 			label: m.ai_keys_title(),
 			text: m.ai_keys_link(),
-			icon: 'settings'
+			icon: 'key'
 		},
 		{
 			key: 'audit-log',
 			href: '/config/audit-log',
 			label: m.audit_title(),
 			text: m.audit_link(),
-			icon: 'calendar'
+			icon: 'log'
 		}
 	]}
 >
-	<!-- #1453: only where Dwello may ask GitHub (an installation from the published images, no fixed version) -->
+	<!-- #1453: only where Dwello may ask GitHub (an installation from the published images, no fixed version).
+	     #1628: «Updates» and the export are sections of their own in the group, set apart by a line -->
 	{#if data.updateCheck !== null}
 		<form
 			method="POST"
 			action="?/updateCheck"
-			class="flex flex-col gap-4"
+			class="flex flex-col gap-4 border-t border-line pt-6"
+			data-testid="settings-section"
 			onchange={(event) => saving || event.currentTarget.requestSubmit()}
 			use:enhance={() => {
 				saving = true;
@@ -91,15 +93,17 @@
 			<h3 class="text-lg font-semibold text-ink" data-testid="settings-entry-name">
 				{m.settings_updates_title()}
 			</h3>
-			<Checkbox
-				id="updateCheck"
-				name="updateCheck"
-				label={m.settings_updates_check_label()}
-				bind:checked={updateCheck}
-				help={m.settings_updates_check_help()}
-				error={form && 'error' in form ? form.error : undefined}
-				testid="setting-updateCheck"
-			/>
+			<div class="max-w-prose">
+				<Checkbox
+					id="updateCheck"
+					name="updateCheck"
+					label={m.settings_updates_check_label()}
+					bind:checked={updateCheck}
+					help={m.settings_updates_check_help()}
+					error={form && 'error' in form ? form.error : undefined}
+					testid="setting-updateCheck"
+				/>
+			</div>
 			<LiveRegion shown={saved !== null}>
 				<Alert
 					tone="positive"
@@ -114,11 +118,16 @@
 
 	<!-- #496: everything the landlord entered, as one ZIP; a download, so the page stays open. A form POST: it writes
 		     into the Protokoll (Review 496-1 C-2). The last entry of the group (#1456) -->
-	<form method="POST" action="/config/export" class="flex flex-col items-start gap-4">
+	<form
+		method="POST"
+		action="/config/export"
+		class="flex flex-col items-start gap-4 border-t border-line pt-6"
+		data-testid="settings-section"
+	>
 		<h3 class="text-lg font-semibold text-ink" data-testid="settings-entry-name">
 			{m.config_export_title()}
 		</h3>
-		<p id="config-export-help" class="text-ink" data-testid="config-export-help">
+		<p id="config-export-help" class="max-w-prose text-ink" data-testid="config-export-help">
 			{m.config_export_help()}
 		</p>
 		<Button

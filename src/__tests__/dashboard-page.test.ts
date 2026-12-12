@@ -254,4 +254,13 @@ describe('Übersicht', () => {
 			);
 		}
 	});
+
+	// #1628: five tiles stand three and two, none alone in a row; two side by side, the fifth takes the row
+	it('stellt die fünf häufigen Arbeiten zu dritt und zu zweit nebeneinander, keine allein', () => {
+		const list = page().match(/<ul class="([^"]*)" data-testid="quick-actions"/)![1].split(' ');
+		expect(list).toEqual(expect.arrayContaining(['grid', 'sm:grid-cols-2', 'lg:grid-cols-3']));
+		expect(list).not.toContain('lg:grid-cols-4');
+		const last = [...page().matchAll(/<li class="([^"]*)" data-testid="quick-action-item"/g)].at(-1)![1];
+		expect(last.split(' ')).toEqual(expect.arrayContaining(['sm:last:col-span-2', 'lg:last:col-span-1']));
+	});
 });
