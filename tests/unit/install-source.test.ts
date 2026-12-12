@@ -72,3 +72,14 @@ describe.each(['install/linux.sh', 'install/macos.sh'])('%s: Prüfsumme von comp
 		expect(started()).toBe(false);
 	});
 });
+
+// #1503: Windows PowerShell gives the body of a download without a text type (a release asset ending in .sha256) as bytes
+// in `.Content`, so the checksum is read from the saved file, never from `.Content`
+describe('install/windows.ps1: Prüfsumme von compose.yaml', () => {
+	const script = readFileSync(join(process.cwd(), 'install/windows.ps1'), 'utf8');
+
+	it('liest die Prüfsumme aus einer gespeicherten Datei', () => {
+		expect(script).toContain('-OutFile compose.yaml.sha256');
+		expect(script).not.toMatch(/sha256[^\n]*\)\.Content/);
+	});
+});

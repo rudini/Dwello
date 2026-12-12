@@ -49,9 +49,10 @@
 		Set-Location $dir -ErrorAction Stop
 		Invoke-WebRequest -UseBasicParsing "$source/compose.yaml" -OutFile compose.yaml -ErrorAction Stop
 		# #1503: it starts a container with the Docker socket: nothing runs unless the file is the one that was published
-		$published = ((Invoke-WebRequest -UseBasicParsing "$source/compose.yaml.sha256" -ErrorAction Stop).Content -split '\s+')[0]
+		Invoke-WebRequest -UseBasicParsing "$source/compose.yaml.sha256" -OutFile compose.yaml.sha256 -ErrorAction Stop
+		$published = ((Get-Content compose.yaml.sha256 -Raw) -split '\s+')[0]
 		if ((Get-FileHash compose.yaml -Algorithm SHA256).Hash -ne $published) {
-			Remove-Item compose.yaml
+			Remove-Item compose.yaml, compose.yaml.sha256
 			Stop-Install 'the checksum of compose.yaml does not match the published one.' 'paste the line again; if it stops again, do not use this download and report it at github.com/rudini/Dwello/issues.'
 		}
 
