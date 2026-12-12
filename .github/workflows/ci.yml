@@ -155,7 +155,13 @@ jobs:
           # and refuses the rest
           docker compose up --detach --wait --wait-timeout 120 updater
           docker compose exec -T updater bun -e '
-            const ask = async (path) => (await fetch(`http://socket-proxy:2375${path}`)).status;
+            // the proxy may still be starting: the first answer can take a few seconds
+            const ask = async (path) => {
+              for (let i = 0; i < 20; i++) {
+                try { return (await fetch(`http://socket-proxy:2375${path}`)).status; } catch { await Bun.sleep(1000); }
+              }
+              throw new Error(`socket-proxy:2375 did not answer ${path}`);
+            };
             const seen = [await ask("/containers/json"), await ask("/images/json"), await ask("/volumes"), await ask("/networks")];
             console.log(seen.join(" "));
             process.exit(seen.join(" ") === "200 200 403 403" ? 0 : 1);

@@ -124,6 +124,9 @@ describe('Installation mit compose.yaml', () => {
 		expect((proxy as { restart?: string }).restart).toBe('unless-stopped');
 		expect(Object.keys((published.services.updater as { depends_on?: Record<string, unknown> }).depends_on ?? {})).toContain('socket-proxy');
 		expect(proxy.networks).toEqual(['dwello-docker']);
+		// nobody else on that network reaches the unauthenticated proxy
+		const onDocker = Object.entries(published.services).filter(([, service]) => service.networks?.includes('dwello-docker')).map(([name]) => name).sort();
+		expect(onDocker).toEqual(['socket-proxy', 'updater']);
 		expect(published.services.updater.networks).toContain('dwello-docker');
 		expect(published.services.updater.environment).toContain('DOCKER_URL=http://socket-proxy:2375');
 		expect(published.networks!['dwello-docker'].internal).toBe(true);
