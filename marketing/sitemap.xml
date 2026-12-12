@@ -1,35 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	<url>
-		<loc>https://dwello.ch/index.html</loc>
-		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html"/>
-		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html"/>
-		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html"/>
-		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html"/>
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html"/>
+		<loc>https://dwello.ch/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/"/>
+		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/"/>
+		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/"/>
 	</url>
 	<url>
-		<loc>https://dwello.ch/fr/index.html</loc>
-		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html"/>
-		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html"/>
-		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html"/>
-		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html"/>
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html"/>
+		<loc>https://dwello.ch/fr/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/"/>
+		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/"/>
+		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/"/>
 	</url>
 	<url>
-		<loc>https://dwello.ch/it/index.html</loc>
-		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html"/>
-		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html"/>
-		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html"/>
-		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html"/>
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html"/>
+		<loc>https://dwello.ch/it/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/"/>
+		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/"/>
+		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/"/>
 	</url>
 	<url>
-		<loc>https://dwello.ch/en/index.html</loc>
-		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html"/>
-		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html"/>
-		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html"/>
-		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html"/>
-		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html"/>
+		<loc>https://dwello.ch/en/</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="de-CH" href="https://dwello.ch/"/>
+		<xhtml:link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/"/>
+		<xhtml:link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://dwello.ch/en/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://dwello.ch/"/>
+	</url>
+	<url>
+		<loc>https://dwello.ch/liegenschaftsverwaltung-open-source/</loc>
+		<lastmod>2026-12-12</lastmod>
+	</url>
+	<url>
+		<loc>https://dwello.ch/nebenkostenabrechnung-schweiz/</loc>
+		<lastmod>2026-12-12</lastmod>
+	</url>
+	<url>
+		<loc>https://dwello.ch/open-source-vs-kommerzielle-software/</loc>
+		<lastmod>2026-12-12</lastmod>
 	</url>
 </urlset>
