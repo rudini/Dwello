@@ -224,7 +224,7 @@ const reviewed = {
 	},
 	// sign-in, roles, an endpoint, an input or upload, the KI prompt, what data leaves the server (CLAUDE.md, Workflow 5; #1612)
 	'security-reviewer': {
-		files: /^(backend\/src\/(routes|middleware)\/.+|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|backend\/src\/services\/(ki-.+|access-key\.service)\.ts|backend\/src\/updater\/.+|src\/lib\/server\/.+|src\/hooks\.server\.ts|src\/routes\/(auth|api|mcp)\/.+|src\/routes\/.+\/\+page\.server\.ts)$/,
+		files: /^(backend\/src\/(routes|middleware)\/.+|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|backend\/src\/services\/(ki-.+|access-key\.service)\.ts|backend\/src\/updater\/.+|src\/lib\/server\/.+|src\/hooks\.server\.ts|src\/routes\/(auth|api|mcp)\/.+|src\/routes\/(.+\/)?\+(page\.server|server)\.ts)$/,
 		report: /^## Reports: security-reviewer(?![\w-])/m
 	}
 };
