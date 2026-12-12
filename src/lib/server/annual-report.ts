@@ -84,6 +84,15 @@ function sectionsOf(report: AnnualReportBody, categories: Map<string, string>): 
 	const { income, costs } = report;
 	// a deleted Kategorie, or none, still names its row (as the Kostenabstimmung, code review 1126-1)
 	const name = (id: string | null) => (id && categories.get(id)) || m.invoices_no_category();
+	const costRows: ReportRow[] = [
+		...groupRows(costs.utility, m.analytics_group_utility_total(), name),
+		...groupRows(costs.maintenance, m.analytics_group_maintenance_total(), name),
+		// without the share there is no total of the landlord's costs (persona Dr. Weber 1409 P-2)
+		...(costs.utility.billed
+			? [{ label: m.analytics_costs_total(), amount: costs.totalWithoutCapital, total: true }]
+			: []),
+		...groupRows(costs.capital, m.analytics_group_capital_total(), name)
+	];
 	return [
 		{
 			key: 'income',
@@ -101,16 +110,12 @@ function sectionsOf(report: AnnualReportBody, categories: Map<string, string>): 
 			key: 'costs',
 			heading: m.analytics_costs_heading(),
 			help: m.analytics_costs_help(),
-			notes: utilityNotes(costs.utility),
-			rows: [
-				...groupRows(costs.utility, m.analytics_group_utility_total(), name),
-				...groupRows(costs.maintenance, m.analytics_group_maintenance_total(), name),
-				// without the share there is no total of the landlord's costs (persona Dr. Weber 1409 P-2)
-				...(costs.utility.billed
-					? [{ label: m.analytics_costs_total(), amount: costs.totalWithoutCapital, total: true }]
-					: []),
-				...groupRows(costs.capital, m.analytics_group_capital_total(), name)
-			]
+			// #1629: no row at all: page, CSV and PDF say so instead of showing nothing
+			notes: [
+				...utilityNotes(costs.utility),
+				...(costRows.length ? [] : [m.analytics_costs_none({ year: report.year })])
+			],
+			rows: costRows
 		}
 	];
 }

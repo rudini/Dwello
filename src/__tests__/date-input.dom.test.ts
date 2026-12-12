@@ -305,6 +305,20 @@ describe('Datumsfeld TT.MM.JJJJ', () => {
 		calendar.click(); // a mouse click on a desktop browser needs the call
 		expect(calendar.showPicker).toHaveBeenCalled();
 	});
+
+	// #1629: the field is as wide as a text field beside it; the calendar button stands inside its frame, at the right
+	it('zeigt die Kalender-Taste im Rahmen des Feldes, das so breit ist wie ein Textfeld', () => {
+		date();
+		const frame = byTestId('date-input-calendar')!.closest('.absolute')!;
+
+		expect(frame.parentElement).toBe(field().parentElement);
+		expect(frame.parentElement!.className).toContain('relative');
+		expect(frame.className).toContain('right-0');
+		expect(frame.className).toContain('size-12'); // the 48 px target stays
+		expect(frame.className).toContain('bg-clip-padding'); // its hover leaves the field's border visible
+		expect(field().className).toContain('w-full');
+		expect(field().className).toContain('pr-14'); // a typed date never runs under the button
+	});
 });
 
 // #743: a page error is said once: by the field's description where the focus lands in it, else by the live region

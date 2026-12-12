@@ -9,6 +9,7 @@ export const annualReportPart = (part: 'income' | 'costs') =>
 // the column headings and the cells, row by row
 export const annualReportCells = (scope: Target) =>
 	target(`Zellen der ${scope}`, (page) => scope.locate(page).getByRole('columnheader').or(scope.locate(page).getByRole('rowheader')).or(scope.locate(page).getByRole('cell')));
+export const annualReportTable = (scope: Target) => target(`Tabelle der ${scope}`, (page) => scope.locate(page).getByRole('table'));
 export const annualReportHelp = (scope: Target) => target(`Hilfetext der ${scope}`, (page) => scope.locate(page).getByTestId('annual-report-help'));
 export const annualReportDownload = (kind: 'csv' | 'pdf') =>
 	target(`Jahresbericht als ${kind.toUpperCase()}`, (page) => page.getByTestId(`annual-report-${kind}`));
@@ -19,3 +20,5 @@ export const annualReportNotes = target('Hinweise des Jahresberichts', (page) =>
 export const annualReportHeading = target('Überschrift des Jahresberichts', (page) => page.getByTestId('annual-report-heading'));
 export const annualReportDownloads = target('Dateien des Jahresberichts', (page) => page.getByTestId(/^annual-report-(csv|pdf)$/));
 export const annualReportBuildingOptions = target('Gebäude zur Wahl', (page) => page.getByTestId('annual-report-building').locator('option'));
+// #1629: the heading of the costs without rows, where no table names them
+export const costsWithoutRows = target('Kosten ohne Zeilen', (page) => page.getByTestId('annual-report-costs').getByRole('heading', { level: 3 }));

@@ -432,6 +432,7 @@ Funktionalität: Barrierefreiheit
       | terms                  | demo                |
       | analytics              | default             |
       | analytics              | running-year        |
+      | analytics              | no-costs            |
       | analytics              | empty               |
       | reports                | default             |
       | reports                | empty               |
