@@ -9,6 +9,7 @@ export const annualReportPart = (part: 'income' | 'costs') =>
 // the column headings and the cells, row by row
 export const annualReportCells = (scope: Target) =>
 	target(`Zellen der ${scope}`, (page) => scope.locate(page).getByRole('columnheader').or(scope.locate(page).getByRole('rowheader')).or(scope.locate(page).getByRole('cell')));
+export const annualReportTable = (scope: Target) => target(`Tabelle der ${scope}`, (page) => scope.locate(page).getByRole('table'));
 export const annualReportHelp = (scope: Target) => target(`Hilfetext der ${scope}`, (page) => scope.locate(page).getByTestId('annual-report-help'));
 export const annualReportDownload = (kind: 'csv' | 'pdf') =>
 	target(`Jahresbericht als ${kind.toUpperCase()}`, (page) => page.getByTestId(`annual-report-${kind}`));
