@@ -99,7 +99,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 		<li><strong>Nur was vereinbart ist.</strong> Nebenkosten muss der Mieter nur bezahlen, wenn der Mietvertrag sie besonders vereinbart (Art. 257a Abs. 2 OR).</li>
 		<li><strong>Nur tatsächliche Kosten.</strong> Abgerechnet werden die tatsächlichen Kosten für Leistungen, die mit dem Gebrauch der Wohnung zusammenhängen, etwa Heizung und Warmwasser, der Hauswart oder öffentliche Abgaben wie die Gebühren für Wasser und Abwasser (Art. 257b Abs. 1 OR).</li>
 		<li><strong>Akonto oder Pauschale.</strong> Ein Akonto rechnen Sie mindestens einmal im Jahr ab (Art. 4 Abs. 1 VMWG). Eine Nebenkostenpauschale rechnen Sie nicht ab; ihre Höhe richtet sich nach den Durchschnittswerten dreier Jahre (Art. 4 Abs. 2 VMWG).</li>
-		<li><strong>Verwaltungsaufwand.</strong> Ihren Aufwand für die Nebenkosten dürfen Sie nach Aufwand oder nach den üblichen Ansätzen anrechnen (Art. 4 Abs. 3 VMWG), wenn der Mietvertrag es vorsieht.</li>
+		<li><strong>Verwaltungsaufwand.</strong> Die Verwaltungskosten für das Erstellen der Abrechnung dürfen Sie nach Aufwand oder nach den üblichen Ansätzen anrechnen (Art. 4 Abs. 3 VMWG), aber nur, wenn der Mietvertrag es vorsieht (Art. 257a Abs. 2 OR). In Dwello heisst das Verwaltungspauschale.</li>
 		<li><strong>Heizkosten.</strong> Welche Heizkosten Sie anrechnen dürfen, nennt Art. 5 VMWG, etwa den Brennstoff, den Strom für den Betrieb der Heizung, die Reinigung und die Wartung. Reparaturen und die Erneuerung der Anlage gehören nicht dazu (Art. 6 VMWG).</li>
 		<li><strong>Leere Wohnungen.</strong> Die Heizkosten für Wohnungen, die nicht vermietet sind, trägt der Vermieter (Art. 7 Abs. 1 VMWG).</li>
 		<li><strong>Belege.</strong> Der Mieter darf die Belege einsehen (Art. 257b Abs. 2 OR).</li>
@@ -113,17 +113,17 @@ a { color: var(--accent); text-underline-offset: 3px; }
 		<li><strong>Kosten auf die Wohnungen verteilen.</strong> Mit einem Verteilschlüssel, mehr dazu unten.</li>
 		<li><strong>Den Anteil jedes Mietvertrags berechnen.</strong> Zieht ein Mieter während der Abrechnungsperiode ein oder aus, trägt er die Kosten nur für seine Mietstage. Den Anteil einer leeren Wohnung trägt der Vermieter. Dwello rechnet tagesgenau.</li>
 		<li><strong>Akonto abziehen.</strong> Vom Anteil des Mieters zieht Dwello die vereinbarten Akontobeiträge ab. Das Ergebnis ist eine Nachzahlung oder eine Rückerstattung. Dwello rundet auf 5 Rappen, zugunsten des Mieters.</li>
-		<li><strong>Prüfen und versenden.</strong> Jede Abrechnung zeigt für jede Kategorie die Kosten des Gebäudes, den Anteil der Wohnung und die Mietstage. Dwello versendet sie per E-Mail oder als Brief, als PDF mit QR-Rechnung und in der Sprache des Mieters.</li>
-		<li><strong>Zahlungen festhalten.</strong> Aus dem Bankauszug (camt.053 oder camt.054) schlägt Dwello die Zahlungen vor, die zu einer Abrechnung gehören. Bleibt eine Zahlung aus, schreibt Dwello die Zahlungserinnerung und die Mahnungen, jede mit eigenem QR-Zahlteil.</li>
+		<li><strong>Prüfen und versenden.</strong> Jede Abrechnung zeigt für jede Kategorie die Kosten des Gebäudes, den Anteil der Wohnung und die Mietstage. Dwello schickt sie per E-Mail oder erstellt sie als Brief zum Ausdrucken, als PDF mit QR-Rechnung und in der Sprache des Mieters.</li>
+		<li><strong>Zahlungen festhalten.</strong> Aus dem Bankauszug (camt.053 oder camt.054) schlägt Dwello die Zahlungen vor, die zu einer Abrechnung gehören. Bleibt eine Zahlung aus, schreibt Dwello die Zahlungserinnerung und die Mahnungen, jede mit eigenem Zahlteil.</li>
 	</ol>
 
 	<h2>Verteilschlüssel: wie die Kosten auf die Wohnungen kommen</h2>
 	<p>Ein Verteilschlüssel sagt, welchen Anteil an einer Rechnung des Gebäudes jede Wohnung trägt. Dwello bringt Verteilschlüssel nach Fläche, nach Zimmern und zu gleichen Teilen pro Wohnung mit, dazu einen für Heizkosten: 70 % nach Fläche und 30 % pro Wohnung. Eigene Verteilschlüssel bauen Sie als Formel aus Fläche, Zimmern, Raumvolumen und Anzahl Wohnungen. Den Verteilschlüssel legen Sie bei der Rechnung fest.</p>
-	<p>Ein Beispiel aus der Demo: Der Lift im Musterhaus Zentrum kostet CHF 1'690.00 im Jahr. Pro Wohnung verteilt, trägt jede der sechs Wohnungen CHF 281.67.</p>
+	<p>Ein Beispiel aus der Demo: Der Lift im Musterhaus Zentrum kostet CHF 1'690.00 im Jahr. Mit dem Verteilschlüssel «Pro Einheit» trägt jede der sechs Wohnungen CHF 281.67.</p>
 
 	<h2>Heizkosten und Heizprofil</h2>
 	<p>Heizkosten fallen vor allem im Winter an. Zieht ein Mieter im Frühling aus, wäre es nicht gerecht, die Heizkosten nur nach Tagen zu verteilen. Dwello verteilt sie deshalb über das Jahr nach einem Heizprofil: Jeder Monat hat einen Anteil, und ein Tag im Januar zählt mehr als einer im Juli. Mitgeliefert sind Profile für das Mittelland, die Bergregion und das Tessin sowie eines für Heizung mit Warmwasser; eigene Profile können Sie erfassen.</p>
-	<p>Heizen Sie mit Heizöl oder Pellets aus einem Tank, rechnet Dwello den Verbrauch ab: Anfangsbestand plus Lieferungen minus Endbestand. Nach Zählerständen der einzelnen Wohnungen rechnet Dwello nicht ab.</p>
+	<p>Heizen Sie mit Heizöl oder Pellets aus einem Tank, rechnet Dwello den Verbrauch ab: Anfangsbestand plus Lieferungen minus Endbestand. Nach Zählerständen oder Heizkostenverteilern der einzelnen Wohnungen rechnet Dwello nicht ab.</p>
 
 	<h2>QR-Rechnung</h2>
 	<p>Seit Oktober 2022 ersetzt die QR-Rechnung in der Schweiz die früheren Einzahlungsscheine. Ihr Zahlteil enthält einen QR-Code mit Konto, Betrag und Referenz, den Ihre Mieter mit der Banking-App scannen. Bei einer Nachzahlung hängt Dwello den Zahlteil an die Abrechnung. Geht die Zahlung ein, schlägt Dwello sie Ihnen aus dem Bankauszug vor.</p>
