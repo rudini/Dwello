@@ -70,6 +70,8 @@ def structured_data(page):
            "applicationCategory": "BusinessApplication", "operatingSystem": "Windows, macOS, Linux",
            "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"},
            "license": "https://spdx.org/licenses/AGPL-3.0-or-later.html", "sameAs": ["https://github.com/rudini/Dwello"]}
+    if faq.count("<summary>") != len(re.findall(r"<details[^>]*><summary>.*?</summary><p>.*?</p></details>", faq)):
+        sys.exit("FAQ: every entry must be <details><summary>question</summary><p>answer</p></details> on one line")
     questions = {"@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
         for q, a in re.findall(r"<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>", faq)]}
