@@ -114,6 +114,14 @@ Funktionalität: Übersicht
     Dann nennt die Übersicht die Aufgabe "Überfällige Abrechnungen prüfen"
     Und die Frist "Zahlungsfrist Anna Keller" ist "seit 15 Tagen abgelaufen"
 
+  # #1659: neben dem Menü ist die Übersicht schmaler als das Fenster; Aufgabe und Frist richten sich nach ihrem Platz
+  Szenario: Übersicht neben dem Menü ohne seitliches Scrollen
+    Angenommen "Anna Keller" hat eine versendete Abrechnung, deren Zahlungsfrist seit 15 Tagen abgelaufen ist
+    Und das Browserfenster ist 820 Pixel breit
+    Wenn der Liegenschaftsverwalter die Übersicht öffnet
+    Dann nennt die Übersicht die Aufgabe "Überfällige Abrechnungen prüfen"
+    Und scrollt die Seite nicht seitwärts
+
   Szenario: Aufgabe führt zu den betroffenen Abrechnungen
     Angenommen "Anna Keller" hat eine versendete Abrechnung, deren Zahlungsfrist seit 15 Tagen abgelaufen ist
     Und der Liegenschaftsverwalter öffnet die Übersicht

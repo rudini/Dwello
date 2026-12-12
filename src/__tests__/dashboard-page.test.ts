@@ -263,4 +263,16 @@ describe('Übersicht', () => {
 		const last = [...page().matchAll(/<li class="([^"]*)" data-testid="quick-action-item"/g)].at(-1)![1];
 		expect(last.split(' ')).toEqual(expect.arrayContaining(['sm:last:col-span-2', 'lg:last:col-span-1']));
 	});
+
+	// #1659: beside the menu the page is narrower than the window: task and Frist switch by their own width
+	it('richtet Aufgabe und Frist nach ihrer eigenen Breite aus, nicht nach dem Fenster', () => {
+		const body = page();
+		const [first] = tasksOf(body);
+		expect(first).toContain('@2xl:flex-row');
+		const row = body.match(/data-testid="overview-deadline"[\s\S]*?<\/li>/)![0];
+		expect(row).toContain('@lg:flex-row');
+		for (const part of [first, row]) expect(part).not.toMatch(/(?<![\w@-])(sm|md|lg):flex-row/);
+		expect(body).toMatch(/<li class="[^"]*@container[^"]*" data-testid="overview-task"/);
+		expect(body).toMatch(/<li class="@container" data-testid="overview-deadline"/);
+	});
 });

@@ -10,28 +10,29 @@
 	const links = $derived(task.link ? [task.link] : (task.links ?? []));
 </script>
 
+<!-- #1659: text and button stand side by side where the card itself is wide enough, not the window -->
 <li
-	class="flex flex-col gap-4 rounded-panel border bg-surface p-6 md:flex-row md:items-center {next
-		? 'border-accent'
-		: 'border-line'}"
+	class="@container rounded-panel border bg-surface p-6 {next ? 'border-accent' : 'border-line'}"
 	data-testid="overview-task"
 >
-	{#if task.illustration}
-		<Illustration name={task.illustration} />
-	{:else}
-		<span class="text-accent"><Icon name={task.icon} size={32} /></span>
-	{/if}
-	<div class="flex flex-1 flex-col gap-1">
-		{#if next}<p class="font-semibold text-accent">{m.dashboard_next_step()}</p>{/if}
-		<h3 class="text-xl font-bold text-ink">{task.title}</h3>
-		<p class="text-ink-muted">{task.text}</p>
-		{#each links as link (link.href)}
-			<a
-				href={link.href}
-				class="inline-flex min-h-12 items-center self-start text-accent underline underline-offset-4 hover:text-accent-strong"
-				data-testid="overview-task-link">{link.label}</a
-			>
-		{/each}
+	<div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-center">
+		{#if task.illustration}
+			<Illustration name={task.illustration} />
+		{:else}
+			<span class="text-accent"><Icon name={task.icon} size={32} /></span>
+		{/if}
+		<div class="flex flex-1 flex-col gap-1">
+			{#if next}<p class="font-semibold text-accent">{m.dashboard_next_step()}</p>{/if}
+			<h3 class="text-xl font-bold text-ink">{task.title}</h3>
+			<p class="text-ink-muted">{task.text}</p>
+			{#each links as link (link.href)}
+				<a
+					href={link.href}
+					class="inline-flex min-h-12 items-center self-start text-accent underline underline-offset-4 hover:text-accent-strong"
+					data-testid="overview-task-link">{link.label}</a
+				>
+			{/each}
+		</div>
+		<Button variant={next ? 'primary' : 'secondary'} href={task.href}>{task.action}</Button>
 	</div>
-	<Button variant={next ? 'primary' : 'secondary'} href={task.href}>{task.action}</Button>
 </li>

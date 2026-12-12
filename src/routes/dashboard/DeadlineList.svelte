@@ -20,10 +20,10 @@
 	{#if deadlines.length}
 		<ul class="flex flex-col divide-y divide-line rounded-panel border border-line bg-surface">
 			{#each deadlines as deadline (deadline.kind + deadline.id)}
-				<li data-testid="overview-deadline">
+				<li class="@container" data-testid="overview-deadline">
 					<a
 						href={deadline.href}
-						class="flex min-h-12 flex-col gap-2 px-6 py-4 hover:bg-sunken sm:flex-row sm:items-center sm:gap-6"
+						class="flex min-h-12 flex-col gap-2 px-6 py-4 hover:bg-sunken @lg:flex-row @lg:items-center @lg:gap-6"
 					>
 						<span class="w-28 shrink-0 font-semibold tabular-nums text-ink"
 							>{formatDate(deadline.date)}</span
@@ -32,7 +32,7 @@
 							<span class="font-semibold">{kinds[deadline.kind]()}</span>
 							<span class="text-ink-muted">· {deadline.name}</span>
 						</span>
-						<span class="self-start sm:self-auto"
+						<span class="self-start @lg:self-auto"
 							><Badge tone={tone(deadline.days)} label={deadline.when} /></span
 						>
 					</a>
