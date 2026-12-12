@@ -37,10 +37,12 @@ Make an empty folder `dwello` and download `compose.yaml` into it, the one file 
 ```bash
 mkdir dwello
 cd dwello
-curl -fsSLO https://raw.githubusercontent.com/rudini/Dwello/main/compose.yaml
+curl -fsSLO https://github.com/rudini/Dwello/releases/latest/download/compose.yaml
+curl -fsSLO https://github.com/rudini/Dwello/releases/latest/download/compose.yaml.sha256
+sha256sum -c compose.yaml.sha256    # on a Mac: shasum -a 256 -c compose.yaml.sha256
 ```
 
-It starts the newest version. To stay on one version, write it into `.env` (section 4), e.g. `DWELLO_VERSION=1.4.0`; the versions are listed under [Releases](https://github.com/rudini/Dwello/releases). A new version comes out on Monday morning, in a week with changes.
+The last line must say `compose.yaml: OK`; if it does not, do not start Dwello (#1503). It starts the newest version. To stay on one version, write it into `.env` (section 4), e.g. `DWELLO_VERSION=1.4.0`; the versions are listed under [Releases](https://github.com/rudini/Dwello/releases). A new version comes out on Monday morning, in a week with changes.
 
 ## 3. Optional: Google sign-in
 

@@ -6,7 +6,8 @@
 # confirms it in the browser (the service updater of compose.yaml, #1453). The steps by hand: docs/installation.md.
 set -euo pipefail
 
-source_url=${DWELLO_SOURCE:-https://raw.githubusercontent.com/rudini/Dwello/main}
+# compose.yaml comes from the newest release with its SHA-256 (#1503); DWELLO_SOURCE names another folder with both files
+source_url=${DWELLO_SOURCE:-https://github.com/rudini/Dwello/releases/latest/download}
 dir="$HOME/dwello"
 say() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nDwello installation stopped: %s\nWhat to do: %s\nHelp: https://github.com/rudini/Dwello/blob/main/docs/installation.md\n' "$1" "$2" >&2; exit 1; }
@@ -39,7 +40,16 @@ $docker compose version >/dev/null 2>&1 || fail "Docker Compose is missing." "in
 [ -d "$dir/.git" ] && fail "$dir is a Git clone of Dwello." "update it as docs/installation.md, «From a clone», says."
 say "Downloading Dwello into $dir."
 mkdir -p "$dir" && cd "$dir"
-curl -fsSLO "$source_url/compose.yaml"
+# into a temporary folder first: the compose.yaml that runs now stays until the new one is proven
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/compose.yaml" "$source_url/compose.yaml"
+curl -fsSL -o "$tmp/compose.yaml.sha256" "$source_url/compose.yaml.sha256"
+# it starts a container with the Docker socket: nothing runs unless the file is the one that was published
+if ! (cd "$tmp" && sha256sum -c --status compose.yaml.sha256) >/dev/null 2>&1; then
+	fail "the checksum of compose.yaml does not match the published one." "paste the line again; if it stops again, do not use this download and report it at github.com/rudini/Dwello/issues."
+fi
+mv "$tmp/compose.yaml" compose.yaml
 
 say "Starting Dwello. The first time this downloads about 4 GB and takes a few minutes."
 $docker compose pull --quiet
