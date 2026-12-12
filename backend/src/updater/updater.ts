@@ -1,5 +1,5 @@
 /**
- * The update service (#1453): the one container with the Docker socket. On request it pulls the images of frontend
+ * The update service (#1453): the one container that reaches the Docker Engine, through the socket proxy of compose.yaml (#1499). On request it pulls the images of frontend
  * and backend and recreates their containers as Compose would (the previous one stopped and kept under another name
  * until the new one is healthy), first the backend, whose start backs up and migrates the database, then the
  * frontend. The Docker Engine API, not Compose: the containers already hold their settings with the host's paths, on
@@ -32,11 +32,14 @@ type Inspected = {
 	State: { Running: boolean; Restarting: boolean; Health?: { Status: string } };
 };
 
-/** The Docker Engine behind a unix socket (Bun's fetch) */
-const dockerSocket =
-	(socket = '/var/run/docker.sock'): Docker =>
+/**
+ * The Docker Engine: at `url` (#1499: the socket proxy of compose.yaml, which lets through only containers and images),
+ * else behind the unix socket itself (Bun's fetch), as installations from before the proxy have it
+ */
+export const dockerEngine =
+	(url?: string, socket = '/var/run/docker.sock'): Docker =>
 	(path, init) =>
-		fetch(`http://docker${path}`, { ...init, unix: socket } as RequestInit);
+		url ? fetch(`${url}${path}`, init) : fetch(`http://docker${path}`, { ...init, unix: socket } as RequestInit);
 
 export function createUpdater(docker: Docker, { pollMs = 2000, timeoutMs = TIMEOUT_MS }: Options = {}) {
 	let status: UpdateStatus = { state: 'idle' };
@@ -177,6 +180,6 @@ if (import.meta.main) {
 	const port = Number(process.env.PORT ?? 3002);
 	const key = process.env.ENCRYPTION_KEY;
 	if (!key) throw new Error('ENCRYPTION_KEY missing: the update service answers only the backend');
-	Bun.serve({ port, fetch: updateRequests(createUpdater(dockerSocket()), updaterToken(key)) });
+	Bun.serve({ port, fetch: updateRequests(createUpdater(dockerEngine(process.env.DOCKER_URL)), updaterToken(key)) });
 	console.log(`[update] listening on ${port}`);
 }

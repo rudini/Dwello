@@ -158,17 +158,40 @@ services:
     # the image says 3001, the backend's port; UPDATER_URL of frontend and backend points here
     environment:
       - PORT=3002
+      # #1499: the socket proxy below, not the Docker socket
+      - DOCKER_URL=http://socket-proxy:2375
     # the image's check asks the backend's /health, which this service does not have
     healthcheck:
       disable: true
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - dwello_secrets:/run/dwello:ro
     depends_on:
       secrets:
         condition: service_completed_successfully
+      socket-proxy:
+        condition: service_started
     networks:
       - dwello-network
+      - dwello-docker
+
+  # ============================================
+  # Socket proxy (#1499): the only container with the Docker socket. It lets the update service through to containers
+  # and images and nothing else (no exec, volumes, networks, swarm); POST also covers the DELETE and PUT of those
+  # endpoints. It sits alone with the updater on dwello-docker, a network without a way out. The image is pinned by digest
+  # (v0.5.0); a proxy narrows the API, it does not make the update service harmless (docs/installation.md, «Update»)
+  # ============================================
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    container_name: dwello-socket-proxy
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1
+      - IMAGES=1
+      - POST=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - dwello-docker
 
   # ============================================
   # Wiederherstellung (#718): only on request, docs/installation.md «Wiederherstellung»
@@ -260,6 +283,10 @@ services:
 networks:
   dwello-network:
     driver: bridge
+  # the socket proxy and the update service only (#1499), no way out
+  dwello-docker:
+    driver: bridge
+    internal: true
 
 volumes:
   # the keys of the installation (#577): back it up with the database
