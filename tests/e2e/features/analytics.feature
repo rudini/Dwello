@@ -66,12 +66,13 @@ Funktionalität: Auswertungen
       | Total Unterhalt und Verwaltung                  | CHF 450.00 |
     Und nennt der Jahresbericht "Für die Abrechnungsperiode 01.01.2026 – 31.12.2026 gibt es noch keine Abrechnungen. Ihr Anteil an den Nebenkosten ist deshalb nicht enthalten. Erstellen Sie die Abrechnungen und öffnen Sie den Bericht dann erneut."
 
-  # #1629: 2024 hat keine Abrechnungen und keine nicht umlagefähige Rechnung: ein Satz statt einer leeren Tabelle
-  @wip
+  # #1629 (Fachreview small-1 V-1, V-3): 2024 hat keine Abrechnungen und keine nicht umlagefähige Rechnung ausser den
+  # Hypothekarzinsen, die der Bericht nie zeigt: ein Satz statt einer leeren Tabelle
   Szenario: Jahresbericht ohne selbst getragene Kosten
+    Angenommen im Gebäude "Seeblick" gibt es eine Rechnung der Kategorie "Hypothekarzinsen" über "3000" Franken vom "2024-06-30"
     Wenn der Liegenschaftsverwalter den Jahresbericht 2024 des Gebäudes "Seeblick" öffnet
     Dann nennt der Jahresbericht "Für die Abrechnungsperiode 01.01.2024 – 31.12.2024 gibt es noch keine Abrechnungen. Ihr Anteil an den Nebenkosten ist deshalb nicht enthalten. Erstellen Sie die Abrechnungen und öffnen Sie den Bericht dann erneut."
-    Und nennt der Jahresbericht "Für das Jahr 2024 haben Sie keine Rechnungen erfasst, die Sie selbst tragen."
+    Und nennt der Jahresbericht "Für das Jahr 2024 zeigt der Bericht keine Kosten, die Sie selbst tragen. Es gibt keine nicht umlagefähige Rechnung mit einem Rechnungsdatum in diesem Jahr; Hypothekarzinsen zählen hier nicht. Fehlt eine Rechnung, erfassen Sie sie unter «Rechnungen»."
     Und zeigt der Jahresbericht zu den Kosten keine Tabelle
 
   Szenario: Der Jahresbericht als CSV hat dieselben Zahlen

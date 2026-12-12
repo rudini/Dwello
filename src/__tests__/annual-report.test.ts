@@ -227,6 +227,35 @@ describe('Hinweise zum Anteil an den Nebenkosten', () => {
 		]);
 	});
 
+	// #1629 (Fachreview small-1 V-1): no row at all: the report says so, after the note on the missing share
+	it('sagt ohne jede Kostenzeile, dass der Bericht keine selbst getragenen Kosten zeigt', async () => {
+		const none = { categories: [], total: 0 };
+		const body = {
+			...report,
+			costs: {
+				...report.costs,
+				utility: { ...report.costs.utility, billed: false, ...none },
+				maintenance: none,
+				capital: none
+			}
+		};
+		const loaded = await loadAnnualReport(
+			backend(2024, body).fetch,
+			page('?building=b1&year=2025')
+		);
+		const costs = loaded.report!.sections[1];
+		expect(costs.rows).toEqual([]);
+		expect(costs.notes).toEqual([
+			expect.stringContaining('gibt es noch keine Abrechnungen.'),
+			'Für das Jahr 2025 zeigt der Bericht keine Kosten, die Sie selbst tragen. Es gibt keine nicht umlagefähige Rechnung mit einem Rechnungsdatum in diesem Jahr; Hypothekarzinsen zählen hier nicht. Fehlt eine Rechnung, erfassen Sie sie unter «Rechnungen».'
+		]);
+	});
+
+	it('sagt das nicht, solange der Bericht Kosten zeigt', async () => {
+		const { notes } = await notesOf({ billed: false, categories: [], total: 0 });
+		expect(notes).toHaveLength(1);
+	});
+
 	it('zeigt die wertvermehrenden Investitionen nur, wenn es welche gibt', async () => {
 		const body = { ...report, costs: { ...report.costs, capital: { categories: [], total: 0 } } };
 		const loaded = await loadAnnualReport(

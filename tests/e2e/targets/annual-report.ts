@@ -20,3 +20,5 @@ export const annualReportNotes = target('Hinweise des Jahresberichts', (page) =>
 export const annualReportHeading = target('Überschrift des Jahresberichts', (page) => page.getByTestId('annual-report-heading'));
 export const annualReportDownloads = target('Dateien des Jahresberichts', (page) => page.getByTestId(/^annual-report-(csv|pdf)$/));
 export const annualReportBuildingOptions = target('Gebäude zur Wahl', (page) => page.getByTestId('annual-report-building').locator('option'));
+// #1629: the heading of the costs without rows, where no table names them
+export const costsWithoutRows = target('Kosten ohne Zeilen', (page) => page.getByTestId('annual-report-costs').getByRole('heading', { level: 3 }));
