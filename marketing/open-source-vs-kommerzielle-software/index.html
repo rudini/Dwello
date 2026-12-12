@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Source oder kommerzielle Immobiliensoftware? – Dwello</title>
+<meta name="description" content="Sachlicher Vergleich für private Vermieter in der Schweiz: Kosten, Betrieb, Daten, Funktionen und Support von Open-Source- und kommerzieller Software.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/dwello-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://dwello.ch/open-source-vs-kommerzielle-software/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dwello">
+<meta property="og:locale" content="de_CH">
+<meta property="og:url" content="https://dwello.ch/open-source-vs-kommerzielle-software/">
+<meta property="og:title" content="Open Source oder kommerzielle Immobiliensoftware? – Dwello">
+<meta property="og:description" content="Sachlicher Vergleich für private Vermieter in der Schweiz: Kosten, Betrieb, Daten, Funktionen und Support von Open-Source- und kommerzieller Software.">
+<meta property="og:image" content="https://dwello.ch/shots/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die Nebenkostenabrechnung eines Mieters in Dwello, mit den Kosten jeder Kategorie und dem Anteil seiner Wohnung.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Guide pages (liegenschaftsverwaltung-open-source/, nebenkostenabrechnung-schweiz/, open-source-vs-kommerzielle-software/):
+   the app's tokens and a readable text column, like the imprint */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+	--canvas: #f5f7f8; --surface: #ffffff; --line: #d3dae0; --line-strong: #68747f; --ink: #161c21; --ink-muted: #3f4a54;
+	--accent: #1b5873; --accent-strong: #123f54; --accent-soft: #e3eef3; --on-accent: #ffffff; --focus: #1b5873;
+	--font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--canvas: #111518; --surface: #1a1f23; --line: #3a444c; --line-strong: #8693a0; --ink: #eceff2; --ink-muted: #b4bec7;
+		--accent: #86bfda; --accent-strong: #b3d8ea; --accent-soft: #172c37; --on-accent: #0d1a20; --focus: #f0c27a;
+		color-scheme: dark;
+	}
+	:root:not([data-theme="light"]) .logo .l { display: none; }
+	:root:not([data-theme="light"]) .logo .d { display: block; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 12px 16px; background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 6px; font-weight: 600; }
+.skip:focus { top: 16px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header .wrap, .site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 64px; }
+.logo { display: inline-flex; align-items: center; min-height: 48px; }
+.logo img { width: 120px; height: 30px; }
+.logo .d { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font: 600 1rem/1 var(--font); text-decoration: none; border: 2px solid transparent; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-secondary { background: var(--surface); color: var(--accent); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--accent); }
+.prose { padding-block: 48px 64px; }
+.prose .kicker { margin: 0 0 8px; font-weight: 600; font-size: 0.9375rem; color: var(--accent); }
+.prose h1, .prose h2 { overflow-wrap: break-word; }
+.prose h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 24px; }
+.prose h2 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.015em; margin: 40px 0 12px; }
+.prose h3 { font-size: 1.125rem; margin: 24px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 12px; }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+.prose .lead { font-size: 1.1875rem; color: var(--ink-muted); }
+.prose .note { padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.next { margin-top: 48px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.next h2 { margin-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-muted); font-size: 0.9375rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--ink-muted); font-weight: 600; }
+.site-footer nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+ {"@type": "ListItem", "position": 1, "name": "Dwello", "item": "https://dwello.ch/"},
+ {"@type": "ListItem", "position": 2, "name": "Open Source oder kommerzielle Software für die Liegenschaftsverwaltung?", "item": "https://dwello.ch/open-source-vs-kommerzielle-software/"}]}
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="site-header">
+	<div class="wrap">
+		<a class="logo" href="/" aria-label="Dwello, zur Startseite"><img class="l" src="/assets/dwello-logo.svg" alt=""><img class="d" src="/assets/dwello-logo-dark.svg" alt=""></a>
+		<a class="btn btn-secondary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a>
+	</div>
+</header>
+<main class="wrap prose" id="inhalt" tabindex="-1">
+	<p class="kicker">Ratgeber für Vermieter</p>
+	<h1>Open Source oder kommerzielle Software für die Liegenschafts&shy;verwaltung?</h1>
+	<p class="lead">Für die Verwaltung von Mietwohnungen gibt es kommerzielle Programme und Open-Source-Software wie Dwello. Dieser Vergleich nennt keine Anbieter. Er zeigt, worin sich die beiden Wege grundsätzlich unterscheiden, damit Sie selbst entscheiden können.</p>
+	<p class="note">Kommerzielle Programme unterscheiden sich stark voneinander. Was hier über sie steht, gilt oft, aber nicht für jedes Produkt. Fragen Sie beim Anbieter nach.</p>
+
+	<h2>Kosten</h2>
+	<p><strong>Dwello:</strong> keine Lizenz, kein Abo, keine Limite pro Wohnung. Sie bezahlen höchstens Ihren eigenen Server oder den Strom für Ihren PC und das Porto für Briefe. Wenn Sie eine externe KI statt der lokalen nutzen, bezahlen Sie diese direkt beim Anbieter. Dazu kommt die Zeit für die Einrichtung.</p>
+	<p><strong>Kommerzielle Software:</strong> meist eine Lizenz oder ein Abo, oft nach Anzahl Wohnungen oder Benutzern. Darin sind je nach Angebot Betrieb, Updates und Support enthalten.</p>
+
+	<h2>Einrichtung und Betrieb</h2>
+	<p><strong>Dwello:</strong> Sie betreiben Dwello selbst, auf Ihrem PC, einem NAS oder einem Server bei einem Hoster Ihrer Wahl. Die Einrichtung macht einmal jemand, der sich mit Computern auskennt; sie dauert rund eine Stunde. Dwello sichert Ihre Daten jeden Tag verschlüsselt, und diese Person kopiert die Sicherungen regelmässig auf ein anderes Gerät. Neue Versionen spielen Sie als Administrator selbst im Browser ein.</p>
+	<p><strong>Kommerzielle Software:</strong> läuft oft beim Anbieter in der Cloud. Er kümmert sich um Betrieb, Sicherungen und Updates; Sie melden sich nur an.</p>
+
+	<h2>Daten und Datenschutz</h2>
+	<p><strong>Dwello:</strong> Die Daten bleiben auf Ihrem Server, und nichts geht an uns. Die KI für Rechnungen kann lokal auf Ihrem Server laufen. Alle Daten exportieren Sie jederzeit als ZIP-Datei mit JSON- und CSV-Dateien.</p>
+	<p><strong>Kommerzielle Software:</strong> Die Daten liegen meist beim Anbieter. Fragen Sie, in welchem Land sie gespeichert sind, wer darauf zugreift und wie Sie sie beim Wechsel mitnehmen.</p>
+
+	<h2>Funktionen</h2>
+	<p><strong>Dwello:</strong> gemacht für private Vermieter mit bis zu 50 Wohnungen. Im Zentrum steht die Nebenkostenabrechnung nach Schweizer Mietrecht, dazu Mietverträge, Mietzinsdepot, Dokumente, Übergabeprotokolle und Zahlungen aus dem Bankauszug. Eine Buchhaltung, die Kontrolle der monatlichen Mietzinszahlungen und die Abrechnung nach Zählerständen gehören nicht dazu.</p>
+	<p><strong>Kommerzielle Software:</strong> oft breiter, je nach Produkt etwa mit Buchhaltung, Mietzinsinkasso oder Funktionen für Verwaltungsfirmen mit vielen Liegenschaften.</p>
+
+	<h2>Support und Verantwortung</h2>
+	<p><strong>Dwello:</strong> Es gibt keinen Support mit Vertrag. Fehler und Ideen melden Sie auf GitHub. Dwello ist nicht von einer Anwältin, einem Anwalt oder einem Verband geprüft; automatische Tests prüfen die Regeln aus OR und VMWG, die Dwello umsetzt. Für Ihre Installation sind Sie selbst verantwortlich.</p>
+	<p><strong>Kommerzielle Software:</strong> meist Support per Telefon oder E-Mail, je nach Vertrag.</p>
+	<p>In beiden Fällen gilt: Die Abrechnung verschicken Sie als Vermieter, und Sie prüfen sie vorher.</p>
+
+	<h2>Offenheit und Abhängigkeit</h2>
+	<p><strong>Dwello:</strong> Der Quellcode ist öffentlich, unter der Lizenz GNU AGPL-3.0-or-later. Jede und jeder kann ihn lesen, prüfen und anpassen. Die AGPL sorgt dafür, dass auch jede veränderte Version, die andere online nutzen, offen bleibt. Der Code bleibt verfügbar, auch wenn das Projekt einmal stillsteht.</p>
+	<p><strong>Kommerzielle Software:</strong> Der Code ist nicht einsehbar. Preise, Funktionen und die Zukunft des Produkts bestimmt der Anbieter.</p>
+
+	<h2>Wann Dwello gut passt</h2>
+	<ul>
+		<li>Sie vermieten privat, mit einem bis fünf Gebäuden und bis zu 50 Wohnungen.</li>
+		<li>Sie wollen die Nebenkostenabrechnung selbst machen, ohne Abo.</li>
+		<li>Ihre Daten und die Ihrer Mieter sollen auf Ihrem eigenen Server bleiben.</li>
+		<li>Jemand in Ihrer Familie oder Ihrem Umfeld kann Dwello einmal einrichten.</li>
+	</ul>
+
+	<h2>Wann kommerzielle Software besser passt</h2>
+	<ul>
+		<li>Sie führen eine Verwaltung mit Team oder vielen Liegenschaften.</li>
+		<li>Sie brauchen eine Buchhaltung oder das Inkasso der Mietzinse in derselben Software.</li>
+		<li>Sie wollen nichts selbst betreiben und Support mit Vertrag.</li>
+	</ul>
+	<p>Was Dwello abdeckt, lesen Sie unter <a href="/liegenschaftsverwaltung-open-source/">Liegenschaftsverwaltung mit Open Source</a>; wie die Abrechnung abläuft, unter <a href="/nebenkostenabrechnung-schweiz/">Nebenkostenabrechnung in der Schweiz</a>.</p>
+
+	<section class="next" aria-labelledby="weiter">
+		<h2 id="weiter">Dwello ausprobieren</h2>
+		<p>Die Demo zeigt drei Gebäude in Zürich, Luzern und Interlaken mit 13 Wohnungen. Sie wird jede Nacht zurückgesetzt.</p>
+		<div class="actions"><a class="btn btn-primary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a><a class="btn btn-secondary" href="/#installieren">So kommen Sie zu Dwello</a></div>
+	</section>
+</main>
+<footer class="site-footer">
+	<div class="wrap">
+		<span>© 2026 Roger Rudin</span>
+		<nav aria-label="Weitere Seiten"><a href="/">Startseite</a><a href="/liegenschaftsverwaltung-open-source/">Liegenschaftsverwaltung mit Open Source</a><a href="/nebenkostenabrechnung-schweiz/">Nebenkostenabrechnung in der Schweiz</a><a href="/open-source-vs-kommerzielle-software/" aria-current="page">Open Source oder kommerzielle Software</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutzerklärung</a></nav>
+	</div>
+</footer>
+</body>
+</html>

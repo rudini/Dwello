@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nebenkostenabrechnung Schweiz: Ablauf und Software – Dwello</title>
+<meta name="description" content="So läuft die Nebenkostenabrechnung in der Schweiz: Verteilschlüssel, Heizkosten, QR-Rechnung, OR und VMWG in Kürze. Mit Dwello, kostenlos und Open Source.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/dwello-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://dwello.ch/nebenkostenabrechnung-schweiz/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dwello">
+<meta property="og:locale" content="de_CH">
+<meta property="og:url" content="https://dwello.ch/nebenkostenabrechnung-schweiz/">
+<meta property="og:title" content="Nebenkostenabrechnung Schweiz: Ablauf und Software – Dwello">
+<meta property="og:description" content="So läuft die Nebenkostenabrechnung in der Schweiz: Verteilschlüssel, Heizkosten, QR-Rechnung, OR und VMWG in Kürze. Mit Dwello, kostenlos und Open Source.">
+<meta property="og:image" content="https://dwello.ch/shots/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die Nebenkostenabrechnung eines Mieters in Dwello, mit den Kosten jeder Kategorie und dem Anteil seiner Wohnung.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Guide pages (liegenschaftsverwaltung-open-source/, nebenkostenabrechnung-schweiz/, open-source-vs-kommerzielle-software/):
+   the app's tokens and a readable text column, like the imprint */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+	--canvas: #f5f7f8; --surface: #ffffff; --line: #d3dae0; --line-strong: #68747f; --ink: #161c21; --ink-muted: #3f4a54;
+	--accent: #1b5873; --accent-strong: #123f54; --accent-soft: #e3eef3; --on-accent: #ffffff; --focus: #1b5873;
+	--font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--canvas: #111518; --surface: #1a1f23; --line: #3a444c; --line-strong: #8693a0; --ink: #eceff2; --ink-muted: #b4bec7;
+		--accent: #86bfda; --accent-strong: #b3d8ea; --accent-soft: #172c37; --on-accent: #0d1a20; --focus: #f0c27a;
+		color-scheme: dark;
+	}
+	:root:not([data-theme="light"]) .logo .l { display: none; }
+	:root:not([data-theme="light"]) .logo .d { display: block; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 12px 16px; background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 6px; font-weight: 600; }
+.skip:focus { top: 16px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header .wrap, .site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 64px; }
+.logo { display: inline-flex; align-items: center; min-height: 48px; }
+.logo img { width: 120px; height: 30px; }
+.logo .d { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font: 600 1rem/1 var(--font); text-decoration: none; border: 2px solid transparent; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-secondary { background: var(--surface); color: var(--accent); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--accent); }
+.prose { padding-block: 48px 64px; }
+.prose .kicker { margin: 0 0 8px; font-weight: 600; font-size: 0.9375rem; color: var(--accent); }
+.prose h1, .prose h2 { overflow-wrap: break-word; }
+.prose h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 24px; }
+.prose h2 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.015em; margin: 40px 0 12px; }
+.prose h3 { font-size: 1.125rem; margin: 24px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 12px; }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+.prose .lead { font-size: 1.1875rem; color: var(--ink-muted); }
+.prose .note { padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.next { margin-top: 48px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.next h2 { margin-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-muted); font-size: 0.9375rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--ink-muted); font-weight: 600; }
+.site-footer nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+ {"@type": "ListItem", "position": 1, "name": "Dwello", "item": "https://dwello.ch/"},
+ {"@type": "ListItem", "position": 2, "name": "Nebenkostenabrechnung in der Schweiz", "item": "https://dwello.ch/nebenkostenabrechnung-schweiz/"}]}
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="site-header">
+	<div class="wrap">
+		<a class="logo" href="/" aria-label="Dwello, zur Startseite"><img class="l" src="/assets/dwello-logo.svg" alt=""><img class="d" src="/assets/dwello-logo-dark.svg" alt=""></a>
+		<a class="btn btn-secondary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a>
+	</div>
+</header>
+<main class="wrap prose" id="inhalt" tabindex="-1">
+	<p class="kicker">Ratgeber für Vermieter</p>
+	<h1>Nebenkosten&shy;abrechnung in der Schweiz</h1>
+	<p class="lead">Verlangen Sie für die Nebenkosten ein Akonto, rechnen Sie sie mindestens einmal im Jahr ab. Hier lesen Sie, wie das abläuft, welche Regeln gelten und wie Dwello Ihnen hilft.</p>
+	<p class="note">Diese Seite gibt einen allgemeinen Überblick und ersetzt keine Rechtsberatung. Massgebend sind Ihr Mietvertrag und das Gesetz. Bei Streitfällen helfen Ihnen der Hauseigentümerverband oder die Schlichtungsbehörde.</p>
+
+	<h2>Der rechtliche Rahmen in Kürze</h2>
+	<p>Die Regeln stehen im Obligationenrecht (OR) und in der Verordnung über die Miete und Pacht von Wohn- und Geschäftsräumen (VMWG).</p>
+	<ul>
+		<li><strong>Nur was vereinbart ist.</strong> Nebenkosten muss der Mieter nur bezahlen, wenn der Mietvertrag sie besonders vereinbart (Art. 257a Abs. 2 OR).</li>
+		<li><strong>Nur tatsächliche Kosten.</strong> Abgerechnet werden die tatsächlichen Kosten für Leistungen, die mit dem Gebrauch der Wohnung zusammenhängen, etwa Heizung und Warmwasser, der Hauswart oder öffentliche Abgaben wie die Gebühren für Wasser und Abwasser (Art. 257b Abs. 1 OR).</li>
+		<li><strong>Akonto oder Pauschale.</strong> Ein Akonto rechnen Sie mindestens einmal im Jahr ab (Art. 4 Abs. 1 VMWG). Eine Nebenkostenpauschale rechnen Sie nicht ab; ihre Höhe richtet sich nach den Durchschnittswerten dreier Jahre (Art. 4 Abs. 2 VMWG).</li>
+		<li><strong>Verwaltungsaufwand.</strong> Ihren Aufwand für die Nebenkosten dürfen Sie nach Aufwand oder nach den üblichen Ansätzen anrechnen (Art. 4 Abs. 3 VMWG), wenn der Mietvertrag es vorsieht.</li>
+		<li><strong>Heizkosten.</strong> Welche Heizkosten Sie anrechnen dürfen, nennt Art. 5 VMWG, etwa den Brennstoff, den Strom für den Betrieb der Heizung, die Reinigung und die Wartung. Reparaturen und die Erneuerung der Anlage gehören nicht dazu (Art. 6 VMWG).</li>
+		<li><strong>Leere Wohnungen.</strong> Die Heizkosten für Wohnungen, die nicht vermietet sind, trägt der Vermieter (Art. 7 Abs. 1 VMWG).</li>
+		<li><strong>Belege.</strong> Der Mieter darf die Belege einsehen (Art. 257b Abs. 2 OR).</li>
+	</ul>
+	<p>Kosten wie Hypothekarzinsen, Reparaturen, die Gebäudeversicherung oder die Liegenschaftssteuer gehören in der Regel nicht zu den Nebenkosten: Sie sind mit dem Mietzins abgegolten. Ob die Heizkosten nach dem gemessenen Verbrauch der einzelnen Wohnungen abgerechnet werden müssen, regelt das Energierecht Ihres Kantons.</p>
+
+	<h2>Der Ablauf, Schritt für Schritt</h2>
+	<ol>
+		<li><strong>Nebenkosten im Mietvertrag festhalten.</strong> Welche Kosten vereinbart sind, ob der Mieter ein Akonto oder eine Pauschale bezahlt und ob eine Verwaltungspauschale vereinbart ist. In Dwello kreuzen Sie beim Mietvertrag die vereinbarten Nebenkosten an.</li>
+		<li><strong>Rechnungen sammeln.</strong> Das ganze Jahr über, etwa die Rechnungen für Heizöl, Wasser, Strom für das Treppenhaus oder den Hauswart. In Dwello ziehen Sie die PDFs hinein, sobald sie kommen. Dwello erwartet, was letztes Jahr kam, und zeigt vor der Abrechnung, welche Rechnung noch fehlt.</li>
+		<li><strong>Kosten auf die Wohnungen verteilen.</strong> Mit einem Verteilschlüssel, mehr dazu unten.</li>
+		<li><strong>Den Anteil jedes Mietvertrags berechnen.</strong> Zieht ein Mieter während der Abrechnungsperiode ein oder aus, trägt er die Kosten nur für seine Mietstage. Den Anteil einer leeren Wohnung trägt der Vermieter. Dwello rechnet tagesgenau.</li>
+		<li><strong>Akonto abziehen.</strong> Vom Anteil des Mieters zieht Dwello die vereinbarten Akontobeiträge ab. Das Ergebnis ist eine Nachzahlung oder eine Rückerstattung. Dwello rundet auf 5 Rappen, zugunsten des Mieters.</li>
+		<li><strong>Prüfen und versenden.</strong> Jede Abrechnung zeigt für jede Kategorie die Kosten des Gebäudes, den Anteil der Wohnung und die Mietstage. Dwello versendet sie per E-Mail oder als Brief, als PDF mit QR-Rechnung und in der Sprache des Mieters.</li>
+		<li><strong>Zahlungen festhalten.</strong> Aus dem Bankauszug (camt.053 oder camt.054) schlägt Dwello die Zahlungen vor, die zu einer Abrechnung gehören. Bleibt eine Zahlung aus, schreibt Dwello die Zahlungserinnerung und die Mahnungen, jede mit eigenem QR-Zahlteil.</li>
+	</ol>
+
+	<h2>Verteilschlüssel: wie die Kosten auf die Wohnungen kommen</h2>
+	<p>Ein Verteilschlüssel sagt, welchen Anteil an einer Rechnung des Gebäudes jede Wohnung trägt. Dwello bringt Verteilschlüssel nach Fläche, nach Zimmern und zu gleichen Teilen pro Wohnung mit, dazu einen für Heizkosten: 70 % nach Fläche und 30 % pro Wohnung. Eigene Verteilschlüssel bauen Sie als Formel aus Fläche, Zimmern, Raumvolumen und Anzahl Wohnungen. Den Verteilschlüssel legen Sie bei der Rechnung fest.</p>
+	<p>Ein Beispiel aus der Demo: Der Lift im Musterhaus Zentrum kostet CHF 1'690.00 im Jahr. Pro Wohnung verteilt, trägt jede der sechs Wohnungen CHF 281.67.</p>
+
+	<h2>Heizkosten und Heizprofil</h2>
+	<p>Heizkosten fallen vor allem im Winter an. Zieht ein Mieter im Frühling aus, wäre es nicht gerecht, die Heizkosten nur nach Tagen zu verteilen. Dwello verteilt sie deshalb über das Jahr nach einem Heizprofil: Jeder Monat hat einen Anteil, und ein Tag im Januar zählt mehr als einer im Juli. Mitgeliefert sind Profile für das Mittelland, die Bergregion und das Tessin sowie eines für Heizung mit Warmwasser; eigene Profile können Sie erfassen.</p>
+	<p>Heizen Sie mit Heizöl oder Pellets aus einem Tank, rechnet Dwello den Verbrauch ab: Anfangsbestand plus Lieferungen minus Endbestand. Nach Zählerständen der einzelnen Wohnungen rechnet Dwello nicht ab.</p>
+
+	<h2>QR-Rechnung</h2>
+	<p>Seit Oktober 2022 ersetzt die QR-Rechnung in der Schweiz die früheren Einzahlungsscheine. Ihr Zahlteil enthält einen QR-Code mit Konto, Betrag und Referenz, den Ihre Mieter mit der Banking-App scannen. Bei einer Nachzahlung hängt Dwello den Zahlteil an die Abrechnung. Geht die Zahlung ein, schlägt Dwello sie Ihnen aus dem Bankauszug vor.</p>
+
+	<h2>Mit Dwello abrechnen</h2>
+	<p>Dwello macht die Nebenkostenabrechnung für das ganze Gebäude auf einmal und erklärt im PDF jede Zahl. Es ist kostenlos und Open Source. Prüfen Sie jede Abrechnung, bevor Sie sie versenden. Was Dwello sonst noch kann, lesen Sie unter <a href="/liegenschaftsverwaltung-open-source/">Liegenschaftsverwaltung mit Open Source</a>.</p>
+
+	<section class="next" aria-labelledby="weiter">
+		<h2 id="weiter">Dwello ausprobieren</h2>
+		<p>Die Demo zeigt drei Gebäude in Zürich, Luzern und Interlaken mit 13 Wohnungen. Sie wird jede Nacht zurückgesetzt.</p>
+		<div class="actions"><a class="btn btn-primary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a><a class="btn btn-secondary" href="/#installieren">So kommen Sie zu Dwello</a></div>
+	</section>
+</main>
+<footer class="site-footer">
+	<div class="wrap">
+		<span>© 2026 Roger Rudin</span>
+		<nav aria-label="Weitere Seiten"><a href="/">Startseite</a><a href="/liegenschaftsverwaltung-open-source/">Liegenschaftsverwaltung mit Open Source</a><a href="/nebenkostenabrechnung-schweiz/" aria-current="page">Nebenkostenabrechnung in der Schweiz</a><a href="/open-source-vs-kommerzielle-software/">Open Source oder kommerzielle Software</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutzerklärung</a></nav>
+	</div>
+</footer>
+</body>
+</html>

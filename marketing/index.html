@@ -3,29 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dwello – Open Source für Vermieter</title>
+<title>Dwello – Open-Source-Liegenschaftsverwaltung für Vermieter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Dwello ist die kostenlose Open-Source-Software für private Vermieterinnen und Vermieter in der Schweiz: Nebenkostenabrechnung mit QR-Rechnung, Belege per Drag &amp; Drop, KI auf Ihrem eigenen Rechner.">
+<meta name="description" content="Kostenlose Open-Source-Software für Liegenschaftsverwaltung in der Schweiz: Nebenkostenabrechnung mit QR-Rechnung, Mietverträge, Mietzinsdepot und mehr.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/dwello-mark.svg" type="image/svg+xml">
-<link rel="canonical" href="https://dwello.ch/index.html">
-<link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html">
-<link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html">
-<link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html">
-<link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html">
-<link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html">
+<link rel="canonical" href="https://dwello.ch/">
+<link rel="alternate" hreflang="de-CH" href="https://dwello.ch/">
+<link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/">
+<link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/">
+<link rel="alternate" hreflang="en" href="https://dwello.ch/en/">
+<link rel="alternate" hreflang="x-default" href="https://dwello.ch/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dwello">
 <meta property="og:locale" content="de_CH">
-<meta property="og:url" content="https://dwello.ch/index.html">
-<meta property="og:title" content="Dwello – Open Source für Vermieter">
-<meta property="og:description" content="Dwello ist die kostenlose Open-Source-Software für private Vermieterinnen und Vermieter in der Schweiz: Nebenkostenabrechnung mit QR-Rechnung, Belege per Drag &amp; Drop, KI auf Ihrem eigenen Rechner.">
+<meta property="og:url" content="https://dwello.ch/">
+<meta property="og:title" content="Dwello – Open-Source-Liegenschaftsverwaltung für Vermieter">
+<meta property="og:description" content="Kostenlose Open-Source-Software für Liegenschaftsverwaltung in der Schweiz: Nebenkostenabrechnung mit QR-Rechnung, Mietverträge, Mietzinsdepot und mehr.">
 <meta property="og:image" content="https://dwello.ch/shots/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die Nebenkostenabrechnung eines Mieters in Dwello, mit den Kosten jeder Kategorie und dem Anteil seiner Wohnung.">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Dwello", "url": "https://dwello.ch/",
- "applicationCategory": "BusinessApplication", "operatingSystem": "Windows, macOS, Linux", "isAccessibleForFree": true,
- "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"},
- "license": "https://www.gnu.org/licenses/agpl-3.0.html", "sameAs": ["https://github.com/rudini/Dwello"]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Dwello",
+   "description": "Kostenlose Open-Source-Software für Liegenschaftsverwaltung in der Schweiz: Nebenkostenabrechnung mit QR-Rechnung, Mietverträge, Mietzinsdepot und mehr.",
+   "url": "https://dwello.ch/",
+   "inLanguage": "de-CH",
+   "image": "https://dwello.ch/shots/og-preview.jpg",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Windows, macOS, Linux",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CHF"
+   },
+   "license": "https://spdx.org/licenses/AGPL-3.0-or-later.html",
+   "sameAs": [
+    "https://github.com/rudini/Dwello"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Brauche ich technische Kenntnisse?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Für die Einrichtung, und danach, um die täglichen Sicherungen auf ein anderes Gerät zu kopieren. Neue Versionen spielen Sie als Administrator selbst im Browser ein; Dwello sichert vorher Ihre Daten. Bitten Sie jemanden, der sich mit Computern auskennt, und geben Sie dieser Person die Anleitung. Für die Arbeit mit Dwello brauchen Sie keine Vorkenntnisse: Jeder Begriff wird am Feld erklärt."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ist Dwello wirklich kostenlos?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Dwello ist Open Source und kostenlos. Sie bezahlen höchstens Ihren eigenen Server oder den Strom für Ihren PC und das Porto für Briefe. Wenn Sie eine externe KI statt der lokalen nutzen, bezahlen Sie diese direkt beim Anbieter."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Für wie viele Wohnungen eignet sich Dwello?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Für private Vermieterinnen und Vermieter mit einem bis fünf Gebäuden und bis zu 50 Wohnungen. Weitere Personen, etwa aus der Familie oder der Treuhand, können mit eigenem Zugang mitarbeiten. Für grosse Verwaltungen mit Teams ist Dwello nicht gemacht."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ist Dwello eine Software für die Liegenschaftsverwaltung?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, für private Vermieterinnen und Vermieter, die ihre Liegenschaft selbst verwalten. Sie erfassen Gebäude, Wohnungen, Mieter und Mietverträge mit dem Mietzinsdepot, legen Dokumente und Übergabeprotokolle beim Mieter ab und übernehmen Zahlungen auf Nebenkostenabrechnungen aus dem Bankauszug. Eine Buchhaltung führt Dwello nicht, und die monatlichen Mietzinszahlungen kontrolliert es nicht. Mehr dazu: Liegenschaftsverwaltung mit Open Source."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Gibt es eine Open-Source-Alternative zu kommerzieller Software für die Immobilienverwaltung?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, Dwello ist eine, gemacht für die Schweiz und für private Vermieter mit bis zu 50 Wohnungen. Kommerzielle Programme für die Immobilienverwaltung bieten je nach Anbieter mehr, etwa eine Buchhaltung, Support mit Vertrag oder Funktionen für Verwaltungsfirmen. Was besser zu Ihnen passt, zeigt der Vergleich Open Source oder kommerzielle Software."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kann Dwello die Heizkosten abrechnen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Dwello verteilt die Heizkosten mit einem Verteilschlüssel auf die Wohnungen, etwa nach Fläche, und über das Jahr nach einem Heizprofil: Bei einem Mieterwechsel zählt ein Tag im Januar mehr als einer im Juli. Für Heizöl oder Pellets im Tank rechnet Dwello den Verbrauch aus Anfangsbestand, Lieferungen und Endbestand. Nach Zählerständen der einzelnen Wohnungen rechnet Dwello nicht ab. Wie die Abrechnung abläuft, lesen Sie unter Nebenkostenabrechnung in der Schweiz."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Was passiert, wenn die KI eine Rechnung falsch liest?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nichts, ohne dass Sie es bestätigen. Die KI schlägt die Angaben vor und Dwello sagt, welche Sie prüfen sollten. Erst wenn Sie bestätigen, wird die Rechnung erstellt. Sie können jede Rechnung auch selbst erfassen."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ist Dwello rechtlich geprüft?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nein, nicht von einer Anwältin, einem Anwalt oder einem Verband. Dwello rechnet nach dem Obligationenrecht und der Verordnung über die Miete (VMWG), und automatische Tests prüfen die Regeln daraus, die Dwello umsetzt. Eine Rechtsberatung ersetzt das nicht: Bei Streitfällen helfen Ihnen der Hauseigentümerverband oder die Schlichtungsbehörde."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kann ich Dwello ausprobieren, ohne etwas zu installieren?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja. Die Demo auf demo.dwello.ch zeigt drei Gebäude in Zürich, Luzern und Interlaken mit 13 Wohnungen. Sie wird jede Nacht zurückgesetzt."
+     }
+    }
+   ]
+  }
+ ]
+}
 </script>
 <style>
 /* Layout concept: the site is built like the app. Same tokens, same Inter, same panels, badges and 48 px controls;
@@ -384,12 +486,12 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 			<a href="#faq">Fragen</a>
 			<a href="#open-source">Open Source</a>
 		</nav>
-		<nav class="langs head-langs" aria-label="Sprache"><a href="index.html" hreflang="de" lang="de" aria-current="page">DE</a><a href="fr/index.html" hreflang="fr" lang="fr">FR</a><a href="it/index.html" hreflang="it" lang="it">IT</a><a href="en/index.html" hreflang="en" lang="en">EN</a></nav>
+		<nav class="langs head-langs" aria-label="Sprache"><a href="/" hreflang="de" lang="de" aria-current="page">DE</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/it/" hreflang="it" lang="it">IT</a><a href="/en/" hreflang="en" lang="en">EN</a></nav>
 		<details class="menu">
 			<summary>Menü</summary>
 			<div class="menu-panel">
 				<nav aria-label="Hauptnavigation"><a href="#funktionen">Funktionen</a><a href="#installieren">Einrichten</a><a href="#datenschutz">Datenschutz</a><a href="#faq">Fragen</a><a href="#open-source">Open Source</a><a href="impressum.html">Impressum</a></nav>
-				<nav class="langs" aria-label="Sprache"><a href="index.html" hreflang="de" lang="de" aria-current="page">Deutsch</a><a href="fr/index.html" hreflang="fr" lang="fr">Français</a><a href="it/index.html" hreflang="it" lang="it">Italiano</a><a href="en/index.html" hreflang="en" lang="en">English</a></nav>
+				<nav class="langs" aria-label="Sprache"><a href="/" hreflang="de" lang="de" aria-current="page">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/en/" hreflang="en" lang="en">English</a></nav>
 			</div>
 		</details>
 		<a class="btn btn-primary header-cta" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a>
@@ -404,7 +506,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 		<div class="hero-copy">
 			<span class="badge info"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Open Source · Gratis · Für die Schweiz</span>
 			<h1>Ihre Nebenkosten­abrechnung, <span>einfacher gemacht.</span></h1>
-			<p class="lede">Dwello macht die Nebenkostenabrechnung für private Vermieterinnen und Vermieter: Rechnungen hineinziehen, Abrechnung prüfen, mit QR-Rechnung versenden. Ihre Mieter bekommen einen Brief wie diesen.</p>
+			<p class="lede">Dwello ist kostenlose Open-Source-Software für die Liegenschaftsverwaltung privater Vermieterinnen und Vermieter in der Schweiz. Es macht Ihre Nebenkostenabrechnung: Rechnungen hineinziehen, Abrechnung prüfen, mit QR-Rechnung versenden. Ihre Mieter bekommen einen Brief wie diesen.</p>
 			<div class="pdfs">
 				<figure class="paper"><a href="shots/pdf-page-1.webp"><img src="shots/pdf-page-1.webp" width="1100" height="1555" alt="Seite 1 der Nebenkostenabrechnung von Hans Müller: Nachzahlung CHF 215.80, Kostenübersicht nach Kategorien."></a></figure>
 				<figure class="paper qr"><img src="shots/pdf-qr-part.webp" width="1240" height="666" alt="QR-Zahlteil mit Schweizerkreuz, Konto, Referenz und Betrag CHF 215.80."></figure>
@@ -545,7 +647,8 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 	<div class="wrap">
 		<div class="sec-head">
 			<span class="kicker">Alles auf einen Blick</span>
-			<h2>Was in Dwello steckt.</h2>
+			<h2>Was Dwello für Ihre Liegenschafts­verwaltung mitbringt.</h2>
+			<p>Wofür Dwello gedacht ist und wofür nicht, lesen Sie unter <a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Liegenschaftsverwaltung mit Open Source</a>.</p>
 		</div>
 		<div class="grid-feat">
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><h3>Dunkelmodus</h3><p>Folgt der Einstellung Ihres Geräts. Alle Kontraste sind geprüft, auch im Dunkeln.</p></article>
@@ -719,8 +822,11 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 		</div>
 		<div class="faq">
 			<details open><summary>Brauche ich technische Kenntnisse?</summary><p>Für die Einrichtung, und danach, um die täglichen Sicherungen auf ein anderes Gerät zu kopieren. Neue Versionen spielen Sie als Administrator selbst im Browser ein; Dwello sichert vorher Ihre Daten. Bitten Sie jemanden, der sich mit Computern auskennt, und geben Sie dieser Person die Anleitung. Für die Arbeit mit Dwello brauchen Sie keine Vorkenntnisse: Jeder Begriff wird am Feld erklärt.</p></details>
-			<details><summary>Kostet Dwello wirklich nichts?</summary><p>Ja. Dwello ist Open Source und kostenlos. Sie bezahlen höchstens Ihren eigenen Server oder den Strom für Ihren PC und das Porto für Briefe. Wenn Sie eine externe KI statt der lokalen nutzen, bezahlen Sie diese direkt beim Anbieter.</p></details>
+			<details><summary>Ist Dwello wirklich kostenlos?</summary><p>Ja. Dwello ist Open Source und kostenlos. Sie bezahlen höchstens Ihren eigenen Server oder den Strom für Ihren PC und das Porto für Briefe. Wenn Sie eine externe KI statt der lokalen nutzen, bezahlen Sie diese direkt beim Anbieter.</p></details>
 			<details><summary>Für wie viele Wohnungen eignet sich Dwello?</summary><p>Für private Vermieterinnen und Vermieter mit einem bis fünf Gebäuden und bis zu 50 Wohnungen. Weitere Personen, etwa aus der Familie oder der Treuhand, können mit eigenem Zugang mitarbeiten. Für grosse Verwaltungen mit Teams ist Dwello nicht gemacht.</p></details>
+			<details><summary>Ist Dwello eine Software für die Liegenschaftsverwaltung?</summary><p>Ja, für private Vermieterinnen und Vermieter, die ihre Liegenschaft selbst verwalten. Sie erfassen Gebäude, Wohnungen, Mieter und Mietverträge mit dem Mietzinsdepot, legen Dokumente und Übergabeprotokolle beim Mieter ab und übernehmen Zahlungen auf Nebenkostenabrechnungen aus dem Bankauszug. Eine Buchhaltung führt Dwello nicht, und die monatlichen Mietzinszahlungen kontrolliert es nicht. Mehr dazu: <a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Liegenschaftsverwaltung mit Open Source</a>.</p></details>
+			<details><summary>Gibt es eine Open-Source-Alternative zu kommerzieller Software für die Immobilienverwaltung?</summary><p>Ja, Dwello ist eine, gemacht für die Schweiz und für private Vermieter mit bis zu 50 Wohnungen. Kommerzielle Programme für die Immobilienverwaltung bieten je nach Anbieter mehr, etwa eine Buchhaltung, Support mit Vertrag oder Funktionen für Verwaltungsfirmen. Was besser zu Ihnen passt, zeigt der Vergleich <a href="/open-source-vs-kommerzielle-software/" hreflang="de">Open Source oder kommerzielle Software</a>.</p></details>
+			<details><summary>Kann Dwello die Heizkosten abrechnen?</summary><p>Ja. Dwello verteilt die Heizkosten mit einem Verteilschlüssel auf die Wohnungen, etwa nach Fläche, und über das Jahr nach einem Heizprofil: Bei einem Mieterwechsel zählt ein Tag im Januar mehr als einer im Juli. Für Heizöl oder Pellets im Tank rechnet Dwello den Verbrauch aus Anfangsbestand, Lieferungen und Endbestand. Nach Zählerständen der einzelnen Wohnungen rechnet Dwello nicht ab. Wie die Abrechnung abläuft, lesen Sie unter <a href="/nebenkostenabrechnung-schweiz/" hreflang="de">Nebenkostenabrechnung in der Schweiz</a>.</p></details>
 			<details><summary>Was passiert, wenn die KI eine Rechnung falsch liest?</summary><p>Nichts, ohne dass Sie es bestätigen. Die KI schlägt die Angaben vor und Dwello sagt, welche Sie prüfen sollten. Erst wenn Sie bestätigen, wird die Rechnung erstellt. Sie können jede Rechnung auch selbst erfassen.</p></details>
 			<details><summary>Ist Dwello rechtlich geprüft?</summary><p>Nein, nicht von einer Anwältin, einem Anwalt oder einem Verband. Dwello rechnet nach dem Obligationenrecht und der Verordnung über die Miete (VMWG), und automatische Tests prüfen die Regeln daraus, die Dwello umsetzt. Eine Rechtsberatung ersetzt das nicht: Bei Streitfällen helfen Ihnen der Hauseigentümerverband oder die Schlichtungsbehörde.</p></details>
 			<details><summary>Kann ich Dwello ausprobieren, ohne etwas zu installieren?</summary><p>Ja. Die Demo auf demo.dwello.ch zeigt drei Gebäude in Zürich, Luzern und Interlaken mit 13 Wohnungen. Sie wird jede Nacht zurückgesetzt.</p></details>
@@ -768,14 +874,14 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 				<a class="logo" href="#top" aria-label="Dwello, zur Startseite"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><svg class="wm" viewBox="0 0 6488 1512" aria-hidden="true"><use href="#wm"/></svg></a>
 				<p style="max-width:24em">Open-Source-Software für private Vermieterinnen und Vermieter in der Schweiz.</p>
 			</div>
-			<div><h2>Produkt</h2><ul><li><a href="#funktionen">Funktionen</a></li><li><a href="#datenschutz">Datenschutz</a></li></ul></div>
+			<div><h2>Produkt</h2><ul><li><a href="#funktionen">Funktionen</a></li><li><a href="#datenschutz">Datenschutz</a></li><li><a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Liegenschaftsverwaltung mit Open Source</a></li><li><a href="/nebenkostenabrechnung-schweiz/" hreflang="de">Nebenkostenabrechnung in der Schweiz</a></li><li><a href="/open-source-vs-kommerzielle-software/" hreflang="de">Open Source oder kommerzielle Software</a></li></ul></div>
 			<div><h2>Loslegen</h2><ul><li><a href="https://github.com/rudini/Dwello/blob/main/docs/installation.md" rel="noopener">Anleitung zum Einrichten</a></li><li><a href="https://demo.dwello.ch/dashboard" rel="noopener">Demo</a></li><li><a href="#gehostet">Gehostete Lösung</a></li><li><a href="#faq">Häufige Fragen</a></li></ul></div>
 			<div><h2>Community</h2><ul><li><a href="https://github.com/rudini/Dwello" rel="noopener">GitHub</a></li><li><a href="https://github.com/rudini/Dwello/issues" rel="noopener">Fehler melden</a></li><li><a href="brand.html">Markenhandbuch</a></li></ul></div>
 		</div>
 		<div class="legal">
 			<span>© 2026 Roger Rudin · Gemacht für die Schweiz · Lizenz <a href="https://github.com/rudini/Dwello/blob/main/LICENSE" rel="noopener">AGPL-3.0-or-later</a></span>
 			<span class="legal-links"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutzerklärung</a></span>
-			<nav class="langs" aria-label="Sprache wählen"><a href="index.html" hreflang="de" lang="de" aria-current="page">DE</a><a href="fr/index.html" hreflang="fr" lang="fr">FR</a><a href="it/index.html" hreflang="it" lang="it">IT</a><a href="en/index.html" hreflang="en" lang="en">EN</a></nav>
+			<nav class="langs" aria-label="Sprache wählen"><a href="/" hreflang="de" lang="de" aria-current="page">DE</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/it/" hreflang="it" lang="it">IT</a><a href="/en/" hreflang="en" lang="en">EN</a></nav>
 		</div>
 	</div>
 </footer>

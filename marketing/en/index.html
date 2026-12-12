@@ -3,29 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dwello – open source for landlords</title>
+<title>Dwello – open-source property management for landlords</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Dwello is the free open-source software for private landlords in Switzerland: utility cost statements with QR-bills, invoices by drag and drop, AI on your own computer.">
+<meta name="description" content="Free open-source property management software for Switzerland: utility cost statements with QR-bill, rental contracts, rent deposits and more.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../assets/dwello-mark.svg" type="image/svg+xml">
-<link rel="canonical" href="https://dwello.ch/en/index.html">
-<link rel="alternate" hreflang="de-CH" href="https://dwello.ch/index.html">
-<link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/index.html">
-<link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/index.html">
-<link rel="alternate" hreflang="en" href="https://dwello.ch/en/index.html">
-<link rel="alternate" hreflang="x-default" href="https://dwello.ch/index.html">
+<link rel="canonical" href="https://dwello.ch/en/">
+<link rel="alternate" hreflang="de-CH" href="https://dwello.ch/">
+<link rel="alternate" hreflang="fr-CH" href="https://dwello.ch/fr/">
+<link rel="alternate" hreflang="it-CH" href="https://dwello.ch/it/">
+<link rel="alternate" hreflang="en" href="https://dwello.ch/en/">
+<link rel="alternate" hreflang="x-default" href="https://dwello.ch/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dwello">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="https://dwello.ch/en/index.html">
-<meta property="og:title" content="Dwello – open source for landlords">
-<meta property="og:description" content="Dwello is the free open-source software for private landlords in Switzerland: utility cost statements with QR-bills, invoices by drag and drop, AI on your own computer.">
+<meta property="og:url" content="https://dwello.ch/en/">
+<meta property="og:title" content="Dwello – open-source property management for landlords">
+<meta property="og:description" content="Free open-source property management software for Switzerland: utility cost statements with QR-bill, rental contracts, rent deposits and more.">
 <meta property="og:image" content="https://dwello.ch/shots/en/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A tenant’s utility cost statement in Dwello, with the costs of each category and the share of the apartment.">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Dwello", "url": "https://dwello.ch/",
- "applicationCategory": "BusinessApplication", "operatingSystem": "Windows, macOS, Linux", "isAccessibleForFree": true,
- "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"},
- "license": "https://www.gnu.org/licenses/agpl-3.0.html", "sameAs": ["https://github.com/rudini/Dwello"]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Dwello",
+   "description": "Free open-source property management software for Switzerland: utility cost statements with QR-bill, rental contracts, rent deposits and more.",
+   "url": "https://dwello.ch/en/",
+   "inLanguage": "en",
+   "image": "https://dwello.ch/shots/en/og-preview.jpg",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Windows, macOS, Linux",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CHF"
+   },
+   "license": "https://spdx.org/licenses/AGPL-3.0-or-later.html",
+   "sameAs": [
+    "https://github.com/rudini/Dwello"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Do I need technical knowledge?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "For the setup, and after that to copy the daily backups to another device. As administrator you install new versions yourself in the browser; Dwello backs up your data first. Ask someone who knows computers and give them the guide. To work with Dwello you need no prior knowledge: every term is explained at its field."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is Dwello really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Dwello is open source and free. At most you pay for your own server or the power for your PC, and the postage for letters. If you use an external AI instead of the local one, you pay the provider directly."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many apartments is Dwello suited for?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "For private landlords with one to five buildings and up to 50 apartments. Other people, for example from your family or your fiduciary, can work along with their own access. Dwello is not made for large property management firms with teams."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is Dwello property management software?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, for private landlords who manage their property themselves. You add buildings, apartments, tenants and rental contracts with the rent deposit, keep documents and handover reports with the tenant and take payments on utility cost statements from the bank statement. Dwello keeps no accounts and does not check the monthly rent payments. Read more: Open-source property management (in German)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there an open-source alternative to commercial property management software?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, Dwello is one, made for Switzerland and for private landlords with up to 50 apartments. Depending on the vendor, commercial property management software offers more, for example accounting, support under contract or features for property management firms. The comparison shows what suits you better: Open source or commercial software (in German)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can Dwello bill the heating costs?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Dwello splits the heating costs between the apartments with a distribution key, for example by area, and over the year by a heating profile: when tenants change, a day in January counts more than one in July. For heating oil or pellets in a tank, Dwello works out the consumption from the opening stock, the deliveries and the closing stock. Dwello does not bill by the meter readings of each apartment. How the statement works: Utility cost statements in Switzerland (in German)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What happens if the AI misreads an invoice?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nothing happens without your confirmation. The AI suggests the details and Dwello tells you which ones to check. The invoice is only created once you confirm. You can also add any invoice yourself."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Has Dwello been checked legally?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No, not by a lawyer or an association. Dwello calculates by the Swiss Code of Obligations and the Tenancy Ordinance (VMWG), and automated tests check the rules from them that Dwello applies. That does not replace legal advice: in a dispute, the homeowners’ association or the conciliation authority can help you."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I try Dwello without installing anything?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The demo at demo.dwello.ch shows three buildings in Zurich, Lucerne and Interlaken with 13 apartments. It is reset every night."
+     }
+    }
+   ]
+  }
+ ]
+}
 </script>
 <style>
 /* Layout concept: the site is built like the app. Same tokens, same Inter, same panels, badges and 48 px controls;
@@ -384,12 +486,12 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 			<a href="#faq">Questions</a>
 			<a href="#open-source">Open Source</a>
 		</nav>
-		<nav class="langs head-langs" aria-label="Language"><a href="../index.html" hreflang="de" lang="de">DE</a><a href="../fr/index.html" hreflang="fr" lang="fr">FR</a><a href="../it/index.html" hreflang="it" lang="it">IT</a><a href="index.html" hreflang="en" lang="en" aria-current="page">EN</a></nav>
+		<nav class="langs head-langs" aria-label="Language"><a href="/" hreflang="de" lang="de">DE</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/it/" hreflang="it" lang="it">IT</a><a href="/en/" hreflang="en" lang="en" aria-current="page">EN</a></nav>
 		<details class="menu">
 			<summary>Menu</summary>
 			<div class="menu-panel">
 				<nav aria-label="Main navigation"><a href="#funktionen">Features</a><a href="#installieren">Set up</a><a href="#datenschutz">Privacy</a><a href="#faq">Questions</a><a href="#open-source">Open Source</a><a href="impressum.html">Legal notice</a></nav>
-				<nav class="langs" aria-label="Language"><a href="../index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../it/index.html" hreflang="it" lang="it">Italiano</a><a href="index.html" hreflang="en" lang="en" aria-current="page">English</a></nav>
+				<nav class="langs" aria-label="Language"><a href="/" hreflang="de" lang="de">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/en/" hreflang="en" lang="en" aria-current="page">English</a></nav>
 			</div>
 		</details>
 		<a class="btn btn-primary header-cta" href="https://demo.dwello.ch/dashboard" rel="noopener">See the demo</a>
@@ -404,7 +506,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 		<div class="hero-copy">
 			<span class="badge info"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Open source · Free · Made for Switzerland</span>
 			<h1>Your utility cost statement, <span>made easier.</span></h1>
-			<p class="lede">Dwello prepares the utility cost statement for private landlords: drop in the invoices, check the statement, send it with a QR-bill. Your tenants receive a letter like this one.</p>
+			<p class="lede">Dwello is free open-source property management software for private landlords in Switzerland. It prepares your utility cost statement: drop in the invoices, check the statement, send it with a QR-bill. Your tenants receive a letter like this one.</p>
 			<div class="pdfs">
 				<figure class="paper"><a href="../shots/en/pdf-page-1.webp"><img src="../shots/en/pdf-page-1.webp" width="1100" height="1555" alt="Page 1 of Nina Brunner’s utility cost statement: amount due CHF 113.75, cost overview by category."></a></figure>
 				<figure class="paper qr"><img src="../shots/en/pdf-qr-part.webp" width="1240" height="666" alt="QR payment part with the Swiss cross, account, reference and amount CHF 113.75."></figure>
@@ -545,7 +647,8 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 	<div class="wrap">
 		<div class="sec-head">
 			<span class="kicker">Everything at a glance</span>
-			<h2>What is in Dwello.</h2>
+			<h2>What Dwello brings to your property management.</h2>
+			<p>What Dwello is and is not made for: <a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Open-source property management (in German)</a>.</p>
 		</div>
 		<div class="grid-feat">
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><h3>Dark mode</h3><p>Follows your device setting. Every contrast is checked, in the dark too.</p></article>
@@ -721,6 +824,9 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 			<details open><summary>Do I need technical knowledge?</summary><p>For the setup, and after that to copy the daily backups to another device. As administrator you install new versions yourself in the browser; Dwello backs up your data first. Ask someone who knows computers and give them the guide. To work with Dwello you need no prior knowledge: every term is explained at its field.</p></details>
 			<details><summary>Is Dwello really free?</summary><p>Yes. Dwello is open source and free. At most you pay for your own server or the power for your PC, and the postage for letters. If you use an external AI instead of the local one, you pay the provider directly.</p></details>
 			<details><summary>How many apartments is Dwello suited for?</summary><p>For private landlords with one to five buildings and up to 50 apartments. Other people, for example from your family or your fiduciary, can work along with their own access. Dwello is not made for large property management firms with teams.</p></details>
+			<details><summary>Is Dwello property management software?</summary><p>Yes, for private landlords who manage their property themselves. You add buildings, apartments, tenants and rental contracts with the rent deposit, keep documents and handover reports with the tenant and take payments on utility cost statements from the bank statement. Dwello keeps no accounts and does not check the monthly rent payments. Read more: <a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Open-source property management (in German)</a>.</p></details>
+			<details><summary>Is there an open-source alternative to commercial property management software?</summary><p>Yes, Dwello is one, made for Switzerland and for private landlords with up to 50 apartments. Depending on the vendor, commercial property management software offers more, for example accounting, support under contract or features for property management firms. The comparison shows what suits you better: <a href="/open-source-vs-kommerzielle-software/" hreflang="de">Open source or commercial software (in German)</a>.</p></details>
+			<details><summary>Can Dwello bill the heating costs?</summary><p>Yes. Dwello splits the heating costs between the apartments with a distribution key, for example by area, and over the year by a heating profile: when tenants change, a day in January counts more than one in July. For heating oil or pellets in a tank, Dwello works out the consumption from the opening stock, the deliveries and the closing stock. Dwello does not bill by the meter readings of each apartment. How the statement works: <a href="/nebenkostenabrechnung-schweiz/" hreflang="de">Utility cost statements in Switzerland (in German)</a>.</p></details>
 			<details><summary>What happens if the AI misreads an invoice?</summary><p>Nothing happens without your confirmation. The AI suggests the details and Dwello tells you which ones to check. The invoice is only created once you confirm. You can also add any invoice yourself.</p></details>
 			<details><summary>Has Dwello been checked legally?</summary><p>No, not by a lawyer or an association. Dwello calculates by the Swiss Code of Obligations and the Tenancy Ordinance (VMWG), and automated tests check the rules from them that Dwello applies. That does not replace legal advice: in a dispute, the homeowners’ association or the conciliation authority can help you.</p></details>
 			<details><summary>Can I try Dwello without installing anything?</summary><p>Yes. The demo at demo.dwello.ch shows three buildings in Zurich, Lucerne and Interlaken with 13 apartments. It is reset every night.</p></details>
@@ -768,14 +874,14 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 				<a class="logo" href="#top" aria-label="Dwello, to the home page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><svg class="wm" viewBox="0 0 6488 1512" aria-hidden="true"><use href="#wm"/></svg></a>
 				<p style="max-width:24em">Open-source software for private landlords in Switzerland.</p>
 			</div>
-			<div><h2>Product</h2><ul><li><a href="#funktionen">Features</a></li><li><a href="#datenschutz">Privacy</a></li></ul></div>
+			<div><h2>Product</h2><ul><li><a href="#funktionen">Features</a></li><li><a href="#datenschutz">Privacy</a></li><li><a href="/liegenschaftsverwaltung-open-source/" hreflang="de">Open-source property management (in German)</a></li><li><a href="/nebenkostenabrechnung-schweiz/" hreflang="de">Utility cost statements in Switzerland (in German)</a></li><li><a href="/open-source-vs-kommerzielle-software/" hreflang="de">Open source or commercial software (in German)</a></li></ul></div>
 			<div><h2>Get started</h2><ul><li><a href="https://github.com/rudini/Dwello/blob/main/docs/installation.md" rel="noopener">Setup guide</a></li><li><a href="https://demo.dwello.ch/dashboard" rel="noopener">Demo</a></li><li><a href="#gehostet">Hosted solution</a></li><li><a href="#faq">FAQ</a></li></ul></div>
 			<div><h2>Community</h2><ul><li><a href="https://github.com/rudini/Dwello" rel="noopener">GitHub</a></li><li><a href="https://github.com/rudini/Dwello/issues" rel="noopener">Report a bug</a></li><li><a href="../brand.html">Brand manual</a></li></ul></div>
 		</div>
 		<div class="legal">
 			<span>© 2026 Roger Rudin · Made for Switzerland · Licence <a href="https://github.com/rudini/Dwello/blob/main/LICENSE" rel="noopener">AGPL-3.0-or-later</a></span>
 			<span class="legal-links"><a href="impressum.html">Legal notice</a> · <a href="datenschutz.html">Privacy statement</a></span>
-			<nav class="langs" aria-label="Choose language"><a href="../index.html" hreflang="de" lang="de">DE</a><a href="../fr/index.html" hreflang="fr" lang="fr">FR</a><a href="../it/index.html" hreflang="it" lang="it">IT</a><a href="index.html" hreflang="en" lang="en" aria-current="page">EN</a></nav>
+			<nav class="langs" aria-label="Choose language"><a href="/" hreflang="de" lang="de">DE</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/it/" hreflang="it" lang="it">IT</a><a href="/en/" hreflang="en" lang="en" aria-current="page">EN</a></nav>
 		</div>
 	</div>
 </footer>

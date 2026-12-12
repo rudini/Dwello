@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liegenschaftsverwaltung mit Open Source – Dwello</title>
+<meta name="description" content="Liegenschaftsverwaltung mit Dwello: Mietverträge, Mietzinsdepot, Dokumente, Übergabeprotokolle und Bankauszug. Kostenlos und Open Source, für die Schweiz.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/dwello-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://dwello.ch/liegenschaftsverwaltung-open-source/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Dwello">
+<meta property="og:locale" content="de_CH">
+<meta property="og:url" content="https://dwello.ch/liegenschaftsverwaltung-open-source/">
+<meta property="og:title" content="Liegenschaftsverwaltung mit Open Source – Dwello">
+<meta property="og:description" content="Liegenschaftsverwaltung mit Dwello: Mietverträge, Mietzinsdepot, Dokumente, Übergabeprotokolle und Bankauszug. Kostenlos und Open Source, für die Schweiz.">
+<meta property="og:image" content="https://dwello.ch/shots/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die Nebenkostenabrechnung eines Mieters in Dwello, mit den Kosten jeder Kategorie und dem Anteil seiner Wohnung.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Guide pages (liegenschaftsverwaltung-open-source/, nebenkostenabrechnung-schweiz/, open-source-vs-kommerzielle-software/):
+   the app's tokens and a readable text column, like the imprint */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+	--canvas: #f5f7f8; --surface: #ffffff; --line: #d3dae0; --line-strong: #68747f; --ink: #161c21; --ink-muted: #3f4a54;
+	--accent: #1b5873; --accent-strong: #123f54; --accent-soft: #e3eef3; --on-accent: #ffffff; --focus: #1b5873;
+	--font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--canvas: #111518; --surface: #1a1f23; --line: #3a444c; --line-strong: #8693a0; --ink: #eceff2; --ink-muted: #b4bec7;
+		--accent: #86bfda; --accent-strong: #b3d8ea; --accent-soft: #172c37; --on-accent: #0d1a20; --focus: #f0c27a;
+		color-scheme: dark;
+	}
+	:root:not([data-theme="light"]) .logo .l { display: none; }
+	:root:not([data-theme="light"]) .logo .d { display: block; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1.0625rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 12px 16px; background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 6px; font-weight: 600; }
+.skip:focus { top: 16px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header .wrap, .site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 64px; }
+.logo { display: inline-flex; align-items: center; min-height: 48px; }
+.logo img { width: 120px; height: 30px; }
+.logo .d { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 6px; font: 600 1rem/1 var(--font); text-decoration: none; border: 2px solid transparent; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-secondary { background: var(--surface); color: var(--accent); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--accent); }
+.prose { padding-block: 48px 64px; }
+.prose .kicker { margin: 0 0 8px; font-weight: 600; font-size: 0.9375rem; color: var(--accent); }
+.prose h1, .prose h2 { overflow-wrap: break-word; }
+.prose h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 24px; }
+.prose h2 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.015em; margin: 40px 0 12px; }
+.prose h3 { font-size: 1.125rem; margin: 24px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 12px; }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+.prose .lead { font-size: 1.1875rem; color: var(--ink-muted); }
+.prose .note { padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.next { margin-top: 48px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.next h2 { margin-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--ink-muted); font-size: 0.9375rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--ink-muted); font-weight: 600; }
+.site-footer nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+ {"@type": "ListItem", "position": 1, "name": "Dwello", "item": "https://dwello.ch/"},
+ {"@type": "ListItem", "position": 2, "name": "Liegenschaftsverwaltung mit Open Source", "item": "https://dwello.ch/liegenschaftsverwaltung-open-source/"}]}
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="site-header">
+	<div class="wrap">
+		<a class="logo" href="/" aria-label="Dwello, zur Startseite"><img class="l" src="/assets/dwello-logo.svg" alt=""><img class="d" src="/assets/dwello-logo-dark.svg" alt=""></a>
+		<a class="btn btn-secondary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a>
+	</div>
+</header>
+<main class="wrap prose" id="inhalt" tabindex="-1">
+	<p class="kicker">Ratgeber für Vermieter</p>
+	<h1>Liegenschafts&shy;verwaltung mit Open Source</h1>
+	<p class="lead">Dwello ist kostenlose Open-Source-Software für private Vermieterinnen und Vermieter in der Schweiz, die ihre Liegenschaft selbst verwalten. Hier lesen Sie, was Dwello abdeckt, für wen es gemacht ist und für wen nicht.</p>
+
+	<h2>Was Dwello abdeckt</h2>
+
+	<h3>Gebäude und Wohnungen</h3>
+	<p>Sie erfassen Ihre Gebäude mit den Wohnungen, ihrer Fläche, dem Stockwerk und der Zimmeranzahl. Gebäude und Wohnungen können Sie aus dem eidgenössischen Gebäude- und Wohnungsregister übernehmen.</p>
+
+	<h3>Mieter und Mietverträge</h3>
+	<p>Zu jedem Mieter erfassen Sie den Mietvertrag, befristet oder unbefristet: die Nettomiete, das Akonto oder die Nebenkostenpauschale und die Nebenkosten, die der Vertrag vereinbart. Ändert das Akonto, erfassen Sie den neuen Betrag mit dem Tag, ab dem er gilt. Beim Vertragsende zeigt Dwello die Kündigungsfrist und fragt nach der neuen Adresse des Mieters.</p>
+
+	<h3>Mietzinsdepot</h3>
+	<p>Beim Mietvertrag halten Sie Betrag, Bank, Konto- oder Depotnummer, das Einzahlungsdatum und den Stand des Mietzinsdepots fest. Ist der Betrag höher als dreimal das monatliche Total, warnt Dwello: Bei Wohnungen darf der Vermieter höchstens drei Monatszinse verlangen (Art. 257e Abs. 2 OR). Nach dem Vertragsende erinnert Sie die Übersicht daran, das Mietzinsdepot freizugeben, wenn Sie nichts mehr fordern. Sie nennt den Tag ein Jahr nach dem Vertragsende: Bis dann müssen Sie Forderungen rechtlich geltend machen, sonst kann der Mieter das Geld selbst von der Bank zurückverlangen.</p>
+
+	<h3>Dokumente pro Mieter</h3>
+	<p>Briefe, Abrechnungen, Mahnungen und Übergabeprotokolle liegen beim Mieter an einem Ort. Weitere Dokumente, etwa den unterschriebenen Mietvertrag, laden Sie dazu hoch.</p>
+
+	<h3>Übergabeprotokolle auf dem Handy</h3>
+	<p>Bei Einzug und Auszug gehen Sie mit dem Handy Raum für Raum durch die Wohnung und halten Mängel, Zählerstände und die übergebenen Schlüssel fest. Beim Auszug halten Sie auch fest, ob der Mieter für einen Mangel haftet oder ob es normale Abnützung ist. Dwello macht daraus ein PDF in der Sprache des Mieters, das Sie beide auf Papier unterschreiben.</p>
+
+	<h3>Zahlungen aus dem Bankauszug</h3>
+	<p>Laden Sie den Bankauszug Ihrer Bank hoch, im Format camt.053 oder camt.054. Dwello schlägt daraus Zahlungen auf offene Nebenkostenabrechnungen vor: mit der QR-Referenz der Abrechnung oder mit genau dem offenen Betrag und dem Namen des Mieters. Erst wenn Sie bestätigen, hält Dwello die Zahlungen fest. Die Datei selbst speichert Dwello nicht.</p>
+
+	<h3>Rechnungen und Nebenkostenabrechnung</h3>
+	<p>Rechnungen ziehen Sie als PDF in Dwello. Eine KI liest Betrag, Datum und Kategorie, und erst wenn Sie bestätigen, wird die Rechnung erstellt. Daraus macht Dwello die Nebenkostenabrechnung mit QR-Rechnung und, wenn eine Zahlung ausbleibt, die Zahlungserinnerung und die Mahnungen. Mehr dazu: <a href="/nebenkostenabrechnung-schweiz/">Nebenkostenabrechnung in der Schweiz</a>.</p>
+
+	<h3>Jahresbericht, Benutzer und Ihre Daten</h3>
+	<p>Pro Gebäude und Kalenderjahr zeigt der Jahresbericht den vereinbarten Mietertrag und die Kosten, die Sie selbst tragen, als PDF und CSV für die Steuererklärung oder die Treuhand. Weitere Personen arbeiten mit eigenem Zugang mit: als Administrator, als Verwalter oder als Betrachter, der nichts ändert. Dwello sichert Ihre Daten jeden Tag verschlüsselt, und als Administrator exportieren Sie jederzeit alle Daten als ZIP-Datei.</p>
+	<p>Dwello selbst, die Abrechnungen und die Briefe gibt es auf Deutsch, Französisch, Italienisch und Englisch.</p>
+
+	<h2>Für wen Dwello gemacht ist</h2>
+	<ul>
+		<li>Für private Vermieterinnen und Vermieter mit einem bis fünf Gebäuden und bis zu 50 Wohnungen.</li>
+		<li>Für Menschen, die das nur ein paar Mal im Jahr machen: Jedes Feld erklärt seinen Begriff, und bevor etwas Endgültiges passiert, sagt Dwello, was passiert.</li>
+		<li>Für alle, die ihre Daten und die ihrer Mieter auf dem eigenen Server behalten wollen.</li>
+		<li>Für Vermieter, die mit der Familie oder der Treuhand zusammenarbeiten: Jede Person bekommt einen eigenen Zugang.</li>
+	</ul>
+
+	<h2>Für wen Dwello nicht gemacht ist</h2>
+	<ul>
+		<li>Für grosse Verwaltungen mit Teams und vielen Liegenschaften.</li>
+		<li>Wenn Sie eine Buchhaltung brauchen: Dwello führt keine. Der Jahresbericht als CSV hilft aber Ihrer Treuhand.</li>
+		<li>Wenn Sie die monatlichen Mietzinszahlungen kontrollieren wollen: Dwello rechnet das vereinbarte Akonto ab und hält nur Zahlungen auf Nebenkostenabrechnungen fest.</li>
+		<li>Wenn Sie Heizkosten nach den Zählerständen der einzelnen Wohnungen abrechnen müssen.</li>
+		<li>Für die Verwaltung einer Stockwerkeigentümergemeinschaft.</li>
+		<li>Wenn niemand Dwello für Sie einrichten kann: Die Einrichtung macht einmal jemand, der sich mit Computern auskennt. Eine gehostete Lösung prüfen wir, es gibt sie aber noch nicht.</li>
+	</ul>
+
+	<h2>Was Open Source für Sie heisst</h2>
+	<p>Der ganze Quellcode ist öffentlich, unter der Lizenz GNU AGPL-3.0-or-later. Es gibt kein Abo, keine Limite pro Wohnung und keine Funktion, die später kostenpflichtig wird. Sie bezahlen höchstens Ihren eigenen Server oder den Strom für Ihren PC. Wie sich das von kommerzieller Software unterscheidet, lesen Sie unter <a href="/open-source-vs-kommerzielle-software/">Open Source oder kommerzielle Software</a>.</p>
+
+	<section class="next" aria-labelledby="weiter">
+		<h2 id="weiter">Dwello ausprobieren</h2>
+		<p>Die Demo zeigt drei Gebäude in Zürich, Luzern und Interlaken mit 13 Wohnungen. Sie wird jede Nacht zurückgesetzt.</p>
+		<div class="actions"><a class="btn btn-primary" href="https://demo.dwello.ch/dashboard" rel="noopener">Demo ansehen</a><a class="btn btn-secondary" href="/#installieren">So kommen Sie zu Dwello</a></div>
+	</section>
+</main>
+<footer class="site-footer">
+	<div class="wrap">
+		<span>© 2026 Roger Rudin</span>
+		<nav aria-label="Weitere Seiten"><a href="/">Startseite</a><a href="/liegenschaftsverwaltung-open-source/" aria-current="page">Liegenschaftsverwaltung mit Open Source</a><a href="/nebenkostenabrechnung-schweiz/">Nebenkostenabrechnung in der Schweiz</a><a href="/open-source-vs-kommerzielle-software/">Open Source oder kommerzielle Software</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutzerklärung</a></nav>
+	</div>
+</footer>
+</body>
+</html>

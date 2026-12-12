@@ -4,12 +4,15 @@ Each i18n/<lang>.json maps a German text (a whole text node or attribute value) 
 keys prefixed "js:" replace a string in the page script, "code:" a fragment inside the terminal blocks.
 The build fails when a key is found on no page, and lists German text left in the result.
 
+It also fills the JSON-LD block of each page (German included) from the page itself: the app from its
+description and address, the FAQ from the questions of the FAQ section, so the structured data never drifts.
+
 Run: python3 marketing/i18n/build.py
 """
 import json
 import re
 import sys
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -48,6 +51,32 @@ def texts(html):
     return found
 
 
+def structured_data(page):
+    """The page's JSON-LD (SoftwareApplication and FAQPage) from its own title, description, address and FAQ."""
+    block = re.search(r'(<script type="application/ld\+json">\n).*?(\n</script>)', page, re.S)
+    if not block:
+        return page
+
+    def meta(key):
+        return unescape(re.search(rf'<meta (?:name|property)="{key}" content="([^"]*)"', page).group(1))
+
+    def plain(html):
+        return unescape(re.sub(r"<[^>]+>", "", html)).replace("\u00ad", "").strip()
+
+    faq = re.search(r'<div class="faq">(.*?)</div>', page, re.S).group(1)
+    app = {"@type": "SoftwareApplication", "name": "Dwello", "description": meta("description"),
+           "url": re.search(r'rel="canonical" href="([^"]+)"', page).group(1),
+           "inLanguage": re.search(r'<html lang="([^"]+)"', page).group(1), "image": meta("og:image"),
+           "applicationCategory": "BusinessApplication", "operatingSystem": "Windows, macOS, Linux",
+           "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"},
+           "license": "https://spdx.org/licenses/AGPL-3.0-or-later.html", "sameAs": ["https://github.com/rudini/Dwello"]}
+    questions = {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+        for q, a in re.findall(r"<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>", faq)]}
+    data = json.dumps({"@context": "https://schema.org", "@graph": [app, questions]}, ensure_ascii=False, indent=1)
+    return page[:block.end(1)] + data.replace("</", "<\\/") + page[block.start(2):]
+
+
 def build(lang, tag, name, page, table, used):
     for german, text in sorted(table.items(), key=lambda kv: -len(kv[0])):
         if german.startswith(("js:", "code:")):
@@ -80,12 +109,16 @@ def build(lang, tag, name, page, table, used):
     # other links to a page: to the one in this language when it is built, else to the German one
     page = re.sub(r'href="([a-z]+\.html)"', lambda m: m.group(0) if m.group(1) in PAGES else f'href="../{m.group(1)}"', page)
     page = page.replace(f'href="../{lang}/', 'href="')
+    # the home page of this language (/ is the German one, also in the language menu)
+    page = re.sub(r'href="/"(?! hreflang="de")', f'href="/{lang}/"', page)
     page = page.replace(' aria-current="page"', "")
-    page = re.sub(rf'(href="{name}" hreflang="{lang}" lang="{lang}")', r'\1 aria-current="page"', page)
+    current = f"/{lang}/" if name == "index.html" else name
+    page = re.sub(rf'(href="{current}" hreflang="{lang}" lang="{lang}")', r'\1 aria-current="page"', page)
     page = page.replace(f'<a href="{name}">', f'<a href="{name}" aria-current="page">') if name != "index.html" else page
     left = [t for t in texts(page) if t not in SAME and GERMAN.search(t)]
     for t in left:
         print(f"{lang}: German left? {t[:90]}")
+    page = structured_data(page)
     out = ROOT / lang / name
     out.parent.mkdir(exist_ok=True)
     out.write_text(page)
@@ -93,6 +126,8 @@ def build(lang, tag, name, page, table, used):
 
 
 if __name__ == "__main__":
+    home = ROOT / "index.html"
+    home.write_text(structured_data(home.read_text()))
     for lang, tag in LANGS.items():
         table, used = json.loads((ROOT / "i18n" / f"{lang}.json").read_text()), set()
         for name in PAGES:
