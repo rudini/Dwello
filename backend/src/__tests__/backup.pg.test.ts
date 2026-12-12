@@ -88,6 +88,8 @@ describe('Sicherung', () => {
 		await query('postgres', `CREATE DATABASE "${empty}"`);
 		databases.push(empty);
 		const keys = await folder();
+		// an older installation left its keys to root, readable by all
+		for (const name of ['encryption_key', 'jwt_secret']) await writeFile(join(keys, name), 'alt', { mode: 0o444 });
 		await restoreBackup(file, code, `${server}/${empty}`, keys, migrations);
 
 		expect(await query(empty, 'SELECT name FROM buildings')).toEqual([{ name: 'Lindenhof' }]);
@@ -95,6 +97,8 @@ describe('Sicherung', () => {
 		expect(await readFile(join(keys, 'jwt_secret'), 'utf8')).toBe(secrets.jwt_secret);
 		// #1502: readable by the backend's user only
 		for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).mode & 0o777).toBe(0o400);
+		// as root (the restore service) the keys go to the backend's user, also from files an older installation left to root
+		if (process.getuid!() === 0) for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).uid).toBe(1000);
 	}, 60_000);
 
 	it('ersetzt bei der Wiederherstellung den neueren Stand und zieht spätere Migrationen nach', async () => {
