@@ -8,7 +8,9 @@ export const openAnnualReport =
 	(buildingId: string, year: number): Activity =>
 	(actor) =>
 		actor.attemptsTo(
-			openPage('/analytics'),
+			// with the building: the years offered are those of the building shown, and without it that is the first
+			// by name of all scenarios running, whose data may begin after the year asked for
+			openPage(`/analytics?building=${buildingId}`),
 			Select.option(buildingId).from(annualReportBuilding),
 			Select.option(String(year)).from(annualReportYear),
 			Click.on(showAnnualReport),
