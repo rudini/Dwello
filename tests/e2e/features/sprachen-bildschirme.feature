@@ -433,6 +433,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | terms                  | demo                |
       | analytics              | default             |
       | analytics              | running-year        |
+      | analytics              | no-costs            |
       | analytics              | empty               |
       | reports                | default             |
       | reports                | empty               |

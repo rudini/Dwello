@@ -44,6 +44,30 @@ describe('Jahresbericht auf «Auswertungen»', () => {
 		expect(byTestId('annual-report-current-year')).toBeNull();
 	});
 
+	// #1629: a part without rows keeps its heading and its notes; no table with only its head
+	it('zeigt für einen Teil ohne Zeilen die Überschrift und die Hinweise, aber keine Tabelle', () => {
+		const shown = data(2025, 2026);
+		show(AnalyticsPage, {
+			data: {
+				...shown,
+				report: {
+					...shown.report,
+					sections: [
+						...shown.report.sections,
+						{ key: 'costs' as const, heading: 'Kosten', help: 'Hilfe', notes: ['Keine'], rows: [] }
+					]
+				}
+			}
+		});
+		const costs = byTestId('annual-report-costs')!;
+		expect(costs.querySelector('table')).toBeNull();
+		expect(costs.querySelector('h3')?.textContent).toBe('Kosten');
+		expect(costs.querySelector('[data-testid="annual-report-note"]')?.textContent).toBe('Keine');
+		expect(byTestId('annual-report-income')!.querySelector('table caption')?.textContent).toBe(
+			'Mietertrag'
+		);
+	});
+
 	it('führt ohne Gebäude zum Erfassen eines Gebäudes', () => {
 		show(AnalyticsPage, { data: { ...frame, buildings: [], report: null } });
 		expect(byTestId('analytics-empty')?.querySelector('a')?.getAttribute('href')).toBe(

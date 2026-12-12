@@ -1,7 +1,7 @@
 import type { DataTable } from 'playwright-bdd';
 import { createBdd } from 'playwright-bdd';
 import { test } from '../fixtures/test';
-import { annualReportCellsOf, annualReportDownloadCount, annualReportHelpOf, annualReportNotesText, annualReportTitle, buildingsInOrder, csvAmountsOf } from '../questions/annual-report';
+import { annualReportCellsOf, annualReportDownloadCount, annualReportHelpOf, annualReportNotesText, annualReportTableCount, annualReportTitle, buildingsInOrder, csvAmountsOf } from '../questions/annual-report';
 import { downloadedFileName, downloadedPdfText } from '../questions/download';
 import { chooseReportBuilding, downloadAnnualReport, openAnnualReport } from '../tasks/annual-report';
 
@@ -33,6 +33,11 @@ Then(
 
 Then('nennt der Jahresbericht {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(annualReportNotesText).toContain(text);
+});
+
+// #1629: without rows a sentence says so; no table with only its head
+Then('zeigt der Jahresbericht zu den Kosten keine Tabelle', async ({ verwalter }) => {
+	await verwalter.sees(annualReportTableCount('costs')).toBe(0);
 });
 
 Then(

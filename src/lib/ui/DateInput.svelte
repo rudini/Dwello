@@ -155,7 +155,8 @@
 		{optional}
 	>
 		{#snippet children(control)}
-			<div class="flex gap-2">
+			<!-- #1629: as wide as a text field; the calendar button stands inside the frame, the date ends before it -->
+			<div class="relative">
 				<input
 					bind:this={input}
 					id={control.id}
@@ -170,13 +171,16 @@
 					aria-required={!optional}
 					aria-describedby={[control.describedBy, value && wordsId].filter(Boolean).join(' ')}
 					aria-invalid={control.invalid || undefined}
-					class="{controlClass(control.invalid)} tabular-nums"
+					class="{controlClass(control.invalid)} pr-14 tabular-nums"
 					data-testid={testid}
 				/>
 				<!-- the browser's own calendar lies invisibly over the button: on iOS only a tap that lands on the date field opens
 				     its picker (#1653); the button below stays for keyboard and screen reader. Typing stays in the text field.
-				     In no form (form=""): the page checks the date, a browser's own check (WebKit) stopped the form here (#566) -->
-				<div class="relative shrink-0 rounded-control hover:bg-sunken">
+				     In no form (form=""): the page checks the date, a browser's own check (WebKit) stopped the form here (#566).
+				     The hover stays inside the field's border: a transparent border of its width, the background clipped to it -->
+				<div
+					class="absolute right-0 top-0 flex size-12 items-center justify-center rounded-control border-2 border-transparent bg-clip-padding hover:bg-sunken"
+				>
 					<IconButton
 						icon="calendar"
 						label={m.ui_date_open_calendar({ label })}
@@ -189,7 +193,7 @@
 						form=""
 						tabindex="-1"
 						aria-hidden="true"
-						class="absolute inset-0 size-full opacity-0"
+						class="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 opacity-0"
 						{value}
 						{min}
 						onclick={(event) => {
