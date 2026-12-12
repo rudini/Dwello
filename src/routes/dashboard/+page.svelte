@@ -38,9 +38,10 @@
 	{#if !data.viewer}
 		<section aria-labelledby="quick-heading" class="flex flex-col gap-4">
 			<h2 id="quick-heading" class="text-xl font-bold text-ink md:text-2xl">{m.dashboard_quick_heading()}</h2>
-			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<!-- #1628: five tiles stand three and two; two side by side, the fifth takes the row: none alone in half a row -->
+			<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="quick-actions">
 				{#each quickActions as action (action.href)}
-					<li>
+					<li class="sm:last:col-span-2 lg:last:col-span-1" data-testid="quick-action-item">
 						<a
 							href={action.href}
 							data-testid="quick-action"
