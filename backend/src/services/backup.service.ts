@@ -7,7 +7,7 @@
 
 import { spawn } from 'child_process';
 import { createReadStream } from 'fs';
-import { chmod, copyFile, mkdtemp, open, readdir, rename, rm, unlink, writeFile } from 'fs/promises';
+import { chmod, chown, copyFile, mkdtemp, open, readdir, rename, rm, stat, unlink, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import pg from 'pg';
@@ -230,9 +230,13 @@ export async function restoreBackup(
 		for (const name of ['encryption_key', 'jwt_secret'] as const) {
 			const value = secrets[name];
 			if (typeof value !== 'string' || !value) continue;
-			await rm(join(secretsDir, name), { force: true });
-			await writeFile(join(secretsDir, name), value);
-			await chmod(join(secretsDir, name), 0o444);
+			const path = join(secretsDir, name);
+			// the file keeps its reader (#1502); without one (a new volume) it is the backend's user bun, 1000
+			const owner = await stat(path).then((s) => ({ uid: s.uid, gid: s.gid }), () => ({ uid: 1000, gid: 1000 }));
+			await rm(path, { force: true });
+			await writeFile(path, value, { mode: 0o400 });
+			await chown(path, owner.uid, owner.gid).catch(() => {});
+			await chmod(path, 0o400);
 		}
 		await migrate(url, migrations);
 		if (inForce)

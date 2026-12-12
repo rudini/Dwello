@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-type Service = { image?: string; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[]; networks?: string[] };
+type Service = { image?: string; command?: string[]; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[]; networks?: string[] };
 type Compose = { name?: string; version?: string; services: Record<string, Service>; networks?: Record<string, { internal?: boolean }>; configs?: Record<string, { content: string }> };
 
 const root = join(import.meta.dir, '../../..');
@@ -32,6 +32,26 @@ describe('Installation mit compose.yaml', () => {
 		expect(script).toBe(read('docker/init-secrets.sh'));
 		// ./backups is the data folder Docker makes next to the file; no mount needs a file of the clone
 		expect(published.services.secrets.volumes!.filter((volume) => volume.includes('init-secrets'))).toEqual([]);
+	});
+
+	// #1502: a service sees the key it reads, not the others; the backend keeps the whole set
+	it('gibt jedem Dienst nur das Volume mit seinem Schlüssel', () => {
+		const secretVolumes = (compose: Compose) =>
+			Object.fromEntries(
+				Object.entries(compose.services)
+					.map(([name, service]) => [name, (service.volumes ?? []).filter((volume) => volume.includes('dwello_secrets')).map((volume) => volume.replace(/:ro$/, '').split(':')[0])])
+					.filter(([, volumes]) => volumes.length)
+			);
+		const expected = {
+			frontend: ['dwello_secrets_frontend'],
+			backend: ['dwello_secrets'],
+			postgres: ['dwello_secrets_postgres'],
+			restore: ['dwello_secrets']
+		};
+		expect(secretVolumes(built)).toEqual({ secrets: ['dwello_secrets', 'dwello_secrets_frontend', 'dwello_secrets_postgres', 'dwello_secrets_updater'], ...expected });
+		expect(secretVolumes(published)).toEqual({ secrets: ['dwello_secrets', 'dwello_secrets_frontend', 'dwello_secrets_postgres', 'dwello_secrets_updater'], ...expected, updater: ['dwello_secrets_updater'] });
+		expect(published.services.secrets.command).toEqual(['sh', '/init-secrets.sh', '/run/dwello', '/pgdata', '/backups', '/run/dwello-frontend', '/run/dwello-postgres', '/run/dwello-updater']);
+		expect(built.services.secrets.command).toEqual(published.services.secrets.command);
 	});
 
 	// a folder other than «Dwello» keeps the volumes of an installation from a clone

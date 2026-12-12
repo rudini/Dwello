@@ -3,7 +3,7 @@
  */
 
 import { afterAll, describe, expect, it } from 'bun:test';
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import pg from 'pg';
@@ -93,6 +93,8 @@ describe('Sicherung', () => {
 		expect(await query(empty, 'SELECT name FROM buildings')).toEqual([{ name: 'Lindenhof' }]);
 		expect(await readFile(join(keys, 'encryption_key'), 'utf8')).toBe(secrets.encryption_key);
 		expect(await readFile(join(keys, 'jwt_secret'), 'utf8')).toBe(secrets.jwt_secret);
+		// #1502: readable by the backend's user only
+		for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).mode & 0o777).toBe(0o400);
 	}, 60_000);
 
 	it('ersetzt bei der Wiederherstellung den neueren Stand und zieht spätere Migrationen nach', async () => {
