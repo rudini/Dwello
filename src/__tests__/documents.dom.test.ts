@@ -162,8 +162,8 @@ describe('Dokumente', () => {
 		// `download`, which saved the error page as a file too (the backend sends the file as an attachment)
 		expect(byTestId('document-pdf-link')!.hasAttribute('data-sveltekit-reload')).toBe(true);
 		expect(byTestId('document-pdf-link')!.hasAttribute('download')).toBe(false);
-		// #1626: beside the text the button keeps its width, so its label stays on one line
-		expect(byTestId('document-pdf-link')!.parentElement!.classList.contains('md:shrink-0')).toBe(true);
+		// #1626, #1646: beside the text (in the row's action part) the button keeps its width, so its label stays on one line
+		expect(byTestId('document-pdf-link')!.parentElement!.classList.contains('@4xl:shrink-0')).toBe(true);
 	});
 
 	// #969 (Fachreview 969-1 V-1): ein PDF vor der Änderung ging nicht nachweislich an den Mieter: ohne Weg und Versandstatus

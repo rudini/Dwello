@@ -122,7 +122,7 @@
 			bind:this={list}
 			tabindex="-1"
 			aria-label={m.nav_documents()}
-			class="flex flex-col divide-y divide-line"
+			class="flex flex-col divide-y divide-line @container"
 			data-testid="tenant-documents"
 		>
 			{#each numberedUploads(documents) as document (document.id)}

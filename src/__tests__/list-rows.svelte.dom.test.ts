@@ -3,10 +3,12 @@ import { row } from '$lib/ui/ResultList.svelte';
 import ApartmentRow from '../routes/apartments/ApartmentRow.svelte';
 import ApartmentsByFloor from '../routes/buildings/[id]/ApartmentsByFloor.svelte';
 import ContractRow from '../routes/contracts/ContractRow.svelte';
+import DocumentItem from '../routes/documents/DocumentItem.svelte';
 import InvoiceRow from '../routes/invoices/InvoiceRow.svelte';
 import InvoiceItems from '../routes/invoices/InvoiceItems.svelte';
 import StatementRow from '../routes/statements/StatementRow.svelte';
 import TenantRow from '../routes/tenants/TenantRow.svelte';
+import TenantDocumentRow from '../routes/tenants/[id]/TenantDocumentRow.svelte';
 import { byTestId, show } from './helpers/dom';
 
 const part = (item: HTMLElement, classes: string) =>
@@ -69,6 +71,21 @@ const apartment = {
 	rooms: 3.5,
 	area: 70,
 	status: 'vacant'
+};
+const letter = {
+	id: 'd1',
+	tenantId: 't1',
+	statementId: 's1',
+	type: 'reminder',
+	title: 'Zahlungserinnerung',
+	fileName: 'zahlungserinnerung.pdf',
+	channel: 'letter',
+	status: 'to_send',
+	sentAt: null,
+	deliveryError: null,
+	createdAt: '2025-03-01T00:00:00Z',
+	tenantName: 'Anna Keller',
+	statementNumber: 'NK-2024-001'
 };
 
 // #1626: every list shows its records in the one row of `ResultList`
@@ -187,5 +204,47 @@ describe('Zeilen der Listen', () => {
 		expect(parts[1].className).toContain(row.context);
 		expect(parts[2].className).toBe(row.status);
 		expect(text(parts[2])).toBe('Leer');
+	});
+
+	// #1646: a document has no page of its own, so its row is no link and does not light up; the parts are the same
+	it.each([
+		['Dokumente', DocumentItem, { document: letter, showTenant: true }],
+		['Dokumente eines Mieters', TenantDocumentRow, { document: letter, ondelete: () => {} }]
+	])('zeigt einen Brief unter «%s» mit Name, Versandstatus und Aktionen', (_, component, props) => {
+		show(component as never, props as never);
+		const item = byTestId('document-row')!;
+		expect(item.className).toBe(row.plain);
+		const parts = [...item.children] as HTMLElement[];
+		expect(parts.map((el) => el.className)).toEqual([row.name, row.status, row.action]);
+		expect(text(parts[0])).toContain('Zahlungserinnerung · NK-2024-001');
+		expect(text(parts[0])).toContain('01.03.2025');
+		expect(text(parts[1])).toBe('Zu versenden');
+		expect(parts[1].querySelector('[data-testid="document-status"]')).not.toBeNull();
+		expect(parts[2].querySelector('[data-testid="document-pdf-link"]')).not.toBeNull();
+	});
+
+	it('hält bei einem Dokument ohne Versandstatus die Spalte des Status frei', () => {
+		show(DocumentItem, { document: { ...letter, type: 'upload', status: null } } as never);
+		const status = byTestId('document-row')!.children[1] as HTMLElement;
+		expect(status.className).toBe(row.status);
+		expect(text(status)).toBe('');
+	});
+
+	it('behält den Hinweis auf eine nicht zugestellte E-Mail beim Text der Zeile', () => {
+		show(DocumentItem, {
+			document: {
+				...letter,
+				channel: 'email',
+				deliveryError: 'bounced',
+				tenantEmail: 'anna@example.com'
+			}
+		} as never);
+		const name = byTestId('document-row')!.children[0] as HTMLElement;
+		expect(name.className).toBe(row.name);
+		expect(name.children.length).toBeGreaterThan(2);
+	});
+
+	it('lässt eine Zeile ohne eigene Seite beim Überfahren ruhig, sonst wie jede Zeile', () => {
+		expect(row.item).toBe(`${row.plain} hover:bg-sunken`);
 	});
 });

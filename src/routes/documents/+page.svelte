@@ -135,7 +135,7 @@
 	<MarkedSentNotice sent={form?.sent} />
 
 	{#if data.documents.length}
-		<ul class="divide-y divide-line rounded-panel border border-line bg-surface px-6">
+		<ul class="divide-y divide-line rounded-panel border border-line bg-surface @container">
 			{#each numberedUploads(data.documents) as document (document.id)}
 				<DocumentItem {document} showTenant>
 					{#if !viewer()}

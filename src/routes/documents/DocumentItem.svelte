@@ -6,6 +6,7 @@
 	import type { StatementDocument } from '$lib/types';
 	import Badge from '$lib/ui/Badge.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import { row } from '$lib/ui/ResultList.svelte';
 	import { formatDate, formatTime } from '$lib/utils/format';
 
 	// One stored letter: what, to whom, when, how it travels and whether it still has to be sent; or an uploaded file
@@ -55,11 +56,9 @@
 	const status = $derived(documentStatus(document));
 </script>
 
-<li
-	class="flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between"
-	data-testid="document-row"
->
-	<div class="flex flex-col gap-1">
+<!-- #1646: the row every list shares: what and for whom, the Versandstatus in its place, then the actions -->
+<li class={row.plain} data-testid="document-row">
+	<div class={row.name}>
 		<p class="font-semibold text-ink">{heading}</p>
 		<p class="text-ink-muted">
 			{before}{#if showTenant}<a
@@ -75,15 +74,16 @@
 				{m.documents_payment_deadline({ date: formatDate(document.paymentDeadline) })}
 			</p>
 		{/if}
-		{#if document.status}
-			<p>
-				<Badge tone={status.tone} label={status.label} testid="document-status" />
-			</p>
-		{/if}
 		<!-- the list of every tenant's documents is «Dokumente» itself -->
 		{#if document.deliveryError}<DeliveryFailure {document} documentsLink={!showTenant} />{/if}
 	</div>
-	<div class="flex flex-wrap gap-4 md:shrink-0">
+	<!-- without a Versandstatus the column stays, so the actions stand where they do in the other rows -->
+	<div class={row.status}>
+		{#if document.status}
+			<Badge tone={status.tone} label={status.label} testid="document-status" />
+		{/if}
+	</div>
+	<div class={row.action}>
 		{@render children?.()}
 		<Button
 			href="/documents/{document.id}/pdf"
