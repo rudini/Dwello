@@ -142,7 +142,7 @@ services:
       retries: 3
 
   # ============================================
-  # Update service (#1453): the only container with the Docker socket, reachable only on dwello-network; on request
+  # Update service (#1453): reaches Docker only through the socket proxy (#1499), reachable only on dwello-network; on request
   # of the backend it pulls the images of frontend and backend and recreates those two containers, back to the
   # previous ones when a new one does not start (backend/src/updater/updater.ts). PostgreSQL, Ollama and Caddy stay on
   # the versions this file pins: a new compose.yaml from the installer brings theirs
@@ -151,24 +151,47 @@ services:
     image: ghcr.io/rudini/dwello-backend:${DWELLO_VERSION:-latest}
     container_name: dwello-updater
     restart: unless-stopped
-    # the socket belongs to root (Linux) or is handed over as root (Docker Desktop)
+    # root as before the proxy: the containers it recreates keep the settings they had
     user: root
     # #1499: answers only the backend, whose token comes from the installation's ENCRYPTION_KEY (read-only volume)
     command: ["sh", "-c", "export ENCRYPTION_KEY=$$(cat /run/dwello/encryption_key) && exec bun src/updater/updater.ts"]
     # the image says 3001, the backend's port; UPDATER_URL of frontend and backend points here
     environment:
       - PORT=3002
+      # #1499: the socket proxy below, not the Docker socket
+      - DOCKER_URL=http://socket-proxy:2375
     # the image's check asks the backend's /health, which this service does not have
     healthcheck:
       disable: true
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - dwello_secrets:/run/dwello:ro
     depends_on:
       secrets:
         condition: service_completed_successfully
+      socket-proxy:
+        condition: service_started
     networks:
       - dwello-network
+      - dwello-docker
+
+  # ============================================
+  # Socket proxy (#1499): the only container with the Docker socket. It lets the update service through to containers
+  # and images and nothing else (no exec, volumes, networks, swarm); POST also covers the DELETE and PUT of those
+  # endpoints. It sits alone with the updater on dwello-docker, a network without a way out. The image is pinned by digest
+  # (v0.5.0); a proxy narrows the API, it does not make the update service harmless (docs/installation.md, «Update»)
+  # ============================================
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    container_name: dwello-socket-proxy
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1
+      - IMAGES=1
+      - POST=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - dwello-docker
 
   # ============================================
   # Wiederherstellung (#718): only on request, docs/installation.md «Wiederherstellung»
@@ -260,6 +283,10 @@ services:
 networks:
   dwello-network:
     driver: bridge
+  # the socket proxy and the update service only (#1499), no way out
+  dwello-docker:
+    driver: bridge
+    internal: true
 
 volumes:
   # the keys of the installation (#577): back it up with the database

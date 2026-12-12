@@ -64,10 +64,11 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 - sinks: file system, KI provider call (OpenRouter or a local model), PDF generation.
 
 ### S4 Operator functions
-- paths: `backend/src/routes/backup.ts`, `backend/src/routes/update.ts`, `backend/src/routes/data-export.ts`, `backend/src/routes/tenant-export.ts`, `backend/src/routes/config.ts`, `backend/src/routes/users.ts`, `backend/src/routes/access-keys.ts`, `backend/src/routes/local-accounts.ts`, `backend/src/updater/**`
+- paths: `backend/src/routes/backup.ts`, `backend/src/routes/update.ts`, `backend/src/routes/data-export.ts`, `backend/src/routes/tenant-export.ts`, `backend/src/routes/config.ts`, `backend/src/routes/users.ts`, `backend/src/routes/access-keys.ts`, `backend/src/routes/local-accounts.ts`, `backend/src/updater/**`, `compose.yaml` (services `updater` and `socket-proxy`)
 - reached by: P4
 - invariants:
   - I9 Each of these routes is Administrator-only. Enforced: `ADMINISTRATOR_ONLY` in `roles.ts`.
+  - I11 Only `socket-proxy` holds the Docker socket and lets through containers and images; only it and `updater` are on the internal network `dwello-docker`, and nothing publishes its port 2375. Residual: whoever controls `updater` can still create a privileged container through it (#1499). Enforced: `compose-images.test.ts`.
 
 ### S5 MCP for AI programs
 - paths: `backend/src/routes/mcp.ts`, `backend/src/services/access-key.service.ts`, `src/routes/mcp/+server.ts`

@@ -7,8 +7,8 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-type Service = { image?: string; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[] };
-type Compose = { name?: string; version?: string; services: Record<string, Service>; configs?: Record<string, { content: string }> };
+type Service = { image?: string; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[]; networks?: string[] };
+type Compose = { name?: string; version?: string; services: Record<string, Service>; networks?: Record<string, { internal?: boolean }>; configs?: Record<string, { content: string }> };
 
 const root = join(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
@@ -97,7 +97,7 @@ describe('Installation mit compose.yaml', () => {
 		const same = ({ services }: Compose) =>
 			Object.fromEntries(
 				Object.entries(services)
-					.filter(([name, service]) => !service.profiles && name !== 'updater')
+					.filter(([name, service]) => !service.profiles && !['updater', 'socket-proxy'].includes(name))
 					.map(([name, { image, build: _build, volumes, configs: _configs, environment, ...rest }]) => [
 					name,
 					{
@@ -111,10 +111,25 @@ describe('Installation mit compose.yaml', () => {
 		expect(same(published)).toEqual(same(built));
 	});
 
-	// #1453: only the update service reaches Docker, only on the internal network; a clone asks GitHub for nothing
-	it('gibt nur dem Update-Dienst den Docker-Socket und lässt einen Klon nicht nach neuen Versionen fragen', () => {
+	// #1453, #1499: only the socket proxy holds the Docker socket; the update service asks it over a network of the two
+	it('gibt nur dem Socket-Proxy den Docker-Socket, und dem Update-Dienst nur dessen Containers und Images', () => {
 		const withSocket = Object.entries(published.services).filter(([, service]) => service.volumes?.some((volume) => volume.includes('docker.sock')));
-		expect(withSocket.map(([name]) => name)).toEqual(['updater']);
+		expect(withSocket.map(([name]) => name)).toEqual(['socket-proxy']);
+		const proxy = published.services['socket-proxy'];
+		expect(proxy.image).toMatch(/^tecnativa\/docker-socket-proxy:v[\d.]+@sha256:[0-9a-f]{64}$/);
+		expect([...proxy.environment!].sort()).toEqual(['CONTAINERS=1', 'IMAGES=1', 'POST=1']);
+		expect(proxy.ports).toBeUndefined();
+		// it must run whenever the update service does: no profile, restarted, waited for
+		expect(proxy.profiles).toBeUndefined();
+		expect((proxy as { restart?: string }).restart).toBe('unless-stopped');
+		expect(Object.keys((published.services.updater as { depends_on?: Record<string, unknown> }).depends_on ?? {})).toContain('socket-proxy');
+		expect(proxy.networks).toEqual(['dwello-docker']);
+		// nobody else on that network reaches the unauthenticated proxy
+		const onDocker = Object.entries(published.services).filter(([, service]) => service.networks?.includes('dwello-docker')).map(([name]) => name).sort();
+		expect(onDocker).toEqual(['socket-proxy', 'updater']);
+		expect(published.services.updater.networks).toContain('dwello-docker');
+		expect(published.services.updater.environment).toContain('DOCKER_URL=http://socket-proxy:2375');
+		expect(published.networks!['dwello-docker'].internal).toBe(true);
 		expect(published.services.updater.image).toBe(IMAGE('backend'));
 		expect(published.services.updater.ports).toBeUndefined();
 		// code review update-1 C-1: the backend image says PORT=3001; the service listens where UPDATER_URL points, and the
