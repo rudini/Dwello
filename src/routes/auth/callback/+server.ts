@@ -58,7 +58,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		user = await fetchUserProfile(token.access_token, flow.provider);
 		// #1500: the time of the sign-in is the provider's, signed in its id_token; none counts as long ago, and a new
 		// sign-in asked for (reauth) must show a fresh one
-		const authTime = (await verifiedAuthTime(token.id_token, flow.provider, undefined, flow.reauth)) ?? UNVERIFIED_SIGN_IN;
+		const authTime = (await verifiedAuthTime(token.id_token, flow.provider)) ?? UNVERIFIED_SIGN_IN;
 		if (flow.reauth && Date.now() / 1000 - authTime > REAUTH_MAX_AGE) throw new Error('The provider did not sign the person in again');
 		jwt = await generateJwt({ ...user, auth_time: authTime });
 	} catch (error) {

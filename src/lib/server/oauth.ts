@@ -187,22 +187,18 @@ const providerKeys = (provider: OAuthProvider) => {
 /**
  * #1500: when the person signed in at the provider, from the id_token's `auth_time`, checked against the provider's
  * keys, our client and the provider's issuer. undefined when there is no such token or claim: the sign-in then counts
- * as not recent, so a new Wiederherstellungscode asks for a new one. #1652: for a sign-in asked for again (`prompt=login`)
- * a provider that sends no `auth_time` (Microsoft may not) is taken at the `iat` of the token it has just issued
+ * as not recent, so a new Wiederherstellungscode asks for a new one
  */
 export async function verifiedAuthTime(
 	idToken: string | undefined,
 	provider: OAuthProvider,
-	key: CryptoKey | KeyObject | JWTVerifyGetKey | Uint8Array = providerKeys(provider),
-	askedAgain = false
+	key: CryptoKey | KeyObject | JWTVerifyGetKey | Uint8Array = providerKeys(provider)
 ): Promise<number | undefined> {
 	if (!idToken) return undefined;
 	try {
 		const { payload } = await jwtVerify(idToken, key as never, { audience: getClientCredentials(provider).clientId });
 		const fromProvider = ISSUER[provider].test(String(payload.iss));
-		if (!fromProvider) return undefined;
-		if (Number.isFinite(payload.auth_time)) return payload.auth_time as number;
-		return askedAgain && Number.isFinite(payload.iat) ? payload.iat : undefined;
+		return fromProvider && Number.isFinite(payload.auth_time) ? (payload.auth_time as number) : undefined;
 	} catch {
 		return undefined;
 	}
