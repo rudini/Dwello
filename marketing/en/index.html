@@ -364,7 +364,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 	<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18"/></symbol>
 	<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
 	<symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
-	<symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+	<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
 	<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></symbol>
 	<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
 	<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
@@ -413,7 +413,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 				<a class="btn btn-primary" href="https://demo.dwello.ch/dashboard" rel="noopener">See the demo <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 				<a class="btn btn-secondary" href="#installieren">How to get Dwello</a>
 			</div>
-			<p class="hero-note">Free and without a subscription. Someone who knows computers does the setup and the updates; to work with Dwello you need no technical knowledge.</p>
+			<p class="hero-note">Free and without a subscription. Someone who knows computers does the setup; after that you install new versions yourself with one click, and to work with Dwello you need no technical knowledge.</p>
 		</div>
 	</div>
 </section>
@@ -514,6 +514,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 					<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Only what the contract allows <span class="law">Art. 257a CO</span><small>Only the utility costs agreed in the rental contract are billed.</small></span></li>
 					<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>To the day for tenant changes and vacancy<small>The landlord bears the utility costs of a vacant apartment.</small></span></li>
 					<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Rounded to 5 centimes, in the tenant’s favour<small>Amounts under CHF 5 are neither claimed nor paid out right away but carried over to the next statement. The final statement after move-out settles every amount.</small></span></li>
+					<li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Management fee as a percentage<small>Where the rental contract agrees a management fee, Dwello calculates it as a percentage of the tenant’s utility costs. The rate is on the statement.</small></span></li>
 				</ul>
 			</div>
 			<figure class="shot">
@@ -549,7 +550,11 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 		<div class="grid-feat">
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><h3>Dark mode</h3><p>Follows your device setting. Every contrast is checked, in the dark too.</p></article>
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><h3>Rental contracts and contract end</h3><p>Fixed-term or open-ended. At the end, Dwello shows the notice period and asks for the new address.</p></article>
-			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><h3>Documents per tenant</h3><p>Letters, statements and reminders in one place.</p></article>
+			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><h3>Documents per tenant</h3><p>Letters, statements, reminders and handover reports in one place.</p></article>
+			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-check"/></svg><h3>Handover report on your phone</h3><p>At move-in and move-out you walk through the apartment room by room with your phone and record defects; at move-out also whether the tenant is liable for them. Dwello turns it into a PDF to sign. At move-in you see the move-out report of the previous tenant.</p></article>
+			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-landmark"/></svg><h3>Rent deposit</h3><p>Amount, bank and status of the rent deposit are on the rental contract. After the contract ends, the overview reminds you to release it and names the one-year deadline.</p></article>
+			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><h3>Payments from the bank statement</h3><p>Upload your bank’s statement (camt.053 or camt.054). Dwello recognises payments with a statement’s QR reference by itself and suggests the matching statement for the others. Dwello records the payments only once you confirm.</p></article>
+			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><h3>Users and roles</h3><p>Give other people access with an invitation link: as administrator, as manager for the daily work or as viewer, who sees everything and changes nothing.</p></article>
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><h3>Buildings from the building register</h3><p>Take over buildings and apartments with area, floor and rooms from the federal register.</p></article>
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><h3>Annual report for tax and your accountant</h3><p>Per building and calendar year: the agreed rental income and the costs you bear yourself, as PDF and CSV.</p></article>
 			<article class="panel"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg><h3>Cost reconciliation</h3><p>Under «Reports» you see, for each billing period you have created statements for, which part of the costs the tenants bear and which part you bear yourself, for example for vacancy.</p></article>
@@ -565,7 +570,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 		<div class="sec-head">
 			<span class="kicker">Install</span>
 			<h2>Have it set up, then work in the browser.</h2>
-			<p>Someone who knows computers sets it up once: a family member, a friend or your IT service. Give that person the guide; it takes about an hour. After that you work in the browser, with no technical knowledge. Dwello backs up your data every day in encrypted form; you print the recovery code for it on the emergency sheet when you first sign in. That person does the updates and regularly copies the backups to another device; the guide describes both. On your own PC Dwello runs only while it is switched on; on a home server or a server in the cloud it is always reachable, from your phone too.</p>
+			<p>Someone who knows computers sets it up once: a family member, a friend or your IT service. Give that person the guide; it takes about an hour. After that you work in the browser, with no technical knowledge. Dwello backs up your data every day in encrypted form; you print the recovery code for it on the emergency sheet when you first sign in. Dwello tells you about a new version after you sign in, and you install it yourself with one click. That person regularly copies the backups to another device; the guide describes it. On your own PC Dwello runs only while it is switched on; on a home server or a server in the cloud it is always reachable, from your phone too.</p>
 			<div class="actions"><a class="btn btn-primary" href="https://github.com/rudini/Dwello/blob/main/docs/installation.md" rel="noopener">Guide to hand on</a></div>
 		</div>
 		<div class="alert" style="margin-bottom:24px"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Sign-in with password</b>During setup, an account with email address and password is created. If you prefer, sign in with your Google account instead; the guide shows both.</span></div>
@@ -683,7 +688,7 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 			<li><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg><span><b>Invoices stay at home</b>The AI runs with Ollama on your server. No invoice goes to a cloud service unless you want it to.</span></li>
 			<li><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span><b>Data portability at the push of a button</b><span class="ref">Art. 28 FADP.</span> All data of one tenant as a ZIP, with folders in their language.</span></li>
 			<li><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg><span><b>No tracking</b>No ads, no analytics cookies. We never learn that you use Dwello.</span></li>
-			<li><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span><b>Log and privacy statement</b>Dwello records with the date sign-ins, changes that affect statements and every request from an AI program. A privacy statement for your tenants is included.</span></li>
+			<li><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span><b>Log and privacy statement</b>Dwello records with the date sign-ins, changes that affect statements and every request from an AI program, and for each entry which user it was. A privacy statement for your tenants is included.</span></li>
 		</ul>
 	</div>
 </section>
@@ -713,9 +718,9 @@ footer { padding-block: 64px 32px; margin-top: 96px; background: var(--surface);
 			<h2>Frequently asked questions.</h2>
 		</div>
 		<div class="faq">
-			<details open><summary>Do I need technical knowledge?</summary><p>For the setup, and after that for updates and to copy the daily backups to another device. Ask someone who knows computers and give them the guide. To work with Dwello you need no prior knowledge: every term is explained at its field.</p></details>
+			<details open><summary>Do I need technical knowledge?</summary><p>For the setup, and after that to copy the daily backups to another device. You install new versions yourself with one click. Ask someone who knows computers and give them the guide. To work with Dwello you need no prior knowledge: every term is explained at its field.</p></details>
 			<details><summary>Is Dwello really free?</summary><p>Yes. Dwello is open source and free. At most you pay for your own server or the power for your PC, and the postage for letters. If you use an external AI instead of the local one, you pay the provider directly.</p></details>
-			<details><summary>How many apartments is Dwello suited for?</summary><p>For private landlords with one to five buildings and up to 50 apartments. Dwello is not made for large property management firms with teams.</p></details>
+			<details><summary>How many apartments is Dwello suited for?</summary><p>For private landlords with one to five buildings and up to 50 apartments. Other people, for example from your family or your fiduciary, can work along with their own access. Dwello is not made for large property management firms with teams.</p></details>
 			<details><summary>What happens if the AI misreads an invoice?</summary><p>Nothing happens without your confirmation. The AI suggests the details and Dwello tells you which ones to check. The invoice is only created once you confirm. You can also add any invoice yourself.</p></details>
 			<details><summary>Has Dwello been checked legally?</summary><p>No, not by a lawyer or an association. Dwello calculates by the Swiss Code of Obligations and the Tenancy Ordinance (VMWG), and automated tests check the rules from them that Dwello applies. That does not replace legal advice: in a dispute, the homeowners’ association or the conciliation authority can help you.</p></details>
 			<details><summary>Can I try Dwello without installing anything?</summary><p>Yes. The demo at demo.dwello.ch shows three buildings in Zurich, Lucerne and Interlaken with 13 apartments. It is reset every night.</p></details>
