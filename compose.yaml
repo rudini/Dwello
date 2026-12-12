@@ -142,7 +142,7 @@ services:
       retries: 3
 
   # ============================================
-  # Update service (#1453): the only container with the Docker socket, reachable only on dwello-network; on request
+  # Update service (#1453): reaches Docker only through the socket proxy (#1499), reachable only on dwello-network; on request
   # of the backend it pulls the images of frontend and backend and recreates those two containers, back to the
   # previous ones when a new one does not start (backend/src/updater/updater.ts). PostgreSQL, Ollama and Caddy stay on
   # the versions this file pins: a new compose.yaml from the installer brings theirs
@@ -151,7 +151,7 @@ services:
     image: ghcr.io/rudini/dwello-backend:${DWELLO_VERSION:-latest}
     container_name: dwello-updater
     restart: unless-stopped
-    # the socket belongs to root (Linux) or is handed over as root (Docker Desktop)
+    # root as before the proxy: the containers it recreates keep the settings they had
     user: root
     # #1499: answers only the backend, whose token comes from the installation's ENCRYPTION_KEY (read-only volume)
     command: ["sh", "-c", "export ENCRYPTION_KEY=$$(cat /run/dwello/encryption_key) && exec bun src/updater/updater.ts"]

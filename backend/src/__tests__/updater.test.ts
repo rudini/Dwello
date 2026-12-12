@@ -223,4 +223,15 @@ describe('Update-Dienst', () => {
 			proxy.stop(true);
 		}
 	});
+
+	// installations with the compose.yaml of before the proxy have no DOCKER_URL
+	it('nimmt ohne Docker-Adresse den Socket', async () => {
+		const socket = `/tmp/updater-test-${crypto.randomUUID()}.sock`;
+		const engine = Bun.serve({ unix: socket, fetch: (request) => Response.json({ path: new URL(request.url).pathname }) });
+		try {
+			for (const url of [undefined, '']) expect(await (await dockerEngine(url, socket)('/containers/x/json')).json()).toEqual({ path: '/containers/x/json' });
+		} finally {
+			engine.stop(true);
+		}
+	});
 });

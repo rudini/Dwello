@@ -117,8 +117,12 @@ describe('Installation mit compose.yaml', () => {
 		expect(withSocket.map(([name]) => name)).toEqual(['socket-proxy']);
 		const proxy = published.services['socket-proxy'];
 		expect(proxy.image).toMatch(/^tecnativa\/docker-socket-proxy:v[\d.]+@sha256:[0-9a-f]{64}$/);
-		expect(proxy.environment!.toSorted()).toEqual(['CONTAINERS=1', 'IMAGES=1', 'POST=1']);
+		expect([...proxy.environment!].sort()).toEqual(['CONTAINERS=1', 'IMAGES=1', 'POST=1']);
 		expect(proxy.ports).toBeUndefined();
+		// it must run whenever the update service does: no profile, restarted, waited for
+		expect(proxy.profiles).toBeUndefined();
+		expect((proxy as { restart?: string }).restart).toBe('unless-stopped');
+		expect(Object.keys((published.services.updater as { depends_on?: Record<string, unknown> }).depends_on ?? {})).toContain('socket-proxy');
 		expect(proxy.networks).toEqual(['dwello-docker']);
 		expect(published.services.updater.networks).toContain('dwello-docker');
 		expect(published.services.updater.environment).toContain('DOCKER_URL=http://socket-proxy:2375');

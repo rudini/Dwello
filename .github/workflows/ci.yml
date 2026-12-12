@@ -151,6 +151,15 @@ jobs:
             exit 1
           }
           curl --fail --silent --show-error http://localhost:3000/health
+          # #1499: the update service reaches Docker only through the socket proxy, which answers containers and images
+          # and refuses the rest
+          docker compose up --detach --wait --wait-timeout 120 updater
+          docker compose exec -T updater bun -e '
+            const ask = async (path) => (await fetch(`http://socket-proxy:2375${path}`)).status;
+            const seen = [await ask("/containers/json"), await ask("/images/json"), await ask("/volumes"), await ask("/networks")];
+            console.log(seen.join(" "));
+            process.exit(seen.join(" ") === "200 200 403 403" ? 0 : 1);
+          '
           docker compose down --volumes
       # U1 (docs/architecture/fitness-functions.md, #997): the update a landlord runs: docker compose up -d with the last
       # weekly release's compose.yaml, from its images (pulled) to these, with demo data and a confirmed Wiederherstellungscode
