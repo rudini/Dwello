@@ -63,6 +63,28 @@ describe.each(['install/linux.sh', 'install/macos.sh'])('%s: Prüfsumme von comp
 		expect(started()).toBe(true);
 	});
 
+	// the installer is run again to update: what ran until now stays until the new file is proven
+	it('lässt ein vorhandenes compose.yaml, wenn die Prüfsumme nicht passt', () => {
+		serve(sum('services: {evil: {}}\n'));
+		mkdirSync(join(home, 'dwello'), { recursive: true });
+		writeFileSync(join(home, 'dwello', 'compose.yaml'), 'services: {old: {}}\n');
+		const result = run(script, 'http://localhost:8080');
+
+		expect(result.status).toBe(1);
+		expect(readFileSync(join(home, 'dwello', 'compose.yaml'), 'utf8')).toBe('services: {old: {}}\n');
+	});
+
+	it('lässt ein vorhandenes compose.yaml, wenn die Prüfsumme nicht ladbar ist', () => {
+		serve(sum(compose));
+		rmSync(join(served, 'compose.yaml.sha256'));
+		mkdirSync(join(home, 'dwello'), { recursive: true });
+		writeFileSync(join(home, 'dwello', 'compose.yaml'), 'services: {old: {}}\n');
+		const result = run(script, 'http://localhost:8080');
+
+		expect(result.status).toBe(1);
+		expect(readFileSync(join(home, 'dwello', 'compose.yaml'), 'utf8')).toBe('services: {old: {}}\n');
+	});
+
 	it('startet Dwello nicht, wenn die Prüfsumme nicht passt', () => {
 		serve(sum('services: {evil: {}}\n'));
 		const result = run(script, 'http://localhost:8080');
@@ -79,7 +101,8 @@ describe('install/windows.ps1: Prüfsumme von compose.yaml', () => {
 	const script = readFileSync(join(process.cwd(), 'install/windows.ps1'), 'utf8');
 
 	it('liest die Prüfsumme aus einer gespeicherten Datei', () => {
-		expect(script).toContain('-OutFile compose.yaml.sha256');
+		expect(script).toMatch(/-OutFile \$tmp\\compose\.yaml\.sha256/);
+		expect(script).toContain('Move-Item');
 		expect(script).not.toMatch(/sha256[^\n]*\)\.Content/);
 	});
 });

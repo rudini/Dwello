@@ -178,7 +178,8 @@ jobs:
           mkdir "$RUNNER_TEMP/source" && cp compose.yaml "$RUNNER_TEMP/source/"
           (cd "$RUNNER_TEMP/source" && sha256sum compose.yaml > compose.yaml.sha256)
           python3 -m http.server 8099 --bind 127.0.0.1 --directory "$RUNNER_TEMP/source" >/dev/null 2>&1 &
-          until curl -fsS -o /dev/null http://127.0.0.1:8099/compose.yaml; do sleep 1; done
+          for _ in $(seq 20); do curl -fsS -o /dev/null http://127.0.0.1:8099/compose.yaml && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:8099/compose.yaml
           # an anonymous volume for the inner Docker's data: its overlay storage does not work on the container's overlay
           # the runner's network: the bridge DNS stopped resolving archive.ubuntu.com on 2026-11-11 (#1443)
           docker run --rm --privileged --cgroupns=host --network host -v /var/lib/docker -v "$PWD/install:/install:ro" -e DWELLO_SOURCE ubuntu:24.04 bash -euc '

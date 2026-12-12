@@ -47,14 +47,19 @@
 		Say "Downloading Dwello into $dir."
 		New-Item -ItemType Directory -Force $dir -ErrorAction Stop | Out-Null
 		Set-Location $dir -ErrorAction Stop
-		Invoke-WebRequest -UseBasicParsing "$source/compose.yaml" -OutFile compose.yaml -ErrorAction Stop
-		# #1503: it starts a container with the Docker socket: nothing runs unless the file is the one that was published
-		Invoke-WebRequest -UseBasicParsing "$source/compose.yaml.sha256" -OutFile compose.yaml.sha256 -ErrorAction Stop
-		$published = ((Get-Content compose.yaml.sha256 -Raw) -split '\s+')[0]
-		if ((Get-FileHash compose.yaml -Algorithm SHA256).Hash -ne $published) {
-			Remove-Item compose.yaml, compose.yaml.sha256
-			Stop-Install 'the checksum of compose.yaml does not match the published one.' 'paste the line again; if it stops again, do not use this download and report it at github.com/rudini/Dwello/issues.'
-		}
+		# into a temporary folder first: the compose.yaml that runs now stays until the new one is proven
+		$tmp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
+		New-Item -ItemType Directory $tmp -ErrorAction Stop | Out-Null
+		try {
+			Invoke-WebRequest -UseBasicParsing "$source/compose.yaml" -OutFile $tmp\compose.yaml -ErrorAction Stop
+			# #1503: it starts a container with the Docker socket: nothing runs unless the file is the one that was published
+			Invoke-WebRequest -UseBasicParsing "$source/compose.yaml.sha256" -OutFile $tmp\compose.yaml.sha256 -ErrorAction Stop
+			$published = ((Get-Content $tmp\compose.yaml.sha256 -Raw) -split '\s+')[0]
+			if ((Get-FileHash $tmp\compose.yaml -Algorithm SHA256).Hash -ne $published) {
+				Stop-Install 'the checksum of compose.yaml does not match the published one.' 'paste the line again; if it stops again, do not use this download and report it at github.com/rudini/Dwello/issues.'
+			}
+			Move-Item $tmp\compose.yaml compose.yaml -Force -ErrorAction Stop
+		} finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 
 		Say 'Starting Dwello. The first time this downloads about 4 GB and takes a few minutes.'
 		Invoke-Docker compose pull --quiet
