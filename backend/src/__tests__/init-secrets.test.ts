@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -23,11 +23,11 @@ const read = (key: string) => readFileSync(join(dir, key), 'utf8');
 
 describe('Schlüssel der Installation', () => {
 	// #718: the folder of the Sicherung next to docker-compose.prod.yml, written by the backend's user bun (1000)
-	it('legt den Ordner der Sicherung an, lesbar für den Betreiber', () => {
+	it('legt den Ordner der Sicherung an, nur für den Betreiber und die Gruppe', () => {
 		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
 		const result = Bun.spawnSync(['sh', SCRIPT, dir, join(dir, 'pgdata'), join(dir, 'backups')], { env: { PATH: process.env.PATH! } });
 		expect(result.exitCode).toBe(0);
-		expect(statSync(join(dir, 'backups')).mode & 0o777).toBe(0o755);
+		expect(statSync(join(dir, 'backups')).mode & 0o777).toBe(0o750);
 	});
 
 	// the frontend and backend run as their own users (Dockerfile, backend/Dockerfile): they read the keys, only the
@@ -38,7 +38,7 @@ describe('Schlüssel der Installation', () => {
 
 		for (const key of KEYS) {
 			expect(read(key)).toMatch(/^[A-Za-z0-9]{43,}$/);
-			expect(statSync(join(dir, key)).mode & 0o777).toBe(0o444);
+			expect(statSync(join(dir, key)).mode & 0o777).toBe(0o400);
 		}
 		expect(new Set(KEYS.map(read)).size).toBe(3);
 	});
@@ -65,15 +65,63 @@ describe('Schlüssel der Installation', () => {
 		expect(read('encryption_key')).toBe(encryption);
 	});
 
-	// docker-compose.prod.yml set the password «dwello» when .env named none: that database keeps it
-	it('behält das Passwort einer Datenbank, die ohne Passwort in der .env eingerichtet wurde', () => {
+	// #1502: keys of an older installation were readable by everyone
+	it('schränkt die Schlüssel einer älteren Installation ein', () => {
+		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
+		run();
+		for (const key of KEYS) chmodSync(join(dir, key), 0o444);
+
+		run();
+
+		for (const key of KEYS) expect(statSync(join(dir, key)).mode & 0o777).toBe(0o400);
+	});
+
+	// #1502: a database made with the old default password «dwello» is no longer opened silently with it
+	it('bricht ab, wenn eine bestehende Datenbank kein Passwort hat', () => {
 		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
 		mkdirSync(join(dir, 'pgdata'));
 		writeFileSync(join(dir, 'pgdata', 'PG_VERSION'), '16\n');
 
-		run();
+		expect(() => run()).toThrow(/POSTGRES_PASSWORD/);
+		expect(existsSync(join(dir, 'db_password'))).toBe(false);
+	});
+
+	it('übernimmt das Passwort einer bestehenden Datenbank aus der .env', () => {
+		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
+		mkdirSync(join(dir, 'pgdata'));
+		writeFileSync(join(dir, 'pgdata', 'PG_VERSION'), '16\n');
+
+		run({ POSTGRES_PASSWORD: 'dwello' });
 
 		expect(read('db_password')).toBe('dwello');
-		expect(read('jwt_secret')).toMatch(/^[A-Za-z0-9]{43,}$/);
+	});
+
+	// #1502: each service gets its own volume with only the key it reads
+	it('legt jedem Dienst nur seinen eigenen Schlüssel ab', () => {
+		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
+		const own = ['frontend', 'postgres', 'updater'].map((name) => join(dir, name));
+		const result = Bun.spawnSync(['sh', SCRIPT, dir, join(dir, 'pgdata'), join(dir, 'backups'), ...own], { env: { PATH: process.env.PATH! } });
+		expect(result.exitCode).toBe(0);
+
+		const only = (folder: string, key: string) => {
+			expect(readdirSync(folder)).toEqual([key]);
+			expect(readFileSync(join(folder, key), 'utf8')).toBe(read(key));
+			expect(statSync(join(folder, key)).mode & 0o777).toBe(0o400);
+		};
+		only(own[0], 'jwt_secret');
+		only(own[1], 'db_password');
+		only(own[2], 'encryption_key');
+	});
+
+	it('gleicht die Schlüssel der Dienste bei jedem Start an', () => {
+		dir = mkdtempSync(join(tmpdir(), 'dwello-secrets-'));
+		const own = ['frontend', 'postgres', 'updater'].map((name) => join(dir, name));
+		const start = (env: Record<string, string> = {}) =>
+			Bun.spawnSync(['sh', SCRIPT, dir, join(dir, 'pgdata'), join(dir, 'backups'), ...own], { env: { PATH: process.env.PATH!, ...env } });
+		start();
+
+		expect(start({ JWT_SECRET: 'ein-neuer-Schluessel-0123456789-0123456789' }).exitCode).toBe(0);
+
+		expect(readFileSync(join(own[0], 'jwt_secret'), 'utf8')).toBe('ein-neuer-Schluessel-0123456789-0123456789');
 	});
 });
