@@ -4,7 +4,9 @@
 	import DeliveryFailure from '../../documents/DeliveryFailure.svelte';
 	import { documentStatus } from '$lib/document-status';
 	import type { StatementDocument } from '$lib/types';
+	import Badge from '$lib/ui/Badge.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import { row } from '$lib/ui/ResultList.svelte';
 	import { formatDate, formatTime } from '$lib/utils/format';
 
 	// A letter with its date, way and Versandstatus, or an uploaded file with its date, time and file name (#677), which
@@ -32,23 +34,22 @@
 					? m.documents_pdf_before_change_made({ date: formatDate(d.createdAt) })
 					: `${formatDate(d.createdAt)} · ${d.channel === 'email' ? m.tenants_document_by_email() : m.tenants_document_by_letter()}`;
 
+	const status = $derived(document.status ? documentStatus(document) : null);
 	const viewer = readOnly(); // #1528: a Betrachter sees no control that changes data
 </script>
 
-<li class="flex flex-wrap items-center justify-between gap-4 py-4" data-testid="document-row">
-	<div class="flex flex-col gap-1">
+<!-- #1646: the row every list shares; the Versandstatus stands in the place of the status, as on «Dokumente» -->
+<li class={row.plain} data-testid="document-row">
+	<div class={row.name}>
 		<p class="font-semibold text-ink">{heading(document)}</p>
-		<p class="text-ink-muted">
-			{details(document)}
-			{#if document.status}
-				·
-				<span data-testid="document-status">{documentStatus(document).label}</span>
-			{/if}
-		</p>
+		<p class="text-ink-muted">{details(document)}</p>
 		<!-- on the tenant's own page: no way to the tenant -->
 		{#if document.deliveryError}<DeliveryFailure {document} tenantLink={false} />{/if}
 	</div>
-	<div class="flex flex-wrap items-center gap-4">
+	<div class={row.status}>
+		{#if status}<Badge tone={status.tone} label={status.label} testid="document-status" />{/if}
+	</div>
+	<div class={row.action}>
 		<Button
 			href="/documents/{document.id}/pdf"
 			reload

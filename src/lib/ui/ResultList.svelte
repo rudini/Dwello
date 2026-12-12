@@ -4,8 +4,12 @@
 	// side by side where the list is 56rem wide. The order in the page stays the reading order.
 	const context = 'order-3 min-w-0 break-words @4xl:order-none @4xl:flex-none @4xl:shrink-0';
 	const amount = 'order-2 text-right tabular-nums @4xl:order-none @4xl:shrink-0';
+	// a record without a page of its own (a document): the same row, but no link, so it does not light up (#1646)
+	const plain =
+		'relative flex flex-wrap items-start gap-x-4 gap-y-2 p-4 @4xl:flex-nowrap @4xl:items-center';
 	export const row = {
-		item: 'relative flex flex-wrap items-start gap-x-4 gap-y-2 p-4 hover:bg-sunken @4xl:flex-nowrap @4xl:items-center',
+		plain,
+		item: `${plain} hover:bg-sunken`,
 		name: 'order-1 flex min-w-0 flex-1 basis-1/2 flex-col gap-1 break-words @4xl:order-none @4xl:basis-0',
 		context: `${context} flex-1 basis-1/2 @4xl:w-1/4`,
 		contextLine: `${context} basis-full @4xl:w-1/5`, // a line of its own, where status and action need one together
