@@ -57,6 +57,11 @@ describe('Prüfung des Mieterformulars', () => {
 	});
 
 	// a change in part checks only what it sends; without the country the PLZ's form is unknown (code review K-2)
+	// security review: 200 emoji are 400 UTF-16 units but only 200 characters, so no length refusal names them
+	it('weist eine E-Mail-Adresse aus vielen Emoji als ungültig zurück', () => {
+		expect(fields({ ...anna, email: '😀'.repeat(200) })).toEqual([['email', 'TENANT_EMAIL_INVALID']]);
+	});
+
 	it('prüft beim Ändern nur die gesendeten Felder', () => {
 		expect(fields({ postalCode: '78462' })).toEqual([]);
 		expect(fields({ postalCode: '84', country: 'CH' })).toEqual([['postalCode', 'POSTAL_CODE_DIGITS']]);

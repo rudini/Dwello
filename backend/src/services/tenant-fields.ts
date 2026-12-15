@@ -33,9 +33,9 @@ export function tenantFieldErrors(t: Entered): ErrorCode[] {
 	check('city', channel === 'letter' && blank(t.city), { code: 'TENANT_CITY_LETTER' });
 	check('firstName', blank(t.firstName), { code: 'TENANT_FIRST_NAME_REQUIRED' });
 	check('lastName', blank(t.lastName), { code: 'TENANT_LAST_NAME_REQUIRED' });
-	// only an address that fits its column (255): the pattern takes the square of the length (security audit), and a
-	// longer one is refused as too long (withTooLong)
-	check('email', !blank(t.email) && t.email!.length <= 255 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email!.trim()), {
+	// the pattern only on an address that fits its column (255 characters, as withTooLong counts them, so emoji too): it
+	// takes the square of the length (security audit); a longer one is refused as too long
+	check('email', !blank(t.email) && [...t.email!].length <= 255 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email!.trim()), {
 		code: 'TENANT_EMAIL_INVALID'
 	});
 	// Liechtenstein has Swiss postal codes; abroad each country has its own form (#102); a change without the country
