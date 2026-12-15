@@ -36,6 +36,7 @@ Style: French guillemets with a non-breaking space inside (« Immeubles »), I
 | Brief / E-Mail | lettre / e-mail | lettera / e-mail | letter / email |
 | Vermieter | bailleur | locatore | landlord |
 | Liegenschaftsverwalter | gérant d’immeubles | amministratore di immobili | property manager |
+| Liegenschaftsverwaltung (Tätigkeit; auch Immobilienverwaltung) (#1681) | gérance immobilière | gestione immobiliare | property management |
 | Mietvertrag | contrat de bail | contratto di locazione | rental contract |
 | Vertragsbeginn / Vertragsende | début du contrat / fin du contrat | inizio del contratto / fine del contratto | contract start / contract end |
 | Vertragsstatus: laufend / künftig / beendet | en cours / futur / terminé | in corso / futuro / terminato | current / future / ended |
