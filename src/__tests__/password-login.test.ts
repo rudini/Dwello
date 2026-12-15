@@ -95,8 +95,10 @@ describe('Anmeldung mit Passwort', () => {
 			sub: account.sub,
 			email: account.email,
 			name: account.email,
-			provider: 'local'
+			provider: 'local',
+			pwv: account.passwordVersion // a password set meanwhile ends the session (backend local-session.ts)
 		});
+		expect(session).not.toHaveProperty('passwordVersion');
 		expect(jar.get('dwello_xsrf')).toBeTruthy();
 		const audit = calls.find((call) => call.url.endsWith('/api/v1/audit-log/logins'));
 		expect(JSON.parse(String(audit?.init?.body))).toEqual({ provider: 'local' });
@@ -128,7 +130,7 @@ describe('Anmeldung mit Passwort', () => {
 	});
 
 	// code review 576 C-2: the backend ends the sessions from before a new password by the time of the sign-in
-	it('behält beim Verlängern der Sitzung die Zeit der Anmeldung', async () => {
+	it('behält beim Verlängern der Sitzung die Zeit der Anmeldung und die Fassung des Passworts', async () => {
 		vi.useFakeTimers({ now: new Date('2026-10-21T10:00:00Z'), toFake: ['Date'] });
 		try {
 			const { jar } = await signIn(answering(200, account));
@@ -151,6 +153,7 @@ describe('Anmeldung mit Passwort', () => {
 			expect(signedInAt).toBe(Date.parse('2026-10-21T10:00:00Z') / 1000);
 			expect(renewed.iat).toBe(Date.parse('2026-10-21T10:50:00Z') / 1000);
 			expect(renewed.auth_time).toBe(signedInAt);
+			expect(renewed.pwv).toBe(account.passwordVersion);
 		} finally {
 			vi.useRealTimers();
 		}

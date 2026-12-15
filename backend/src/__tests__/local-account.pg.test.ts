@@ -62,7 +62,7 @@ describe('lokales Konto', () => {
 		const response = await signIn(email, 'richtiges-Passwort');
 
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email });
+		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email, passwordVersion: expect.any(Number) });
 	});
 
 	it('findet das Konto unabhängig von Gross- und Kleinschreibung und Leerzeichen der E-Mail-Adresse', async () => {

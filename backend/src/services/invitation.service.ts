@@ -41,6 +41,9 @@ export const acceptInvitation = (token: string, password: string) =>
 			.returning({ email: users.email });
 		if (!user) throw invalidInvitation();
 		await setLocalAccount(user.email, password, tx);
-		const [account] = await tx.select({ id: localAccounts.id }).from(localAccounts).where(eq(localAccounts.email, user.email));
-		return { sub: `local:${account.id}`, email: user.email, name: user.email };
+		const [account] = await tx
+			.select({ id: localAccounts.id, changed: localAccounts.passwordChangedAt })
+			.from(localAccounts)
+			.where(eq(localAccounts.email, user.email));
+		return { sub: `local:${account.id}`, email: user.email, name: user.email, passwordVersion: account.changed.getTime() };
 	});

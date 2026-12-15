@@ -140,7 +140,6 @@ Funktionalität: Benutzer und Rollen
     Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an die Person, die Ihnen den Zugang gegeben hat."
 
   # Eine Sitzung, die vor dem Deaktivieren begann, gilt auch nach dem wieder Aktivieren nicht mehr: er meldet sich neu an
-  @wip
   Szenario: Nach dem wieder Aktivieren meldet sich ein Benutzer neu an
     Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
     Und der Benutzer wurde inzwischen deaktiviert und wieder aktiviert

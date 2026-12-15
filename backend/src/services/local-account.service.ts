@@ -51,8 +51,12 @@ export async function hasLocalAccount(executor: Executor = db): Promise<boolean>
 	return (await executor.select({ id: localAccounts.id }).from(localAccounts).limit(1)).length > 0;
 }
 
+/** The account the BFF puts into the session; `passwordVersion`: the password it checked (its passwordChangedAt in ms),
+ * so a password set meanwhile ends the session (middleware/local-session.ts) */
+export type SignedIn = { sub: string; email: string; name: string; passwordVersion: number };
+
 /** The account the BFF puts into the session, or a refusal: INVALID_CREDENTIALS, ACCOUNT_LOCKED with the end */
-export async function checkPassword(email: string, password: string): Promise<{ sub: string; email: string; name: string }> {
+export async function checkPassword(email: string, password: string): Promise<SignedIn> {
 	const address = normal(email);
 	const [account] = await db.select().from(localAccounts).where(eq(localAccounts.email, address));
 	if (!account) {
@@ -67,7 +71,7 @@ export async function checkPassword(email: string, password: string): Promise<{ 
 		// #1527: only to whoever knows the password: this person may no longer use Dwello
 		const [user] = await db.select({ active: users.active }).from(users).where(eq(users.email, address));
 		if (user && !user.active) throw new CodedError('USER_DEACTIVATED', 'This user is deactivated');
-		return { sub: `local:${account.id}`, email: account.email, name: account.email };
+		return { sub: `local:${account.id}`, email: account.email, name: account.email, passwordVersion: account.passwordChangedAt.getTime() };
 	}
 	// counted and locked in one statement, so parallel attempts can neither stay below the limit nor lift a lock
 	// another one just set; a run out lock starts the count anew (code review 576 C-1)

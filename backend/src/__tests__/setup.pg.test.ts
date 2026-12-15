@@ -51,7 +51,7 @@ describe('Einrichtung', () => {
 		const response = await setUp({ code: CODE, ...account });
 
 		expect(response.status).toBe(201);
-		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email: account.email, name: account.email });
+		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email: account.email, name: account.email, passwordVersion: expect.any(Number) });
 		expect((await db.select().from(localAccounts)).map((row) => row.email)).toEqual([account.email]);
 	});
 
