@@ -23,6 +23,9 @@ export function endedPeriodsSince(type: AccountingPeriodType, since: string, tod
 	}
 }
 
+/** security audit: whether a reconciliation may walk this range day by day: it ends after it starts and within two years */
+export const reconcilable = ({ start, end }: Range) => start <= end && end < `${Number(start.slice(0, 4)) + 2}${start.slice(4)}`;
+
 const overlaps = (a: Range, b: Range) => a.start <= b.end && a.end >= b.start;
 export const same = (a: Range, b: Range) => a.start === b.start && a.end === b.end;
 
