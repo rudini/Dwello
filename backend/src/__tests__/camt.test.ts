@@ -113,4 +113,13 @@ describe('Buchungen eines Bankauszugs', () => {
 			[null, 'Gutschrift Eva Frei']
 		]);
 	});
+
+	// security audit: each start tag without its end tag made the search run to the end of the file again
+	it('liest eine Datei mit vielen offenen Buchungen in linearer Zeit', () => {
+		const xml = camt(entry('<AcctSvcrRef>B-1</AcctSvcrRef>') + '<Ntry>'.repeat(20_000) + '<Ntry x="1'.repeat(20_000));
+		const started = performance.now();
+
+		expect(bookingsOf(xml).map((booking) => booking.id)).toEqual(['B-1']);
+		expect(performance.now() - started).toBeLessThan(500);
+	});
 });
