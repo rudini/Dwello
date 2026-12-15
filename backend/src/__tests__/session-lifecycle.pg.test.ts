@@ -11,6 +11,7 @@ import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
 import { checkPassword, setLocalAccount } from '../services/local-account.service';
 import { changeUser } from '../services/user-change.service';
+import { roleFor } from '../middleware/roles';
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'development-secret-key-change-in-production');
 const created: string[] = [];
@@ -85,5 +86,22 @@ describe('Sitzung eines Kontos mit Passwort', () => {
 		expect(await withSession({ ...session, auth_time: seconds() + 5 })).toBe(401);
 		const fresh = await account(email);
 		expect(await withSession({ ...session, pwv: fresh.passwordChangedAt.getTime(), auth_time: seconds() })).toBe(200);
+	});
+});
+
+describe('Anfrage eines entfernten Kontos mit Passwort', () => {
+	// the request passed the session check before the removal, and asks for its role after it
+	it('wird abgewiesen und legt den Benutzer nicht neu an', async () => {
+		const email = address('entfernt');
+
+		expect(await roleFor({ email, provider: 'local' }, 'POST /api/v1/users')).toEqual([401, { message: 'Invalid or expired token' }]);
+		expect(await db.select().from(users).where(eq(users.email, email))).toEqual([]);
+	});
+
+	it('legt den Betreiber mit seinem Konto mit Passwort als Administrator an', async () => {
+		const email = address('betreiber');
+		await db.insert(localAccounts).values({ email, passwordHash: 'x' });
+
+		expect(await roleFor({ email, provider: 'local' }, 'POST /api/v1/users')).toBe('administrator');
 	});
 });
