@@ -77,6 +77,34 @@ describe('Bankauszug hochladen', () => {
 		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
 	});
 
+	// security audit: the limit counts what is really unpacked, not what the ZIP declares, and at most 100 entries
+	it('schickt aus einer ZIP-Datei keine Datei, die mehr hineinlegt, als sie angibt', async () => {
+		const zip = zipSync({ 'a.xml': new Uint8Array(10 * 1024 * 1024 + 1) }, { level: 0 });
+		const view = new DataView(zip.buffer);
+		const central = zip.length - 22 - (30 + 'a.xml'.length + 16); // the one entry of the central directory
+		expect(view.getUint32(central, true)).toBe(0x02014b50);
+		view.setUint32(central + 24, 0, true); // declares it as empty
+		view.setUint32(22, 0, true);
+		const { calls, result } = run(
+			actions.read,
+			new File([zip], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
+	});
+
+	it('schickt aus einer ZIP-Datei mit mehr als 100 Dateien keine', async () => {
+		const files = Object.fromEntries(
+			Array.from({ length: 101 }, (_, i) => [`${i}.xml`, new TextEncoder().encode(xml)])
+		);
+		const { calls, result } = run(
+			actions.read,
+			new File([zipSync(files)], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
+	});
+
 	// Copilot review of #1536: two credits that together pay the statement leave nothing open
 	it('sagt nach der Übernahme nur von einer Teilzahlung, wenn danach ein Rest offen bleibt', async () => {
 		const first = review.proposals[0];
