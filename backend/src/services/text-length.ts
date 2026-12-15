@@ -5,11 +5,12 @@
 import { getTableColumns, type Table } from 'drizzle-orm';
 import { fieldsRefused, type ErrorCode } from './coded-error';
 
-/** Each entered text longer than its column of `table`, as `field` names it; characters as PostgreSQL counts them */
-export function tooLongErrors(table: Table, entered: object, field = (key: string) => key): ErrorCode[] {
+/** Each entered text longer than its column of `table`, or than its limit in `limits` (a text column), as `field`
+ * names it; characters as PostgreSQL counts them */
+export function tooLongErrors(table: Table, entered: object, field = (key: string) => key, limits: Record<string, number> = {}): ErrorCode[] {
 	const values = entered as Record<string, unknown>;
 	return Object.entries(getTableColumns(table)).flatMap(([key, column]) => {
-		const max = (column as { length?: number }).length;
+		const max = limits[key] ?? (column as { length?: number }).length;
 		const value = values[key];
 		const length = typeof value === 'string' ? [...value].length : 0;
 		return max && length > max ? [{ code: 'TEXT_TOO_LONG', params: { field: field(key), max, length } }] : []; // #1318: and the entered length
@@ -22,11 +23,11 @@ export const withTooLong = (errors: ErrorCode[], table: Table, entered: object, 
 	...tooLongErrors(table, entered, field).filter((long) => !errors.some((error) => error.params.field === long.params.field))
 ];
 
-/** A route's beforeHandle: refuses a body with a text longer than its column, every such field at once */
+/** A route's beforeHandle: refuses a body with a text longer than its column (or its limit), every such field at once */
 export const refuseTooLong =
-	(table: Table) =>
+	(table: Table, limits?: Record<string, number>) =>
 	({ body, set }: { body: unknown; set: { status?: number | string } }) => {
-		const errors = tooLongErrors(table, body as object);
+		const errors = tooLongErrors(table, body as object, undefined, limits);
 		if (!errors.length) return;
 		set.status = 400;
 		return fieldsRefused(errors);
