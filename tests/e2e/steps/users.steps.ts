@@ -98,6 +98,11 @@ Given('ein weiterer Administrator wurde inzwischen deaktiviert', async ({ seed }
 	await seed.deactivateOtherAdministrator();
 });
 
+Given('der Benutzer wurde inzwischen deaktiviert und wieder aktiviert', async ({ seed }) => {
+	await seed.deactivateUser();
+	await seed.reactivateUser();
+});
+
 Given('der Benutzer hat über den Einladungslink sein Passwort festgelegt', async ({ seed }) => {
 	await seed.userPassword();
 });

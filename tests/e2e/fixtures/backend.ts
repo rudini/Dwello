@@ -897,6 +897,9 @@ export function testData(api: CallTheApi) {
 		async deactivateUser() {
 			await api.patch(`users/${ids.get('Benutzer')}`, { active: false });
 		},
+		async reactivateUser() {
+			await api.patch(`users/${ids.get('Benutzer')}`, { active: true });
+		},
 		/** #1527: the scenario sets a password on the page: no scenario without a Konto mit Passwort runs meanwhile (#657) */
 		async holdLocalAccounts() {
 			const release = await holdLock('local-accounts');
