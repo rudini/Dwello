@@ -9,6 +9,7 @@ import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
 import { actingUser } from './acting-user';
 import { CodedError } from './coded-error';
+import { madeByAdministrator } from './grant-creator';
 import { setLocalAccount } from './local-account.service';
 
 const INVITATION_DAYS = 7;
@@ -28,7 +29,7 @@ export const noInvitation = { invitationHash: null, invitationExpiresAt: null, i
 const invalidInvitation = () => new CodedError('INVITATION_INVALID', 'This link is no longer valid');
 
 const invitedBy = (token: string) =>
-	and(eq(users.invitationHash, invitationHash(token)), gt(users.invitationExpiresAt, new Date()), eq(users.active, true));
+	and(eq(users.invitationHash, invitationHash(token)), gt(users.invitationExpiresAt, new Date()), eq(users.active, true), madeByAdministrator(users.invitedBy));
 
 /** The address an Einladungslink sets the password for */
 export async function invitationEmail(token: string) {

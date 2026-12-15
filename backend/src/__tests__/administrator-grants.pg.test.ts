@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { and, eq, gte, inArray } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { accessKeys, auditLog, localAccounts, users } from '../db/schema';
+import { keyOf } from '../services/access-key.service';
 import { callApiAs, callPublic } from './helpers/auth';
 
 const created: string[] = [];
@@ -109,6 +110,20 @@ describe('Einladungslinks und Zugangsschlüssel eines Administrators', () => {
 
 		expect(await valid(link)).toBe(true);
 		expect(await keyExists(key)).toBe(true);
+	});
+
+	// security review: a link or key made while its Administrator lost the role, after the ending had run
+	it('gelten nicht, wenn ihr Administrator die Rolle verlor, während sie entstanden', async () => {
+		const leaving = await administrator('mitten');
+		const link = await invitationBy(leaving.email);
+		const name = `Schlüssel ${crypto.randomUUID().slice(0, 8)}`;
+		keyNames.push(name);
+		const { key } = (await (await callApiAs(leaving.email, '/api/v1/access-keys', json({ name }))).json()) as { key: string };
+
+		await db.update(users).set({ role: 'manager' }).where(eq(users.id, leaving.id)); // the change, without the ending
+
+		expect(await valid(link)).toBe(false);
+		expect(await keyOf(`Bearer ${key}`)).toBe('ACCESS_KEY_INVALID');
 	});
 });
 

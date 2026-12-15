@@ -5,11 +5,12 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto';
-import { desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { accessKeys, auditLog } from '../db/schema';
 import { actingUser } from './acting-user';
 import { recordAudit } from './audit-log.service';
+import { madeByAdministrator } from './grant-creator';
 import { daysAfter, sqlToday, swissToday } from './today';
 
 type AccessKey = typeof accessKeys.$inferSelect;
@@ -93,7 +94,7 @@ export async function revokeKeysOf(email: string | SQL, tx: Tx) {
 /** The key of an `Authorization: Bearer` header, marked as used now, or the code that refuses it */
 export async function keyOf(authorization: string | undefined) {
 	const key = authorization?.startsWith('Bearer ') ? authorization.slice(7) : '';
-	const [found] = key ? await db.select().from(accessKeys).where(eq(accessKeys.keyHash, hashOf(key))) : [];
+	const [found] = key ? await db.select().from(accessKeys).where(and(eq(accessKeys.keyHash, hashOf(key)), madeByAdministrator(accessKeys.createdBy))) : [];
 	if (!found) return 'ACCESS_KEY_INVALID';
 	if (found.expiresOn < swissToday()) {
 		await recordExpiries();
