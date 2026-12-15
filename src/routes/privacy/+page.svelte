@@ -17,11 +17,7 @@
 	};
 	// What each sign-in provider learns, and its policy; only configured providers are named (#82)
 	const signIn: Record<string, () => Paragraph> = {
-		Google: () => ({ text: m.privacy_login_google(), policy: GOOGLE }),
-		Microsoft: () => ({
-			text: m.privacy_login_microsoft(),
-			policy: { provider: 'Microsoft', href: 'https://privacy.microsoft.com/privacystatement' }
-		})
+		Google: () => ({ text: m.privacy_login_google(), policy: GOOGLE })
 	};
 
 	// Who receives invoice data for the KI categorization (DSG Art. 19: recipient and country)

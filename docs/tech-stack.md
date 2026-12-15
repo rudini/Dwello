@@ -15,7 +15,7 @@ Dwello is a full-stack TypeScript application: a SvelteKit frontend that doubles
 - **Database:** PostgreSQL
 - **LLM:** any OpenAI-compatible API; by default a local Ollama with `qwen3-vl:8b-instruct`
 - **Deployment:** Docker Compose
-- **Auth:** OAuth 2.0 (Google, Microsoft), session JWT in HTTPOnly cookies
+- **Auth:** OAuth 2.0 (Google), session JWT in HTTPOnly cookies
 - **E-mail:** nodemailer (SMTP) or Resend
 
 ---
@@ -85,7 +85,7 @@ Dwello is a full-stack TypeScript application: a SvelteKit frontend that doubles
 │    External Services                        │
 │  ├─ geo.admin.ch: Gebäuderegister (GWR)     │
 │  │  (called from the browser)               │
-│  ├─ OAuth providers: Google, Microsoft      │
+│  ├─ OAuth provider: Google                  │
 │  └─ SMTP or Resend: reminder e-mails        │
 └─────────────────────────────────────────────┘
 ```
@@ -165,7 +165,7 @@ bun run build   # adapter-node output in build/
 bun run dev     # http://localhost:3000 (vite.config.ts); needs the backend on 3001
 ```
 
-**Environment Variables:** see `.env.example` (e.g. `BACKEND_URL`, `JWT_SECRET`, `JWT_EXPIRY`, `OAUTH_GOOGLE_*`, `OAUTH_MICROSOFT_*`, `COOKIE_*`).
+**Environment Variables:** see `.env.example` (e.g. `BACKEND_URL`, `JWT_SECRET`, `JWT_EXPIRY`, `OAUTH_GOOGLE_*`, `COOKIE_*`).
 
 ---
 
@@ -209,8 +209,7 @@ const allBuildings = await db.select().from(buildings)
 ### Authentication: BFF Pattern with OAuth 2.0 + HTTPOnly Cookies
 
 **OAuth Providers** (`src/lib/server/oauth.ts`):
-1. **Google OAuth**
-2. **Microsoft Azure AD** (`OAUTH_MICROSOFT_TENANT_ID`, default `common`)
+1. **Google OAuth** (no Microsoft, #1686: Dwello binds the user to a verified address)
 
 **Token Storage:** stateless JWT (HS256, `jose`) in an HTTPOnly cookie
 
@@ -344,7 +343,6 @@ BACKEND_URL=http://localhost:3001
 JWT_SECRET=...            # min 32 characters, same value in backend
 JWT_EXPIRY=7d
 OAUTH_GOOGLE_CLIENT_ID / OAUTH_GOOGLE_CLIENT_SECRET / OAUTH_GOOGLE_REDIRECT_URI
-OAUTH_MICROSOFT_CLIENT_ID / OAUTH_MICROSOFT_CLIENT_SECRET / OAUTH_MICROSOFT_TENANT_ID / OAUTH_MICROSOFT_REDIRECT_URI
 COOKIE_DOMAIN / COOKIE_SECURE / COOKIE_SAME_SITE
 
 # Backend
@@ -527,7 +525,7 @@ None of these targets is measured yet (see `docs/architecture/utility-tree.md`).
 | Database | PostgreSQL | Reliable, ACID |
 | ORM | Drizzle | Type-safe, lightweight |
 | LLM | OpenAI-compatible API, default local Ollama (`qwen3-vl:8b-instruct`) | Self-hosted by default, privacy, cost; external provider possible |
-| Auth | OAuth 2.0 (Google, Microsoft) + HTTPOnly cookie JWT | Standard, no token in the browser |
+| Auth | OAuth 2.0 (Google) + HTTPOnly cookie JWT | Standard, no token in the browser |
 | PDF | PDFKit + qrcode | Pure JS, Swiss QR-bill |
 | Mail | nodemailer (SMTP) / Resend | Either own mail server or hosted |
 | Deployment | Docker Compose | Simple, portable |

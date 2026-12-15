@@ -7,14 +7,13 @@ afterEach(() => overwriteGetLocale(() => baseLocale));
 
 const page = (locale: 'fr' | 'it' | 'en') => {
 	overwriteGetLocale(() => locale);
-	show(PrivacyPage, { data: { recipient: null, providers: ['Google', 'Microsoft'] } } as never);
+	show(PrivacyPage, { data: { recipient: null, providers: ['Google'] } } as never);
 	return document.body.textContent ?? '';
 };
 
 describe('Datenschutzerklärung auf Französisch, Italienisch und Englisch', () => {
 	it('setzt französische Guillemets mit geschütztem Leerzeichen und spricht niemanden mit Geschlecht an', () => {
 		const text = page('fr');
-		expect(text).toContain('Google ou Microsoft');
 		expect(text).toContain('« dwello_session »');
 		expect(text).not.toContain('vous garde connecté');
 	});
@@ -32,7 +31,6 @@ describe('Datenschutzerklärung auf Französisch, Italienisch und Englisch', () 
 
 	it('verwendet die festgelegten italienischen Begriffe für Gebäude', () => {
 		const text = page('it');
-		expect(text).toContain('Google o Microsoft');
 		expect(text).toContain('immobile');
 		expect(text).not.toMatch(/stabile|\bcarta\b/);
 		expect(text).not.toContain('La mantiene connessa');

@@ -3,8 +3,7 @@ import { render } from 'svelte/server';
 import LoginPage from '../routes/login/+page.svelte';
 
 const providers = [
-	{ id: 'google', name: 'Google', href: '/auth/login?provider=google' },
-	{ id: 'microsoft', name: 'Microsoft', href: '/auth/login?provider=microsoft' }
+	{ id: 'google', name: 'Google', href: '/auth/login?provider=google' }
 ];
 const page = (data: Record<string, unknown>, form: Record<string, unknown> | null = null) =>
 	render(LoginPage, {
@@ -17,7 +16,6 @@ describe('Anmeldeseite (Ansicht)', () => {
 		expect(body).toMatch(/<h1[^>]*>Anmelden<\/h1>/);
 		expect(body).toMatch(/href="\/auth\/login\?provider=google"[^>]*data-testid="login-google"/);
 		expect(body).toContain('Mit Google anmelden');
-		expect(body).toContain('Mit Microsoft anmelden');
 		expect(body).toContain('href="/terms"');
 	});
 

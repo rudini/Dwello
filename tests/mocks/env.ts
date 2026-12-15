@@ -11,10 +11,6 @@ export const env: Record<string, string | undefined> = {
 	OAUTH_GOOGLE_CLIENT_ID: 'google-client-id',
 	OAUTH_GOOGLE_CLIENT_SECRET: 'google-client-secret',
 	OAUTH_GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/callback',
-	OAUTH_MICROSOFT_CLIENT_ID: 'microsoft-client-id',
-	OAUTH_MICROSOFT_CLIENT_SECRET: 'microsoft-client-secret',
-	OAUTH_MICROSOFT_REDIRECT_URI: 'http://localhost:3000/auth/callback',
-	OAUTH_MICROSOFT_TENANT_ID: 'common',
 	NODE_ENV: 'test',
 	LOG_LEVEL: 'error'
 };

@@ -186,9 +186,6 @@ describe('Datenschutzerklärung zu Anmeldung, Dritten und Cookies', () => {
 	it('nennt nur die eingerichteten Anmeldeanbieter', () => {
 		expect(page(['Google'])).toContain('Sie können sich über Google anmelden.');
 		expect(page(['Google'])).not.toContain('Microsoft');
-		expect(page(['Google', 'Microsoft'])).toContain(
-			'Sie können sich über Google oder Microsoft anmelden.'
-		);
 	});
 
 	it('nennt die Adresssuche im Gebäuderegister, aber weder OpenPLZ, CARTO noch Google Fonts', () => {
@@ -363,13 +360,6 @@ describe('Datenschutzerklärung nach #82', () => {
 		expect(text).toContain('Swiss-U.S. Data Privacy Framework');
 		expect(text).not.toContain('Microsoft');
 		expect(links('Anmeldung')).toEqual(['https://policies.google.com/privacy']);
-	});
-
-	it('nennt Microsoft nur, wenn es eingerichtet ist', () => {
-		page({ providers: ['Microsoft'] });
-
-		expect(section('Anmeldung')?.textContent).toContain('Microsoft (Microsoft Corporation, USA;');
-		expect(links('Anmeldung')).toEqual(['https://privacy.microsoft.com/privacystatement']);
 	});
 
 	it('nennt beim Mailversand über SMTP den Mailserver, den der Betreiber eingerichtet hat', () => {

@@ -38,7 +38,7 @@ describe('Rolle bei der ersten Anmeldung', () => {
 		expect(await me(email)).toEqual({ email, role: 'administrator' });
 	});
 
-	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google and Microsoft; a Konto mit Passwort is the operator's
+	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google; a Konto mit Passwort is the operator's
 	it('macht ein Konto mit Passwort ohne Zeile auch in der Demo zum Administrator', async () => {
 		const email = address('konto');
 		await setLocalAccount(email, 'ein-Passwort-1527');

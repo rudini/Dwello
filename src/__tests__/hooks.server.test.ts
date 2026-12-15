@@ -214,13 +214,12 @@ describe('Start in Produktion (#51)', () => {
 	it('startet ohne ALLOWED_EMAILS, wenn kein Anbieter eingerichtet ist', () => {
 		vi.stubEnv('NODE_ENV', 'production');
 		vi.stubEnv('ALLOWED_EMAILS', '');
-		const ids = [mockEnv.OAUTH_GOOGLE_CLIENT_ID, mockEnv.OAUTH_MICROSOFT_CLIENT_ID];
+		const id = mockEnv.OAUTH_GOOGLE_CLIENT_ID;
 		mockEnv.OAUTH_GOOGLE_CLIENT_ID = '';
-		mockEnv.OAUTH_MICROSOFT_CLIENT_ID = '';
 		try {
 			expect(() => init()).not.toThrow();
 		} finally {
-			[mockEnv.OAUTH_GOOGLE_CLIENT_ID, mockEnv.OAUTH_MICROSOFT_CLIENT_ID] = ids;
+			mockEnv.OAUTH_GOOGLE_CLIENT_ID = id;
 		}
 	});
 

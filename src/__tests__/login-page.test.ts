@@ -22,11 +22,6 @@ describe('Anmeldeseite', () => {
 					id: 'google',
 					name: 'Google',
 					href: '/auth/login?provider=google&redirectTo=%2Fbuildings'
-				},
-				{
-					id: 'microsoft',
-					name: 'Microsoft',
-					href: '/auth/login?provider=microsoft&redirectTo=%2Fbuildings'
 				}
 			],
 			error: null
@@ -46,12 +41,12 @@ describe('Anmeldeseite', () => {
 	});
 
 	it('lässt nicht eingerichtete Anbieter weg', async () => {
-		const clientId = env.OAUTH_MICROSOFT_CLIENT_ID;
-		env.OAUTH_MICROSOFT_CLIENT_ID = '';
+		const clientId = env.OAUTH_GOOGLE_CLIENT_ID;
+		env.OAUTH_GOOGLE_CLIENT_ID = '';
 		try {
-			expect(((await open()).providers as { id: string }[]).map((p) => p.id)).toEqual(['google']);
+			expect((await open()).providers).toEqual([]);
 		} finally {
-			env.OAUTH_MICROSOFT_CLIENT_ID = clientId;
+			env.OAUTH_GOOGLE_CLIENT_ID = clientId;
 		}
 	});
 

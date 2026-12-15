@@ -1,6 +1,6 @@
 /**
  * Auth Login Endpoint
- * GET /auth/login?provider=google|microsoft
+ * GET /auth/login?provider=google
  * Initiates OAuth flow by redirecting to the OAuth provider
  */
 
@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		}
 
 		if (!isValidProvider(provider)) {
-			throw new ValidationError('Invalid provider. Must be "google" or "microsoft"', 'provider');
+			throw new ValidationError('Invalid provider. Must be "google"', 'provider');
 		}
 
 		// The login page offers configured providers only; anything else leads back to it

@@ -15,7 +15,7 @@ export interface JwtPayload {
 	sub: string; // User ID
 	email: string;
 	name: string;
-	provider: 'google' | 'microsoft' | 'swisseid' | 'local'; // local: Konto mit Passwort (#576)
+	provider: 'google' | 'swisseid' | 'local'; // local: Konto mit Passwort (#576)
 	auth_time?: number; // the sign-in, kept by every refresh: a new password ends the sessions from before (code review 576 C-2)
 	pwv?: number; // a Konto mit Passwort: the version of the password the sign-in checked, kept by every refresh
 }

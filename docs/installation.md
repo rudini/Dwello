@@ -63,7 +63,7 @@ curl -fsSL -o .env https://raw.githubusercontent.com/rudini/Dwello/main/.env.exa
 
 | Setting | Value |
 |---|---|
-| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it. A listed address signs in as Administrator the first time; further people are added under «Einstellungen» › «Benutzer» (#1527), and with Google their address must be in this list too |
+| `ALLOWED_EMAILS` | only with Google (section 3): the landlord's Google address; several separated by commas. With Google, Dwello does not start without it. A listed address signs in as Administrator the first time; further people are added under «Einstellungen» › «Benutzer» (#1527), and with Google their address must be in this list too. Google lets in only an address it reports as verified (#1686) |
 | `OAUTH_GOOGLE_CLIENT_ID`, `OAUTH_GOOGLE_CLIENT_SECRET` | only with Google: from section 3 |
 | `OAUTH_GOOGLE_REDIRECT_URI` | only with Google: `http://localhost:3000/auth/callback` |
 | `COOKIE_SECURE` | keep `false` on a PC, because Dwello is opened over plain `http://localhost` there |
