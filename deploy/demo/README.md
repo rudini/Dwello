@@ -41,7 +41,7 @@ In the Google Cloud Console, APIs & Services, Credentials: an OAuth client of ty
 
 On the OAuth consent screen, set the publishing status to **In production**: in "Testing", only the listed test users (at most 100) can sign in. Dwello asks only for e-mail and profile, which needs no Google verification.
 
-Microsoft sign-in is not wired into `docker-compose.prod.yml`; the demo uses Google only.
+Dwello offers no Microsoft sign-in (#1686); the demo uses Google only.
 
 `ALLOWED_EMAILS=*` in `deploy/demo/.env` lets every Google account in. Without it the frontend refuses to start, because production names the accounts that may sign in (#51).
 

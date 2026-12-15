@@ -3,14 +3,19 @@
  * its own Protokoll entry, which names that person
  */
 
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { users, type Role } from '../db/schema';
 import { recordAudit } from '../services/audit-log.service';
 
-/** The user's role and state; a row another request entered meanwhile stays as it is */
-export async function enterAtSignIn(email: string, role: Role) {
-	const [entered] = await db.insert(users).values({ email, role }).onConflictDoNothing().returning({ id: users.id });
+/** The user's role and state; a row another request entered meanwhile stays as it is. A Konto mit Passwort gets its row
+ * only while the account exists: a request that began before its removal finds neither (none) */
+export async function enterAtSignIn(email: string, role: Role, provider: string) {
+	const { rows: [entered] } = await db.execute(
+		sql`insert into users (email, role) select ${email}, ${role}
+			where ${provider} <> 'local' or exists (select 1 from local_accounts where email = ${email})
+			on conflict do nothing returning id`
+	);
 	if (entered) await recordAudit('user_added_sign_in', { email, role });
 	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, email));
 	return user;

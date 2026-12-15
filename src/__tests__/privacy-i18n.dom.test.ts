@@ -2,19 +2,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
 import PrivacyPage from '../routes/privacy/+page.svelte';
 import { show } from './helpers/dom';
+import { m } from '$lib/paraglide/messages';
 
 afterEach(() => overwriteGetLocale(() => baseLocale));
 
 const page = (locale: 'fr' | 'it' | 'en') => {
 	overwriteGetLocale(() => locale);
-	show(PrivacyPage, { data: { recipient: null, providers: ['Google', 'Microsoft'] } } as never);
+	show(PrivacyPage, { data: { recipient: null, providers: ['Google'] } } as never);
 	return document.body.textContent ?? '';
 };
 
 describe('Datenschutzerklärung auf Französisch, Italienisch und Englisch', () => {
 	it('setzt französische Guillemets mit geschütztem Leerzeichen und spricht niemanden mit Geschlecht an', () => {
 		const text = page('fr');
-		expect(text).toContain('Google ou Microsoft');
 		expect(text).toContain('« dwello_session »');
 		expect(text).not.toContain('vous garde connecté');
 	});
@@ -32,7 +32,6 @@ describe('Datenschutzerklärung auf Französisch, Italienisch und Englisch', () 
 
 	it('verwendet die festgelegten italienischen Begriffe für Gebäude', () => {
 		const text = page('it');
-		expect(text).toContain('Google o Microsoft');
 		expect(text).toContain('immobile');
 		expect(text).not.toMatch(/stabile|\bcarta\b/);
 		expect(text).not.toContain('La mantiene connessa');
@@ -80,5 +79,26 @@ describe('Datenschutzerklärung auf Französisch, Italienisch und Englisch', () 
 				expect(target.textContent).toContain(sent);
 				expect(target.textContent).toContain(content);
 			}
+	});
+});
+
+// fach review grants-2 R-1, R-2 (#1686, #1685): the texts word for word, in all four languages
+describe('Datenschutzerklärung zur Anmeldung und zu den Benutzern', () => {
+	const login = {
+		de: 'Sie können sich über Google anmelden. Dwello übernimmt dabei vom angemeldeten Konto nur Name, E-Mail-Adresse, die Kennung des Kontos beim Anbieter und die Angabe, ob der Anbieter die E-Mail-Adresse bestätigt hat. Damit prüft Dwello, ob das Konto Zugang hat, führt die Sitzung und zeigt den Namen in der Kopfzeile an. Ihr Passwort beim Anbieter sieht Dwello nie.',
+		fr: 'Vous pouvez vous connecter via Google. Dwello ne reprend du compte connecté que le nom, l’adresse e-mail, l’identifiant du compte auprès du fournisseur et l’indication que le fournisseur a confirmé ou non l’adresse e-mail. Dwello les utilise pour vérifier que le compte a accès, gérer la session et afficher le nom dans l’en-tête. Dwello ne voit jamais votre mot de passe auprès du fournisseur.',
+		it: 'Può accedere tramite Google. Dwello riceve dall’account solo nome, indirizzo e-mail, l’identificativo dell’account presso il fornitore e l’indicazione se il fornitore ha confermato l’indirizzo e-mail. Li usa per verificare che l’account abbia accesso, gestire la sessione e mostrare il nome nell’intestazione. Dwello non vede mai la Sua password presso il fornitore.',
+		en: 'You can sign in through Google. Dwello receives only the name, email address and identifier of your account with the provider, and whether the provider has confirmed the email address. It uses them to check that the account has access, to run the session and to show the name in the header. Dwello never sees your password with the provider.'
+	};
+	const users = {
+		de: 'Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle, ob sein Zugang aktiv oder deaktiviert ist und wann er zuletzt deaktiviert wurde; eine Sitzung von vorher gilt nicht mehr.',
+		fr: 'Pour chaque utilisateur, Dwello enregistre l’adresse e-mail, le rôle, si son accès est actif ou désactivé et quand il a été désactivé pour la dernière fois ; une session antérieure n’est plus valable.',
+		it: 'Per ogni utente Dwello salva l’indirizzo e-mail, il ruolo, se il suo accesso è attivo o disattivato e quando è stato disattivato l’ultima volta; una sessione precedente non è più valida.',
+		en: 'For every user, Dwello stores the email address, the role, whether their access is active or deactivated and when it was last deactivated; a session from before then no longer holds.'
+	};
+
+	it.each(['de', 'fr', 'it', 'en'] as const)('nennt auf %s die bestätigte Adresse und die letzte Deaktivierung', (locale) => {
+		expect(m.privacy_login_1({ providers: 'Google' }, { locale })).toBe(login[locale]);
+		expect(m.privacy_users_2({}, { locale })).toContain(users[locale]);
 	});
 });

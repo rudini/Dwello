@@ -24,7 +24,8 @@ const SELF = 'admin@example.ch';
 const users = [
 	{ id: 'u-self', email: SELF, role: 'administrator', active: true },
 	{ id: 'u-anna', email: 'anna@example.ch', role: 'manager', active: true },
-	{ id: 'u-old', email: 'alt@example.ch', role: 'manager', active: false }
+	{ id: 'u-old', email: 'alt@example.ch', role: 'manager', active: false },
+	{ id: 'u-bea', email: 'bea@example.ch', role: 'administrator', active: true }
 ];
 const row = (email: string) =>
 	[...document.querySelectorAll<HTMLElement>('[data-testid="user-row"]')].find((one) =>
@@ -97,6 +98,38 @@ describe('Seite «Benutzer» (DOM)', () => {
 		const { cancelled } = await send(inRow(SELF, 'user-toggle-active')!);
 		expect(cancelled).toBe(true);
 		expect(document.querySelector('[role=dialog]')).not.toBeNull();
+	});
+
+	// #1685 (Fachreview 1685 V-1): the links and keys of an Administrator end with the role, for good
+	const GRANTS =
+		'Einladungslinks und Zugangsschlüssel für KI-Programme, die bea@example.ch erstellt hat, gelten danach nicht mehr. Das lässt sich nicht rückgängig machen, auch wenn bea@example.ch später wieder Administrator ist. Braucht jemand noch einen davon, erstellen Sie einen neuen.';
+
+	it('fragt vor dem Deaktivieren eines anderen Administrators mit der Folge', async () => {
+		const { cancelled } = await send(inRow('bea@example.ch', 'user-toggle-active')!);
+		expect(cancelled).toBe(true);
+		expect(byTestId('users-confirm-message')!.textContent!.trim()).toBe(GRANTS);
+	});
+
+	it('fragt, bevor ein anderer Administrator die Rolle Betrachter erhält', async () => {
+		const choice = inRow('bea@example.ch', 'user-role-select') as HTMLSelectElement;
+		choice.value = 'viewer';
+		choice.dispatchEvent(new Event('change'));
+		flushSync();
+		const { cancelled } = await send(inRow('bea@example.ch', 'user-change-role')!);
+		expect(cancelled).toBe(true);
+		expect(byTestId('users-confirm-message')!.textContent!.trim()).toBe(GRANTS);
+	});
+
+	it('deaktiviert einen Verwalter ohne Rückfrage', async () => {
+		const { cancelled } = await send(inRow('anna@example.ch', 'user-toggle-active')!);
+		expect(cancelled).toBe(false);
+	});
+
+	it('nennt beim eigenen Zugang auch das Ende der eigenen Links und Schlüssel', async () => {
+		await send(inRow(SELF, 'user-toggle-active')!);
+		expect(byTestId('users-confirm-grants')!.textContent!.trim()).toBe(
+			'Einladungslinks und Zugangsschlüssel für KI-Programme, die Sie erstellt haben, gelten danach nicht mehr. Das lässt sich nicht rückgängig machen, auch wenn Sie später wieder Administrator sind.'
+		);
 	});
 
 	it('lässt nach dem Ändern einer Rolle den Fokus auf dem Knopf und die Auswahl auf der neuen Rolle', async () => {

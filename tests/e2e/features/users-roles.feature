@@ -36,7 +36,26 @@ Funktionalität: Benutzer und Rollen
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Benutzer hat über den Einladungslink sein Passwort festgelegt
     Wenn ein Besucher den Einladungslink des Benutzers öffnet
-    Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen."
+    Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr. Bitten Sie die Person, die Ihnen den Link gegeben hat, oder eine andere Person, die Dwello verwaltet, um einen neuen."
+
+  # #1685: ein Einladungslink endet, sobald der Administrator, der ihn erstellt hat, kein aktiver Administrator mehr ist
+  Szenariogrundriss: Die Einladungslinks eines Administrators gelten nicht mehr, wenn er <Änderung> wird
+    Angenommen ein weiterer Administrator hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der weitere Administrator wurde inzwischen <Änderung>
+    Wenn ein Besucher den Einladungslink des Benutzers öffnet
+    Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr. Bitten Sie die Person, die Ihnen den Link gegeben hat, oder eine andere Person, die Dwello verwaltet, um einen neuen."
+
+    Beispiele:
+      | Änderung      |
+      | deaktiviert   |
+      | zum Verwalter |
+
+  Szenario: Ein Einladungslink gilt weiter, wenn ein anderer Administrator deaktiviert wird
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und ein weiterer Administrator wurde inzwischen deaktiviert
+    Und ein Besucher hat den Einladungslink des Benutzers geöffnet
+    Wenn der Besucher ein Passwort festlegt
+    Dann ist der Besucher auf der Seite "Übersicht"
 
   Szenario: Von einem nicht mehr gültigen Einladungslink zur Anmeldung
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
@@ -89,6 +108,13 @@ Funktionalität: Benutzer und Rollen
     Wenn der Besucher sich selbst auf der Seite "Benutzer" die Rolle "Verwalter" geben will
     Dann fragt Dwello den Besucher "Geben Sie sich die Rolle «Verwalter», können Sie Benutzer und die Einstellungen der Administratoren nicht mehr öffnen. Zurückgeben kann Ihnen die Rolle nur ein anderer Administrator."
 
+  # #1685 (Fachreview 1685 V-1): seine Einladungslinks und Zugangsschlüssel enden mit, und das lässt sich nicht zurücknehmen
+  Szenario: Einen anderen Administrator deaktivieren verlangt eine Bestätigung mit der Folge
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Administrator" hinzugefügt
+    Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Wenn der Liegenschaftsverwalter den Benutzer deaktiviert
+    Dann fragt Dwello den Liegenschaftsverwalter "Einladungslinks und Zugangsschlüssel für KI-Programme, die <Adresse des Benutzers> erstellt hat, gelten danach nicht mehr. Das lässt sich nicht rückgängig machen, auch wenn <Adresse des Benutzers> später wieder Administrator ist. Braucht jemand noch einen davon, erstellen Sie einen neuen."
+
   Szenario: Benutzer deaktivieren
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Liegenschaftsverwalter ist auf der Seite "Benutzer"
@@ -122,6 +148,13 @@ Funktionalität: Benutzer und Rollen
     Wenn der Besucher die Übersicht öffnet
     Dann ist der Besucher auf der Seite "Anmelden"
     Und sieht der Besucher den Hinweis "Ihr Zugang zu Dwello ist deaktiviert. Wenden Sie sich an die Person, die Ihnen den Zugang gegeben hat."
+
+  # Eine Sitzung, die vor dem Deaktivieren begann, gilt auch nach dem wieder Aktivieren nicht mehr: er meldet sich neu an
+  Szenario: Nach dem wieder Aktivieren meldet sich ein Benutzer neu an
+    Angenommen ein Besucher ist als Benutzer mit der Rolle "Verwalter" angemeldet
+    Und der Benutzer wurde inzwischen deaktiviert und wieder aktiviert
+    Wenn der Besucher die Übersicht öffnet
+    Dann ist der Besucher auf der Seite "Anmelden"
 
   Szenario: Ein deaktivierter Benutzer kann sich nicht anmelden
     Angenommen der Liegenschaftsverwalter hat einen deaktivierten Benutzer mit der Rolle "Verwalter", der ein Passwort hat

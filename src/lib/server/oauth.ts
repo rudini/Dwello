@@ -1,13 +1,13 @@
 /**
  * OAuth Provider Integration
- * Handles OAuth 2.0 flows for Google and Microsoft
+ * Handles the OAuth 2.0 flow for Google (#1686: no Microsoft, whose address Dwello cannot rely on)
  */
 
 import { env } from '$env/dynamic/private';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey, type CryptoKey, type KeyObject } from 'jose';
 import type { JwtPayload } from './auth';
 
-export type OAuthProvider = 'google' | 'microsoft';
+export type OAuthProvider = 'google';
 
 interface OAuthTokenResponse {
 	access_token: string;
@@ -27,15 +27,6 @@ interface GoogleUserProfile {
 	family_name?: string;
 }
 
-interface MicrosoftUserProfile {
-	id: string;
-	displayName: string;
-	givenName?: string;
-	surname?: string;
-	mail?: string;
-	userPrincipalName: string;
-}
-
 /**
  * OAuth provider configurations
  */
@@ -45,55 +36,35 @@ const providerConfigs = {
 		tokenUrl: 'https://oauth2.googleapis.com/token',
 		userInfoUrl: 'https://www.googleapis.com/oauth2/v2/userinfo',
 		scopes: ['openid', 'email', 'profile']
-	},
-	microsoft: {
-		get authorizeUrl() {
-			const tenantId = env.OAUTH_MICROSOFT_TENANT_ID || 'common';
-			return `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize`;
-		},
-		get tokenUrl() {
-			const tenantId = env.OAUTH_MICROSOFT_TENANT_ID || 'common';
-			return `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`;
-		},
-		userInfoUrl: 'https://graph.microsoft.com/v1.0/me',
-		scopes: ['openid', 'email', 'profile', 'User.Read']
 	}
 };
 
 /**
  * Get OAuth client credentials for a provider
  */
-function getClientCredentials(provider: OAuthProvider): {
+function getClientCredentials(): {
 	clientId: string;
 	clientSecret: string;
 	redirectUri: string;
 } {
-	if (provider === 'google') {
-		return {
-			clientId: env.OAUTH_GOOGLE_CLIENT_ID || '',
-			clientSecret: env.OAUTH_GOOGLE_CLIENT_SECRET || '',
-			redirectUri: env.OAUTH_GOOGLE_REDIRECT_URI || ''
-		};
-	} else {
-		return {
-			clientId: env.OAUTH_MICROSOFT_CLIENT_ID || '',
-			clientSecret: env.OAUTH_MICROSOFT_CLIENT_SECRET || '',
-			redirectUri: env.OAUTH_MICROSOFT_REDIRECT_URI || ''
-		};
-	}
+	return {
+		clientId: env.OAUTH_GOOGLE_CLIENT_ID || '',
+		clientSecret: env.OAUTH_GOOGLE_CLIENT_SECRET || '',
+		redirectUri: env.OAUTH_GOOGLE_REDIRECT_URI || ''
+	};
 }
 
 /**
  * Validate provider credentials are configured
  */
-export function validateProviderConfig(provider: OAuthProvider): boolean {
-	const creds = getClientCredentials(provider);
+export function validateProviderConfig(_provider: OAuthProvider): boolean {
+	const creds = getClientCredentials();
 	return !!(creds.clientId && creds.clientSecret && creds.redirectUri);
 }
 
 /**
  * Generate OAuth authorization URL
- * @param provider OAuth provider (google | microsoft)
+ * @param provider OAuth provider
  * @param state CSRF protection state parameter
  * @returns Authorization URL to redirect user to
  */
@@ -101,7 +72,7 @@ export function validateProviderConfig(provider: OAuthProvider): boolean {
  * Wiederherstellungscode) */
 export function generateOAuthUrl(provider: OAuthProvider, state: string, { again = false } = {}): string {
 	const config = providerConfigs[provider];
-	const creds = getClientCredentials(provider);
+	const creds = getClientCredentials();
 
 	if (!creds.clientId || !creds.redirectUri) {
 		throw new Error(`OAuth credentials not configured for provider: ${provider}`);
@@ -115,10 +86,6 @@ export function generateOAuthUrl(provider: OAuthProvider, state: string, { again
 		state: state
 	});
 
-	// Microsoft-specific parameters
-	if (provider === 'microsoft') {
-		params.set('response_mode', 'query');
-	}
 	// Google lets the visitor pick the account, else it signs a refused account in again at once (#51); not
 	// «consent» (#82: no lasting access)
 	if (provider === 'google') params.set('prompt', 'select_account');
@@ -141,7 +108,7 @@ export async function exchangeCodeForToken(
 	provider: OAuthProvider
 ): Promise<OAuthTokenResponse> {
 	const config = providerConfigs[provider];
-	const creds = getClientCredentials(provider);
+	const creds = getClientCredentials();
 
 	const params = new URLSearchParams({
 		client_id: creds.clientId,
@@ -167,19 +134,12 @@ export async function exchangeCodeForToken(
 	return response.json();
 }
 
-const JWKS = {
-	google: 'https://www.googleapis.com/oauth2/v3/certs',
-	microsoft: () => `https://login.microsoftonline.com/${env.OAUTH_MICROSOFT_TENANT_ID || 'common'}/discovery/v2.0/keys`
-};
-const ISSUER = {
-	google: /^(https:\/\/)?accounts\.google\.com$/,
-	microsoft: /^https:\/\/login\.microsoftonline\.com\/[\w-]+\/v2\.0$/
-};
+const JWKS = { google: 'https://www.googleapis.com/oauth2/v3/certs' };
+const ISSUER = { google: /^(https:\/\/)?accounts\.google\.com$/ };
 const keySets = new Map<OAuthProvider, JWTVerifyGetKey>();
 const providerKeys = (provider: OAuthProvider) => {
 	if (!keySets.has(provider)) {
-		const url = provider === 'google' ? JWKS.google : JWKS.microsoft();
-		keySets.set(provider, createRemoteJWKSet(new URL(url)));
+		keySets.set(provider, createRemoteJWKSet(new URL(JWKS[provider])));
 	}
 	return keySets.get(provider)!;
 };
@@ -196,7 +156,7 @@ export async function verifiedAuthTime(
 ): Promise<number | undefined> {
 	if (!idToken) return undefined;
 	try {
-		const { payload } = await jwtVerify(idToken, key as never, { audience: getClientCredentials(provider).clientId });
+		const { payload } = await jwtVerify(idToken, key as never, { audience: getClientCredentials().clientId });
 		const fromProvider = ISSUER[provider].test(String(payload.iss));
 		return fromProvider && Number.isFinite(payload.auth_time) ? (payload.auth_time as number) : undefined;
 	} catch {
@@ -227,38 +187,26 @@ export async function fetchUserProfile(
 		throw new Error(`Failed to fetch user profile: ${response.status} - ${errorText}`);
 	}
 
-	if (provider === 'google') {
-		const profile: GoogleUserProfile = await response.json();
-		return {
-			sub: profile.id,
-			email: profile.email,
-			name: profile.name,
-			provider: 'google',
-			emailVerified: profile.verified_email === true // ALLOWED_EMAILS counts only verified addresses (#51)
-		};
-	} else {
-		const profile: MicrosoftUserProfile = await response.json();
-		return {
-			sub: profile.id,
-			email: profile.mail || profile.userPrincipalName,
-			name: profile.displayName,
-			provider: 'microsoft',
-			emailVerified: false // `mail` / `userPrincipalName` of tenant `common` is not verified
-		};
-	}
+	const profile: GoogleUserProfile = await response.json();
+	return {
+		sub: profile.id,
+		email: profile.email,
+		name: profile.name,
+		provider: 'google',
+		emailVerified: profile.verified_email === true // ALLOWED_EMAILS counts only verified addresses (#51)
+	};
 }
 
 /**
  * Check if a provider string is valid
  */
 export function isValidProvider(provider: string): provider is OAuthProvider {
-	return provider === 'google' || provider === 'microsoft';
+	return provider === 'google';
 }
 
 /** How the login page and the privacy page name a provider */
 export const PROVIDER_NAMES: Record<OAuthProvider, string> = {
-	google: 'Google',
-	microsoft: 'Microsoft'
+	google: 'Google'
 };
 
 /**
@@ -269,10 +217,6 @@ export function getConfiguredProviders(): OAuthProvider[] {
 
 	if (validateProviderConfig('google')) {
 		providers.push('google');
-	}
-
-	if (validateProviderConfig('microsoft')) {
-		providers.push('microsoft');
 	}
 
 	return providers;

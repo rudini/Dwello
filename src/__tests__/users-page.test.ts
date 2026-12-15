@@ -199,7 +199,7 @@ describe('Einladungslink (#1527)', () => {
 		expect(await invitePage({ url, fetch: backend(404, invalid).fetch } as never)).toEqual({
 			email: null,
 			invalid:
-				'Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen.'
+				'Dieser Link gilt nicht mehr. Bitten Sie die Person, die Ihnen den Link gegeben hat, oder eine andere Person, die Dwello verwaltet, um einen neuen.'
 		});
 	});
 

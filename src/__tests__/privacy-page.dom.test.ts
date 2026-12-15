@@ -186,9 +186,6 @@ describe('Datenschutzerklärung zu Anmeldung, Dritten und Cookies', () => {
 	it('nennt nur die eingerichteten Anmeldeanbieter', () => {
 		expect(page(['Google'])).toContain('Sie können sich über Google anmelden.');
 		expect(page(['Google'])).not.toContain('Microsoft');
-		expect(page(['Google', 'Microsoft'])).toContain(
-			'Sie können sich über Google oder Microsoft anmelden.'
-		);
 	});
 
 	it('nennt die Adresssuche im Gebäuderegister, aber weder OpenPLZ, CARTO noch Google Fonts', () => {
@@ -278,7 +275,7 @@ describe('Datenschutzerklärung nach #82', () => {
 		page();
 
 		expect(section('Verantwortlich')?.textContent).toContain('Sie können weiteren Personen Zugang zu Dwello geben, etwa Mitarbeitenden, Miteigentümern oder einer Treuhand; wer welche Rolle hat, legt ein Administrator unter «Einstellungen» › «Benutzer» fest. Jeder Benutzer sieht die Daten in Dwello, auch die der Mieter; Administratoren und Verwalter ändern sie auch. Er bearbeitet sie für Sie und nach Ihren Vorgaben.');
-		expect(document.getElementById('login')?.textContent).toContain('Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle und ob sein Zugang aktiv oder deaktiviert ist. Diese Angaben gibt ein Administrator ein, wenn er den Benutzer hinzufügt; für das Konto der Einrichtung und für eine Adresse, die der Betreiber zugelassen hat, trägt Dwello sie bei der Einrichtung oder der ersten Anmeldung selbst ein. Alle Administratoren sehen diese Angaben. Einen Einladungslink speichert Dwello mit seinem Ablauf nur in umgerechneter Form (Hash); einen benutzten Link löscht Dwello sofort, einen abgelaufenen, sobald danach jemand Dwello verwendet. Ein deaktivierter Benutzer bleibt in der Liste, bis ein Administrator ihn entfernt.');
+		expect(document.getElementById('login')?.textContent).toContain('Für jeden Benutzer speichert Dwello die E-Mail-Adresse, die Rolle, ob sein Zugang aktiv oder deaktiviert ist und wann er zuletzt deaktiviert wurde; eine Sitzung von vorher gilt nicht mehr. Diese Angaben gibt ein Administrator ein, wenn er den Benutzer hinzufügt; für das Konto der Einrichtung und für eine Adresse, die der Betreiber zugelassen hat, trägt Dwello sie bei der Einrichtung oder der ersten Anmeldung selbst ein. Alle Administratoren sehen diese Angaben. Einen Einladungslink speichert Dwello nur in umgerechneter Form (Hash), mit seinem Ablauf und der E-Mail-Adresse des Administrators, der ihn erstellt hat. Einen benutzten Link löscht Dwello sofort, einen abgelaufenen, sobald danach jemand Dwello verwendet. Wird der Administrator, der ihn erstellt hat, deaktiviert, erhält er eine andere Rolle oder wird er entfernt, löscht Dwello den Link sofort. Ein deaktivierter Benutzer bleibt in der Liste, bis ein Administrator ihn entfernt.');
 	});
 
 	// PO on Fachreview 458-1 R-3: every person whose data the landlord records (Art. 25 Abs. 1 DSG «Jede Person»)
@@ -357,19 +354,12 @@ describe('Datenschutzerklärung nach #82', () => {
 		page();
 
 		const text = section('Anmeldung')?.textContent;
-		expect(text).toContain('nur Name, E-Mail-Adresse und die Kennung des Kontos beim Anbieter');
+		expect(text).toContain('nur Name, E-Mail-Adresse, die Kennung des Kontos beim Anbieter und die Angabe, ob der Anbieter die E-Mail-Adresse bestätigt hat');
 		expect(text).not.toContain('Profilbild');
 		expect(text).toContain('Google (Google Ireland Limited, Irland, und Google LLC, USA) erfährt bei jeder Anmeldung');
 		expect(text).toContain('Swiss-U.S. Data Privacy Framework');
 		expect(text).not.toContain('Microsoft');
 		expect(links('Anmeldung')).toEqual(['https://policies.google.com/privacy']);
-	});
-
-	it('nennt Microsoft nur, wenn es eingerichtet ist', () => {
-		page({ providers: ['Microsoft'] });
-
-		expect(section('Anmeldung')?.textContent).toContain('Microsoft (Microsoft Corporation, USA;');
-		expect(links('Anmeldung')).toEqual(['https://privacy.microsoft.com/privacystatement']);
 	});
 
 	it('nennt beim Mailversand über SMTP den Mailserver, den der Betreiber eingerichtet hat', () => {
@@ -501,7 +491,7 @@ describe('Stand der Datenschutzerklärung', () => {
 	it('nennt den Stand in der Sprache der Oberfläche', () => {
 		show(PrivacyPage, { data: { recipient: null, providers: ['Google'] } } as never);
 
-		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 9. Dezember 2026');
+		expect(byTestId('legal-as-of')?.textContent).toBe('Stand: 15. Dezember 2026');
 	});
 });
 

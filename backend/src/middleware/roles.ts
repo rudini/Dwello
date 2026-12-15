@@ -35,27 +35,35 @@ const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/log
 /** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
  * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
  * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
- * development, with no list) */
-async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean }> {
+ * development, with no list), while that account exists: a request that began before its removal finds neither (none) */
+async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean; sessions_from?: Date | null } | undefined> {
 	const address = actingAs(email); // #1529: the user the Protokoll names (an AI program's key is named by mcp.ts)
 	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
 	const [found] = (
 		await db.execute(
-			sql`with cleared as (update users set invitation_hash = null, invitation_expires_at = null where invitation_expires_at <= now())
-				select role, active from users where email = ${address}`
+			sql`with cleared as (update users set invitation_hash = null, invitation_expires_at = null, invited_by = null where invitation_expires_at <= now())
+				select role, active, sessions_from from users where email = ${address}`
 		)
-	).rows as { role: Role; active: boolean }[];
+	).rows as { role: Role; active: boolean; sessions_from: Date | null }[];
 	if (found) return found;
 	const demoVisitor = provider !== 'local' && process.env.ALLOWED_EMAILS?.trim() === '*';
-	return enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator');
+	return enterAtSignIn(address, demoVisitor ? 'manager' : 'administrator', provider);
 }
 
-/** The role for the request (`METHOD /route`), or its refusal: a deactivated user's session ends (401), a Verwalter is
+/** The role for the request (`METHOD /route`), or its refusal: a deactivated user's session ends (401), also one that
+ * began before the last deactivation of a user who is active again (`authTime`: the sign-in, in seconds), a Verwalter is
  * refused an Administrator's route (403), a Betrachter every change (403, #1528). An AI program with a Zugangsschlüssel
  * only reads, with a Verwalter's rights */
-export async function roleFor(session: { email: string; provider: string }, request: string): Promise<Role | [401 | 403, Refusal]> {
+export async function roleFor(
+	session: { email: string; provider: string },
+	request: string,
+	authTime = Infinity
+): Promise<Role | [401 | 403, Refusal | { message: string }]> {
 	const person = session.provider === 'access-key' ? { role: 'manager' as const, active: true } : await sessionUser(session.email, session.provider);
+	if (!person) return [401, { message: 'Invalid or expired token' }]; // removed meanwhile
 	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
+	if (person.sessions_from && authTime <= Math.floor(new Date(person.sessions_from).getTime() / 1000))
+		return [401, { message: 'Invalid or expired token' }]; // as an ended session of a Konto mit Passwort (auth.ts)
 	if (person.role !== 'administrator' && ADMINISTRATOR_ONLY.some((route) => route.test(request)))
 		return [403, refusal('ADMINISTRATOR_ONLY', 'Only an Administrator may do this')];
 	if (person.role === 'viewer' && !READS_OF_A_VIEWER.test(request)) return [403, refusal('VIEWER_READ_ONLY', 'A Betrachter only reads')];

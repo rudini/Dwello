@@ -81,6 +81,32 @@ Given('der Benutzer wurde inzwischen deaktiviert', async ({ seed }) => {
 	await seed.deactivateUser();
 });
 
+// #1685: an Administrator other than the signed-in Liegenschaftsverwalter
+Given('ein weiterer Administrator hat einen Benutzer mit der Rolle {string} hinzugefügt', async ({ seed }, role: string) => {
+	await seed.userByOtherAdministrator(ROLE[role]);
+});
+
+Given('ein weiterer Administrator hat den Zugangsschlüssel {string} erstellt', async ({ seed }, title: string) => {
+	await seed.accessKeyByOtherAdministrator(title);
+});
+
+Given('der weitere Administrator wurde inzwischen deaktiviert', async ({ seed }) => {
+	await seed.deactivateOtherAdministrator();
+});
+
+Given('der weitere Administrator wurde inzwischen zum Verwalter', async ({ seed }) => {
+	await seed.otherAdministratorAsManager();
+});
+
+Given('ein weiterer Administrator wurde inzwischen deaktiviert', async ({ seed }) => {
+	await seed.deactivateOtherAdministrator();
+});
+
+Given('der Benutzer wurde inzwischen deaktiviert und wieder aktiviert', async ({ seed }) => {
+	await seed.deactivateUser();
+	await seed.reactivateUser();
+});
+
 Given('der Benutzer hat über den Einladungslink sein Passwort festgelegt', async ({ seed }) => {
 	await seed.userPassword();
 });
@@ -181,7 +207,7 @@ Then('sieht der Besucher beim Einladungslink den Hinweis {string}', async ({ bes
 });
 
 Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter, names }, text: string) => {
-	await verwalter.sees(confirmationText).toBe(text.replace('<Adresse des Benutzers>', userEmail(names)));
+	await verwalter.sees(confirmationText).toBe(text.replaceAll('<Adresse des Benutzers>', userEmail(names)));
 });
 
 Then('führen die Benutzer den Benutzer nicht mehr', async ({ verwalter, names }) => {

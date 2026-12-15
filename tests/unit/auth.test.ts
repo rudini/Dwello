@@ -81,6 +81,17 @@ describe('JWT Generation and Verification', () => {
 			expect(decoded.iat).toBeLessThanOrEqual(after);
 			expect(decoded.exp).toBeGreaterThan(decoded.iat);
 		});
+
+		// security review: the backend ends sessions from before a deactivation by when Dwello began them; Google's
+		// auth_time can be long before (or 1970, when Google gave none)
+		it('hält fest, wann Dwello die Sitzung begann, auch bei einer alten Anmeldung beim Anbieter', async () => {
+			const now = Math.floor(Date.now() / 1000);
+			const decoded = await verifyJwt(await generateJwt({ ...testUser, auth_time: 0 }));
+
+			expect(decoded.auth_time).toBe(0);
+			expect(decoded.signed_in_at).toBeGreaterThanOrEqual(now);
+			expect((await verifyJwt(await generateJwt({ ...testUser, signed_in_at: 42 }))).signed_in_at).toBe(42);
+		});
 	});
 
 	describe('verifyJwt', () => {

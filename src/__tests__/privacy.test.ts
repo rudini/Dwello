@@ -17,15 +17,19 @@ describe('Datenschutzerklärung laden', () => {
 	});
 
 	it('nennt nur die eingerichteten Anmeldeanbieter', async () => {
-		const clientId = env.OAUTH_MICROSOFT_CLIENT_ID;
-		env.OAUTH_MICROSOFT_CLIENT_ID = '';
+		const providers = async () =>
+			(
+				(await load({ fetch: respond(200, { ...answer, recipient: null }) } as never)) as {
+					providers: string[];
+				}
+			).providers;
+		expect(await providers()).toEqual(['Google']);
+		const clientId = env.OAUTH_GOOGLE_CLIENT_ID;
+		env.OAUTH_GOOGLE_CLIENT_ID = '';
 		try {
-			const data = (await load({ fetch: respond(200, { ...answer, recipient: null }) } as never)) as {
-				providers: string[];
-			};
-			expect(data.providers).toEqual(['Google']);
+			expect(await providers()).toEqual([]);
 		} finally {
-			env.OAUTH_MICROSOFT_CLIENT_ID = clientId;
+			env.OAUTH_GOOGLE_CLIENT_ID = clientId;
 		}
 	});
 

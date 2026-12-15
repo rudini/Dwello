@@ -27,7 +27,7 @@ async function sessionUser(cookies: Parameters<typeof getJwtFromCookie>[0]) {
 	}
 }
 
-// Production without ALLOWED_EMAILS would let every Google or Microsoft account in (#51); «*» says so on purpose. Without
+// Production without ALLOWED_EMAILS would let every Google account in (#51); «*» says so on purpose. Without
 // a provider only a Konto mit Passwort signs in, and the list has nothing to limit (#576)
 export const init: ServerInit = () => {
 	if (process.env.NODE_ENV === 'production' && getConfiguredProviders().length && !process.env.ALLOWED_EMAILS?.trim())

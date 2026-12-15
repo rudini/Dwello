@@ -33,24 +33,8 @@ describe('OAuth URL Generation', () => {
 			expect(url).toContain('scope=');
 		});
 
-		it('should generate Microsoft OAuth URL with correct parameters', () => {
-			const state = 'test-state-456';
-			const url = generateOAuthUrl('microsoft', state);
-
-			expect(url).toContain('https://login.microsoftonline.com');
-			expect(url).toContain('oauth2/v2.0/authorize');
-			expect(url).toContain('client_id=microsoft-client-id');
-			expect(url).toContain(`state=${state}`);
-			expect(url).toContain('response_mode=query');
-		});
-
 		it('should include openid scope for Google', () => {
 			const url = generateOAuthUrl('google', 'state');
-			expect(url).toContain('openid');
-		});
-
-		it('should include openid scope for Microsoft', () => {
-			const url = generateOAuthUrl('microsoft', 'state');
 			expect(url).toContain('openid');
 		});
 
@@ -92,25 +76,6 @@ describe('OAuth Token Exchange', () => {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
 				})
-			);
-		});
-
-		it('should exchange code for Microsoft token', async () => {
-			mockFetch.mockResolvedValueOnce({
-				ok: true,
-				json: async () => ({
-					access_token: 'ms-access-token',
-					token_type: 'Bearer',
-					expires_in: 3600
-				})
-			});
-
-			const result = await exchangeCodeForToken('auth-code', 'microsoft');
-
-			expect(result.access_token).toBe('ms-access-token');
-			expect(mockFetch).toHaveBeenCalledWith(
-				expect.stringContaining('login.microsoftonline.com'),
-				expect.any(Object)
 			);
 		});
 
@@ -187,40 +152,6 @@ describe('User Profile Fetching', () => {
 			expect((await fetchUserProfile('access-token', 'google')).emailVerified).toBe(false);
 		});
 
-		it('should fetch Microsoft user profile', async () => {
-			mockFetch.mockResolvedValueOnce({
-				ok: true,
-				json: async () => ({
-					id: 'ms-user-456',
-					displayName: 'Microsoft User',
-					mail: 'user@outlook.com',
-					userPrincipalName: 'user@outlook.com'
-				})
-			});
-
-			const profile = await fetchUserProfile('access-token', 'microsoft');
-
-			expect(profile.sub).toBe('ms-user-456');
-			expect(profile.email).toBe('user@outlook.com');
-			expect(profile.name).toBe('Microsoft User');
-			expect(profile.provider).toBe('microsoft');
-		});
-
-		it('should use userPrincipalName if mail is not available', async () => {
-			mockFetch.mockResolvedValueOnce({
-				ok: true,
-				json: async () => ({
-					id: 'ms-user-789',
-					displayName: 'MS User',
-					userPrincipalName: 'msuser@contoso.com'
-				})
-			});
-
-			const profile = await fetchUserProfile('access-token', 'microsoft');
-
-			expect(profile.email).toBe('msuser@contoso.com');
-		});
-
 		it('should throw error on failed profile fetch', async () => {
 			mockFetch.mockResolvedValueOnce({
 				ok: false,
@@ -262,8 +193,9 @@ describe('Provider Validation', () => {
 			expect(isValidProvider('google')).toBe(true);
 		});
 
-		it('should return true for microsoft', () => {
-			expect(isValidProvider('microsoft')).toBe(true);
+		// #1686: Dwello no longer offers Microsoft
+		it('should return false for microsoft', () => {
+			expect(isValidProvider('microsoft')).toBe(false);
 		});
 
 		it('should return false for invalid provider', () => {
@@ -277,18 +209,13 @@ describe('Provider Validation', () => {
 		it('should return true for configured Google', () => {
 			expect(validateProviderConfig('google')).toBe(true);
 		});
-
-		it('should return true for configured Microsoft', () => {
-			expect(validateProviderConfig('microsoft')).toBe(true);
-		});
 	});
 
 	describe('getConfiguredProviders', () => {
 		it('should return list of configured providers', () => {
 			const providers = getConfiguredProviders();
 
-			expect(providers).toContain('google');
-			expect(providers).toContain('microsoft');
+			expect(providers).toEqual(['google']);
 		});
 	});
 });

@@ -17,11 +17,7 @@
 	};
 	// What each sign-in provider learns, and its policy; only configured providers are named (#82)
 	const signIn: Record<string, () => Paragraph> = {
-		Google: () => ({ text: m.privacy_login_google(), policy: GOOGLE }),
-		Microsoft: () => ({
-			text: m.privacy_login_microsoft(),
-			policy: { provider: 'Microsoft', href: 'https://privacy.microsoft.com/privacystatement' }
-		})
+		Google: () => ({ text: m.privacy_login_google(), policy: GOOGLE })
 	};
 
 	// Who receives invoice data for the KI categorization (DSG Art. 19: recipient and country)
@@ -182,7 +178,7 @@
 </svelte:head>
 
 <div class="flex max-w-3xl flex-col gap-8">
-	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-09" />
+	<LegalHeader title={m.privacy_title()} purpose={m.privacy_purpose()} asOf="2026-12-15" />
 
 	{#if data.demo}
 		<Panel title={m.demo_notice_title()} testid="page-section">

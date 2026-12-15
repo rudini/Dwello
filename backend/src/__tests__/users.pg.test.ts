@@ -38,7 +38,7 @@ describe('Rolle bei der ersten Anmeldung', () => {
 		expect(await me(email)).toEqual({ email, role: 'administrator' });
 	});
 
-	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google and Microsoft; a Konto mit Passwort is the operator's
+	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google; a Konto mit Passwort is the operator's
 	it('macht ein Konto mit Passwort ohne Zeile auch in der Demo zum Administrator', async () => {
 		const email = address('konto');
 		await setLocalAccount(email, 'ein-Passwort-1527');
@@ -232,7 +232,7 @@ describe('Einladungslink', () => {
 		const { email, token } = await invited();
 		const { status, body } = await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'neues-passwort-1' });
 		expect(status).toBe(200);
-		expect(body).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email });
+		expect(body).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email, passwordVersion: expect.any(Number) });
 		expect((await publicCall('POST', '/api/v1/auth/password', { email, password: 'neues-passwort-1' })).status).toBe(200);
 		const again = await publicCall('POST', `/api/v1/invitations/${token}`, { password: 'anderes-passwort-2' });
 		expect(again).toMatchObject({ status: 404, body: { code: 'INVITATION_INVALID' } });
