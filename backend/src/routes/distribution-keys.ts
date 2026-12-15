@@ -8,6 +8,9 @@ import { errorBody, refusal } from '../services/coded-error';
 import { deleteResponse } from './delete-response';
 import { distributionKeys } from '../db/schema';
 import { refuseTooLong } from '../services/text-length';
+
+// a formula is read before it is saved, as the test routes read it: at most 1000 characters (security audit)
+const FORMULA_LIMIT = { formula: 1000 };
 import { Conflict } from '../services/conflict';
 import {
 	listDistributionKeys,
@@ -137,7 +140,7 @@ export const distributionKeyRoutes = new Elysia({ prefix: '/api/v1/distribution-
 			}
 		},
 		{
-			beforeHandle: refuseTooLong(distributionKeys),
+			beforeHandle: refuseTooLong(distributionKeys, FORMULA_LIMIT),
 			body: t.Object({
 				name: t.String({ minLength: 1 }),
 				nameDE: t.Optional(t.String()),
@@ -183,7 +186,7 @@ export const distributionKeyRoutes = new Elysia({ prefix: '/api/v1/distribution-
 			params: t.Object({
 				id: t.String()
 			}),
-			beforeHandle: refuseTooLong(distributionKeys),
+			beforeHandle: refuseTooLong(distributionKeys, FORMULA_LIMIT),
 			body: t.Object({
 				name: t.Optional(t.String({ minLength: 1 })),
 				nameDE: t.Optional(t.String()),
