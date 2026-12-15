@@ -5,9 +5,10 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto';
-import { desc, eq, sql } from 'drizzle-orm';
+import { desc, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { accessKeys, auditLog } from '../db/schema';
+import { actingUser } from './acting-user';
 import { recordAudit } from './audit-log.service';
 import { daysAfter, sqlToday, swissToday } from './today';
 
@@ -30,7 +31,7 @@ export async function createAccessKey(name: string) {
 	return db.transaction(async (tx) => {
 		const [created] = await tx
 			.insert(accessKeys)
-			.values({ name, keyHash: hashOf(key), expiresOn: daysAfter(swissToday(), 90) })
+			.values({ name, keyHash: hashOf(key), expiresOn: daysAfter(swissToday(), 90), createdBy: actingUser() })
 			.returning();
 		await recordAudit('access_key_created', { name }, tx);
 		return { ...shown(created), key };
@@ -79,6 +80,14 @@ export function revokeAccessKey(id: string) {
 		if (revoked) await recordAudit('access_key_revoked', { name: revoked.name }, tx);
 		return !!revoked;
 	});
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** #1685: deletes the keys the Administrator `email` created, each recorded like a revoked one */
+export async function revokeKeysOf(email: string | SQL, tx: Tx) {
+	for (const { name } of await tx.delete(accessKeys).where(eq(accessKeys.createdBy, email)).returning({ name: accessKeys.name }))
+		await recordAudit('access_key_revoked', { name }, tx);
 }
 
 /** The key of an `Authorization: Bearer` header, marked as used now, or the code that refuses it */

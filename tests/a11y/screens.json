@@ -163,6 +163,7 @@
 		"verwalter": "The screen as a seeded Verwalter sees it, signed in with his own password: fewer controls, or the refusal of an Administrator page (#1527).",
 		"betrachter": "The screen as a seeded Betrachter sees it, signed in with their own password: no control that changes data, the hint of their role, or the refusal of a page that only adds or changes a record (#1528).",
 		"invite-invalid": "The page of an Einladungslink that no longer holds (#1527).",
+		"users-confirm-admin": "Users page with another active Administrator: the confirmation of deactivating them, naming the end of their Einladungslinks and Zugangsschlüssel (#1685).",
 		"users-remove": "Users page with a deactivated user and its dialog «Benutzer entfernen» open (#1533).",
 		"login-password": "Login page with a Konto mit Passwort: the form for e-mail address and password next to Google (#576).",
 		"login-password-error": "Login page after a wrong password: the hint that e-mail address or password are not correct (#576).",
@@ -1149,6 +1150,7 @@
 				"default",
 				"users-link",
 				"users-confirm",
+				"users-confirm-admin",
 				"users-remove",
 				"verwalter"
 			]

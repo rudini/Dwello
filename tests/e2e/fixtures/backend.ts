@@ -890,6 +890,9 @@ export function testData(api: CallTheApi) {
 			const created = await (await this.otherAdministrator()).post('access-keys', { name: unique(title) });
 			names.set(`Zugangsschlüssel ${title}`, created.key);
 		},
+		async otherAdministratorAsManager() {
+			await api.patch(`users/${ids.get('Administrator')}`, { role: 'manager' });
+		},
 		async deactivateOtherAdministrator() {
 			if (!ids.has('Administrator')) await this.otherAdministrator();
 			await api.patch(`users/${ids.get('Administrator')}`, { active: false });

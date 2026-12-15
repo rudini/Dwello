@@ -94,6 +94,10 @@ Given('der weitere Administrator wurde inzwischen deaktiviert', async ({ seed })
 	await seed.deactivateOtherAdministrator();
 });
 
+Given('der weitere Administrator wurde inzwischen zum Verwalter', async ({ seed }) => {
+	await seed.otherAdministratorAsManager();
+});
+
 Given('ein weiterer Administrator wurde inzwischen deaktiviert', async ({ seed }) => {
 	await seed.deactivateOtherAdministrator();
 });
@@ -203,7 +207,7 @@ Then('sieht der Besucher beim Einladungslink den Hinweis {string}', async ({ bes
 });
 
 Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter, names }, text: string) => {
-	await verwalter.sees(confirmationText).toBe(text.replace('<Adresse des Benutzers>', userEmail(names)));
+	await verwalter.sees(confirmationText).toBe(text.replaceAll('<Adresse des Benutzers>', userEmail(names)));
 });
 
 Then('führen die Benutzer den Benutzer nicht mehr', async ({ verwalter, names }) => {

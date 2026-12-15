@@ -131,7 +131,7 @@ import { advanceDeleteButton } from '../targets/contract-detail';
 import { depositAmountInput, depositButton, depositReleasedOption, removeDepositButton } from '../targets/contract-deposit';
 import { UPLOADED } from '../fixtures/screens';
 import { confirmQuestion, errorHint, invitationRefusal } from '../targets/users';
-import { createInvitation, giveRole, signedInWithPassword, startRemoving } from './users';
+import { createInvitation, giveRole, signedInWithPassword, startRemoving, toggleActive } from './users';
 
 // How the axe check and the language check bring each screen of tests/a11y/screens.json into its state
 
@@ -303,6 +303,8 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'users-link': (example) => (actor) => actor.attemptsTo(createInvitation(example.user!.email), Wait.until(on.shown('users-link-value'))),
 	'users-confirm': (example) => (actor) => actor.attemptsTo(giveRole(example.user!.email, 'Verwalter'), Wait.until(confirmQuestion)),
 	'users-remove': (example) => (actor) => actor.attemptsTo(startRemoving(example.user!.email), Wait.until(confirmQuestion)),
+	// #1685: deactivating another Administrator ends their Einladungslinks and Zugangsschlüssel
+	'users-confirm-admin': (example) => (actor) => actor.attemptsTo(toggleActive(example.user!.email), Wait.until(confirmQuestion)),
 	verwalter: (example) => (example.path === '/config/users' ? Wait.until(errorHint) : async () => {}),
 	// #1528: a page that only adds a record refuses a Betrachter
 	betrachter: (example) => (example.path.endsWith('/new') ? Wait.until(errorHint) : async () => {}),

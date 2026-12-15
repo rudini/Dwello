@@ -41,7 +41,7 @@ async function sessionUser(email: string, provider: string): Promise<{ role: Rol
 	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
 	const [found] = (
 		await db.execute(
-			sql`with cleared as (update users set invitation_hash = null, invitation_expires_at = null where invitation_expires_at <= now())
+			sql`with cleared as (update users set invitation_hash = null, invitation_expires_at = null, invited_by = null where invitation_expires_at <= now())
 				select role, active, sessions_from from users where email = ${address}`
 		)
 	).rows as { role: Role; active: boolean; sessions_from: Date | null }[];

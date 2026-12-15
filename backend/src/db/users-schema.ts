@@ -12,6 +12,8 @@ export const users = pgTable('users', {
 	active: boolean('active').notNull().default(true),
 	invitationHash: text('invitation_hash'),
 	invitationExpiresAt: timestamp('invitation_expires_at', { withTimezone: true }),
+	// #1685: the Administrator who made the Einladungslink; cleared with it
+	invitedBy: varchar('invited_by', { length: 255 }),
 	// the last deactivation: a session that began before it does not hold (middleware/roles.ts)
 	sessionsFrom: timestamp('sessions_from', { withTimezone: true }),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

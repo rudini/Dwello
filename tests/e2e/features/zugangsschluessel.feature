@@ -108,7 +108,6 @@ Funktionalität: Zugangsschlüssel für KI-Programme
 
   # #1685: ein Schlüssel endet, sobald der Administrator, der ihn erstellt hat, kein aktiver Administrator mehr ist;
   # das Protokoll hält es wie ein Widerrufen fest
-  @wip
   Szenario: Die Zugangsschlüssel eines deaktivierten Administrators enden
     Angenommen ein weiterer Administrator hat den Zugangsschlüssel "Claude Desktop Büro" erstellt
     Und der weitere Administrator wurde inzwischen deaktiviert
@@ -116,7 +115,6 @@ Funktionalität: Zugangsschlüssel für KI-Programme
     Wenn der Liegenschaftsverwalter im Protokoll nachsieht
     Dann nennt das Protokoll mit heutigem Datum "Zugangsschlüssel «Claude Desktop Büro» widerrufen"
 
-  @wip
   Szenario: Ein Zugangsschlüssel gilt weiter, wenn ein anderer Administrator deaktiviert wird
     Angenommen das Gebäude "Lindenhof" in "Bern" existiert
     Und der Liegenschaftsverwalter hat den Zugangsschlüssel "Claude Desktop Büro" erstellt
