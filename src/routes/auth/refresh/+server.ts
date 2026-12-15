@@ -53,6 +53,7 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 			name: payload.name,
 			provider: payload.provider,
 			auth_time: payload.auth_time ?? payload.iat,
+			signed_in_at: payload.signed_in_at ?? payload.auth_time ?? payload.iat,
 			pwv: payload.pwv
 		});
 

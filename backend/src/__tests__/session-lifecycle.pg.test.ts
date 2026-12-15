@@ -28,7 +28,7 @@ afterAll(async () => {
 });
 
 /** A request with the session the BFF mints: `claims` as in src/lib/server/auth.ts */
-const withSession = async (claims: { email: string; provider: string; sub: string; auth_time: number; pwv?: number }) =>
+const withSession = async (claims: { email: string; provider: string; sub: string; auth_time: number; pwv?: number; signed_in_at?: number }) =>
 	(
 		await app.handle(
 			new Request('http://localhost/api/v1/users/me', {
@@ -58,6 +58,18 @@ describe('Sitzung nach dem Deaktivieren', () => {
 
 		expect(await withSession(before)).toBe(401);
 		expect(await withSession({ ...before, auth_time: seconds() + 1 })).toBe(200);
+	});
+
+	// security review: Google's auth_time is the sign-in at Google, often long ago or missing (1970); what counts is
+	// when Dwello began the session
+	it('gilt nach einer neuen Anmeldung über Google, auch wenn Google die Anmeldung nicht neu verlangt hat', async () => {
+		const email = address('google');
+		const [user] = await db.insert(users).values({ email, role: 'manager' }).returning({ id: users.id });
+		await changeUser(user.id, { active: false });
+		await changeUser(user.id, { active: true });
+
+		expect(await withSession({ email, provider: 'google', sub: email, auth_time: 0, signed_in_at: seconds() + 1 })).toBe(200);
+		expect(await withSession({ email, provider: 'google', sub: email, auth_time: 0, signed_in_at: seconds() - 60 })).toBe(401);
 	});
 });
 

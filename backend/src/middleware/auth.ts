@@ -21,6 +21,7 @@ const JwtPayloadSchema = z.object({
 	iat: z.number(),
 	auth_time: z.number().optional(), // the sign-in, kept by every refresh of the session (code review 576 C-2)
 	pwv: z.number().optional(), // a Konto mit Passwort: the version of the password the sign-in checked (local-session.ts)
+	signed_in_at: z.number().optional(), // when Dwello began the session, kept by every refresh; a provider's auth_time can be older
 	exp: z.number()
 });
 
@@ -79,7 +80,7 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 			return status(401, { message: 'Invalid or expired token' });
 
 		// #1527: the role, or the end of a deactivated user's session, or the refusal of an Administrator's route
-		const role = await roleFor(payload, `${request.method} ${route}`, payload.auth_time ?? payload.iat);
+		const role = await roleFor(payload, `${request.method} ${route}`, payload.signed_in_at ?? payload.auth_time ?? payload.iat);
 		if (Array.isArray(role)) return status(role[0], role[1]);
 
 		return {

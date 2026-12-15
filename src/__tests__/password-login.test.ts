@@ -154,6 +154,7 @@ describe('Anmeldung mit Passwort', () => {
 			expect(renewed.iat).toBe(Date.parse('2026-10-21T10:50:00Z') / 1000);
 			expect(renewed.auth_time).toBe(signedInAt);
 			expect(renewed.pwv).toBe(account.passwordVersion);
+			expect(renewed.signed_in_at).toBe(signedInAt); // the backend ends sessions from before a deactivation by it
 		} finally {
 			vi.useRealTimers();
 		}
