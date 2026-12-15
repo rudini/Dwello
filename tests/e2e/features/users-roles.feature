@@ -38,6 +38,22 @@ Funktionalität: Benutzer und Rollen
     Wenn ein Besucher den Einladungslink des Benutzers öffnet
     Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen."
 
+  # #1685: ein Einladungslink endet, sobald der Administrator, der ihn erstellt hat, kein aktiver Administrator mehr ist
+  @wip
+  Szenario: Die Einladungslinks eines deaktivierten Administrators gelten nicht mehr
+    Angenommen ein weiterer Administrator hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und der weitere Administrator wurde inzwischen deaktiviert
+    Wenn ein Besucher den Einladungslink des Benutzers öffnet
+    Dann sieht der Besucher beim Einladungslink den Hinweis "Dieser Link gilt nicht mehr: Er ist abgelaufen oder wurde bereits benutzt. Bitten Sie die Person, die Ihnen den Link gegeben hat, um einen neuen."
+
+  @wip
+  Szenario: Ein Einladungslink gilt weiter, wenn ein anderer Administrator deaktiviert wird
+    Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
+    Und ein weiterer Administrator wurde inzwischen deaktiviert
+    Und ein Besucher hat den Einladungslink des Benutzers geöffnet
+    Wenn der Besucher ein Passwort festlegt
+    Dann ist der Besucher auf der Seite "Übersicht"
+
   Szenario: Von einem nicht mehr gültigen Einladungslink zur Anmeldung
     Angenommen der Liegenschaftsverwalter hat einen Benutzer mit der Rolle "Verwalter" hinzugefügt
     Und der Benutzer hat über den Einladungslink sein Passwort festgelegt

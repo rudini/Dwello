@@ -867,6 +867,33 @@ export function testData(api: CallTheApi) {
 			const asUser = api.as(await sessionToken('1h', names.get('E-Mail Benutzer')));
 			await asUser.put(`categories/${ids.get(title)}`, { isAllowedUtilityCost });
 		},
+		/** #1685: another active Administrator, removed afterwards; their session, to create what they create */
+		async otherAdministrator() {
+			const email = `admin-${randomUUID().replaceAll('-', '').slice(0, 12)}@dwello.test`;
+			const { id } = await post('users', { email, role: 'administrator' });
+			ids.set('Administrator', id);
+			this.addedUser(email);
+			return api.as(await sessionToken('1h', email));
+		},
+		/** #1685: a user that another Administrator added, with its Einladungslink */
+		async userByOtherAdministrator(role: 'administrator' | 'manager' | 'viewer') {
+			const asAdministrator = await this.otherAdministrator();
+			const email = `user-${randomUUID().replaceAll('-', '').slice(0, 12)}@dwello.test`;
+			const { id, invitation } = await asAdministrator.post('users', { email, role });
+			names.set('E-Mail Benutzer', email);
+			names.set('Einladungslink Benutzer', invitation);
+			ids.set('Benutzer', id);
+			this.addedUser(email);
+		},
+		/** #1685: a Zugangsschlüssel that another Administrator created */
+		async accessKeyByOtherAdministrator(title: string) {
+			const created = await (await this.otherAdministrator()).post('access-keys', { name: unique(title) });
+			names.set(`Zugangsschlüssel ${title}`, created.key);
+		},
+		async deactivateOtherAdministrator() {
+			if (!ids.has('Administrator')) await this.otherAdministrator();
+			await api.patch(`users/${ids.get('Administrator')}`, { active: false });
+		},
 		async deactivateUser() {
 			await api.patch(`users/${ids.get('Benutzer')}`, { active: false });
 		},
