@@ -56,6 +56,17 @@ describe('Rechnungsliste', () => {
 		expect(urls).toContainEqual(expect.stringMatching(/\/invoices\?.*isValidUtilityCost=false/));
 	});
 
+	it('fragt nie mehr als 100 Rechnungen auf einmal ab', async () => {
+		const { urls, fetch } = backend({});
+
+		await listLoad({
+			url: new URL('http://localhost/invoices?page=-1&pageSize=100000'),
+			fetch
+		} as never);
+
+		expect(urls).toContainEqual(expect.stringMatching(/\/invoices\?.*limit=100&offset=0/));
+	});
+
 	it('zeigt die Rechnungen eines Jahres und bietet die letzten Jahre zur Auswahl an', async () => {
 		const { urls, fetch } = backend({});
 

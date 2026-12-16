@@ -1,12 +1,12 @@
 import { toApartmentRow, withMoveOuts } from '$lib/server/apartment';
 import type { ApartmentsListData, ApartmentListItem } from '$lib/types';
 import type { PageServerLoad } from './$types';
+import { listPageOf } from '$lib/server/list-page';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
 export const load: PageServerLoad = async ({ url, fetch }): Promise<ApartmentsListData> => {
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
-	const pageSize = parseInt(url.searchParams.get('pageSize') || '12', 10);
+	const { page, pageSize } = listPageOf(url, 12);
 	const search = url.searchParams.get('search') || '';
 	const buildingId = url.searchParams.get('building') || '';
 	const status = url.searchParams.get('status') || '';

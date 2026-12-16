@@ -338,7 +338,8 @@ describe('Auth Routes Integration Tests', () => {
 
 				expect(redirect).toMatchObject({ status: 303, location: '/login?error=not_allowed' });
 				expect(authModule.setSessionCookie).not.toHaveBeenCalled();
-				expect(authModule.clearAuthCookies).toHaveBeenCalled();
+				// a refused sign-in ends only its own login flow, never a running session
+				expect(authModule.clearAuthCookies).not.toHaveBeenCalled();
 			} finally {
 				vi.unstubAllEnvs();
 			}

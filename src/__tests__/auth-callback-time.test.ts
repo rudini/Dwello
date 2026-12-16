@@ -3,6 +3,7 @@ import { decodeJwt } from 'jose';
 
 // #1500: what the callback stamps as the sign-in time of the session
 let authTime: number | undefined;
+let email = 'verwalter@example.com';
 vi.mock('$lib/server/oauth', async (original) => ({
 	...(await original<typeof import('$lib/server/oauth')>()),
 	exchangeCodeForToken: async () => ({
@@ -13,7 +14,7 @@ vi.mock('$lib/server/oauth', async (original) => ({
 	}),
 	fetchUserProfile: async () => ({
 		sub: 'g-1',
-		email: 'verwalter@example.com',
+		email,
 		name: 'Vera',
 		provider: 'google',
 		emailVerified: true
@@ -30,8 +31,9 @@ import { GET } from '../routes/auth/callback/+server';
 const NOW = Date.parse('2026-12-11T12:00:00Z') / 1000;
 beforeEach(() => vi.useFakeTimers({ now: NOW * 1000, toFake: ['Date'] }));
 
-async function callback(flow: object) {
+async function callback(flow: object, running: [string, string][] = []) {
 	const jar = new Map<string, string>([
+		...running,
 		['dwello_oauth_state', 's'],
 		['dwello_login', JSON.stringify(flow)]
 	]);
@@ -94,5 +96,45 @@ describe('Zeit der Anmeldung in der Sitzung', () => {
 		});
 		expect(redirected?.location).toBe('/backup');
 		expect(signedInAt(jar)).toBe(NOW - 20);
+	});
+});
+
+// Any page can start a login flow through /auth/login: a sign-in that fails or is refused never ends a running session
+describe('Laufende Sitzung bei einer gescheiterten Anmeldung', () => {
+	const running: [string, string][] = [
+		['dwello_session', 'running-jwt'],
+		['dwello_xsrf', 'running-xsrf']
+	];
+
+	it('bleibt bestehen, wenn die erneute Anmeldung nicht frisch ist', async () => {
+		authTime = NOW - 3600;
+		const { jar, redirected } = await callback(
+			{ provider: 'google', redirectTo: '/backup', reauth: true },
+			running
+		);
+		expect(redirected?.location).toBe('/login?error=failed');
+		expect([jar.get('dwello_session'), jar.get('dwello_xsrf')]).toEqual([
+			'running-jwt',
+			'running-xsrf'
+		]);
+	});
+
+	it('bleibt bestehen, wenn die Adresse nicht zugelassen ist', async () => {
+		vi.stubEnv('ALLOWED_EMAILS', 'verwalter@example.com');
+		email = 'fremd@example.com';
+		try {
+			const { jar, redirected } = await callback(
+				{ provider: 'google', redirectTo: '/dashboard' },
+				running
+			);
+			expect(redirected?.location).toBe('/login?error=not_allowed');
+			expect([jar.get('dwello_session'), jar.get('dwello_xsrf')]).toEqual([
+				'running-jwt',
+				'running-xsrf'
+			]);
+		} finally {
+			email = 'verwalter@example.com';
+			vi.unstubAllEnvs();
+		}
 	});
 });
