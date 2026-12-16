@@ -108,7 +108,11 @@ describe('Screenshots, die auf den Branch ui-screenshots kommen', () => {
 		for (const [name, content] of Object.entries(files))
 			if (Buffer.isBuffer(content)) writeFileSync(join(shots, name), content);
 			else symlinkSync(content.link, join(shots, name));
-		const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], { cwd: dir, encoding: 'utf8' });
+		const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], {
+			cwd: dir,
+			encoding: 'utf8',
+			env: { ...process.env, GITHUB_OUTPUT: join(dir, 'output') }
+		});
 		return out.includes('none published') ? 'none' : out.trim().split('\n').filter(Boolean).sort();
 	}
 
@@ -116,10 +120,31 @@ describe('Screenshots, die auf den Branch ui-screenshots kommen', () => {
 		expect(published({ 'a.png': PNG, 'b.png': Buffer.from('kein Bild'), 'c.png': { link: '/etc/passwd' } })).toEqual(['a.png']);
 	});
 
+	// code review C-2: a link in place of the folder would take files from outside the artifact
+	it('nimmt nichts aus einem Ordner, der ein Link ist', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'shots-'));
+		const elsewhere = join(dir, 'elsewhere');
+		mkdirSync(elsewhere);
+		writeFileSync(join(elsewhere, 'a.png'), PNG);
+		mkdirSync(join(dir, 'artifacts/ui-screenshots'), { recursive: true });
+		symlinkSync(elsewhere, join(dir, 'artifacts/ui-screenshots/ui-screenshots'));
+		const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], { cwd: dir, encoding: 'utf8' });
+		expect(out.trim()).toBe('');
+	});
+
+	// code review C-1: the comment links only images that were published
+	it('kommentiert keine Bilder, die über den Grenzen nicht veröffentlicht wurden', () => {
+		expect(read('.github/workflows/pr-comments.yml')).toContain("if: steps.shots.outcome == 'success' && steps.publish.outputs.over != 'true'");
+	});
+
 	it('veröffentlicht nichts über 300 Dateien, über 5 MB je Datei oder 100 MB zusammen', () => {
 		const many = Object.fromEntries(Array.from({ length: 301 }, (_, i) => [`s${i}.png`, PNG]));
 		expect(published(many)).toBe('none');
 		expect(published({ 'gross.png': Buffer.concat([PNG, Buffer.alloc(5_000_000)]) })).toBe('none');
+		// code review C-3: up to the bound itself (5 MB = 5,000,000 bytes, 100 MB = 100,000,000 bytes)
+		expect(published({ 'genau.png': Buffer.concat([PNG, Buffer.alloc(5_000_000 - 8)]) })).toEqual(['genau.png']);
+		const fifth = Buffer.concat([PNG, Buffer.alloc(5_000_000 - 8)]);
+		expect(published(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}.png`, fifth])))).toHaveLength(20);
 		const big = Buffer.concat([PNG, Buffer.alloc(4_900_000)]);
 		expect(published(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`s${i}.png`, big])))).toBe('none');
 		expect(published(Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`s${i}.png`, PNG])))).toHaveLength(300);
