@@ -165,11 +165,15 @@ export function addressProblem(baseUrl: string) {
 const LINK_LOCAL = /^(169\.254(\.\d+){2}|0(\.\d+){3}|\[?fe[89ab][\da-f]:[^\]]*\]?|\[?::\]?|\[?::ffff:(169\.254|0)[.:][^\]]*\]?|\[?::(ffff:)?a9fe:[\da-f]{1,4}\]?)$/i; // also the hex form the URL parser makes of an IPv4-mapped address
 export const isLinkLocal = (address: string) => LINK_LOCAL.test(address);
 
-export async function resolvesToLinkLocal(
-	hostname: string,
-	lookup: (name: string) => Promise<{ address: string }[]> = (name) => dnsLookup(name, { all: true })
-) {
-	return (await lookup(hostname.replace(/^\[|\]$/g, '')).catch(() => [])).some(({ address }) => isLinkLocal(address));
+export type Lookup = (name: string) => Promise<{ address: string }[]>;
+const dns: Lookup = (name) => dnsLookup(name, { all: true });
+
+/** `unresolved`: what a name that does not resolve counts as (on saving it may be offline yet; before a request, refused) */
+export async function resolvesToLinkLocal(hostname: string, lookup: Lookup = dns, unresolved = false) {
+	return lookup(hostname.replace(/^\[|\]$/g, '')).then(
+		(answers) => answers.some(({ address }) => isLinkLocal(address)),
+		() => unresolved
+	);
 }
 
 async function checkAddress(baseUrl: string) {

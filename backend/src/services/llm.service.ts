@@ -15,7 +15,7 @@ import {
 	type LLMCategorizationResult
 } from '../config/llm';
 import { getCategoryByName, listCategories } from './category.service';
-import { addressProblem, currentKi, type Ki } from './ki-settings.service';
+import { addressProblem, currentKi, resolvesToLinkLocal, type Ki, type Lookup } from './ki-settings.service';
 import { CodedError } from './coded-error';
 import type { Category } from '../db/schema';
 import type { AllocabilityProposal } from '../api/category';
@@ -77,14 +77,16 @@ type Content = string | ({ type: 'text'; text: string } | { type: 'image_url'; i
 
 // A provider address saved before the address rule that the rule now refuses gets nothing, no key either; the KI counts
 // as not answering (decided in #1372)
-const sendable = (ki: Ki) => ki.byOperator || !addressProblem(ki.baseUrl);
+// #1498: its name is resolved again before each request, so one that now points at a link-local address gets nothing
+export const sendable = async (ki: Ki, lookup?: Lookup) =>
+	ki.byOperator || (!addressProblem(ki.baseUrl) && !(await resolvesToLinkLocal(new URL(ki.baseUrl).hostname, lookup, true)));
 
 /**
  * Call the OpenAI-compatible chat completions API
  */
 async function callLlm(prompt: Content): Promise<string> {
 	const ki = await currentKi();
-	if (!sendable(ki)) throw new Error('The stored KI address is refused by the address rule (#1372)');
+	if (!(await sendable(ki))) throw new Error('The stored KI address is refused by the address rule (#1372)');
 	const controller = new AbortController();
 	const timeoutId = setTimeout(() => controller.abort(), llmConfig.timeout);
 
@@ -126,7 +128,7 @@ async function callLlm(prompt: Content): Promise<string> {
  */
 export async function isLlmAvailable(): Promise<boolean> {
 	const ki = await currentKi();
-	if (ki.mode === 'none' || !sendable(ki)) return false;
+	if (ki.mode === 'none' || !(await sendable(ki))) return false;
 
 	try {
 		const response = await fetch(new URL('models', `${ki.baseUrl}/`), {
