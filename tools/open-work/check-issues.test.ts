@@ -52,7 +52,7 @@ async function check(
 		if (pull && path.endsWith(`/issues/${pull.number}/comments`)) return [200, page === 1 ? (pull.comments ?? []) : []];
 		if (pull && path.endsWith(`/pulls/${pull.number}/reviews`)) return [200, page === 1 ? (pull.reviews ?? []) : []];
 		if (path.endsWith('/issues')) return [listStatus, page === 1 ? open : []];
-		return [pull?.issueStatus ?? 200, pull?.issue ?? { state: 'open' }];
+		return [pull?.issueStatus ?? 200, pull?.issue ?? { state: 'open', author_association: 'OWNER' }];
 	};
 	const server = createServer((request, response) => {
 		const url = new URL(request.url ?? '/', 'http://localhost');
@@ -203,6 +203,17 @@ describe('Szenarien ohne @wip sind die Spezifikation (CLAUDE.md, Workflow 1)', (
 		expect((await changeSpec(changed, 'Spec change approved: #643', declined)).out).toContain(
 			'#643 does not approve a specification change: it is closed as not planned'
 		);
+	});
+
+	// #1698: an approval is the product owner's: an issue someone without write access opened approves nothing
+	it('meldet eine Freigabe durch ein Issue, das niemand mit Schreibrecht eröffnet hat', async () => {
+		const changed = feature.replace('«Seeblick»\n', '«Seeblick» und «Lindenhof»\n');
+		const outside = { state: 'open', labels: [], author_association: 'CONTRIBUTOR' };
+		const result = await changeSpec(changed, 'Spec change approved: #643', outside);
+		expect(result.code).toBe(1);
+		expect(result.out).toContain('#643 does not approve a specification change: it was not opened by the owner, a member or a collaborator');
+		for (const author_association of ['OWNER', 'MEMBER', 'COLLABORATOR'])
+			expect(await changeSpec(changed, 'Spec change approved: #643', { state: 'open', labels: [], author_association })).toMatchObject({ code: 0 });
 	});
 
 	// review spec643-review-1 C-1: an inserted step changes the scenario or the Background it lands in

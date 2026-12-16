@@ -96,20 +96,30 @@ jobs:
           github-token: ${{ github.token }}
       # only the artifact's PNG files reach the branch ui-screenshots
       - name: Publish screenshots to branch ui-screenshots
+        id: publish
         if: steps.shots.outcome == 'success'
         env:
           DIR: pr-${{ steps.pr.outputs.number }}/${{ github.event.workflow_run.head_sha }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # only regular PNG files of the artifact, at most 300, each up to 5 MB and 100 MB in all; beyond a bound none (#1698)
+          shots=() total=0
+          [ ! -L artifacts/ui-screenshots/ui-screenshots ] || { echo "over=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          for f in artifacts/ui-screenshots/ui-screenshots/*.png; do
+            [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c 8 "$f" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ] || continue
+            size=$(stat -c %s "$f") && total=$((total + size)) && shots+=("$f")
+            if [ "${#shots[@]}" -gt 300 ] || [ "$size" -gt 5000000 ] || [ "$total" -gt 100000000 ]; then echo "Screenshots beyond the bounds: none published"; echo "over=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
           # every affected page looks as on the base branch: nothing to publish
-          ls artifacts/ui-screenshots/ui-screenshots/*.png >/dev/null 2>&1 || exit 0
+          [ "${#shots[@]}" -gt 0 ] || exit 0
           if git -C trusted fetch origin ui-screenshots; then git -C trusted worktree add -B ui-screenshots ../shots FETCH_HEAD; else git -C trusted worktree add --orphan -b ui-screenshots ../shots; fi
-          mkdir -p "shots/$DIR" && cp artifacts/ui-screenshots/ui-screenshots/*.png "shots/$DIR/"
+          mkdir -p "shots/$DIR" && cp "${shots[@]}" "shots/$DIR/"
           cd shots && git add . && git commit -m "chore(ci): screenshots for $DIR"
           for attempt in 1 2 3; do git push origin ui-screenshots && break; git pull --rebase origin ui-screenshots; done
       - name: Screenshots
-        if: steps.shots.outcome == 'success'
+        # no comment with links to images that were not published
+        if: steps.shots.outcome == 'success' && steps.publish.outputs.over != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR: ${{ steps.pr.outputs.number }}
