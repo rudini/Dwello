@@ -79,16 +79,19 @@ type Content = string | ({ type: 'text'; text: string } | { type: 'image_url'; i
 // as not answering (decided in #1372)
 // #1498: its name is resolved before each request, and one that points at a link-local address, or at none, gets nothing.
 // Over http the request goes to the address checked, the name as Host: a name answering otherwise a moment later reaches
-// no other address; over https the certificate binds the name. The operator's KI is the operator's own
+// no other address; over https the certificate binds the name. The operator's KI, and the local one under LLM_LOCAL_URL
+// the start checked, are the operator's own. A name with an IPv4 address goes there: a server on one kind takes that
 export async function kiTarget(ki: Ki, path: string, lookup: Lookup = dns): Promise<{ url: URL; host?: string } | null> {
-	if (!ki.byOperator && addressProblem(ki.baseUrl)) return null;
+	const own = ki.byOperator || ki.mode === 'local';
+	if (!own && addressProblem(ki.baseUrl)) return null;
 	const url = new URL(path, `${ki.baseUrl}/`);
-	if (ki.byOperator) return { url };
+	if (own) return { url };
 	const answers = await lookup(url.hostname.replace(/^\[|\]$/g, '')).catch(() => []);
 	if (!answers.length || answers.some(({ address }) => isLinkLocal(address))) return null;
 	if (url.protocol === 'https:') return { url };
 	const { host } = url;
-	url.hostname = answers[0].address.includes(':') ? `[${answers[0].address}]` : answers[0].address;
+	const { address } = answers.find(({ address }) => !address.includes(':')) ?? answers[0];
+	url.hostname = address.includes(':') ? `[${address}]` : address;
 	return { url, host };
 }
 

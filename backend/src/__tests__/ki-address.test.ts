@@ -37,6 +37,15 @@ describe('Anfrage an die gespeicherte KI', () => {
 		expect(await to(kiTarget(own, 'models', resolving('fd00::5')))).toEqual({ url: 'http://[fd00::5]:8080/v1/models', host: 'ki-server:8080' });
 	});
 
+	// Gemini review on the pull request: the local KI is the operator's address, checked at the start; a name with both
+	// kinds of address goes to the IPv4 one, which a server listening on one kind only takes too
+	it('geht an die lokale KI ohne Auflösung, und über http an die IPv4-Adresse eines Namens', async () => {
+		const local = { ...ki, mode: 'local' as const, baseUrl: 'http://localhost:11434/v1' };
+		expect(await to(kiTarget(local, 'models', resolving('::1', '127.0.0.1')))).toEqual({ url: 'http://localhost:11434/v1/models', host: undefined });
+		const own = { ...ki, baseUrl: 'http://ki-server:8080/v1' };
+		expect(await to(kiTarget(own, 'models', resolving('fd00::5', '192.168.1.20')))).toEqual({ url: 'http://192.168.1.20:8080/v1/models', host: 'ki-server:8080' });
+	});
+
 	// Gemini review on the pull request: an address saved before the rule that is no URL at all counts as not answering
 	it('geht an keine gespeicherte Adresse, die keine URL ist', async () => {
 		expect(await kiTarget({ ...ki, baseUrl: 'ki server' }, 'models', resolving('93.184.216.34'))).toBeNull();
