@@ -79,7 +79,7 @@ describe('Seite «Benutzer» (DOM)', () => {
 	});
 
 	it('erklärt bei der E-Mail-Adresse die Anmeldung mit Google, wenn Dwello sie anbietet', () => {
-		expect(byTestId('users-email-help').textContent!.trim()).toBe(
+		expect(byTestId('users-email-help')!.textContent!.trim()).toBe(
 			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt. Mit Google kann sie sich erst anmelden, wenn sie hier hinzugefügt ist. Ausserdem muss der Betreiber Ihrer Dwello-Installation ihre Adresse dafür zugelassen haben. Fehlt diese Zulassung, meldet sie sich mit dem Passwort an.'
 		);
 	});
@@ -87,7 +87,7 @@ describe('Seite «Benutzer» (DOM)', () => {
 	it('nennt bei der E-Mail-Adresse ohne Google nur die Anmeldung mit dem Passwort', () => {
 		props.data = { ...props.data, google: false };
 		flushSync();
-		expect(byTestId('users-email-help').textContent!.trim()).toBe(
+		expect(byTestId('users-email-help')!.textContent!.trim()).toBe(
 			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt.'
 		);
 	});
