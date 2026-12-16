@@ -18,8 +18,7 @@ const STATUS: Record<string, number> = {
 	PASSWORD_TOO_SHORT: 400,
 	EMAIL_UNUSABLE: 400,
 	SETUP_CODE_INVALID: 403,
-	SETUP_DONE: 409,
-	SETUP_LOCKED: 423
+	SETUP_DONE: 409
 };
 
 const refused = refusedWith(STATUS);

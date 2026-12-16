@@ -7,7 +7,6 @@ import { load as loadLogin } from '../routes/login/+page.server';
 import needed from '../../tests/contracts/setup-needed.json';
 import account from '../../tests/contracts/setup.json';
 import invalid from '../../tests/contracts/setup-code-invalid.json';
-import locked from '../../tests/contracts/setup-locked.json';
 import tooLong from '../../tests/contracts/setup-text-too-long.json';
 import done from '../../tests/contracts/setup-done.json';
 import available from '../../tests/contracts/auth-password-available.json';
@@ -228,16 +227,6 @@ describe('Einrichtung beim ersten Aufruf', () => {
 			data: { errors: { email: 'Höchstens 255 Zeichen, Sie haben 256 eingegeben. Kürzen Sie den Text.' }, email: account.email }
 		});
 		expect((result as { data: object }).data).not.toHaveProperty('error');
-	});
-
-	// code review 577 C-4: the refusals no scenario reaches (the lock would hold the fresh installation for 15 minutes)
-	it('nennt bei einer Sperre der Einrichtung die Uhrzeit in der Schweiz', async () => {
-		const { result } = await setUp(fields, answering(423, locked));
-
-		expect(result).toMatchObject({
-			status: 423,
-			data: { error: m.setup_error_locked({ time: '14:45' }) }
-		});
 	});
 
 	it('führt zur Anmeldung, wenn Dwello inzwischen eingerichtet ist', async () => {
