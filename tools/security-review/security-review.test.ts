@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { shortComment, writeShortComment } from './short-comment.mjs';
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const script = readFileSync(path('./security-review.sh'), 'utf8');
@@ -39,6 +40,62 @@ describe('Security-Review', () => {
 			expect(existsSync(join(given, 'mine.txt'))).toBe(true);
 		} finally {
 			rmSync(given, { recursive: true, force: true });
+		}
+	});
+});
+
+// #1705 (decided by the product owner): the pull request is public; it gets the findings in short form only
+describe('Kurzform des Berichts', () => {
+	const finding = {
+		title: 'Ein Titel',
+		severity: 'low',
+		confidence: 'high',
+		file: 'backend/src/x.ts',
+		line: 7,
+		blocking: false,
+		attacker: 'GEHEIM-angreifer',
+		path: 'GEHEIM-pfad',
+		missing_control: 'GEHEIM-kontrolle',
+		impact: 'GEHEIM-folge',
+		fix: 'GEHEIM-behebung'
+	};
+
+	it('nennt Titel, Schwere, Sicherheit und Ort, aber keinen Angriffsweg', () => {
+		const comment = shortComment({ findings: [finding], threat_model_updates: ['GEHEIM-modell'], notes: 'GEHEIM-notiz' });
+
+		expect(comment).toContain('| S-1 | low | high | `backend/src/x.ts:7` | Ein Titel |');
+		expect(comment).not.toContain('GEHEIM');
+	});
+
+	it('sagt, wenn ein Befund blockiert, und wenn es keine Befunde gibt', () => {
+		expect(shortComment({ findings: [{ ...finding, blocking: true }] })).toContain('1 blocking finding');
+		expect(shortComment({ findings: [] })).toContain('no findings');
+	});
+
+	// code review 1705 C-1: a review that did not run or saw only part of the change never reads as passed
+	it('nennt einen Teil-Review unvollständig, auch ohne Befunde', () => {
+		expect(shortComment({ findings: [], summary: { coverage: { complete: false } } })).toContain('incomplete');
+	});
+
+	it('schreibt «not completed», wenn das Gate kein Ergebnis hinterliess', () => {
+		const out = mkdtempSync(join(tmpdir(), 'security-review-'));
+		try {
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeFileSync(join(out, 'review-result.json'), '{ kaputt');
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			// outside review 1706 G-1: the gate's exit status decides, whatever the result holds
+			writeFileSync(join(out, 'review-result.json'), '{}');
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeFileSync(join(out, 'review-result.json'), '{ "findings": [] }');
+			writeShortComment(out, 2);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeShortComment(out, 4);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('incomplete');
+		} finally {
+			rmSync(out, { recursive: true, force: true });
 		}
 	});
 });

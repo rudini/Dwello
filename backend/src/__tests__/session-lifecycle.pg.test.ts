@@ -12,7 +12,8 @@ import { localAccounts, users } from '../db/schema';
 import { checkPassword, setLocalAccount } from '../services/local-account.service';
 import { changeUser } from '../services/user-change.service';
 import { roleFor } from '../middleware/roles';
-import { endSession, sessionEnded } from '../services/session.service';
+import { sessionEnded } from '../db/sessions';
+import { endSession } from '../services/session.service';
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'development-secret-key-change-in-production');
 const created: string[] = [];

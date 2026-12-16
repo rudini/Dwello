@@ -18,7 +18,7 @@ bun run llm:eval        # KI hit rate on the allocability cases (LLM_* variables
 
 - `src/routes/*.ts`: HTTP only (validation, status codes); logic in `src/services/*.service.ts`.
 - A refusal the UI shows: `CodedError` or `refusal()` (`src/services/coded-error.ts`) with a stable code and `params`; the frontend needs `backend_<code>` (`src/__tests__/backend-codes.test.ts` in the repo root).
-- `src/db/schema.ts` (Drizzle) and `migrations/` are kept in sync by hand; only the pg tests catch drift, in the columns they use.
+- `src/db/schema.ts` (Drizzle; a domain's tables may have their own file in `src/db/`, #1705) and `migrations/` are kept in sync by hand; only the pg tests catch drift, in the columns they use.
 - `migrations/`: plain SQL in file order (`src/db/migrate.ts`, `schema_migrations`); `0001` schema, `0002` master data. A schema or master data change is a new hand-written file (`0003_<what>.sql`, next free number on `origin/main` at the last merge before each push, renumbered there), with `schema.ts` and `docs/data-model.md`; no `db:generate`, no `db:push`. A migration on `main` is never changed (CI «Migrations unchanged»): a new one corrects it; if none can, stop and ask. Master data: add a row only where no row has its `name`; change or delete a seeded row only `WHERE` it still holds the seeded values.
 - Demo data (`demo/demo-data.sql`, `src/db/demo-data.ts`) is never a migration; demo statements come from the real statement service.
 

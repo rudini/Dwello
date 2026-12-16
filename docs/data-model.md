@@ -602,7 +602,7 @@ ended_at    TIMESTAMPTZ NOT NULL DEFAULT now()   -- when «Abmelden» ended it
 expires_at  TIMESTAMPTZ NOT NULL                 -- the sign-out plus the session's lifetime (JWT_EXPIRY)
 ```
 
-The backend refuses a session whose identifier is here, also its renewal (`middleware/auth.ts`); the table is declared in `services/session.service.ts`, its only reader and writer. A row is deleted once it expires: no session renewed before the sign-out lasts longer. Migration `0057_ended_sessions.sql`.
+The backend refuses a session whose identifier is here, also its renewal (`middleware/auth.ts`); the table and its check are declared in `db/sessions.ts` (#1705), `services/session.service.ts` writes it at sign-out. A row is deleted once it expires: no session renewed before the sign-out lasts longer. Migration `0057_ended_sessions.sql`.
 
 ### ki_settings (KI-Einstellung, #580)
 

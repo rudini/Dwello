@@ -23,6 +23,15 @@ if grep -qE '(^|/)(CLAUDE|README)\.md$|^\.claude/|^\.github/pull_request_templat
 	tests+=(src/__tests__/open-work.test.ts tools/claude-hooks/commit-msg-gate.test.ts tools/open-work/check-issues.test.ts tools/deepcheck/test/readme.test.ts)
 fi
 
+# a browser not installed here (the cloud container has only Chromium) is left out and named, not failed (#1705)
+skipped=''
+if [ ${#e2e[@]} -gt 0 ] && ! grep -q -- '--project' <<<"${e2e[*]}"; then
+	skipped=$(node -e "const p = require('@playwright/test'), fs = require('fs'); console.log(['firefox', 'webkit'].filter((b) => !fs.existsSync(p[b].executablePath())).join(' '))")
+	if [ -n "$skipped" ]; then
+		for project in api chromium firefox webkit; do grep -qw "$project" <<<"$skipped" || e2e+=("--project=$project"); done
+	fi
+fi
+
 failed=()
 run() {
 	echo "== $*"
@@ -42,6 +51,7 @@ run bash -c 'git diff --name-only --diff-filter=A -z origin/main... | xargs -0 -
 
 [ ${#backend[@]} -gt 0 ] || ! grep -q '^backend/' <<<"$changed" || echo 'verify: backend/ changed, but no backend tests were named'
 [ ${#e2e[@]} -gt 0 ] || echo 'verify: no E2E run; name the affected scenarios after --e2e unless the change has none'
+[ -z "$skipped" ] || echo "verify: E2E without $skipped, not installed here; CI runs them"
 if [ ${#failed[@]} -gt 0 ]; then
 	printf 'verify: failed: %s\n' "${failed[@]}"
 	exit 1

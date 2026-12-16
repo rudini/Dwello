@@ -7,7 +7,7 @@ import { Elysia } from 'elysia';
 import * as jose from 'jose';
 import { z } from 'zod';
 import { localSessionHolds, roleFor } from './roles';
-import { sessionEnded } from '../services/session.service';
+import { sessionEnded } from '../db/sessions';
 
 export const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
 
