@@ -6,7 +6,7 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 
 ## Principals
 - P1 Anonymous visitor: reaches the public routes and the sign-in. Controls: every request field. Trusted for: nothing.
-- P2 Betrachter: signed in, reads only (every non-GET but two is refused, `READS_OF_A_VIEWER`). Controls: query, path and header of reads. Trusted for: reading all data of the installation.
+- P2 Betrachter: signed in, reads only (every non-GET but three is refused, `READS_OF_A_VIEWER`; one of them is the sign-out). Controls: query, path and header of reads. Trusted for: reading all data of the installation.
 - P3 Verwalter: signed in, changes data. Controls: form fields, uploads, invoice files, KI prompts via invoice content. Trusted for: everything except Administrator routes.
 - P4 Administrator: settings, users, exports, backup, updates (`ADMINISTRATOR_ONLY`). Trusted for: all of it.
 - P5 AI program with a Zugangsschlüssel: reads with a Verwalter's rights over `/mcp`, no files. Controls: tool arguments.
@@ -38,13 +38,16 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 
 ## Surfaces
 ### S1 Backend routes
-- paths: `backend/src/routes/**`, `backend/src/middleware/**`, `backend/src/app.ts`
+- paths: `backend/src/routes/**`, `backend/src/middleware/**`, `backend/src/app.ts`, `backend/src/services/session.service.ts`, `backend/src/services/local-account.service.ts`, `backend/src/services/known-browser.service.ts`, `backend/src/services/setup.service.ts`
 - reached by: P1, P2, P3, P4, P5
 - input: query, path, body and headers of the API; reached only through the web app (BFF proxy, `/mcp` pass-through), never on its own port
 - invariants:
   - I1 Every route except the listed public ones requires a session. Enforced: `backend/src/middleware/auth.ts` `authMiddleware`; checked by `auth.pg.test.ts`.
   - I2 An Administrator-only route refuses Verwalter and Betrachter; a Betrachter makes no change. Enforced: `backend/src/middleware/roles.ts` `ADMINISTRATOR_ONLY`, `READS_OF_A_VIEWER`, `roleFor`.
   - I3 A deactivated user's session ends. Enforced: `roleFor`.
+  - I12 A session ended at sign-out stays ended: a JWT whose `sid` is in `ended_sessions` is refused, and its refresh too, until the token would have expired; other sessions of the same person stay valid (#1701). A JWT without `sid` (issued before #1701) ends only with its cookie. Enforced: `backend/src/middleware/auth.ts` `sessionEnded`, `POST /api/v1/auth/logout` (`backend/src/routes/session.ts`); checked by `session-lifecycle.pg.test.ts`.
+  - I13 Password guessing is limited without IP addresses (#1701, ADR 0004): 5 wrong passwords lock for 15 minutes, per account for browsers it does not know, per browser for a known browser (`dwello_device` token: random value and HMAC with `JWT_SECRET` over account id and password version); an address without an account counts and locks like one with. The known-browser and address counts live in memory, apart from each other, at most 10,000 of each. Enforced: `local-account.service.ts` `checkPassword`, `known-browser.service.ts` `checkCounted`; checked by `local-account.pg.test.ts`, `known-browser.test.ts`.
+  - I14 Wrong setup codes are answered one after another, one a second, and never lock the setup; the right code never waits, and the code leaves the server only through its log (#1701). Enforced: `setup.service.ts` `createFirstAccount`; checked by `setup.pg.test.ts`.
 - sinks: SQL through Drizzle, files, outgoing requests, e-mail.
 
 ### S2 BFF: sign-in, session, proxy
@@ -55,6 +58,8 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
   - I4 A state-changing request carries a valid XSRF token. Enforced: `src/lib/server/api-proxy.ts` `validateXsrfToken`.
   - I5 The JWT only lives in an HTTPOnly cookie, never in the client. Enforced: `src/lib/server/auth.ts`.
   - I6 Only addresses in `ALLOWED_EMAILS` sign in; the redirect after sign-in is resolved by origin. Enforced: `src/lib/server/allowed-emails.ts`.
+  - I15 Sign-out ends the session in the backend before it clears the cookies (tried twice; failing, the cookies still go); every JWT the BFF signs carries a random `sid`, and refresh keeps it. Enforced: `src/routes/auth/logout/+server.ts`, `src/lib/server/auth.ts` `endBackendSession`, `generateJwt`; checked by `tests/unit/auth.test.ts`, `tests/unit/auth-routes.test.ts`.
+  - I16 The cookie `dwello_device` holds only the known-browser token, never a session: HTTPOnly, path `/login`, SameSite strict, `Secure` as the session cookie, one year; it is set only after a right password. Enforced: `src/lib/server/password-login.ts`; checked by `password-login.test.ts`.
 
 ### S3 Uploads, documents, invoices and the KI
 - paths: `backend/src/routes/documents.ts`, `backend/src/routes/invoices.ts`, `backend/src/routes/payment-import.ts`, `backend/src/routes/file-response.ts`, `backend/src/services/ki-*.ts`, `src/lib/server/documents.ts`, `src/lib/server/file-proxy.ts`, `src/lib/server/zip-stream.ts`, `src/lib/server/zip-download.ts`
