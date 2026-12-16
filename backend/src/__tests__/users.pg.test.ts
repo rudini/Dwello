@@ -26,16 +26,39 @@ afterAll(async () => {
 	await db.delete(localAccounts).where(inArray(localAccounts.email, created));
 });
 
+// security audit (decided 16.12.2026): an address with no row is refused until an Administrator adds it, so it never
+// takes a role nobody gave it; only an installation without an active Administrator gets its first one this way
+const refusedAsNotAdded = async (email: string) => {
+	const response = await callApiAs(email, '/api/v1/users/me');
+	expect(response.status).toBe(401);
+	expect(((await response.json()) as { code: string }).code).toBe('USER_NOT_ADDED');
+	expect(await db.select().from(users).where(eq(users.email, email))).toEqual([]);
+};
+const withoutActiveAdministrators = async (run: () => Promise<void>) => {
+	const paused = await db.update(users).set({ active: false }).where(and(eq(users.role, 'administrator'), eq(users.active, true))).returning({ id: users.id });
+	try {
+		await run();
+	} finally {
+		if (paused.length) await db.update(users).set({ active: true }).where(inArray(users.id, paused.map(({ id }) => id)));
+	}
+};
+
 describe('Rolle bei der ersten Anmeldung', () => {
-	it('macht eine Adresse aus ALLOWED_EMAILS zum Administrator', async () => {
+	it('weist eine Adresse aus ALLOWED_EMAILS ab, die kein Administrator hinzugefügt hat', async () => {
 		const email = address('liste');
 		process.env.ALLOWED_EMAILS = `andere@example.com, ${email}`;
-		expect(await me(email)).toEqual({ email, role: 'administrator' });
+		await refusedAsNotAdded(email);
 	});
 
-	it('macht in der Entwicklung ohne ALLOWED_EMAILS jede Adresse zum Administrator', async () => {
-		const email = address('entwicklung');
-		expect(await me(email)).toEqual({ email, role: 'administrator' });
+	it('weist auch in der Entwicklung ohne ALLOWED_EMAILS eine Adresse ab, die kein Administrator hinzugefügt hat', async () => {
+		await refusedAsNotAdded(address('entwicklung'));
+	});
+
+	it('macht die erste Adresse einer Installation ohne aktiven Administrator zum Administrator', async () => {
+		const email = address('einrichtung');
+		await withoutActiveAdministrators(async () => {
+			expect(await me(email)).toEqual({ email, role: 'administrator' });
+		});
 	});
 
 	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google; a Konto mit Passwort is the operator's

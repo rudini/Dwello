@@ -33,9 +33,9 @@ const ADMINISTRATOR_ONLY = [
 const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/logins|reports\/pdf)\/?$)/;
 
 /** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
- * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, otherwise, and always
- * for a Konto mit Passwort (the operator's or the setup's), as Administrator: the operator named the address (or it is
- * development, with no list), while that account exists: a request that began before its removal finds neither (none) */
+ * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, a Konto mit Passwort
+ * (the operator's or the setup's) as Administrator while that account exists, any other only as an installation's first
+ * Administrator (first-sign-in.ts); else none, and the request is refused until an Administrator adds it */
 async function sessionUser(email: string, provider: string): Promise<{ role: Role; active: boolean; sessions_from?: Date | null } | undefined> {
 	const address = actingAs(email); // #1529: the user the Protokoll names (an AI program's key is named by mcp.ts)
 	// one query per request (#1533, P2 ratchet): an Einladungslink that ran out is forgotten on the way (privacy statement)
@@ -60,6 +60,7 @@ export async function roleFor(
 	authTime = Infinity
 ): Promise<Role | [401 | 403, Refusal | { message: string }]> {
 	const person = session.provider === 'access-key' ? { role: 'manager' as const, active: true } : await sessionUser(session.email, session.provider);
+	if (!person && session.provider !== 'local') return [401, refusal('USER_NOT_ADDED', 'No Administrator added this user')];
 	if (!person) return [401, { message: 'Invalid or expired token' }]; // removed meanwhile
 	if (!person.active) return [401, refusal('USER_DEACTIVATED', 'This user is deactivated')];
 	if (person.sessions_from && authTime <= Math.floor(new Date(person.sessions_from).getTime() / 1000))
