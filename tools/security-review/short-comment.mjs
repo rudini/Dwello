@@ -1,19 +1,22 @@
 // The pull request's part of a security review (#1705, decided by the product owner): the repository is public, so the
 // comment names each finding by title, severity, confidence and place only; attacker, path, missing control and fix
 // stay in the full report in the scratchpad (review-report-full.md).
-//   node short-comment.mjs <review-result.json> <review-comment.md>
+//   node short-comment.mjs <out-dir>   reads review-result.json there, writes review-comment.md
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** @typedef {{ title: string, severity: string, confidence: string, file: string, line?: number, blocking?: boolean }} Finding */
 
 /**
  * The short comment of a gate result (review-result.json of the skill's gate)
- * @param {{ findings?: Finding[], threat_model_updates?: string[], notes?: string }} result
+ * @param {{ findings?: Finding[], threat_model_updates?: string[], notes?: string, summary?: { coverage?: { complete?: boolean } } }} result
  */
 export function shortComment(result) {
 	const findings = result.findings ?? [];
 	const blocking = findings.filter((/** @type {Finding} */ finding) => finding.blocking).length;
+	// a review of part of the change is never read as a review (code review 1705 C-1)
+	const incomplete = result.summary?.coverage?.complete === false ? 'review incomplete, run it again; ' : '';
 	const verdict = !findings.length
 		? 'no findings'
 		: blocking
@@ -23,7 +26,7 @@ export function shortComment(result) {
 		(/** @type {Finding} */ f, /** @type {number} */ i) => `| S-${i + 1} | ${f.severity} | ${f.confidence} | \`${f.file}${f.line ? `:${f.line}` : ''}\` | ${f.title.replaceAll('|', '\\|')} |`
 	);
 	return [
-		`### Security review of this change: ${verdict}`,
+		`### Security review of this change: ${incomplete}${verdict}`,
 		'',
 		...(rows.length ? ['| ID | Severity | Confidence | Place | Finding |', '|---|---|---|---|---|', ...rows, ''] : []),
 		'Short form (#1705): the full report stays with the author.',
@@ -31,7 +34,20 @@ export function shortComment(result) {
 	].join('\n');
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const [input, output] = process.argv.slice(2);
-	writeFileSync(output, shortComment(JSON.parse(readFileSync(input, 'utf8'))));
+const NOT_COMPLETED = '### Security review of this change: not completed\n\nThe review did not run; run it again. Do not read this as a pass.\n';
+
+/**
+ * Writes the short comment of the gate's result in `out`; without a readable result the review did not run
+ * @param {string} out
+ */
+export function writeShortComment(out) {
+	let comment = NOT_COMPLETED;
+	try {
+		comment = shortComment(JSON.parse(readFileSync(join(out, 'review-result.json'), 'utf8')));
+	} catch {
+		// no result, or a broken one: not completed
+	}
+	writeFileSync(join(out, 'review-comment.md'), comment);
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) writeShortComment(process.argv[2]);

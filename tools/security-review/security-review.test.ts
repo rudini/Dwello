@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { shortComment } from './short-comment.mjs';
+import { shortComment, writeShortComment } from './short-comment.mjs';
 
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const script = readFileSync(path('./security-review.sh'), 'utf8');
@@ -70,5 +70,23 @@ describe('Kurzform des Berichts', () => {
 	it('sagt, wenn ein Befund blockiert, und wenn es keine Befunde gibt', () => {
 		expect(shortComment({ findings: [{ ...finding, blocking: true }] })).toContain('1 blocking finding');
 		expect(shortComment({ findings: [] })).toContain('no findings');
+	});
+
+	// code review 1705 C-1: a review that did not run or saw only part of the change never reads as passed
+	it('nennt einen Teil-Review unvollständig, auch ohne Befunde', () => {
+		expect(shortComment({ findings: [], summary: { coverage: { complete: false } } })).toContain('incomplete');
+	});
+
+	it('schreibt «not completed», wenn das Gate kein Ergebnis hinterliess', () => {
+		const out = mkdtempSync(join(tmpdir(), 'security-review-'));
+		try {
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeFileSync(join(out, 'review-result.json'), '{ kaputt');
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+		} finally {
+			rmSync(out, { recursive: true, force: true });
+		}
 	});
 });
