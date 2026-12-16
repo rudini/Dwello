@@ -4,6 +4,7 @@ import { GET as getPdf } from '../routes/statements/[id]/pdf/+server';
 import { GET as getListPdf } from '../routes/api/statements/[id]/pdf/+server';
 import { GET as getBilled } from '../routes/api/statements/billed/+server';
 import { GET as getRunInvoices } from '../routes/api/statements/invoices/+server';
+import { GET as getAgreements } from '../routes/api/statements/agreements/+server';
 import forStatement from '../../tests/contracts/invoices-for-statement.json';
 import statementRun from '../../tests/contracts/statement-run.json';
 import { GET as getZip } from '../routes/statements/zip/+server';
@@ -372,4 +373,44 @@ describe('GET /api/statements/invoices', () => {
 			'http://localhost:3001/api/v1/invoices/for-statement/b2?periodStart=2024-01-01&periodEnd=2024-12-31'
 		]);
 	});
+});
+
+// A run covers the buildings of one installation (fewer than 50 apartments): each id is one backend call
+describe('Gebäude eines Laufs im Assistenten', () => {
+	const ids = (count: number) => Array.from({ length: count }, (_, i) => `b${i}`).join(',');
+	const steps = { billed: getBilled, invoices: getRunInvoices, agreements: getAgreements };
+
+	for (const [step, handler] of Object.entries(steps)) {
+		const asked = async (buildingIds: string) => {
+			const urls: string[] = [];
+			const fetch = async (url: string) => (
+				urls.push(url),
+				Response.json(
+					url.includes('/for-statement/')
+						? []
+						: { contracts: [], data: [], withoutFee: [], overlap: null, skipped: [] }
+				)
+			);
+			const result = await Promise.resolve(
+				(handler as (event: never) => Promise<Response>)({
+					url: new URL(
+						`http://localhost/api/statements/${step}?buildingIds=${buildingIds}&periodStart=2024-01-01&periodEnd=2024-12-31`
+					),
+					fetch
+				} as never)
+			).catch((refused: { status: number }) => refused);
+			return {
+				status: result.status,
+				buildings: urls.filter((url) => /[=/]b\d+/.test(url)).length
+			};
+		};
+
+		it(`fragt in Schritt «${step}» jedes Gebäude einmal ab`, async () => {
+			expect(await asked('b1,b1,b2')).toEqual(await asked('b1,b2'));
+		});
+
+		it(`lehnt in Schritt «${step}» mehr als 50 Gebäude ab, ohne das Backend zu fragen`, async () => {
+			expect(await asked(ids(51))).toEqual({ status: 400, buildings: 0 });
+		});
+	}
 });

@@ -23,6 +23,9 @@ export const LOGIN_ERRORS = {
 	},
 	get deactivated() {
 		return m.login_error_deactivated(); // #1527: by an Administrator
+	},
+	get not_added() {
+		return m.login_error_not_added(); // #1688: a Google address no Administrator added under «Benutzer»
 	}
 };
 
@@ -33,7 +36,9 @@ const BASE = 'http://dwello.invalid';
 export const safeTarget = (target: string | null) => {
 	// URL.canParse, not URL.parse: Node 20 has only the first (as in statement.ts); "//x" leaves the origin
 	const url = new URL(URL.canParse(String(target), BASE) ? target || '/dashboard' : '//x', BASE);
-	return url.origin === BASE ? url.pathname + url.search + url.hash : '/dashboard';
+	const path = url.pathname + url.search + url.hash;
+	// «/.//host» resolves to «//host», another site, as the browser reads it
+	return url.origin === BASE && !path.startsWith('//') ? path : '/dashboard';
 };
 
 export function rememberLoginFlow(

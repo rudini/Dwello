@@ -30,7 +30,7 @@ export const auditLogRoutes = new Elysia({ prefix: '/api/v1/audit-log' })
 			set.status = 201;
 			return null;
 		},
-		{ body: t.Object({ provider: t.Union([t.Literal('google'), t.Literal('microsoft'), t.Literal('local')]) }) }
+		{ body: t.Object({ provider: t.Union([t.Literal('google'), t.Literal('local')]) }) }
 	)
 
 	// #496: the BFF made the ZIP of all data; only date and time (Fachreview 496-1 F-4)

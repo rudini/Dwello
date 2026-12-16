@@ -54,9 +54,6 @@ const frontendEnv = {
 	OAUTH_GOOGLE_CLIENT_ID: 'e2e-google-client',
 	OAUTH_GOOGLE_CLIENT_SECRET: 'e2e-google-secret',
 	OAUTH_GOOGLE_REDIRECT_URI: 'http://localhost:3100/auth/callback',
-	OAUTH_MICROSOFT_CLIENT_ID: '',
-	OAUTH_MICROSOFT_CLIENT_SECRET: '',
-	OAUTH_MICROSOFT_REDIRECT_URI: '',
 	// Only the Liegenschaftsverwalter of fixtures/session.ts may sign in (#51); every instance below spreads this
 	ALLOWED_EMAILS: 'verwalter@example.com',
 	// The version the build bakes in instead of `git describe` (navigation.feature, «Die Fusszeile zeigt die Version der App»)

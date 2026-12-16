@@ -8,6 +8,11 @@
 	RewriteEngine On
 	RewriteCond %{HTTP_HOST} ^www\.dwello\.ch\.?(:\d+)?$ [NC]
 	RewriteRule ^ https://dwello.ch%{REQUEST_URI} [R=301,L]
+
+	# /index.html and /fr/index.html … to the clean addresses the canonicals name (#1683). THE_REQUEST is the
+	# browser's own request, so Apache's internal DirectoryIndex lookup of / does not match and cannot loop
+	RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+	RewriteRule ^(.*/)?index\.html$ https://dwello.ch/$1 [R=301,L]
 </IfModule>
 
 # The build tools and notes are not part of the site

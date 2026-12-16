@@ -17,6 +17,8 @@ import {
 	errorPageHint,
 	invitationRefusalText,
 	lastAdministratorText,
+	selfMarkText,
+	emailHelpText,
 	pageActions,
 	pageTitle,
 	roleOf,
@@ -79,6 +81,32 @@ Given('ein Besucher ist als Benutzer mit der Rolle {string} angemeldet', async (
 
 Given('der Benutzer wurde inzwischen deaktiviert', async ({ seed }) => {
 	await seed.deactivateUser();
+});
+
+// #1685: an Administrator other than the signed-in Liegenschaftsverwalter
+Given('ein weiterer Administrator hat einen Benutzer mit der Rolle {string} hinzugefügt', async ({ seed }, role: string) => {
+	await seed.userByOtherAdministrator(ROLE[role]);
+});
+
+Given('ein weiterer Administrator hat den Zugangsschlüssel {string} erstellt', async ({ seed }, title: string) => {
+	await seed.accessKeyByOtherAdministrator(title);
+});
+
+Given('der weitere Administrator wurde inzwischen deaktiviert', async ({ seed }) => {
+	await seed.deactivateOtherAdministrator();
+});
+
+Given('der weitere Administrator wurde inzwischen zum Verwalter', async ({ seed }) => {
+	await seed.otherAdministratorAsManager();
+});
+
+Given('ein weiterer Administrator wurde inzwischen deaktiviert', async ({ seed }) => {
+	await seed.deactivateOtherAdministrator();
+});
+
+Given('der Benutzer wurde inzwischen deaktiviert und wieder aktiviert', async ({ seed }) => {
+	await seed.deactivateUser();
+	await seed.reactivateUser();
 });
 
 Given('der Benutzer hat über den Einladungslink sein Passwort festgelegt', async ({ seed }) => {
@@ -181,7 +209,7 @@ Then('sieht der Besucher beim Einladungslink den Hinweis {string}', async ({ bes
 });
 
 Then('fragt Dwello den Liegenschaftsverwalter {string}', async ({ verwalter, names }, text: string) => {
-	await verwalter.sees(confirmationText).toBe(text.replace('<Adresse des Benutzers>', userEmail(names)));
+	await verwalter.sees(confirmationText).toBe(text.replaceAll('<Adresse des Benutzers>', userEmail(names)));
 });
 
 Then('führen die Benutzer den Benutzer nicht mehr', async ({ verwalter, names }) => {
@@ -201,6 +229,15 @@ Then('kann der Liegenschaftsverwalter sich selbst weder deaktivieren noch eine a
 
 Then('lesen die Benutzer beim Liegenschaftsverwalter {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(lastAdministratorText(SELF)).toBe(text);
+});
+
+// #1688
+Then('kennzeichnen die Benutzer die Zeile des Liegenschaftsverwalters mit {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(selfMarkText(SELF)).toBe(text);
+});
+
+Then('erklärt die Hilfe zur E-Mail-Adresse {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(emailHelpText).toBe(text);
 });
 
 Then('führen die Einstellungen den Eintrag {string}', async ({ besucher }, entry: string) => {

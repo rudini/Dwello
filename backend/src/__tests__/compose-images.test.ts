@@ -7,8 +7,8 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-type Service = { image?: string; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[] };
-type Compose = { name?: string; version?: string; services: Record<string, Service>; configs?: Record<string, { content: string }> };
+type Service = { image?: string; command?: string[]; build?: unknown; ports?: string[]; volumes?: string[]; configs?: unknown; profiles?: string[]; environment?: string[]; networks?: string[] };
+type Compose = { name?: string; version?: string; services: Record<string, Service>; networks?: Record<string, { internal?: boolean }>; configs?: Record<string, { content: string }> };
 
 const root = join(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
@@ -32,6 +32,26 @@ describe('Installation mit compose.yaml', () => {
 		expect(script).toBe(read('docker/init-secrets.sh'));
 		// ./backups is the data folder Docker makes next to the file; no mount needs a file of the clone
 		expect(published.services.secrets.volumes!.filter((volume) => volume.includes('init-secrets'))).toEqual([]);
+	});
+
+	// #1502: a service sees the key it reads, not the others; the backend keeps the whole set
+	it('gibt jedem Dienst nur das Volume mit seinem Schlüssel', () => {
+		const secretVolumes = (compose: Compose) =>
+			Object.fromEntries(
+				Object.entries(compose.services)
+					.map(([name, service]) => [name, (service.volumes ?? []).filter((volume) => volume.includes('dwello_secrets')).map((volume) => volume.replace(/:ro$/, '').split(':')[0])])
+					.filter(([, volumes]) => volumes.length)
+			);
+		const expected = {
+			frontend: ['dwello_secrets_frontend'],
+			backend: ['dwello_secrets'],
+			postgres: ['dwello_secrets_postgres'],
+			restore: ['dwello_secrets']
+		};
+		expect(secretVolumes(built)).toEqual({ secrets: ['dwello_secrets', 'dwello_secrets_frontend', 'dwello_secrets_postgres', 'dwello_secrets_updater'], ...expected });
+		expect(secretVolumes(published)).toEqual({ secrets: ['dwello_secrets', 'dwello_secrets_frontend', 'dwello_secrets_postgres', 'dwello_secrets_updater'], ...expected, updater: ['dwello_secrets_updater'] });
+		expect(published.services.secrets.command).toEqual(['sh', '/init-secrets.sh', '/run/dwello', '/pgdata', '/backups', '/run/dwello-frontend', '/run/dwello-postgres', '/run/dwello-updater']);
+		expect(built.services.secrets.command).toEqual(published.services.secrets.command);
 	});
 
 	// a folder other than «Dwello» keeps the volumes of an installation from a clone
@@ -97,7 +117,7 @@ describe('Installation mit compose.yaml', () => {
 		const same = ({ services }: Compose) =>
 			Object.fromEntries(
 				Object.entries(services)
-					.filter(([name, service]) => !service.profiles && name !== 'updater')
+					.filter(([name, service]) => !service.profiles && !['updater', 'socket-proxy'].includes(name))
 					.map(([name, { image, build: _build, volumes, configs: _configs, environment, ...rest }]) => [
 					name,
 					{
@@ -111,10 +131,25 @@ describe('Installation mit compose.yaml', () => {
 		expect(same(published)).toEqual(same(built));
 	});
 
-	// #1453: only the update service reaches Docker, only on the internal network; a clone asks GitHub for nothing
-	it('gibt nur dem Update-Dienst den Docker-Socket und lässt einen Klon nicht nach neuen Versionen fragen', () => {
+	// #1453, #1499: only the socket proxy holds the Docker socket; the update service asks it over a network of the two
+	it('gibt nur dem Socket-Proxy den Docker-Socket, und dem Update-Dienst nur dessen Containers und Images', () => {
 		const withSocket = Object.entries(published.services).filter(([, service]) => service.volumes?.some((volume) => volume.includes('docker.sock')));
-		expect(withSocket.map(([name]) => name)).toEqual(['updater']);
+		expect(withSocket.map(([name]) => name)).toEqual(['socket-proxy']);
+		const proxy = published.services['socket-proxy'];
+		expect(proxy.image).toMatch(/^tecnativa\/docker-socket-proxy:v[\d.]+@sha256:[0-9a-f]{64}$/);
+		expect([...proxy.environment!].sort()).toEqual(['CONTAINERS=1', 'IMAGES=1', 'POST=1']);
+		expect(proxy.ports).toBeUndefined();
+		// it must run whenever the update service does: no profile, restarted, waited for
+		expect(proxy.profiles).toBeUndefined();
+		expect((proxy as { restart?: string }).restart).toBe('unless-stopped');
+		expect(Object.keys((published.services.updater as { depends_on?: Record<string, unknown> }).depends_on ?? {})).toContain('socket-proxy');
+		expect(proxy.networks).toEqual(['dwello-docker']);
+		// nobody else on that network reaches the unauthenticated proxy
+		const onDocker = Object.entries(published.services).filter(([, service]) => service.networks?.includes('dwello-docker')).map(([name]) => name).sort();
+		expect(onDocker).toEqual(['socket-proxy', 'updater']);
+		expect(published.services.updater.networks).toContain('dwello-docker');
+		expect(published.services.updater.environment).toContain('DOCKER_URL=http://socket-proxy:2375');
+		expect(published.networks!['dwello-docker'].internal).toBe(true);
 		expect(published.services.updater.image).toBe(IMAGE('backend'));
 		expect(published.services.updater.ports).toBeUndefined();
 		// code review update-1 C-1: the backend image says PORT=3001; the service listens where UPDATER_URL points, and the

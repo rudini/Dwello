@@ -3,7 +3,7 @@
  */
 
 import { afterAll, describe, expect, it } from 'bun:test';
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import pg from 'pg';
@@ -88,11 +88,39 @@ describe('Sicherung', () => {
 		await query('postgres', `CREATE DATABASE "${empty}"`);
 		databases.push(empty);
 		const keys = await folder();
+		// an older installation left its keys to root, readable by all
+		for (const name of ['encryption_key', 'jwt_secret']) await writeFile(join(keys, name), 'alt', { mode: 0o444 });
 		await restoreBackup(file, code, `${server}/${empty}`, keys, migrations);
 
 		expect(await query(empty, 'SELECT name FROM buildings')).toEqual([{ name: 'Lindenhof' }]);
 		expect(await readFile(join(keys, 'encryption_key'), 'utf8')).toBe(secrets.encryption_key);
 		expect(await readFile(join(keys, 'jwt_secret'), 'utf8')).toBe(secrets.jwt_secret);
+		// #1502: readable by the backend's user only
+		for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).mode & 0o777).toBe(0o400);
+		// as root (the restore service) the keys go to the backend's user, also from files an older installation left to root
+		if (process.getuid!() === 0) for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).uid).toBe(1000);
+	}, 60_000);
+
+	// a Sicherung made while a new code waits for its confirmation opens with the old one: the new one is not in it
+	it('nimmt einen noch nicht bestätigten neuen Wiederherstellungscode nicht in die Sicherung auf', async () => {
+		const { name, code } = await secured();
+		const pending = generateCode();
+		const { publicKey, salt } = await recipientOf(pending);
+		await query(name, 'INSERT INTO backup_codes (public_key, salt, pending_code) VALUES ($1, $2, $3)', [
+			publicKey.toString('base64'),
+			salt.toString('base64'),
+			pending
+		]);
+		const file = await createBackup(`${server}/${name}`, await folder(), secrets);
+
+		const empty = await database();
+		await restoreBackup(file, code, `${server}/${empty}`, await folder(), migrations);
+		expect(await query(empty, 'SELECT pending_code FROM backup_codes WHERE pending_code IS NOT NULL')).toEqual([]);
+		// restored into a new installation, it keeps the code it was made with: the next Sicherung opens with it
+		const next = await createBackup(`${server}/${empty}`, await folder(), secrets);
+		const again = await database();
+		await restoreBackup(next, code, `${server}/${again}`, await folder(), migrations);
+		expect(await query(again, 'SELECT name FROM buildings')).toEqual([{ name: 'Lindenhof' }]);
 	}, 60_000);
 
 	it('ersetzt bei der Wiederherstellung den neueren Stand und zieht spätere Migrationen nach', async () => {

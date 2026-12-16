@@ -23,7 +23,13 @@ export const insertUserRecorded = (values: typeof users.$inferInsert) =>
 /** Changes user `id` and records each changed role or state; nothing when nothing changed */
 export async function updateUserRecorded(tx: Tx, id: string, change: { role?: Role; active?: boolean }) {
 	const [before] = await tx.select({ role: users.role, active: users.active }).from(users).where(eq(users.id, id));
-	const [user] = await tx.update(users).set({ ...change, updatedAt: new Date() }).where(eq(users.id, id)).returning(shown);
+	const now = new Date();
+	// a deactivation ends every session that began before it, also once the user is active again
+	const [user] = await tx
+		.update(users)
+		.set({ ...change, sessionsFrom: change.active === false ? now : undefined, updatedAt: now })
+		.where(eq(users.id, id))
+		.returning(shown);
 	if (!user) return user;
 	if (before.role !== user.role) await recordAudit('user_role_changed', { email: user.email, from: before.role, to: user.role }, tx);
 	if (before.active !== user.active) await recordAudit(user.active ? 'user_reactivated' : 'user_deactivated', { email: user.email, role: user.role }, tx);

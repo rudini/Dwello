@@ -18,9 +18,22 @@ export interface Booking {
 }
 
 // ponytail: camt is machine-written and flat enough for a few patterns; a real XML parser when a bank's file needs one
-const tag = (name: string) => `<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>`;
-const blocks = (xml: string, name: string) =>
-	[...xml.matchAll(new RegExp(`${tag(name)}([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`, 'g'))].map((match) => match[1]);
+// one pass from each start tag to its first end tag, as `<x>([\s\S]*?)</x>` matches, but without searching the rest of
+// the file again for a start tag that has none (security audit): no later one has one either
+const tag = (name: string) => `<(?:[\\w-]+:)?${name}(?:\\s[^<>]{0,500})?>`;
+const blocks = (xml: string, name: string) => {
+	const start = new RegExp(tag(name), 'g');
+	const end = new RegExp(`</(?:[\\w-]+:)?${name}>`, 'g');
+	const found: string[] = [];
+	while (start.exec(xml)) {
+		end.lastIndex = start.lastIndex;
+		const closed = end.exec(xml);
+		if (!closed) break;
+		found.push(xml.slice(start.lastIndex, closed.index));
+		start.lastIndex = end.lastIndex;
+	}
+	return found;
+};
 // the text at a path of elements, '' when one is missing
 const at = (xml: string, ...path: string[]) => path.reduce((inner, name) => blocks(inner, name)[0] ?? '', xml);
 // the text inside an element, also inside the one element it holds: <Sts>BOOK</Sts> or <Sts><Cd>BOOK</Cd></Sts>

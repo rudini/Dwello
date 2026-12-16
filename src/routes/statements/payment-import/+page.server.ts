@@ -5,17 +5,34 @@ import { m } from '$lib/paraglide/messages';
 import type { Actions } from './$types';
 
 const MAX_UNPACKED = 10 * 1024 * 1024;
+const MAX_ENTRIES = 100;
 const API = `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/statements/payment-import`;
+
+// How many entries the ZIP's end record names (security audit): unpacking walks that many before it can refuse one; a
+// ZIP64 record (count 0xffff or offset 0xffffffff) or none counts as too many
+function entriesOf(bytes: Uint8Array) {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 65557); at--) {
+		if (view.getUint32(at, true) !== 0x06054b50) continue;
+		const zip64 =
+			view.getUint16(at + 8, true) === 0xffff || view.getUint32(at + 16, true) === 0xffffffff;
+		return zip64 ? Infinity : view.getUint16(at + 8, true);
+	}
+	return Infinity;
+}
 
 // The camt files of the upload as text: the file itself, or each XML file of a ZIP, as some banks deliver them; a ZIP
 // that does not open sends none, and the backend says so (#1516). Kept in memory only (fach-review 1516-1, privacy)
 function camtFiles(bytes: Uint8Array): string[] {
 	const text = (data: Uint8Array) => new TextDecoder().decode(data);
 	if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) return [text(bytes)];
-	// at most 10 MB unpacked, all XML files together: a small ZIP must not fill the server's memory (Copilot review of #1536)
+	// at most 10 MB unpacked, all XML files together: a small ZIP must not fill the server's memory (Copilot review of
+	// #1536); a stored entry is copied as long as it is, whatever it declares (security audit)
 	let unpacked = 0;
-	const camt = (file: { name: string; originalSize: number }) =>
-		file.name.toLowerCase().endsWith('.xml') && (unpacked += file.originalSize) <= MAX_UNPACKED;
+	const camt = (file: { name: string; size: number; originalSize: number }) =>
+		file.name.toLowerCase().endsWith('.xml') &&
+		(unpacked += Math.max(file.size, file.originalSize)) <= MAX_UNPACKED;
+	if (entriesOf(bytes) > MAX_ENTRIES) return [];
 	try {
 		const files = unzipSync(bytes, { filter: camt });
 		return Object.values(files).map(text);

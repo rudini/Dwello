@@ -15,6 +15,7 @@ type Details = Record<string, string | number | boolean | null | undefined>;
 
 type AuditEntry = { id: string; when: string; text: string; user: string };
 
+// Microsoft: sign-ins recorded before #1686
 const PROVIDERS: Record<string, string> = { google: 'Google', microsoft: 'Microsoft' };
 
 // #817: the kind of data an AI program queried, named by the MCP tool (Fachprüfung 817-1 V-4)

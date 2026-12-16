@@ -1,4 +1,5 @@
 import { Elysia, t } from 'elysia';
+import { reconcilable } from '../services/accounting-period';
 import { buildingExists } from '../services/building.service';
 import { refusal } from '../services/coded-error';
 import {
@@ -11,6 +12,12 @@ const period = {
 	buildingId: t.String({ format: 'uuid' }),
 	periodStart: t.String({ format: 'date' }),
 	periodEnd: t.String({ format: 'date' })
+};
+// security audit: an Abrechnungsperiode, as the UI offers, not any range
+const outOfRange = ({ query, set }: { query: { periodStart: string; periodEnd: string }; set: { status?: number | string } }) => {
+	if (reconcilable({ start: query.periodStart, end: query.periodEnd })) return;
+	set.status = 400;
+	return { message: 'The period is no Abrechnungsperiode' };
 };
 const notFound = (set: { status?: number | string }) => {
 	set.status = 404;
@@ -34,7 +41,8 @@ export const reportRoutes = new Elysia({ prefix: '/api/v1' })
 				...period,
 				heatingProfileId: t.Optional(t.String()),
 				managementFeePercent: t.Optional(t.Numeric({ minimum: 0, maximum: 10 }))
-			})
+			}),
+			beforeHandle: outOfRange
 		}
 	)
 	.get('/reports/reconciliations', async () => ({ periods: await reportPeriods() }))
@@ -44,5 +52,5 @@ export const reportRoutes = new Elysia({ prefix: '/api/v1' })
 			(await buildingExists(query.buildingId))
 				? reportReconciliation(query.buildingId, { start: query.periodStart, end: query.periodEnd })
 				: notFound(set),
-		{ query: t.Object(period) }
+		{ query: t.Object(period), beforeHandle: outOfRange }
 	);

@@ -6,29 +6,23 @@
  * Any failure leads back to the login page with a message.
  */
 
-import { redirect } from '@sveltejs/kit';
+import { redirect, type Cookies } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import {
-	validateOAuthState,
-	generateJwt,
-	setSessionCookie,
-	setXsrfToken,
-	clearAuthCookies
-} from '$lib/server/auth';
+import { validateOAuthState, generateJwt, setSessionCookie, setXsrfToken } from '$lib/server/auth';
 import { exchangeCodeForToken, fetchUserProfile, verifiedAuthTime } from '$lib/server/oauth';
 import { isAllowed } from '$lib/server/allowed-emails';
 import { logAuthError, logOAuthEvent } from '$lib/server/error-handler';
 import { cookieConfig } from '$lib/server/jwt-config';
 import { loginPage, recordLogin, takeLoginFlow } from '$lib/server/login-flow';
 
-// #1504: any page can send the browser here, so a failure without a valid login flow ends only the flow's own
-// cookies, never a running session
+// #1504: any page can send the browser here, and start a valid login flow through /auth/login, so a failed or refused
+// sign-in ends only the flow's own cookies, never a running session
 /** A sign-in the provider did not vouch for with an `auth_time` counts as long ago (1970) */
 const UNVERIFIED_SIGN_IN = 0;
 /** Seconds: a sign-in the person was asked to repeat is no older than this */
 const REAUTH_MAX_AGE = 300;
 
-const endFlow = (cookies: Parameters<typeof clearAuthCookies>[0]) =>
+const endFlow = (cookies: Cookies) =>
 	cookies.delete(cookieConfig.oauthStateName, { path: cookieConfig.path, domain: cookieConfig.domain });
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
@@ -65,14 +59,14 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		logAuthError(error instanceof Error ? error : new Error(String(error)), {
 			operation: 'callback'
 		});
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('failed'));
 	}
 
 	// #51: an account outside ALLOWED_EMAILS gets no session
 	if (!isAllowed(user)) {
 		logOAuthEvent('login_failed', flow.provider, { reason: 'not_allowed', email: user.email });
-		clearAuthCookies(cookies);
+		endFlow(cookies);
 		throw redirect(303, loginPage('not_allowed'));
 	}
 	logOAuthEvent('login_complete', flow.provider, { userId: user.sub, email: user.email });

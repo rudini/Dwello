@@ -224,7 +224,7 @@ const reviewed = {
 	},
 	// sign-in, roles, an endpoint, an input or upload, the KI prompt, what data leaves the server (CLAUDE.md, Workflow 5; #1612)
 	'security-reviewer': {
-		files: /^(backend\/src\/(routes|middleware)\/.+|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|backend\/src\/services\/(ki-.+|access-key\.service)\.ts|backend\/src\/updater\/.+|src\/lib\/server\/.+|src\/hooks\.server\.ts|src\/routes\/(auth|api|mcp)\/.+|src\/routes\/.+\/\+page\.server\.ts)$/,
+		files: /^(backend\/src\/(routes|middleware)\/.+|backend\/src\/config\/llm\.ts|backend\/src\/services\/llm\.service\.ts|backend\/src\/services\/(ki-.+|access-key\.service)\.ts|backend\/src\/updater\/.+|src\/lib\/server\/.+|src\/hooks\.server\.ts|src\/routes\/(auth|api|mcp)\/.+|src\/routes\/(.+\/)?\+(page\.server|server)\.ts)$/,
 		report: /^## Reports: security-reviewer(?![\w-])/m
 	}
 };
@@ -278,6 +278,7 @@ if (!process.env.GITHUB_TOKEN) {
 		if (state !== 'open') failures.push(`#${n} is ${state}; remove or repoint these markers: ${places.join(', ')}`);
 	}
 	// an approval is an issue whose «Decided (product owner)» holds the change (skill `issue-work`)
+	const MAINTAINERS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 	const asked = [
 		...(specChanges.length ? approvals : []).map((n) => [n, 'specification']),
 		...(gateChanges.length ? gateApprovals : []).map((n) => [n, 'gate'])
@@ -293,7 +294,10 @@ if (!process.env.GITHUB_TOKEN) {
 					? 'it is closed as not planned'
 					: issue.labels?.some((label) => label.name === 'needs-decision')
 						? 'it is still labelled needs-decision'
-						: '';
+						: // #1698: the product owner's decision: someone without write access cannot approve
+							!MAINTAINERS.includes(issue.author_association)
+							? 'it was not opened by the owner, a member or a collaborator'
+							: '';
 		if (why) failures.push(`#${n} does not approve a ${kind} change: ${why}`);
 	}
 	for (let page = 1; ; page++) {

@@ -22,11 +22,6 @@ describe('Anmeldeseite', () => {
 					id: 'google',
 					name: 'Google',
 					href: '/auth/login?provider=google&redirectTo=%2Fbuildings'
-				},
-				{
-					id: 'microsoft',
-					name: 'Microsoft',
-					href: '/auth/login?provider=microsoft&redirectTo=%2Fbuildings'
 				}
 			],
 			error: null
@@ -46,18 +41,23 @@ describe('Anmeldeseite', () => {
 	});
 
 	it('lässt nicht eingerichtete Anbieter weg', async () => {
-		const clientId = env.OAUTH_MICROSOFT_CLIENT_ID;
-		env.OAUTH_MICROSOFT_CLIENT_ID = '';
+		const clientId = env.OAUTH_GOOGLE_CLIENT_ID;
+		env.OAUTH_GOOGLE_CLIENT_ID = '';
 		try {
-			expect(((await open()).providers as { id: string }[]).map((p) => p.id)).toEqual(['google']);
+			expect((await open()).providers).toEqual([]);
 		} finally {
-			env.OAUTH_MICROSOFT_CLIENT_ID = clientId;
+			env.OAUTH_GOOGLE_CLIENT_ID = clientId;
 		}
 	});
 
 	it.each([
 		['cancelled', 'Die Anmeldung wurde abgebrochen.'],
 		['failed', 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.'],
+		// security audit (decided 16.12.2026; Fachreview 1688-2): a Google sign-in nobody added under «Benutzer»
+		[
+			'not_added',
+			'Ihre Adresse ist noch nicht als Benutzer dieser Dwello-Installation hinzugefügt. Bitten Sie die Person, die Ihnen Zugang geben soll, Sie unter «Einstellungen» › «Benutzer» hinzuzufügen. Melden Sie sich danach noch einmal an.'
+		],
 		['unknown', null],
 		['constructor', null]
 	])('zeigt den Hinweis zu %s', async (error, message) => {

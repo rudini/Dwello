@@ -221,12 +221,20 @@ export function buildAllocabilityPrompt(
 	);
 }
 
+/** The longest answer read: the prompts ask for short JSON, and a long one with many «{» kept the server busy */
+const MAX_ANSWER = 100_000;
+/** The JSON object in the KI's answer, from its first «{» to its last «}» ('' when there is none) */
+const jsonIn = (response: string) => {
+	const start = response.indexOf('{');
+	return response.length > MAX_ANSWER || start < 0 ? '' : response.slice(start, response.lastIndexOf('}') + 1);
+};
+
 /** The KI's answer for a new category, or null when it is not JSON of that shape */
 export function parseAllocabilityResponse(
 	response: string
 ): { isAllowedUtilityCost: boolean; confidence: number; reasoning: string } | null {
 	try {
-		const parsed = JSON.parse(response.match(/\{[\s\S]*\}/)?.[0] ?? '');
+		const parsed = JSON.parse(jsonIn(response));
 		if (typeof parsed.isAllowedUtilityCost !== 'boolean' || typeof parsed.confidence !== 'number') return null;
 		return {
 			isAllowedUtilityCost: parsed.isAllowedUtilityCost,
@@ -251,13 +259,13 @@ export interface LLMCategorizationResult {
 export function parseLLMResponse(response: string): LLMCategorizationResult | null {
 	try {
 		// Try to extract JSON from the response
-		const jsonMatch = response.match(/\{[\s\S]*\}/);
-		if (!jsonMatch) {
+		const json = jsonIn(response);
+		if (!json) {
 			console.error('No JSON found in LLM response');
 			return null;
 		}
 
-		const parsed = JSON.parse(jsonMatch[0]);
+		const parsed = JSON.parse(json);
 
 		// Validate required fields
 		if (
@@ -366,7 +374,7 @@ const ANSWERED_AS: Record<string, string> = { amount: 'totalAmount', servicePeri
 export function parseExtractionResponse(response: string): Extraction | null {
 	let parsed: Record<string, unknown>;
 	try {
-		parsed = JSON.parse(response.match(/\{[\s\S]*\}/)?.[0] ?? '');
+		parsed = JSON.parse(jsonIn(response));
 	} catch {
 		return null;
 	}

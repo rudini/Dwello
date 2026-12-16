@@ -54,6 +54,17 @@ describe('Zu lange Texte', () => {
 		await expectTooLong(await tenants.send('PUT', `/${id}`, { email: `${long(251)}@a.ch` }), tooLong('email', 255));
 	});
 
+	// security audit: the check of the address's form took longer the longer the text, squared
+	it('weist eine sehr lange E-Mail-Adresse des Mieters sofort zurück', async () => {
+		const tenant = { firstName: 'Anna', lastName: 'Keller', correspondenceChannel: 'letter', address: 'Ahornweg 3', postalCode: '8400', city: 'Winterthur' };
+		const started = performance.now();
+
+		const response = await tenants.create({ ...tenant, email: `a@${'.'.repeat(100_000)}@` });
+
+		expect(response.status).toBe(400);
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+
 	it('meldet bei der Wohnung eine zu lange Wohnungsnummer bei ihrem Feld', async () => {
 		const apartments = apiRecords('apartments');
 		await expectTooLong(
@@ -71,6 +82,9 @@ describe('Zu lange Texte', () => {
 		await expectTooLong(await keys.create({ name: long(101), formula: '{area}' }), tooLong('name', 100));
 		const key = await idOf(await keys.create({ name: `Schlüssel ${crypto.randomUUID()}`, formula: '{area}' }));
 		await expectTooLong(await keys.send('PUT', `/${key}`, { nameIT: long(101) }), tooLong('nameIT', 100));
+		// security audit: the formula is read before it is saved; the test routes already take at most 1000 characters
+		await expectTooLong(await keys.create({ name: `Schlüssel ${crypto.randomUUID()}`, formula: long(1001) }), tooLong('formula', 1000));
+		await expectTooLong(await keys.send('PUT', `/${key}`, { formula: long(1001) }), tooLong('formula', 1000));
 
 		await expectTooLong(await profiles.create({ name: long(101), ...shares }), tooLong('name', 100));
 		const profile = await idOf(await profiles.create({ name: `Profil ${crypto.randomUUID()}`, ...shares }));

@@ -9,11 +9,16 @@
 	import IconButton from '$lib/ui/IconButton.svelte';
 	import LanguageSwitcher from '$lib/ui/LanguageSwitcher.svelte';
 	import type { User } from '$lib/stores';
-	import { browserStorage, clearAllDrafts, leaveGuard } from '$lib/wizard-draft';
+	import { browserStorage, claimDrafts, clearAllDrafts, leaveGuard } from '$lib/wizard-draft';
 	import { isMenuKey, moveInMenu } from '$lib/menu-keys';
 	import { flushSync } from 'svelte';
 
 	let { user }: { user: User | null } = $props();
+
+	// drafts of another user, whose session ended without «Abmelden», go before the page below reads them
+	$effect.pre(() => {
+		if (user) claimDrafts(browserStorage(), user.sub);
+	});
 
 	let menuOpen = $state(false);
 	// #1434: the session stays, so the landlord must not land on the sign-in page; the message belongs to its page

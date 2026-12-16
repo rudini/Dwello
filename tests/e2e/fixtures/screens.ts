@@ -18,6 +18,7 @@ const query: Record<string, string> = {
 	'login-error': '?error=failed',
 	'login-not-allowed': '?error=not_allowed',
 	'login-deactivated': '?error=deactivated', // #1527
+	'login-not-added': '?error=not_added', // #1688
 	'empty-year': `?year=${new Date().getFullYear()}`, // a year of the invoices' year filter (#662, S-4)
 	'running-year': `?building={building}&year=${new Date().getFullYear()}`, // the Jahresbericht of this year (#1409)
 	// #1413: one record a page, so the records of seedFor fill more than one; the audit log and the statements keep their
@@ -125,9 +126,10 @@ async function creditorMissingFor(seed: TestData, path: string) {
 // #1527: the users page's own states and a Verwalter's look; an Administrator of its own for the confirmation, so the
 // signed-in one stays Administrator
 async function userFor(seed: TestData, path: string, state: string) {
-	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'users-remove', 'verwalter', 'betrachter'].includes(state)) return undefined;
+	if (!path.includes('{invitation}') && !['users-link', 'users-confirm', 'users-confirm-admin', 'users-remove', 'verwalter', 'betrachter'].includes(state))
+		return undefined;
 	const session = ['users-confirm', 'verwalter', 'betrachter'].includes(state);
-	const role = state === 'users-confirm' ? 'administrator' : state === 'betrachter' ? 'viewer' : 'manager'; // #1528
+	const role = state.startsWith('users-confirm') ? 'administrator' : state === 'betrachter' ? 'viewer' : 'manager'; // #1528, #1685
 	await seed.user(role, { password: session, deactivated: state === 'users-remove' });
 	const email = seed.names.get('E-Mail Benutzer')!;
 	return session ? { email, password: seed.names.get('Passwort Benutzer')! } : { email };

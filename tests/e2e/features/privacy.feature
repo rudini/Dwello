@@ -138,9 +138,9 @@ Funktionalität: Datenschutz
   Szenario: Cookies im Browser ablehnen
     Dann erfährt der Liegenschaftsverwalter unter "Cookies", dass er Cookies im Browser ablehnen kann, sich dann aber nicht anmelden kann
 
-  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll; #1517: ignorierte Gutschriften
+  # #458 (#347); #1528: Stand der Ergänzung zum Betrachter; #1529: Benutzer im Protokoll; #1517: ignorierte Gutschriften; #1685: der Administrator eines Links und Schlüssels; #1688: Benutzer bei der ersten Anmeldung mit Google
   Szenario: Stand der Datenschutzerklärung
-    Dann nennt die Seite den Stand "9. Dezember 2026"
+    Dann nennt die Seite den Stand "16. Dezember 2026"
 
   # Gebäuderegister (#479): der Server von Dwello fragt geo.admin.ch, nicht der Browser
   Szenario: Die Adresssuche fragt das Gebäuderegister des Bundes

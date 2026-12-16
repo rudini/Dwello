@@ -11,13 +11,16 @@ services:
   secrets:
     image: alpine:3.20
     container_name: dwello-secrets
-    command: ["sh", "/init-secrets.sh", "/run/dwello", "/pgdata", "/backups"]
+    command: ["sh", "/init-secrets.sh", "/run/dwello", "/pgdata", "/backups", "/run/dwello-frontend", "/run/dwello-postgres", "/run/dwello-updater"]
     environment:
       - JWT_SECRET=${JWT_SECRET:-}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-}
     volumes:
       - ./docker/init-secrets.sh:/init-secrets.sh:ro
       - dwello_secrets:/run/dwello
+      - dwello_secrets_frontend:/run/dwello-frontend
+      - dwello_secrets_postgres:/run/dwello-postgres
+      - dwello_secrets_updater:/run/dwello-updater
       - postgres_data:/pgdata:ro
       - ./backups:/backups
 
@@ -36,7 +39,7 @@ services:
     restart: unless-stopped
     command: ["sh", "-c", "export JWT_SECRET=$$(cat /run/dwello/jwt_secret) && exec node build"]
     volumes:
-      - dwello_secrets:/run/dwello:ro
+      - dwello_secrets_frontend:/run/dwello:ro
     ports:
       # #1501: this machine only; DWELLO_BIND=0.0.0.0 in .env opens it to the local network
       - "${DWELLO_BIND:-127.0.0.1}:3000:3000"
@@ -174,7 +177,7 @@ services:
       POSTGRES_DB: dwello
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - dwello_secrets:/run/dwello:ro
+      - dwello_secrets_postgres:/run/dwello:ro
     depends_on:
       secrets:
         condition: service_completed_successfully
@@ -206,6 +209,13 @@ networks:
 volumes:
   # the keys of the installation (#577): back it up with the database
   dwello_secrets:
+    driver: local
+  # one key each for the frontend, the database and the update service (#1502)
+  dwello_secrets_frontend:
+    driver: local
+  dwello_secrets_postgres:
+    driver: local
+  dwello_secrets_updater:
     driver: local
   postgres_data:
     driver: local

@@ -42,6 +42,20 @@ export function clearDraft(storage: Storage | undefined, name: string) {
 	}
 }
 
+const OWNER = `${PREFIX}owner`;
+
+/** The drafts belong to the signed-in user (`owner`, the session's subject): another one's, or those of an unknown
+ * user from before, are discarded, also when that session ended without «Abmelden» */
+export function claimDrafts(storage: Storage | undefined, owner: string) {
+	try {
+		if (storage?.getItem(OWNER) === owner) return;
+		clearAllDrafts(storage);
+		storage?.setItem(OWNER, owner);
+	} catch {
+		// nothing kept, nothing to discard
+	}
+}
+
 /** On logout: no personal data stays behind in the browser */
 export function clearAllDrafts(storage: Storage | undefined) {
 	try {

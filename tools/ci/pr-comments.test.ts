@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -42,8 +45,8 @@ describe('Kommentare zu Pull Requests aus Forks (#1274)', () => {
 			expect.stringContaining('node "$GITHUB_WORKSPACE/trusted/tools/open-work/check-issues.mjs"')
 		]);
 		expect(comments).toMatch(/- run: bun install --frozen-lockfile\n(?: {8}.*\n)*? {8}working-directory: trusted\n/);
-		// only PNG files of the artifact reach the branch ui-screenshots
-		expect(comments).toContain("cp artifacts/ui-screenshots/ui-screenshots/*.png");
+		// only the checked PNG files of the artifact reach the branch ui-screenshots
+		expect(comments).toContain('cp "${shots[@]}" "shots/$DIR/"');
 	});
 
 	// #1510: the artifact is the pull request's; its names become file paths and image addresses
@@ -86,5 +89,81 @@ describe('Kommentare aus Daten eines Forks (Fallback-Review von #1386)', () => {
 
 	it('macht @-Erwähnungen in beiden Kommentaren unwirksam', () => {
 		expect(comments.split("replace(/@(?=[\\w-])/g, '@\\u200b')").length - 1).toBe(2);
+	});
+});
+
+// #1698: the artifact is the pull request's; the branch ui-screenshots, which every clone fetches, gets only bounded images
+describe('Screenshots, die auf den Branch ui-screenshots kommen', () => {
+	const lines = read('.github/workflows/pr-comments.yml').split('\n');
+	const from = lines.findIndex((line) => line.includes('# only regular PNG files of the artifact'));
+	const to = lines.findIndex((line, i) => i > from && line.includes('[ "${#shots[@]}" -gt 0 ] || exit 0'));
+	const filter = lines.slice(from, to + 1).map((line) => line.trim()).join('\n');
+	const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+	/** The filter run in a new folder that setUp fills: its output and what it wrote to GITHUB_OUTPUT (Gemini review: the
+	 * folder is removed again) */
+	function run(setUp: (dir: string) => void) {
+		const dir = mkdtempSync(join(tmpdir(), 'shots-'));
+		try {
+			setUp(dir);
+			const output = join(dir, 'output');
+			writeFileSync(output, '');
+			const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], {
+				cwd: dir,
+				encoding: 'utf8',
+				env: { ...process.env, GITHUB_OUTPUT: output }
+			});
+			return { out, output: readFileSync(output, 'utf8') };
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+
+	/** The files the step would publish from an artifact with these files, or «none» */
+	function published(files: Record<string, Buffer | { link: string }>) {
+		const { out } = run((dir) => {
+			const shots = join(dir, 'artifacts/ui-screenshots/ui-screenshots');
+			mkdirSync(shots, { recursive: true });
+			for (const [name, content] of Object.entries(files))
+				if (Buffer.isBuffer(content)) writeFileSync(join(shots, name), content);
+				else symlinkSync(content.link, join(shots, name));
+		});
+		return out.includes('none published') ? 'none' : out.trim().split('\n').filter(Boolean).sort();
+	}
+
+	it('nimmt nur echte PNG-Dateien, keine andere Datei und keinen Link', () => {
+		expect(published({ 'a.png': PNG, 'b.png': Buffer.from('kein Bild'), 'c.png': { link: '/etc/passwd' } })).toEqual(['a.png']);
+	});
+
+	// code review C-2: a link in place of the folder would take files from outside the artifact; Gemini review: and the
+	// comment, which reads that folder, is skipped too
+	it('nimmt nichts aus einem Ordner, der ein Link ist, und kommentiert ihn nicht', () => {
+		const { out, output } = run((dir) => {
+			const elsewhere = join(dir, 'elsewhere');
+			mkdirSync(elsewhere);
+			writeFileSync(join(elsewhere, 'a.png'), PNG);
+			mkdirSync(join(dir, 'artifacts/ui-screenshots'), { recursive: true });
+			symlinkSync(elsewhere, join(dir, 'artifacts/ui-screenshots/ui-screenshots'));
+		});
+		expect(out.trim()).toBe('');
+		expect(output).toContain('over=true');
+	});
+
+	// code review C-1: the comment links only images that were published
+	it('kommentiert keine Bilder, die über den Grenzen nicht veröffentlicht wurden', () => {
+		expect(read('.github/workflows/pr-comments.yml')).toContain("if: steps.shots.outcome == 'success' && steps.publish.outputs.over != 'true'");
+	});
+
+	it('veröffentlicht nichts über 300 Dateien, über 5 MB je Datei oder 100 MB zusammen', () => {
+		const many = Object.fromEntries(Array.from({ length: 301 }, (_, i) => [`s${i}.png`, PNG]));
+		expect(published(many)).toBe('none');
+		expect(published({ 'gross.png': Buffer.concat([PNG, Buffer.alloc(5_000_000)]) })).toBe('none');
+		// code review C-3: up to the bound itself (5 MB = 5,000,000 bytes, 100 MB = 100,000,000 bytes)
+		expect(published({ 'genau.png': Buffer.concat([PNG, Buffer.alloc(5_000_000 - 8)]) })).toEqual(['genau.png']);
+		const fifth = Buffer.concat([PNG, Buffer.alloc(5_000_000 - 8)]);
+		expect(published(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}.png`, fifth])))).toHaveLength(20);
+		const big = Buffer.concat([PNG, Buffer.alloc(4_900_000)]);
+		expect(published(Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`s${i}.png`, big])))).toBe('none');
+		expect(published(Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`s${i}.png`, PNG])))).toHaveLength(300);
 	});
 });

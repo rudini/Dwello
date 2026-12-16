@@ -24,6 +24,8 @@ export const removeUserButton = (email: string) => inRow(email, 'user-remove', '
 export const confirmRemoveButton = target('Entfernen bestätigen', (page) => page.getByTestId('users-remove-confirm'));
 export const userControls = (email: string) =>
 	target(`Knöpfe und Auswahl von ${email}`, (page) => row(email)(page).locator('button, select'));
+export const selfMark = (email: string) => inRow(email, 'user-self', 'Kennzeichen der eigenen Zeile');
+export const newUserEmailHelp = target('Hilfe zur E-Mail-Adresse', (page) => page.getByTestId('users-email-help'));
 export const lastAdministratorHint = (email: string) => inRow(email, 'user-last-admin', 'Hinweis zum letzten Administrator');
 export const confirmQuestion = target('Frage der Bestätigung', (page) => page.getByRole('dialog').getByTestId('users-confirm-message'));
 

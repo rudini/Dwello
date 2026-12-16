@@ -8,6 +8,8 @@ import {
 	invitationRefusal,
 	invitationTitle,
 	lastAdministratorHint,
+	newUserEmailHelp,
+	selfMark,
 	newInvitationButton,
 	newUserRole,
 	removeUserButton,
@@ -30,6 +32,8 @@ export const shownInvitationTitle = Text.of(invitationTitle);
 export const shownInvitationLink = Text.of(invitationLink);
 export const controlsOf = (email: string) => Count.of(userControls(email));
 export const lastAdministratorText = (email: string) => Text.of(lastAdministratorHint(email));
+export const selfMarkText = (email: string) => Text.of(selfMark(email));
+export const emailHelpText = Text.of(newUserEmailHelp);
 export const confirmationText = Text.of(confirmQuestion);
 export const invitationRefusalText = Text.of(invitationRefusal);
 export const errorPageHint = Text.of(errorHint);

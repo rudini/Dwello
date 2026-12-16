@@ -641,7 +641,8 @@ export const accessKeys = pgTable('access_keys', {
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 	lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
 	expiresOn: date('expires_on').notNull(),
-	expiryRecorded: boolean('expiry_recorded').default(false).notNull()
+	expiryRecorded: boolean('expiry_recorded').default(false).notNull(),
+	createdBy: varchar('created_by', { length: 255 }) // #1685: the Administrator who created it; none before #1685
 });
 
 // Konto mit Passwort (#576): the sign-in without a provider; the password only as Argon2id hash

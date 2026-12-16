@@ -1241,7 +1241,7 @@ The Abrechnungsperiode is no setting: it belongs to each building (building form
 ### 7.2 Security
 
 **Authentication:**
-- OAuth 2.0 / SSO integration (Google, Microsoft; Swiss eID: «Vision, nicht geplant», #111)
+- OAuth 2.0 / SSO integration (Google; no Microsoft, #1686; Swiss eID: «Vision, nicht geplant», #111)
 - No direct password storage
 - Secure session tokens with expiration
 - HTTPS/TLS 1.2+ for all communication
@@ -1456,7 +1456,7 @@ The Abrechnungsperiode is no setting: it belongs to each building (building form
 - **Cost:** Free (open source)
 
 **OAuth Provider**
-- **Options:** Google OAuth, Microsoft Azure AD; Swiss eID: «Vision, nicht geplant» (#111)
+- **Options:** Google OAuth (Microsoft removed, #1686); Swiss eID: «Vision, nicht geplant» (#111)
 - **Purpose:** Secure user authentication (SSO)
 - **Integration:** Callback to `/auth/callback` endpoint
 - **Tokens:** Access token stored securely, refresh token for session extension

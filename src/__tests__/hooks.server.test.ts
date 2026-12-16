@@ -186,6 +186,11 @@ describe('Rolle und Zugang der Sitzung (#1527)', () => {
 		const options = { path: cookieConfig.path, domain: cookieConfig.domain };
 		expect(deleted).toEqual(expect.arrayContaining([['dwello_session', options], ['dwello_xsrf', options]]));
 	});
+
+	it('beendet die Sitzung einer Adresse, die kein Administrator hinzugefügt hat, und sagt es auf der Anmeldeseite', async () => {
+		const { response } = await open('/dashboard', sample('user-not-added', 401));
+		expect(response).toMatchObject({ status: 303, location: '/login?error=not_added' });
+	});
 });
 
 describe('Suchmaschinen', () => {
@@ -214,13 +219,12 @@ describe('Start in Produktion (#51)', () => {
 	it('startet ohne ALLOWED_EMAILS, wenn kein Anbieter eingerichtet ist', () => {
 		vi.stubEnv('NODE_ENV', 'production');
 		vi.stubEnv('ALLOWED_EMAILS', '');
-		const ids = [mockEnv.OAUTH_GOOGLE_CLIENT_ID, mockEnv.OAUTH_MICROSOFT_CLIENT_ID];
+		const id = mockEnv.OAUTH_GOOGLE_CLIENT_ID;
 		mockEnv.OAUTH_GOOGLE_CLIENT_ID = '';
-		mockEnv.OAUTH_MICROSOFT_CLIENT_ID = '';
 		try {
 			expect(() => init()).not.toThrow();
 		} finally {
-			[mockEnv.OAUTH_GOOGLE_CLIENT_ID, mockEnv.OAUTH_MICROSOFT_CLIENT_ID] = ids;
+			mockEnv.OAUTH_GOOGLE_CLIENT_ID = id;
 		}
 	});
 
@@ -306,31 +310,34 @@ describe('Adresse mit einer ID, die keine ist', () => {
 		expect(await fetched({ id })).toEqual({ sent: true, status: 200 });
 	});
 
-	it('beantwortet einen API-Aufruf mit 404, ohne ihn weiterzugeben', async () => {
-		const jwt = await generateJwt({
-			sub: 's-1',
-			email: 'verwalter@example.com',
-			name: 'Vera',
-			provider: 'google'
-		});
-		const url = new URL('http://localhost/api/tenants/x%2Fexport');
-		let resolved = false;
-		const response = await handle({
-			event: {
-				url,
-				params: { id: 'x/export' },
-				request: new Request(url),
-				cookies: { get: () => jwt },
-				locals: {}
-			},
-			resolve: async () => {
-				resolved = true;
-				return new Response('{}');
-			}
-		} as never);
+	// the router matches the decoded path: «/%61pi/» is an API call as well
+	for (const path of ['/api/tenants/x%2Fexport', '/%61pi/tenants/x%2Fexport'])
+		it(`beantwortet einen API-Aufruf mit 404, ohne ihn weiterzugeben (${path})`, async () => {
+			const jwt = await generateJwt({
+				sub: 's-1',
+				email: 'verwalter@example.com',
+				name: 'Vera',
+				provider: 'google'
+			});
+			const url = new URL(`http://localhost${path}`);
+			let resolved = false;
+			const response = await handle({
+				event: {
+					url,
+					route: { id: '/api/tenants/[id]' },
+					params: { id: 'x/export' },
+					request: new Request(url),
+					cookies: { get: () => jwt },
+					locals: {}
+				},
+				resolve: async () => {
+					resolved = true;
+					return new Response('{}');
+				}
+			} as never);
 
-		expect({ resolved, status: response.status }).toEqual({ resolved: false, status: 404 });
-	});
+			expect({ resolved, status: response.status }).toEqual({ resolved: false, status: 404 });
+		});
 });
 
 describe('Sicherheits-Header auf jeder Antwort (#1506)', () => {

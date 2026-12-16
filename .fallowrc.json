@@ -12,7 +12,8 @@
 	],
 	"health": {
 		"ignore": [
-			"tools/*/eval/**"
+			"tools/*/eval/**",
+			"tools/open-work/check-issues.mjs"
 		]
 	},
 	"ignoreDependencies": [

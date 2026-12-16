@@ -24,7 +24,8 @@ const SELF = 'admin@example.ch';
 const users = [
 	{ id: 'u-self', email: SELF, role: 'administrator', active: true },
 	{ id: 'u-anna', email: 'anna@example.ch', role: 'manager', active: true },
-	{ id: 'u-old', email: 'alt@example.ch', role: 'manager', active: false }
+	{ id: 'u-old', email: 'alt@example.ch', role: 'manager', active: false },
+	{ id: 'u-bea', email: 'bea@example.ch', role: 'administrator', active: true }
 ];
 const row = (email: string) =>
 	[...document.querySelectorAll<HTMLElement>('[data-testid="user-row"]')].find((one) =>
@@ -56,7 +57,10 @@ describe('Seite «Benutzer» (DOM)', () => {
 	// only here: the invitation page's tests below mount their page alone (code review 1527-6 C-19)
 	beforeEach(() => {
 		submits.clear();
-		props = reactiveProps({ data: { users, self: SELF, lastAdministrator: false }, form: null });
+		props = reactiveProps({
+			data: { users, self: SELF, lastAdministrator: false, google: true },
+			form: null
+		});
 		show(UsersPage, props as never);
 	});
 
@@ -64,6 +68,28 @@ describe('Seite «Benutzer» (DOM)', () => {
 		expect(inRow('anna@example.ch', 'user-role')!.textContent).toBe('Verwalter');
 		expect(inRow('alt@example.ch', 'user-status')!.textContent).toBe('deaktiviert');
 		expect(inRow(SELF, 'user-role')!.textContent).toBe('Administrator');
+	});
+
+	// #1688 (Fachreview 1688-1, -2): the signed-in person finds their row; the help names Google only where it is offered
+	it('kennzeichnet nur die eigene Zeile mit «Das sind Sie»', () => {
+		expect(inRow(SELF, 'user-self')!.textContent).toBe('Das sind Sie');
+		expect(
+			users.filter(({ email }) => email !== SELF).map(({ email }) => inRow(email, 'user-self'))
+		).toEqual([null, null, null]);
+	});
+
+	it('erklärt bei der E-Mail-Adresse die Anmeldung mit Google, wenn Dwello sie anbietet', () => {
+		expect(byTestId('users-email-help')!.textContent!.trim()).toBe(
+			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt. Mit Google kann sie sich erst anmelden, wenn sie hier hinzugefügt ist. Ausserdem muss der Betreiber Ihrer Dwello-Installation ihre Adresse dafür zugelassen haben. Fehlt diese Zulassung, meldet sie sich mit dem Passwort an.'
+		);
+	});
+
+	it('nennt bei der E-Mail-Adresse ohne Google nur die Anmeldung mit dem Passwort', () => {
+		props.data = { ...props.data, google: false };
+		flushSync();
+		expect(byTestId('users-email-help')!.textContent!.trim()).toBe(
+			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt.'
+		);
 	});
 
 	it('bietet einen neuen Einladungslink nur aktiven Benutzern an, das Entfernen nur deaktivierten', () => {
@@ -97,6 +123,38 @@ describe('Seite «Benutzer» (DOM)', () => {
 		const { cancelled } = await send(inRow(SELF, 'user-toggle-active')!);
 		expect(cancelled).toBe(true);
 		expect(document.querySelector('[role=dialog]')).not.toBeNull();
+	});
+
+	// #1685 (Fachreview 1685 V-1): the links and keys of an Administrator end with the role, for good
+	const GRANTS =
+		'Einladungslinks und Zugangsschlüssel für KI-Programme, die bea@example.ch erstellt hat, gelten danach nicht mehr. Das lässt sich nicht rückgängig machen, auch wenn bea@example.ch später wieder Administrator ist. Braucht jemand noch einen davon, erstellen Sie einen neuen.';
+
+	it('fragt vor dem Deaktivieren eines anderen Administrators mit der Folge', async () => {
+		const { cancelled } = await send(inRow('bea@example.ch', 'user-toggle-active')!);
+		expect(cancelled).toBe(true);
+		expect(byTestId('users-confirm-message')!.textContent!.trim()).toBe(GRANTS);
+	});
+
+	it('fragt, bevor ein anderer Administrator die Rolle Betrachter erhält', async () => {
+		const choice = inRow('bea@example.ch', 'user-role-select') as HTMLSelectElement;
+		choice.value = 'viewer';
+		choice.dispatchEvent(new Event('change'));
+		flushSync();
+		const { cancelled } = await send(inRow('bea@example.ch', 'user-change-role')!);
+		expect(cancelled).toBe(true);
+		expect(byTestId('users-confirm-message')!.textContent!.trim()).toBe(GRANTS);
+	});
+
+	it('deaktiviert einen Verwalter ohne Rückfrage', async () => {
+		const { cancelled } = await send(inRow('anna@example.ch', 'user-toggle-active')!);
+		expect(cancelled).toBe(false);
+	});
+
+	it('nennt beim eigenen Zugang auch das Ende der eigenen Links und Schlüssel', async () => {
+		await send(inRow(SELF, 'user-toggle-active')!);
+		expect(byTestId('users-confirm-grants')!.textContent!.trim()).toBe(
+			'Einladungslinks und Zugangsschlüssel für KI-Programme, die Sie erstellt haben, gelten danach nicht mehr. Das lässt sich nicht rückgängig machen, auch wenn Sie später wieder Administrator sind.'
+		);
 	});
 
 	it('lässt nach dem Ändern einer Rolle den Fokus auf dem Knopf und die Auswahl auf der neuen Rolle', async () => {

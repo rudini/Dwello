@@ -83,7 +83,10 @@ async function createFirstAccount(code: string, email: string, password: string)
 		await tx.insert(users).values({ email: address, role: 'administrator' }).onConflictDoUpdate({ target: users.email, set: { role: 'administrator', active: true } });
 		actFor(address); // #1529 (Fachprüfung 1529-1 V-1): the entry names the person who set Dwello up
 		await recordAudit('user_added_setup', { email: address, role: 'administrator' }, tx);
-		const [account] = await tx.select({ id: localAccounts.id, email: localAccounts.email }).from(localAccounts).where(eq(localAccounts.email, email.trim().toLowerCase()));
-		return { sub: `local:${account.id}`, email: account.email, name: account.email };
+		const [account] = await tx
+			.select({ id: localAccounts.id, email: localAccounts.email, changed: localAccounts.passwordChangedAt })
+			.from(localAccounts)
+			.where(eq(localAccounts.email, email.trim().toLowerCase()));
+		return { sub: `local:${account.id}`, email: account.email, name: account.email, passwordVersion: account.changed.getTime() };
 	});
 }

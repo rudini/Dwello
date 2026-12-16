@@ -184,7 +184,7 @@ describe('Auth Routes Integration Tests', () => {
 			vi.mocked(oauthModule.validateProviderConfig).mockReturnValueOnce(false);
 			const { GET } = await import('$lib/../routes/auth/login/+server');
 
-			const event = createMockRequestEvent({ url: 'http://localhost:3000/auth/login?provider=microsoft' });
+			const event = createMockRequestEvent({ url: 'http://localhost:3000/auth/login?provider=google' });
 			const redirect = await Promise.resolve(GET(event as never)).catch((r) => r);
 
 			expect(redirect).toMatchObject({ status: 303, location: '/login?error=unavailable' });
@@ -216,25 +216,20 @@ describe('Auth Routes Integration Tests', () => {
 			expect(data.error.message).toContain('Invalid provider');
 		});
 
-		it('should support Microsoft provider', async () => {
+		// #1686: Dwello no longer offers Microsoft
+		it('weist eine Anmeldung mit Microsoft ab', async () => {
 			const { GET } = await import('$lib/../routes/auth/login/+server');
 			const event = createMockRequestEvent({
 				url: 'http://localhost:3000/auth/login?provider=microsoft'
 			});
 
-			try {
-				await GET(event);
-				expect.fail('Should have thrown redirect');
-			} catch (error) {
-				expect((error as Redirect).status).toBe(302);
-				expect((error as Redirect).location).toContain('microsoft');
-			}
+			expect((await GET(event)).status).toBe(400);
 		});
 	});
 
 	describe('GET /auth/callback', () => {
 		// The login flow cookie remembers the provider and the page to return to
-		const flowCookies = (flow: object = { provider: 'microsoft', redirectTo: '/statements?status=overdue' }) => {
+		const flowCookies = (flow: object = { provider: 'google', redirectTo: '/statements?status=overdue' }) => {
 			const cookies = createMockCookies();
 			cookies._store.set('dwello_oauth_state', 'mock-state-abc123');
 			cookies._store.set('dwello_login', JSON.stringify(flow));
@@ -261,7 +256,7 @@ describe('Auth Routes Integration Tests', () => {
 			await callback('code=auth-code-123&state=mock-state-abc123');
 
 			expect(oauthModule.exchangeCodeForToken).toHaveBeenCalledTimes(1);
-			expect(oauthModule.exchangeCodeForToken).toHaveBeenCalledWith('auth-code-123', 'microsoft');
+			expect(oauthModule.exchangeCodeForToken).toHaveBeenCalledWith('auth-code-123', 'google');
 		});
 
 		it('zeigt die Anmeldeseite mit Hinweis, wenn die Anmeldung beim Anbieter abgebrochen wurde', async () => {
@@ -293,7 +288,7 @@ describe('Auth Routes Integration Tests', () => {
 
 			const [url, init] = mockFetch.mock.calls[0];
 			expect(url).toBe('http://localhost:3001/api/v1/audit-log/logins');
-			expect(init).toMatchObject({ method: 'POST', body: JSON.stringify({ provider: 'microsoft' }) });
+			expect(init).toMatchObject({ method: 'POST', body: JSON.stringify({ provider: 'google' }) });
 			expect(new Headers(init.headers).get('authorization')).toMatch(/^Bearer .+/);
 		});
 
@@ -343,7 +338,8 @@ describe('Auth Routes Integration Tests', () => {
 
 				expect(redirect).toMatchObject({ status: 303, location: '/login?error=not_allowed' });
 				expect(authModule.setSessionCookie).not.toHaveBeenCalled();
-				expect(authModule.clearAuthCookies).toHaveBeenCalled();
+				// a refused sign-in ends only its own login flow, never a running session
+				expect(authModule.clearAuthCookies).not.toHaveBeenCalled();
 			} finally {
 				vi.unstubAllEnvs();
 			}

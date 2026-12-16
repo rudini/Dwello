@@ -4,7 +4,7 @@
  * minutes (Sperre). An unknown address is refused like a wrong password and never locked (decided in #576).
  */
 
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
@@ -51,8 +51,12 @@ export async function hasLocalAccount(executor: Executor = db): Promise<boolean>
 	return (await executor.select({ id: localAccounts.id }).from(localAccounts).limit(1)).length > 0;
 }
 
+/** The account the BFF puts into the session; `passwordVersion`: the password it checked (its passwordChangedAt in ms),
+ * so a password set meanwhile ends the session (middleware/local-session.ts) */
+export type SignedIn = { sub: string; email: string; name: string; passwordVersion: number };
+
 /** The account the BFF puts into the session, or a refusal: INVALID_CREDENTIALS, ACCOUNT_LOCKED with the end */
-export async function checkPassword(email: string, password: string): Promise<{ sub: string; email: string; name: string }> {
+export async function checkPassword(email: string, password: string): Promise<SignedIn> {
 	const address = normal(email);
 	const [account] = await db.select().from(localAccounts).where(eq(localAccounts.email, address));
 	if (!account) {
@@ -60,34 +64,42 @@ export async function checkPassword(email: string, password: string): Promise<{ 
 		console.warn('[auth] Anmeldung mit Passwort abgelehnt', { email: address });
 		throw invalid();
 	}
+	// the attempt is counted, and the account locked at the limit, in one statement before the password is checked:
+	// parallel attempts can neither stay below the limit nor get past a lock another one just set (code review 576 C-1);
+	// a run out lock starts the count anew
 	const now = Date.now();
-	if (account.lockedUntil && account.lockedUntil.getTime() > now) throw locked(account.lockedUntil, address);
+	const at = sql`${new Date(now).toISOString()}::timestamptz`;
+	const until = new Date(now + LOCK_MS);
+	const count = sql`CASE WHEN ${localAccounts.lockedUntil} <= ${at} THEN 1 ELSE ${localAccounts.failedAttempts} + 1 END`;
+	const [attempt] = await db
+		.update(localAccounts)
+		.set({
+			failedAttempts: count,
+			lockedUntil: sql`CASE WHEN ${count} >= ${MAX_FAILED_ATTEMPTS} THEN ${until.toISOString()}::timestamptz END`
+		})
+		.where(and(eq(localAccounts.id, account.id), or(isNull(localAccounts.lockedUntil), lte(localAccounts.lockedUntil, at))))
+		.returning({ failedAttempts: localAccounts.failedAttempts, lockedUntil: localAccounts.lockedUntil });
+	if (!attempt) {
+		const [row] = await db
+			.select({ lockedUntil: localAccounts.lockedUntil })
+			.from(localAccounts)
+			.where(eq(localAccounts.id, account.id));
+		// a correct password lifted the lock in between, or the account is gone (code review C-2): asked anew
+		if (!row?.lockedUntil || row.lockedUntil.getTime() <= now) return checkPassword(email, password);
+		throw locked(row.lockedUntil, address);
+	}
 	if (await Bun.password.verify(password, account.passwordHash)) {
 		await db.update(localAccounts).set({ failedAttempts: 0, lockedUntil: null }).where(eq(localAccounts.id, account.id));
 		// #1527: only to whoever knows the password: this person may no longer use Dwello
 		const [user] = await db.select({ active: users.active }).from(users).where(eq(users.email, address));
 		if (user && !user.active) throw new CodedError('USER_DEACTIVATED', 'This user is deactivated');
-		return { sub: `local:${account.id}`, email: account.email, name: account.email };
+		return { sub: `local:${account.id}`, email: account.email, name: account.email, passwordVersion: account.passwordChangedAt.getTime() };
 	}
-	// counted and locked in one statement, so parallel attempts can neither stay below the limit nor lift a lock
-	// another one just set; a run out lock starts the count anew (code review 576 C-1)
-	const at = sql`${new Date(now).toISOString()}::timestamptz`;
-	const until = new Date(now + LOCK_MS);
-	const count = sql`CASE WHEN ${localAccounts.lockedUntil} <= ${at} THEN 1 ELSE ${localAccounts.failedAttempts} + 1 END`;
-	const [failed] = await db
-		.update(localAccounts)
-		.set({
-			failedAttempts: count,
-			lockedUntil: sql`CASE WHEN ${localAccounts.lockedUntil} > ${at} THEN ${localAccounts.lockedUntil}
-				WHEN ${count} >= ${MAX_FAILED_ATTEMPTS} THEN ${until.toISOString()}::timestamptz END`
-		})
-		.where(eq(localAccounts.id, account.id))
-		.returning({ failedAttempts: localAccounts.failedAttempts, lockedUntil: localAccounts.lockedUntil });
-	console.warn('[auth] Anmeldung mit Passwort abgelehnt', { email: address, failedAttempts: failed.failedAttempts });
+	console.warn('[auth] Anmeldung mit Passwort abgelehnt', { email: address, failedAttempts: attempt.failedAttempts });
 	// the attempt that locks says so at once (persona Dr. Weber 576 P-1)
-	if (failed.lockedUntil) {
-		if (failed.lockedUntil.getTime() === until.getTime()) console.warn('[auth] Konto mit Passwort gesperrt', { email: address, until: until.toISOString() });
-		throw locked(failed.lockedUntil, address);
+	if (attempt.lockedUntil) {
+		console.warn('[auth] Konto mit Passwort gesperrt', { email: address, until: until.toISOString() });
+		throw locked(attempt.lockedUntil, address);
 	}
 	throw invalid();
 }

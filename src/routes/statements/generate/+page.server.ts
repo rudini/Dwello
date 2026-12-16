@@ -9,6 +9,7 @@ import {
 	generateStatements,
 	invoicesInPeriod,
 	previewStatements,
+	runBuildings,
 	type GenerationRequest
 } from '$lib/server/statement-generation';
 import { m } from '$lib/paraglide/messages';
@@ -80,7 +81,7 @@ export const load = async ({ fetch, url }: { fetch: typeof globalThis.fetch; url
 };
 
 const generationRequest = (formData: FormData): GenerationRequest => ({
-	buildingIds: String(formData.get('buildingIds')).split(',').filter(Boolean),
+	buildingIds: runBuildings(formData.get('buildingIds')),
 	periodStart: String(formData.get('periodStart')),
 	periodEnd: String(formData.get('periodEnd')),
 	heatingProfileId: String(formData.get('heatingProfileId')),
@@ -95,8 +96,8 @@ const failed = (err: unknown) =>
 
 export const actions: Actions = {
 	preview: async ({ request, fetch }) => {
+		const run = generationRequest(await request.formData());
 		try {
-			const run = generationRequest(await request.formData());
 			const [preview, invoices, billed, reconciliations] = await Promise.all([
 				previewStatements(fetch, run),
 				invoicesInPeriod(fetch, run),
@@ -123,10 +124,9 @@ export const actions: Actions = {
 		}
 	},
 	generate: async ({ request, fetch }) => {
+		const run = generationRequest(await request.formData());
 		try {
-			return {
-				created: await generateStatements(fetch, generationRequest(await request.formData()))
-			};
+			return { created: await generateStatements(fetch, run) };
 		} catch (err) {
 			return failed(err);
 		}

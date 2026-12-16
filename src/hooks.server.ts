@@ -27,7 +27,7 @@ async function sessionUser(cookies: Parameters<typeof getJwtFromCookie>[0]) {
 	}
 }
 
-// Production without ALLOWED_EMAILS would let every Google or Microsoft account in (#51); «*» says so on purpose. Without
+// Production without ALLOWED_EMAILS would let every Google account in (#51); «*» says so on purpose. Without
 // a provider only a Konto mit Passwort signs in, and the list has nothing to limit (#576)
 export const init: ServerInit = () => {
 	if (process.env.NODE_ENV === 'production' && getConfiguredProviders().length && !process.env.ALLOWED_EMAILS?.trim())
@@ -66,8 +66,8 @@ const page: Handle = async ({ event, resolve }) => {
 		// thrown: SvelteKit sends the deleted cookies with it, a Response built here would go without them
 		redirect(
 			303,
-			session.deactivated
-				? loginPage('deactivated')
+			session.reason
+				? loginPage(session.reason)
 				: `/login?redirectTo=${encodeURIComponent(pathname + search)}`
 		);
 	}
@@ -122,7 +122,7 @@ export const handle: Handle = ({ event, resolve }) =>
 			event,
 			resolve: async (event) => {
 				const response =
-					event.url.pathname.startsWith('/api/') && foreignId(event.params)
+					event.route?.id?.startsWith('/api/') && foreignId(event.params)
 						? json(NOT_FOUND, { status: 404 })
 						: await resolve(event, {
 								transformPageChunk: ({ html }) => html.replace('%lang%', locale)

@@ -77,6 +77,74 @@ describe('Bankauszug hochladen', () => {
 		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
 	});
 
+	// security audit: the limit counts what is really unpacked, not what the ZIP declares, and at most 100 entries
+	it('schickt aus einer ZIP-Datei keine Datei, die mehr hineinlegt, als sie angibt', async () => {
+		const zip = zipSync({ 'a.xml': new Uint8Array(10 * 1024 * 1024 + 1) }, { level: 0 });
+		const view = new DataView(zip.buffer);
+		const central = zip.length - 22 - (30 + 'a.xml'.length + 16); // the one entry of the central directory
+		expect(view.getUint32(central, true)).toBe(0x02014b50);
+		view.setUint32(central + 24, 0, true); // declares it as empty
+		view.setUint32(22, 0, true);
+		const { calls, result } = run(
+			actions.read,
+			new File([zip], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
+	});
+
+	it('schickt aus einer ZIP-Datei mit mehr als 100 Dateien keine', async () => {
+		const files = Object.fromEntries(
+			Array.from({ length: 101 }, (_, i) => [`${i}.xml`, new TextEncoder().encode(xml)])
+		);
+		const { calls, result } = run(
+			actions.read,
+			new File([zipSync(files)], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
+	});
+
+	// a ZIP64 directory holds the real count; its end record may name just one entry
+	it('schickt aus einer ZIP64-Datei keine, weil ihr End-Record die Dateien nicht zählt', async () => {
+		const files = Object.fromEntries(
+			Array.from({ length: 101 }, (_, i) => [`${i}.xml`, new TextEncoder().encode(xml)])
+		);
+		const plain = zipSync(files);
+		const end = new DataView(plain.buffer, plain.length - 22);
+		const [count, size, offset] = [
+			end.getUint16(10, true),
+			end.getUint32(12, true),
+			end.getUint32(16, true)
+		];
+		const zip = new Uint8Array(plain.length + 76);
+		zip.set(plain.subarray(0, plain.length - 22));
+		const view = new DataView(zip.buffer);
+		const at = plain.length - 22; // ZIP64 end record, its locator, then the end record
+		[
+			[0, 0x06064b50],
+			[4, 44],
+			[12, 0x2d002d]
+		].forEach(([o, v]) => view.setUint32(at + o, v, true));
+		[24, 32].forEach((o) => view.setBigUint64(at + o, BigInt(count), true));
+		view.setBigUint64(at + 40, BigInt(size), true);
+		view.setBigUint64(at + 48, BigInt(offset), true);
+		view.setUint32(at + 56, 0x07064b50, true);
+		view.setBigUint64(at + 64, BigInt(at), true);
+		view.setUint32(at + 72, 1, true);
+		zip.set(plain.subarray(plain.length - 22), at + 76);
+		const record = new DataView(zip.buffer, at + 76);
+		record.setUint16(8, 1, true);
+		record.setUint16(10, 1, true);
+		record.setUint32(16, 0xffffffff, true);
+		const { calls, result } = run(
+			actions.read,
+			new File([zip], 'auszug.zip', { type: 'application/zip' })
+		);
+		await result;
+		expect(calls).toEqual([{ url: API, body: { files: [], confirm: false, choices: {} } }]);
+	});
+
 	// Copilot review of #1536: two credits that together pay the statement leave nothing open
 	it('sagt nach der Übernahme nur von einer Teilzahlung, wenn danach ein Rest offen bleibt', async () => {
 		const first = review.proposals[0];

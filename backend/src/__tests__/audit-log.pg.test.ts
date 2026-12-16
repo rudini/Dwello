@@ -228,13 +228,18 @@ describe('Protokoll der Anmeldungen', () => {
 	it('hält eine Anmeldung mit dem Anbieter fest, ohne weitere Angaben', async () => {
 		const before = (await entriesOf('login')).length;
 
-		const response = await sendJson('POST', '/api/v1/audit-log/logins', { provider: 'microsoft' });
+		const response = await sendJson('POST', '/api/v1/audit-log/logins', { provider: 'google' });
 
 		expect(response.status).toBe(201);
 		const logins = await entriesOf('login');
 		expect(logins.length).toBe(before + 1);
-		expect(logins[0].details).toEqual({ provider: 'microsoft' });
+		expect(logins[0].details).toEqual({ provider: 'google' });
 		await callApi(`/api/v1/audit-log/${logins[0].id}`, { method: 'DELETE' });
+	});
+
+	// #1686: Dwello no longer offers Microsoft
+	it('hält keine Anmeldung mit Microsoft fest', async () => {
+		expect((await sendJson('POST', '/api/v1/audit-log/logins', { provider: 'microsoft' })).status).toBe(422);
 	});
 
 	// #496 (Fachreview F-4): after the BFF made the ZIP, only its date and time

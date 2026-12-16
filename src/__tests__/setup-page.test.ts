@@ -22,14 +22,12 @@ const fresh: Backend = (url) =>
 
 /** Runs with no provider configured, as a fresh installation without a .env */
 async function withoutProviders<T>(run: () => Promise<T>): Promise<T> {
-	const kept = { google: env.OAUTH_GOOGLE_CLIENT_ID, microsoft: env.OAUTH_MICROSOFT_CLIENT_ID };
+	const kept = env.OAUTH_GOOGLE_CLIENT_ID;
 	env.OAUTH_GOOGLE_CLIENT_ID = '';
-	env.OAUTH_MICROSOFT_CLIENT_ID = '';
 	try {
 		return await run();
 	} finally {
-		env.OAUTH_GOOGLE_CLIENT_ID = kept.google;
-		env.OAUTH_MICROSOFT_CLIENT_ID = kept.microsoft;
+		env.OAUTH_GOOGLE_CLIENT_ID = kept;
 	}
 }
 

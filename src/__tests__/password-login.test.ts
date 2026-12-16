@@ -95,8 +95,10 @@ describe('Anmeldung mit Passwort', () => {
 			sub: account.sub,
 			email: account.email,
 			name: account.email,
-			provider: 'local'
+			provider: 'local',
+			pwv: account.passwordVersion // a password set meanwhile ends the session (backend local-session.ts)
 		});
+		expect(session).not.toHaveProperty('passwordVersion');
 		expect(jar.get('dwello_xsrf')).toBeTruthy();
 		const audit = calls.find((call) => call.url.endsWith('/api/v1/audit-log/logins'));
 		expect(JSON.parse(String(audit?.init?.body))).toEqual({ provider: 'local' });
@@ -128,7 +130,7 @@ describe('Anmeldung mit Passwort', () => {
 	});
 
 	// code review 576 C-2: the backend ends the sessions from before a new password by the time of the sign-in
-	it('behält beim Verlängern der Sitzung die Zeit der Anmeldung', async () => {
+	it('behält beim Verlängern der Sitzung die Zeit der Anmeldung und die Fassung des Passworts', async () => {
 		vi.useFakeTimers({ now: new Date('2026-10-21T10:00:00Z'), toFake: ['Date'] });
 		try {
 			const { jar } = await signIn(answering(200, account));
@@ -151,15 +153,20 @@ describe('Anmeldung mit Passwort', () => {
 			expect(signedInAt).toBe(Date.parse('2026-10-21T10:00:00Z') / 1000);
 			expect(renewed.iat).toBe(Date.parse('2026-10-21T10:50:00Z') / 1000);
 			expect(renewed.auth_time).toBe(signedInAt);
+			expect(renewed.pwv).toBe(account.passwordVersion);
+			expect(renewed.signed_in_at).toBe(signedInAt); // the backend ends sessions from before a deactivation by it
 		} finally {
 			vi.useRealTimers();
 		}
 	});
 
 	it('führt nur zu Seiten von Dwello', async () => {
-		expect((await signIn(answering(200, account), '//boese.example')).result).toMatchObject({
-			location: '/dashboard'
-		});
+		// a path the URL resolves to «//host» leaves Dwello as well
+		for (const target of ['//boese.example', '/.//boese.example', '/x/..//boese.example'])
+			expect({ target, result: (await signIn(answering(200, account), target)).result }).toMatchObject({
+				target,
+				result: { location: '/dashboard' }
+			});
 	});
 
 	it('sagt bei falschem Passwort, was geschah und was zu tun ist', async () => {

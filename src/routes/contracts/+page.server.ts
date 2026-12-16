@@ -3,6 +3,7 @@ import type { ContractStatus } from '../../../backend/src/api/contract';
 import type { PageServerLoad } from './$types';
 import { missingByContract } from '$lib/server/missing-statements';
 import { endKind, monthlyTotal, type ContractRow } from '$lib/server/contract-history';
+import { listPageOf } from '$lib/server/list-page';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
@@ -10,8 +11,7 @@ const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 const filters: Record<ContractStatus, true> = { active: true, ended: true, future: true };
 
 export const load: PageServerLoad = async ({ url, fetch }): Promise<ContractsListData> => {
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
-	const pageSize = parseInt(url.searchParams.get('pageSize') || '12', 10);
+	const { page, pageSize } = listPageOf(url, 12);
 	const search = url.searchParams.get('search') || '';
 	const buildingId = url.searchParams.get('building') || '';
 	const status = url.searchParams.get('status') || '';

@@ -62,8 +62,13 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 }
 
 /** The session of a Konto mit Passwort, as after OAuth, in the Protokoll des Servers too (fach review 576 R-8, 577 R-4) */
-export async function startSession(account: { sub: string; email: string; name: string }, fetch: Fetch, cookies: Cookies) {
-	const jwt = await generateJwt({ ...account, provider: 'local' });
+export async function startSession(
+	account: { sub: string; email: string; name: string; passwordVersion?: number },
+	fetch: Fetch,
+	cookies: Cookies
+) {
+	const { passwordVersion, ...user } = account;
+	const jwt = await generateJwt({ ...user, provider: 'local', pwv: passwordVersion });
 	logOAuthEvent('login_complete', 'local', { userId: account.sub, email: account.email });
 	await recordLogin(jwt, 'local', fetch);
 	setSessionCookie(cookies, jwt);

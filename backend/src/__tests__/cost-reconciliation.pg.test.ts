@@ -317,6 +317,19 @@ describe('Kostenabstimmung eines unbekannten Gebäudes', () => {
 	});
 });
 
+// security audit: the reconciliation walks the period day by day; one that ends before it starts or runs over years is
+// no Abrechnungsperiode
+describe('Kostenabstimmung eines Zeitraums, der keine Abrechnungsperiode ist', () => {
+	it.each([
+		['über hundert Jahre', 'periodStart=2024-01-01&periodEnd=2124-12-31'],
+		['mit dem Ende vor dem Anfang', 'periodStart=2024-12-31&periodEnd=2024-01-01'],
+		['ab einem Jahr mit führender Null', 'periodStart=0097-01-01&periodEnd=0899-12-31']
+	])('wird abgelehnt: %s', async (_, query) => {
+		for (const path of [`reports/reconciliation`, `statements/run-reconciliation`])
+			expect((await callApi(`/api/v1/${path}?buildingId=${rental.building}&${query}`)).status).toBe(400);
+	});
+});
+
 describe('Perioden der Berichte', () => {
 	const listed = async () =>
 		(

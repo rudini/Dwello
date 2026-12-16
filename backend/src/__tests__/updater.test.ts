@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'bun:test';
-import { createUpdater, updateRequests, updaterToken, type UpdateStatus } from '../updater/updater';
+import { createUpdater, dockerEngine, updateRequests, updaterToken, type UpdateStatus } from '../updater/updater';
 
 type Container = {
 	Id: string;
@@ -208,5 +208,30 @@ describe('Update-Dienst', () => {
 		expect(updaterToken('a'.repeat(48))).toMatch(/^[0-9a-f]{64}$/);
 		expect(updaterToken('a'.repeat(48))).not.toBe(updaterToken('b'.repeat(48)));
 		expect(updaterToken('a'.repeat(48))).not.toContain('a'.repeat(48));
+	});
+
+	// #1499: compose.yaml puts a socket proxy between the updater and the Docker socket, so the updater asks it over HTTP
+	it('fragt eine Docker-Adresse über HTTP, ohne Socket', async () => {
+		const seen: string[] = [];
+		const proxy = Bun.serve({ port: 0, fetch: (request) => (seen.push(`${request.method} ${new URL(request.url).pathname}`), Response.json({ ok: true })) });
+		try {
+			const docker = dockerEngine(`http://127.0.0.1:${proxy.port}`);
+			expect(await (await docker('/containers/dwello-backend/json')).json()).toEqual({ ok: true });
+			await docker('/containers/dwello-backend/stop', { method: 'POST' });
+			expect(seen).toEqual(['GET /containers/dwello-backend/json', 'POST /containers/dwello-backend/stop']);
+		} finally {
+			proxy.stop(true);
+		}
+	});
+
+	// installations with the compose.yaml of before the proxy have no DOCKER_URL
+	it('nimmt ohne Docker-Adresse den Socket', async () => {
+		const socket = `/tmp/updater-test-${crypto.randomUUID()}.sock`;
+		const engine = Bun.serve({ unix: socket, fetch: (request) => Response.json({ path: new URL(request.url).pathname }) });
+		try {
+			for (const url of [undefined, '']) expect(await (await dockerEngine(url, socket)('/containers/x/json')).json()).toEqual({ path: '/containers/x/json' });
+		} finally {
+			engine.stop(true);
+		}
 	});
 });

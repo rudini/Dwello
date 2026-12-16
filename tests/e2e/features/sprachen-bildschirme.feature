@@ -22,6 +22,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | login                  | login-error         |
       | login                  | login-not-allowed   |
       | login                  | login-deactivated   |
+      | login                  | login-not-added     |
       | login                  | login-password      |
       | login                  | login-password-error |
       | login                  | login-locked        |
@@ -455,6 +456,7 @@ Funktionalität: Jeder Bildschirm in jeder Sprache
       | config-users           | default             |
       | config-users           | users-link          |
       | config-users           | users-confirm       |
+      | config-users           | users-confirm-admin |
       | config-users           | users-remove        |
       | config-users           | verwalter           |
       | invite                 | default             |

@@ -6,22 +6,23 @@
 	import Select from '$lib/ui/Select.svelte';
 
 	type User = { id: string; email: string; role: string; active: boolean };
-	type OwnChange = { id: string; role?: string; active?: string };
+	type Change = { id: string; role?: string; active?: string };
 
 	// #1527: one user of the page «Benutzer» with what an Administrator may change; `last`: the signed-in Administrator
-	// is the only active one and keeps the role. A change to oneself that cannot be taken back goes to `onownchange`,
-	// which asks first; removing (only a deactivated user, #1533) to `onremove`
+	// is the only active one and keeps the role. A change that cannot be taken back goes to `onconfirm`, which asks
+	// first: one to oneself, and one that ends an active Administrator's Einladungslinks and Zugangsschlüssel (#1685);
+	// removing (only a deactivated user, #1533) to `onremove`
 	let {
 		user,
 		self,
 		last,
-		onownchange,
+		onconfirm,
 		onremove
 	}: {
 		user: User;
 		self: boolean;
 		last: boolean;
-		onownchange: (change: OwnChange) => void;
+		onconfirm: (change: Change) => void;
 		onremove: () => void;
 	} = $props();
 
@@ -29,8 +30,9 @@
 	const status = $derived(user.active ? m.state_active() : m.state_inactive());
 	let chosen = $state<string | null>(null);
 	const choice = $derived(chosen ?? user.role);
-	const givesUpRole = $derived(self && choice !== 'administrator' && user.role === 'administrator');
-	const deactivatesSelf = $derived(self && user.active);
+	const administrator = $derived(user.active && user.role === 'administrator');
+	const givesUpRole = $derived(administrator && choice !== 'administrator');
+	const asksFirst = $derived(user.active && (self || administrator));
 
 	// SvelteKit puts the focus on the page after the action (personas Sven, Helga, Marco): back to the pressed button,
 	// or to the new Einladungslink at the top of the page; no reset, which showed the former role in the choice
@@ -51,6 +53,10 @@
 		<div>
 			<dt class="text-ink-muted">{m.users_col_email()}</dt>
 			<dd class="break-all font-semibold text-ink" data-testid="user-email">{user.email}</dd>
+			<!-- #1688: the signed-in person finds their row (persona Helga) -->
+			{#if self}
+				<dd class="text-ink" data-testid="user-self">{m.users_self()}</dd>
+			{/if}
 		</div>
 		<div>
 			<dt class="text-ink-muted">{m.users_col_role()}</dt>
@@ -72,7 +78,7 @@
 				use:enhance={({ cancel, submitter }) => {
 					if (!givesUpRole) return refocus(() => submitter as HTMLElement | null);
 					cancel();
-					onownchange({ id: user.id, role: choice });
+					onconfirm({ id: user.id, role: choice });
 				}}
 			>
 				<input type="hidden" name="id" value={user.id} />
@@ -90,9 +96,9 @@
 				method="POST"
 				action="?/change"
 				use:enhance={({ cancel, submitter }) => {
-					if (!deactivatesSelf) return refocus(() => submitter as HTMLElement | null);
+					if (!asksFirst) return refocus(() => submitter as HTMLElement | null);
 					cancel();
-					onownchange({ id: user.id, active: 'false' });
+					onconfirm({ id: user.id, active: 'false' });
 				}}
 			>
 				<input type="hidden" name="id" value={user.id} />

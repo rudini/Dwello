@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'bun:test';
-import { buildExtractionPrompt, parseExtractionResponse } from '../config/llm';
+import { buildExtractionPrompt, parseAllocabilityResponse, parseExtractionResponse, parseLLMResponse } from '../config/llm';
 
 const answer = (fields: object) =>
 	JSON.stringify({
@@ -172,5 +172,30 @@ describe('Antwort der KI zu einem Beleg', () => {
 		expect(prompt).toContain('«Werke Q1.pdf»');
 		expect(prompt).toContain('totalAmount');
 		expect(prompt).toContain('deductedAmount');
+	});
+});
+
+// An answer of many «{» and no «}» kept the server busy for long; one this long is no answer of the prompts
+describe('Antwort der KI, die kein JSON ist', () => {
+	const endless = 'x{'.repeat(200_000);
+
+	for (const [name, parse] of Object.entries({ parseExtractionResponse, parseLLMResponse, parseAllocabilityResponse }))
+		it(`liest ${name} rasch als keine Antwort`, () => {
+			const start = performance.now();
+			expect(parse(endless)).toBeNull();
+			expect(performance.now() - start).toBeLessThan(200);
+		});
+});
+
+// code review C-4: up to 100,000 characters an answer is read, beyond that it is none
+describe('Länge einer Antwort der KI', () => {
+	const answerOf = (length: number) => {
+		const json = JSON.stringify({ isAllowedUtilityCost: true, confidence: 0.9, reasoning: '' });
+		return json.replace('"reasoning":""', `"reasoning":"${'x'.repeat(length - json.length)}"`);
+	};
+
+	it('liest eine Antwort bis 100000 Zeichen und keine längere', () => {
+		expect(parseAllocabilityResponse(answerOf(100_000))).toMatchObject({ isAllowedUtilityCost: true });
+		expect(parseAllocabilityResponse(answerOf(100_001))).toBeNull();
 	});
 });

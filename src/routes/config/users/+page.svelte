@@ -22,18 +22,21 @@
 
 	let email = $state('');
 	let role = $state('manager');
-	// a change the signed-in Administrator makes to themself and cannot take back: confirmed with its consequence
-	let ownChange = $state<{ id: string; role?: string; active?: string } | null>(null);
+	// a change that cannot be taken back, confirmed with its consequence: one the signed-in Administrator makes to
+	// themself, and one that ends an active Administrator's Einladungslinks and Zugangsschlüssel (#1685)
+	let confirming = $state<{ id: string; role?: string; active?: string } | null>(null);
 	// #1533: a deactivated user, removed for good after the confirmation
 	let toRemove = $state<User | null>(null);
 	const link = $derived(form && 'link' in form ? form.link : null);
 	const changed = $derived(form && 'changed' in form ? form.changed : null);
 	const added = $derived(form && 'added' in form ? form.added : null);
 	const refused = $derived(form && 'error' in form ? form.error : null);
-	const ownRole = $derived(!!ownChange?.role);
-	const ownFields = $derived(
+	const confirmsRole = $derived(!!confirming?.role);
+	const confirmed = $derived(data.users.find((user) => user.id === confirming?.id));
+	const confirmsSelf = $derived(confirmed?.email === data.self);
+	const confirmFields = $derived(
 		Object.fromEntries(
-			Object.entries(ownChange ?? {}).filter(([, value]) => value !== undefined)
+			Object.entries(confirming ?? {}).filter(([, value]) => value !== undefined)
 		) as Record<string, string>
 	);
 	const removeFields = $derived({ id: toRemove?.id ?? '', email: toRemove?.email ?? '' });
@@ -111,7 +114,10 @@
 				name="email"
 				type="email"
 				label={m.users_email_label()}
-				help={m.users_email_help()}
+				help={data.google
+					? `${m.users_email_help()} ${m.users_email_help_google()}`
+					: m.users_email_help()}
+				helpTestid="users-email-help"
 				bind:value={email}
 				testid="users-email-input"
 			/>
@@ -137,7 +143,7 @@
 				{user}
 				self={user.email === data.self}
 				last={data.lastAdministrator && user.email === data.self}
-				onownchange={(change) => (ownChange = change)}
+				onconfirm={(change) => (confirming = change)}
 				onremove={() => (toRemove = user)}
 			/>
 		{/each}
@@ -147,21 +153,28 @@
 
 <ActionDialog
 	bind:open={
-		() => ownChange !== null,
+		() => confirming !== null,
 		(open) => {
-			if (!open) ownChange = null;
+			if (!open) confirming = null;
 		}
 	}
 	action="?/change"
-	title={ownRole ? m.users_change_role() : m.users_deactivate()}
-	confirmLabel={ownRole ? m.users_change_role() : m.users_deactivate()}
+	title={confirmsRole ? m.users_change_role() : m.users_deactivate()}
+	confirmLabel={confirmsRole ? m.users_change_role() : m.users_deactivate()}
 	danger
 	confirmTestid="users-confirm"
-	fields={ownFields}
+	fields={confirmFields}
 >
-	<p data-testid="users-confirm-message">
-		{ownRole ? ownRoleConsequence(ownChange?.role) : m.users_confirm_self_deactivate()}
-	</p>
+	{#if confirmsSelf}
+		<p data-testid="users-confirm-message">
+			{confirmsRole ? ownRoleConsequence(confirming?.role) : m.users_confirm_self_deactivate()}
+		</p>
+		<p data-testid="users-confirm-grants">{m.users_confirm_self_grants()}</p>
+	{:else}
+		<p data-testid="users-confirm-message">
+			{m.users_confirm_admin_grants({ email: confirmed?.email ?? '' })}
+		</p>
+	{/if}
 </ActionDialog>
 
 <ActionDialog

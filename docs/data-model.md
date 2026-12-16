@@ -537,9 +537,11 @@ created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 last_used_at    TIMESTAMPTZ                -- «zuletzt benutzt», set by each accepted call at /mcp
 expires_on      DATE NOT NULL              -- last valid Swiss day: 90 calendar days after created_at
 expiry_recorded BOOLEAN NOT NULL DEFAULT false  -- its expiry is in audit_log
+created_by      VARCHAR(255)               -- the Administrator who created it (#1685); none before
 ```
 
-Revoking deletes the row; the Protokoll keeps the entries. Migration `0039_access_keys.sql`, ADR 0007.
+Revoking deletes the row; the Protokoll keeps the entries. Once its Administrator is deactivated or gets another role,
+the row is deleted and recorded like a revoked key (#1685, `0056_grant_creators.sql`). Migration `0039_access_keys.sql`, ADR 0007.
 
 ### ignored_bank_credits (ignorierte Gutschriften des Bankauszugs, #1517)
 
@@ -581,6 +583,8 @@ role                  VARCHAR(20) NOT NULL           -- 'administrator' | 'manag
 active                BOOLEAN NOT NULL DEFAULT true  -- false: deactivated, every session ends at its next request
 invitation_hash       TEXT                           -- SHA-256 of the Einladungslink's token, never the token
 invitation_expires_at TIMESTAMPTZ                    -- 7 days after it was made; both cleared once it is used or ran out
+sessions_from         TIMESTAMPTZ                    -- the last deactivation: a session that began before it does not hold
+invited_by            VARCHAR(255)                   -- the Administrator who made the Einladungslink (#1685); cleared with it
 created_at, updated_at TIMESTAMPTZ NOT NULL
 ```
 
@@ -588,7 +592,7 @@ An account without a row gets one at its first request (`middleware/roles.ts`): 
 demo (`ALLOWED_EMAILS=*`). There is always one active Administrator: a change that would leave none is refused
 (`LAST_ADMINISTRATOR`), one change at a time (advisory lock). Only a deactivated user can be removed, with his Konto mit Passwort (#1533), and not while `ALLOWED_EMAILS` lists the address. The Einladungslink sets the password of a Konto mit Passwort
 (`local_accounts`) with the same address. Migration `0051_users.sql`: every Konto mit Passwort of an existing
-installation becomes an active Administrator.
+installation becomes an active Administrator. `sessions_from`: migration `0055_users_sessions_from.sql`; `invited_by`: `0056_grant_creators.sql`, its link ends once that Administrator is deactivated or gets another role (#1685).
 
 ### ki_settings (KI-Einstellung, #580)
 

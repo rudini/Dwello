@@ -226,7 +226,7 @@ Logins and changes that affect statements (#357), each `{ id, occurredAt, action
 
 | `action` | Written by | `details` |
 |---|---|---|
-| `login` | the BFF after the OAuth callback or a sign-in with password | `provider` (`google` \| `microsoft` \| `local`) |
+| `login` | the BFF after the OAuth callback or a sign-in with password | `provider` (`google` \| `local`; `microsoft` in entries from before #1686) |
 | `management_fee_changed` | `PUT /config`, `PUT`/`DELETE /config/management_fee_pct` | `from`, `to` |
 | `category_allocability_changed` | `PUT /categories/:id` | `categoryId`, `name`, `nameDE`…`nameEN`, `allocable`; when not allocable `invoices` (how many it made not allocable) |
 | `invoice_allocability_changed` | `PUT /invoices/:id`, `POST /invoices/:id/recategorize` | `invoiceId`, `description`, `supplier`, `invoiceDate`, `amount`, `building`, `allocable` |
@@ -398,7 +398,7 @@ Document fields: `id, tenantId, statementId, type ("reminder" | "statement" | "u
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/auth/login?provider=google\|microsoft[&redirectTo=/path]` | Sets the OAuth state cookie and redirects (302) to the provider. Invalid or missing provider: 400; provider not configured: 303 to `/login?error=unavailable` |
+| GET | `/auth/login?provider=google[&redirectTo=/path]` | Sets the OAuth state cookie and redirects (302) to the provider. Invalid or missing provider: 400; provider not configured: 303 to `/login?error=unavailable` |
 | GET | `/auth/callback?code&state` | Validates `state`, exchanges the code, issues the JWT, sets session and XSRF cookies, 303 to `redirectTo` (default the dashboard). Any failure: 303 to `/login?error=failed` (or `cancelled`) |
 | GET | `/auth/me` | → `{ user: { sub, email, name, provider } }`. 401 |
 | POST | `/auth/refresh` | Requires `X-XSRF-TOKEN`. Issues a new JWT and XSRF token. → `{ success: true, xsrfToken }`. 400 bad XSRF; 401 |
@@ -435,4 +435,4 @@ HS256 signed with `JWT_SECRET` (≥ 32 chars). Claims: `sub`, `email`, `name`, `
 - Bulk/async statement generation, job status, ZIP download of several PDFs.
 - Contract modifications and contract PDF download (`contractPdf` is only a stored field).
 - Financial analytics beyond the dashboard, webhooks, rate limiting, sort parameters.
-- Swiss eID login (only Google and Microsoft).
+- Swiss eID and Microsoft login (only Google and the Konto mit Passwort; #1686).
