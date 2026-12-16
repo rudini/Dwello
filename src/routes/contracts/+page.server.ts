@@ -3,7 +3,7 @@ import type { ContractStatus } from '../../../backend/src/api/contract';
 import type { PageServerLoad } from './$types';
 import { missingByContract } from '$lib/server/missing-statements';
 import { endKind, monthlyTotal, type ContractRow } from '$lib/server/contract-history';
-import { listPageOf } from '$lib/list-url';
+import { listPageOf } from '$lib/server/list-page';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 

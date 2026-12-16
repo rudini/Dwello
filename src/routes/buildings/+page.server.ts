@@ -1,7 +1,7 @@
 import { countStatus, reletStarts } from '$lib/apartment';
 import type { BuildingsListData } from '$lib/types';
 import type { PageServerLoad } from './$types';
-import { listPageOf } from '$lib/list-url';
+import { listPageOf } from '$lib/server/list-page';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 

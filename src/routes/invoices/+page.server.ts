@@ -3,7 +3,7 @@ import { invoiceChoices, tankCategories, toInvoice, type InvoiceRow } from '$lib
 import { kiOff } from '$lib/server/ki-settings';
 import { expiredPeriod, keepInvoices } from '$lib/server/invoice-retention';
 import type { Actions, PageServerLoad } from './$types';
-import { listPageOf } from '$lib/list-url';
+import { listPageOf } from '$lib/server/list-page';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 

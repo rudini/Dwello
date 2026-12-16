@@ -163,9 +163,9 @@ describe('Anmeldung mit Passwort', () => {
 	it('führt nur zu Seiten von Dwello', async () => {
 		// a path the URL resolves to «//host» leaves Dwello as well
 		for (const target of ['//boese.example', '/.//boese.example', '/x/..//boese.example'])
-			expect({ target, ...(await signIn(answering(200, account), target)).result }).toMatchObject({
+			expect({ target, result: (await signIn(answering(200, account), target)).result }).toMatchObject({
 				target,
-				location: '/dashboard'
+				result: { location: '/dashboard' }
 			});
 	});
 
