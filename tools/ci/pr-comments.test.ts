@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -100,18 +100,33 @@ describe('Screenshots, die auf den Branch ui-screenshots kommen', () => {
 	const filter = lines.slice(from, to + 1).map((line) => line.trim()).join('\n');
 	const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
+	/** The filter run in a new folder that setUp fills: its output and what it wrote to GITHUB_OUTPUT (Gemini review: the
+	 * folder is removed again) */
+	function run(setUp: (dir: string) => void) {
+		const dir = mkdtempSync(join(tmpdir(), 'shots-'));
+		try {
+			setUp(dir);
+			const output = join(dir, 'output');
+			writeFileSync(output, '');
+			const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], {
+				cwd: dir,
+				encoding: 'utf8',
+				env: { ...process.env, GITHUB_OUTPUT: output }
+			});
+			return { out, output: readFileSync(output, 'utf8') };
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+
 	/** The files the step would publish from an artifact with these files, or «none» */
 	function published(files: Record<string, Buffer | { link: string }>) {
-		const dir = mkdtempSync(join(tmpdir(), 'shots-'));
-		const shots = join(dir, 'artifacts/ui-screenshots/ui-screenshots');
-		mkdirSync(shots, { recursive: true });
-		for (const [name, content] of Object.entries(files))
-			if (Buffer.isBuffer(content)) writeFileSync(join(shots, name), content);
-			else symlinkSync(content.link, join(shots, name));
-		const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], {
-			cwd: dir,
-			encoding: 'utf8',
-			env: { ...process.env, GITHUB_OUTPUT: join(dir, 'output') }
+		const { out } = run((dir) => {
+			const shots = join(dir, 'artifacts/ui-screenshots/ui-screenshots');
+			mkdirSync(shots, { recursive: true });
+			for (const [name, content] of Object.entries(files))
+				if (Buffer.isBuffer(content)) writeFileSync(join(shots, name), content);
+				else symlinkSync(content.link, join(shots, name));
 		});
 		return out.includes('none published') ? 'none' : out.trim().split('\n').filter(Boolean).sort();
 	}
@@ -120,16 +135,18 @@ describe('Screenshots, die auf den Branch ui-screenshots kommen', () => {
 		expect(published({ 'a.png': PNG, 'b.png': Buffer.from('kein Bild'), 'c.png': { link: '/etc/passwd' } })).toEqual(['a.png']);
 	});
 
-	// code review C-2: a link in place of the folder would take files from outside the artifact
-	it('nimmt nichts aus einem Ordner, der ein Link ist', () => {
-		const dir = mkdtempSync(join(tmpdir(), 'shots-'));
-		const elsewhere = join(dir, 'elsewhere');
-		mkdirSync(elsewhere);
-		writeFileSync(join(elsewhere, 'a.png'), PNG);
-		mkdirSync(join(dir, 'artifacts/ui-screenshots'), { recursive: true });
-		symlinkSync(elsewhere, join(dir, 'artifacts/ui-screenshots/ui-screenshots'));
-		const out = execFileSync('bash', ['-eo', 'pipefail', '-c', `${filter}\nprintf '%s\\n' "\${shots[@]##*/}"`], { cwd: dir, encoding: 'utf8' });
+	// code review C-2: a link in place of the folder would take files from outside the artifact; Gemini review: and the
+	// comment, which reads that folder, is skipped too
+	it('nimmt nichts aus einem Ordner, der ein Link ist, und kommentiert ihn nicht', () => {
+		const { out, output } = run((dir) => {
+			const elsewhere = join(dir, 'elsewhere');
+			mkdirSync(elsewhere);
+			writeFileSync(join(elsewhere, 'a.png'), PNG);
+			mkdirSync(join(dir, 'artifacts/ui-screenshots'), { recursive: true });
+			symlinkSync(elsewhere, join(dir, 'artifacts/ui-screenshots/ui-screenshots'));
+		});
 		expect(out.trim()).toBe('');
+		expect(output).toContain('over=true');
 	});
 
 	// code review C-1: the comment links only images that were published
