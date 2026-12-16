@@ -43,5 +43,5 @@ status=0
 node "$diff_review/gate.cjs" --input "$out/review-output.txt" --meta "$out/review-meta.json" --repo "$worktree" \
 	--markdown "$out/review-report-full.md" --json "$out/review-result.json" || status=$?
 # a failure here keeps the gate's status, and never turns a pass into one (code review 1705 C-2)
-node "$(dirname "$0")/short-comment.mjs" "$out" || { echo "security-review: no short comment written" >&2; [ "$status" -ne 0 ] || status=2; }
+node "$(dirname "$0")/short-comment.mjs" "$out" "$status" || { echo "security-review: no short comment written" >&2; [ "$status" -ne 0 ] || status=2; }
 exit "$status"

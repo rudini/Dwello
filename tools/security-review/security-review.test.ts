@@ -85,6 +85,15 @@ describe('Kurzform des Berichts', () => {
 			writeFileSync(join(out, 'review-result.json'), '{ kaputt');
 			writeShortComment(out);
 			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			// outside review 1706 G-1: the gate's exit status decides, whatever the result holds
+			writeFileSync(join(out, 'review-result.json'), '{}');
+			writeShortComment(out);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeFileSync(join(out, 'review-result.json'), '{ "findings": [] }');
+			writeShortComment(out, 2);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('not completed');
+			writeShortComment(out, 4);
+			expect(readFileSync(join(out, 'review-comment.md'), 'utf8')).toContain('incomplete');
 		} finally {
 			rmSync(out, { recursive: true, force: true });
 		}

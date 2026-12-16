@@ -37,17 +37,21 @@ export function shortComment(result) {
 const NOT_COMPLETED = '### Security review of this change: not completed\n\nThe review did not run; run it again. Do not read this as a pass.\n';
 
 /**
- * Writes the short comment of the gate's result in `out`; without a readable result the review did not run
+ * Writes the short comment of the gate's result in `out`. The gate's exit `status` decides first (outside review 1706
+ * G-1): 2, or a result without a list of findings, is a review that did not run; 4 one of part of the change.
  * @param {string} out
+ * @param {number} [status]
  */
-export function writeShortComment(out) {
+export function writeShortComment(out, status = 0) {
 	let comment = NOT_COMPLETED;
 	try {
-		comment = shortComment(JSON.parse(readFileSync(join(out, 'review-result.json'), 'utf8')));
+		const result = JSON.parse(readFileSync(join(out, 'review-result.json'), 'utf8'));
+		if (status !== 2 && Array.isArray(result?.findings))
+			comment = shortComment(status === 4 ? { ...result, summary: { coverage: { complete: false } } } : result);
 	} catch {
 		// no result, or a broken one: not completed
 	}
 	writeFileSync(join(out, 'review-comment.md'), comment);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) writeShortComment(process.argv[2]);
+if (process.argv[1] === fileURLToPath(import.meta.url)) writeShortComment(process.argv[2], Number(process.argv[3] ?? 0));
