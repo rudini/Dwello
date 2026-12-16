@@ -15,7 +15,7 @@ import {
 	type LLMCategorizationResult
 } from '../config/llm';
 import { getCategoryByName, listCategories } from './category.service';
-import { addressProblem, currentKi, resolvesToLinkLocal, type Ki, type Lookup } from './ki-settings.service';
+import { addressProblem, currentKi, dns, isLinkLocal, type Ki, type Lookup } from './ki-settings.service';
 import { CodedError } from './coded-error';
 import type { Category } from '../db/schema';
 import type { AllocabilityProposal } from '../api/category';
@@ -77,23 +77,37 @@ type Content = string | ({ type: 'text'; text: string } | { type: 'image_url'; i
 
 // A provider address saved before the address rule that the rule now refuses gets nothing, no key either; the KI counts
 // as not answering (decided in #1372)
-// #1498: its name is resolved again before each request, so one that now points at a link-local address gets nothing
-export const sendable = async (ki: Ki, lookup?: Lookup) =>
-	ki.byOperator || (!addressProblem(ki.baseUrl) && !(await resolvesToLinkLocal(new URL(ki.baseUrl).hostname, lookup, true)));
+// #1498: its name is resolved before each request, and one that points at a link-local address, or at none, gets nothing.
+// Over http the request goes to the address checked, the name as Host: a name answering otherwise a moment later reaches
+// no other address; over https the certificate binds the name. The operator's KI is the operator's own
+export async function kiTarget(ki: Ki, path: string, lookup: Lookup = dns): Promise<{ url: URL; host?: string } | null> {
+	const url = new URL(path, `${ki.baseUrl}/`);
+	if (ki.byOperator) return { url };
+	if (addressProblem(ki.baseUrl)) return null;
+	const answers = await lookup(url.hostname.replace(/^\[|\]$/g, '')).catch(() => []);
+	if (!answers.length || answers.some(({ address }) => isLinkLocal(address))) return null;
+	if (url.protocol === 'https:') return { url };
+	const { host } = url;
+	url.hostname = answers[0].address.includes(':') ? `[${answers[0].address}]` : answers[0].address;
+	return { url, host };
+}
+
+const kiHeaders = (ki: Ki, host?: string) => ({ ...llmHeaders(ki.apiKey), ...(host && { host }) });
 
 /**
  * Call the OpenAI-compatible chat completions API
  */
 async function callLlm(prompt: Content): Promise<string> {
 	const ki = await currentKi();
-	if (!(await sendable(ki))) throw new Error('The stored KI address is refused by the address rule (#1372)');
+	const target = await kiTarget(ki, 'chat/completions');
+	if (!target) throw new Error('The stored KI address is refused by the address rule (#1372)');
 	const controller = new AbortController();
 	const timeoutId = setTimeout(() => controller.abort(), llmConfig.timeout);
 
 	try {
-		const response = await fetch(new URL('chat/completions', `${ki.baseUrl}/`), {
+		const response = await fetch(target.url, {
 			method: 'POST',
-			headers: llmHeaders(ki.apiKey),
+			headers: kiHeaders(ki, target.host),
 			body: JSON.stringify({
 				model: ki.model,
 				// No max_tokens or temperature: reasoning models reject both; the prompt asks for short JSON
@@ -128,12 +142,13 @@ async function callLlm(prompt: Content): Promise<string> {
  */
 export async function isLlmAvailable(): Promise<boolean> {
 	const ki = await currentKi();
-	if (ki.mode === 'none' || !(await sendable(ki))) return false;
+	const target = ki.mode === 'none' ? null : await kiTarget(ki, 'models');
+	if (!target) return false;
 
 	try {
-		const response = await fetch(new URL('models', `${ki.baseUrl}/`), {
+		const response = await fetch(target.url, {
 			method: 'GET',
-			headers: llmHeaders(ki.apiKey),
+			headers: kiHeaders(ki, target.host),
 			signal: AbortSignal.timeout(5000),
 			redirect: 'error'
 		});

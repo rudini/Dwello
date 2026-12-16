@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { isLinkLocal, resolvesToLinkLocal, type Ki } from '../services/ki-settings.service';
-import { sendable } from '../services/llm.service';
+import { kiTarget } from '../services/llm.service';
 
 describe('Adressen, die keine KI sind (#1498)', () => {
 	it('erkennt link-lokale Adressen, nicht die des eigenen Netzes', () => {
@@ -16,18 +16,31 @@ describe('Adressen, die keine KI sind (#1498)', () => {
 });
 
 // #1498 (security review): the address is checked again before each request, as the name resolves then; a name that does
-// not resolve gets nothing either
+// not resolve gets nothing either; over http the request goes to the address checked
 describe('Anfrage an die gespeicherte KI', () => {
 	const ki: Ki = { mode: 'provider', baseUrl: 'https://ki.example/v1', apiKey: 'k', model: 'm', provider: 'P', providerCountry: 'CH', byOperator: false };
 	const resolving = (...addresses: string[]) => async () => addresses.map((address) => ({ address }));
+	const to = async (target: Promise<{ url: URL; host?: string } | null>) => {
+		const found = await target;
+		return found && { url: found.url.href, host: found.host };
+	};
 
 	it('geht nur an eine Adresse, deren Name jetzt nicht link-lokal auflöst', async () => {
-		expect(await sendable(ki, resolving('93.184.216.34'))).toBe(true);
-		expect(await sendable(ki, resolving('169.254.169.254'))).toBe(false);
-		expect(await sendable(ki, async () => Promise.reject(new Error('ENOTFOUND')))).toBe(false);
+		expect(await to(kiTarget(ki, 'models', resolving('93.184.216.34')))).toEqual({ url: 'https://ki.example/v1/models', host: undefined });
+		expect(await kiTarget(ki, 'models', resolving('93.184.216.34', '169.254.169.254'))).toBeNull();
+		expect(await kiTarget(ki, 'models', async () => Promise.reject(new Error('ENOTFOUND')))).toBeNull();
+	});
+
+	it('geht über http an die geprüfte Adresse, mit dem Namen als Host', async () => {
+		const own = { ...ki, baseUrl: 'http://ki-server:8080/v1' };
+		expect(await to(kiTarget(own, 'models', resolving('192.168.1.20')))).toEqual({ url: 'http://192.168.1.20:8080/v1/models', host: 'ki-server:8080' });
+		expect(await to(kiTarget(own, 'models', resolving('fd00::5')))).toEqual({ url: 'http://[fd00::5]:8080/v1/models', host: 'ki-server:8080' });
 	});
 
 	it('geht an die KI des Betreibers ohne Prüfung', async () => {
-		expect(await sendable({ ...ki, byOperator: true, baseUrl: 'http://ki-intern:8080/v1' }, resolving('169.254.1.1'))).toBe(true);
+		expect(await to(kiTarget({ ...ki, byOperator: true, baseUrl: 'http://ki-intern:8080/v1' }, 'models', resolving('169.254.1.1')))).toEqual({
+			url: 'http://ki-intern:8080/v1/models',
+			host: undefined
+		});
 	});
 });

@@ -166,14 +166,10 @@ const LINK_LOCAL = /^(169\.254(\.\d+){2}|0(\.\d+){3}|\[?fe[89ab][\da-f]:[^\]]*\]
 export const isLinkLocal = (address: string) => LINK_LOCAL.test(address);
 
 export type Lookup = (name: string) => Promise<{ address: string }[]>;
-const dns: Lookup = (name) => dnsLookup(name, { all: true });
+export const dns: Lookup = (name) => dnsLookup(name, { all: true });
 
-/** `unresolved`: what a name that does not resolve counts as (on saving it may be offline yet; before a request, refused) */
-export async function resolvesToLinkLocal(hostname: string, lookup: Lookup = dns, unresolved = false) {
-	return lookup(hostname.replace(/^\[|\]$/g, '')).then(
-		(answers) => answers.some(({ address }) => isLinkLocal(address)),
-		() => unresolved
-	);
+export async function resolvesToLinkLocal(hostname: string, lookup: Lookup = dns) {
+	return (await lookup(hostname.replace(/^\[|\]$/g, '')).catch(() => [])).some(({ address }) => isLinkLocal(address));
 }
 
 async function checkAddress(baseUrl: string) {
