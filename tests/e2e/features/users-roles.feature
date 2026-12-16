@@ -13,6 +13,18 @@ Funktionalität: Benutzer und Rollen
     Wenn der Liegenschaftsverwalter die Benutzer öffnet
     Dann ist der Liegenschaftsverwalter auf der Seite "Benutzer"
 
+  # #1688: Persona Helga fand sich in der Liste nicht; die Kopfzeile zeigt den Namen, die Liste nur Adressen
+  @wip
+  Szenario: Die Benutzer zeigen dem Liegenschaftsverwalter, welche Zeile seine ist
+    Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Dann kennzeichnen die Benutzer die Zeile des Liegenschaftsverwalters mit "Das sind Sie"
+
+  # #1688: der erste Satz gilt immer; der Teil über Google nur, wo Dwello die Anmeldung mit Google anbietet, wie hier
+  @wip
+  Szenario: Die Hilfe zur E-Mail-Adresse erklärt die Anmeldung mit Google, weil Dwello sie anbietet
+    Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Dann erklärt die Hilfe zur E-Mail-Adresse "Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt. Mit Google kann sie sich nur anmelden, wenn ihre Adresse für Dwello freigegeben ist. Das macht, wer Dwello für Sie betreibt. Fügen Sie die Person in diesem Fall zuerst hier hinzu. Meldet sie sich vorher mit Google an, erhält sie die Rolle «Administrator»."
+
   Szenario: Benutzer hinzufügen
     Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
     Wenn der Liegenschaftsverwalter einen Benutzer mit der Rolle "Verwalter" hinzufügt

@@ -17,6 +17,8 @@ import {
 	errorPageHint,
 	invitationRefusalText,
 	lastAdministratorText,
+	selfMarkText,
+	emailHelpText,
 	pageActions,
 	pageTitle,
 	roleOf,
@@ -227,6 +229,15 @@ Then('kann der Liegenschaftsverwalter sich selbst weder deaktivieren noch eine a
 
 Then('lesen die Benutzer beim Liegenschaftsverwalter {string}', async ({ verwalter }, text: string) => {
 	await verwalter.sees(lastAdministratorText(SELF)).toBe(text);
+});
+
+// #1688
+Then('kennzeichnen die Benutzer die Zeile des Liegenschaftsverwalters mit {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(selfMarkText(SELF)).toBe(text);
+});
+
+Then('erklärt die Hilfe zur E-Mail-Adresse {string}', async ({ verwalter }, text: string) => {
+	await verwalter.sees(emailHelpText).toBe(text);
 });
 
 Then('führen die Einstellungen den Eintrag {string}', async ({ besucher }, entry: string) => {
