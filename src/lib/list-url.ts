@@ -27,3 +27,15 @@ export function isListNavigation({ type, from, to }: Navigation): boolean {
 	if (!from || !to || from.url.pathname !== to.url.pathname) return false;
 	return type === 'form' || from.url.search !== to.url.search;
 }
+
+/** The most rows a list page asks the backend for */
+const MAX_PAGE_SIZE = 100;
+const positive = (value: string | null) => Math.max(0, parseInt(value ?? '', 10) || 0);
+
+/** Page and size of a list from its address, as the backend gets them: from page 1, at most 100 rows */
+export function listPageOf(url: URL, pageSize: number) {
+	return {
+		page: positive(url.searchParams.get('page')) || 1,
+		pageSize: Math.min(positive(url.searchParams.get('pageSize')) || pageSize, MAX_PAGE_SIZE)
+	};
+}

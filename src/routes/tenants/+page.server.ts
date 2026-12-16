@@ -3,12 +3,12 @@ import { toTenant } from '$lib/server/tenant';
 import type { TenantWithOccupancy } from '../../../backend/src/api/tenant';
 import type { Json, TenantsListData, TenantListItem } from '$lib/types';
 import type { PageServerLoad } from './$types';
+import { listPageOf } from '$lib/list-url';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
 export const load: PageServerLoad = async ({ url, fetch }): Promise<TenantsListData> => {
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
-	const pageSize = parseInt(url.searchParams.get('pageSize') || '12', 10);
+	const { page, pageSize } = listPageOf(url, 12);
 	const search = url.searchParams.get('search') || '';
 	const status = url.searchParams.get('status') || '';
 

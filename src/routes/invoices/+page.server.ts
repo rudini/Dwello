@@ -3,6 +3,7 @@ import { invoiceChoices, tankCategories, toInvoice, type InvoiceRow } from '$lib
 import { kiOff } from '$lib/server/ki-settings';
 import { expiredPeriod, keepInvoices } from '$lib/server/invoice-retention';
 import type { Actions, PageServerLoad } from './$types';
+import { listPageOf } from '$lib/list-url';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
@@ -41,8 +42,7 @@ export const load: PageServerLoad = async ({
 	url,
 	fetch
 }): Promise<InvoicesListData & { retention: Awaited<ReturnType<typeof expiredPeriod>> }> => {
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
-	const pageSize = parseInt(url.searchParams.get('pageSize') || '20', 10);
+	const { page, pageSize } = listPageOf(url, 20);
 	const years = filterYears();
 
 	try {
