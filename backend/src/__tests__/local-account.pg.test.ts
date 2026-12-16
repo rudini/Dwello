@@ -147,6 +147,18 @@ describe('lokales Konto', () => {
 		expect((await signIn(email, 'richtiges-Passwort')).status).toBe(423);
 	});
 
+	// each attempt is counted before its password is checked: a burst of parallel guesses gets no more than 5 checked
+	it('prüft auch bei vielen gleichzeitigen Versuchen nicht mehr als 5 Passwörter', async () => {
+		const email = newEmail();
+		await account(email);
+
+		const answers = await Promise.all(Array.from({ length: 10 }, () => signIn(email, 'falsch')));
+
+		const [row] = await db.select().from(localAccounts).where(eq(localAccounts.email, email));
+		expect(row.failedAttempts).toBe(5);
+		expect(answers.map((answer) => answer.status).sort()).toEqual([401, 401, 401, 401, 423, 423, 423, 423, 423, 423]);
+	});
+
 	it('gibt die Anmeldung nach 15 Minuten wieder frei', async () => {
 		const email = newEmail();
 		await account(email);

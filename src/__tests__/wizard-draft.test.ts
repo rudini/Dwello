@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { vi } from 'vitest';
 import {
 	browserStorage,
+	claimDrafts,
 	clearAllDrafts,
 	clearDraft,
 	readDraft,
@@ -77,5 +78,35 @@ describe('Speicher des Browsers', () => {
 		});
 		expect(browserStorage()).toBeUndefined();
 		vi.unstubAllGlobals();
+	});
+});
+
+// Without «Abmelden» (the session ran out) the drafts stay: the next person who signs in on this browser does not get them
+describe('Entwürfe eines anderen Benutzers', () => {
+	it('verwirft die Entwürfe, sobald ein anderer Benutzer angemeldet ist', () => {
+		const storage = memoryStorage();
+		const now = new Date('2026-10-10T14:32:00');
+		claimDrafts(storage, 'google:anna');
+		writeDraft(storage, 'contract', { tenantId: 't1' }, now);
+
+		claimDrafts(storage, 'google:anna');
+		expect(readDraft(storage, 'contract')).toEqual({ values: { tenantId: 't1' }, savedAt: now });
+
+		claimDrafts(storage, 'local:bruno');
+		expect(readDraft(storage, 'contract')).toBeNull();
+	});
+
+	it('verwirft die Entwürfe von früher, deren Benutzer es nicht kennt', () => {
+		const storage = memoryStorage();
+		writeDraft(storage, 'contract', { tenantId: 't1' }, new Date());
+		claimDrafts(storage, 'google:anna');
+		expect(readDraft(storage, 'contract')).toBeNull();
+	});
+
+	it('lässt nach dem Abmelden auch den Benutzer der Entwürfe nicht zurück', () => {
+		const storage = memoryStorage();
+		claimDrafts(storage, 'google:anna');
+		clearAllDrafts(storage);
+		expect(storage.length).toBe(0);
 	});
 });
