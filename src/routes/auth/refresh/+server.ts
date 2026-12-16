@@ -54,7 +54,8 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 			provider: payload.provider,
 			auth_time: payload.auth_time ?? payload.iat,
 			signed_in_at: payload.signed_in_at ?? payload.auth_time ?? payload.iat,
-			pwv: payload.pwv
+			pwv: payload.pwv,
+			sid: payload.sid
 		});
 
 		// Set new session cookie

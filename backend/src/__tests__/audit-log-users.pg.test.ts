@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { auditLog, categories, localAccounts, users } from '../db/schema';
-import { resetSetupAttempts } from '../services/setup.service';
 import { callApiAs, callPublic } from './helpers/auth';
 
 type Entry = { id: string; action: string; user: string | null; details: Record<string, unknown> };
@@ -129,7 +128,6 @@ describe('Benutzer, die Dwello selbst einträgt', () => {
 				{ action: 'user_added_setup', user: setup, details: { email: setup, role: 'administrator' } }
 			]);
 		} finally {
-			resetSetupAttempts();
 			delete process.env.SETUP_CODE;
 			await db.delete(localAccounts);
 			await db.delete(users).where(eq(users.email, setup));

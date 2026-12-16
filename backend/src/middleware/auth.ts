@@ -7,6 +7,7 @@ import { Elysia } from 'elysia';
 import * as jose from 'jose';
 import { z } from 'zod';
 import { localSessionHolds, roleFor } from './roles';
+import { sessionEnded } from '../services/session.service';
 
 export const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-key-change-in-production';
 
@@ -22,6 +23,7 @@ const JwtPayloadSchema = z.object({
 	auth_time: z.number().optional(), // the sign-in, kept by every refresh of the session (code review 576 C-2)
 	pwv: z.number().optional(), // a Konto mit Passwort: the version of the password the sign-in checked (local-session.ts)
 	signed_in_at: z.number().optional(), // when Dwello began the session, kept by every refresh; a provider's auth_time can be older
+	sid: z.uuid().optional(), // #1701: the session, kept by every refresh; «Abmelden» ends it (session.service.ts)
 	exp: z.number()
 });
 
@@ -76,7 +78,11 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 		const token = authHeader.substring(7);
 		const payload = await verifyJwt(token);
 
-		if (!payload || (payload.provider === 'local' && !(await localSessionHolds(payload.sub, payload.auth_time ?? payload.iat, payload.pwv))))
+		if (
+			!payload ||
+			(payload.provider === 'local' && !(await localSessionHolds(payload.sub, payload.auth_time ?? payload.iat, payload.pwv))) ||
+			(payload.sid && (await sessionEnded(payload.sid)))
+		)
 			return status(401, { message: 'Invalid or expired token' });
 
 		// #1527: the role, or the end of a deactivated user's session, or the refusal of an Administrator's route
@@ -91,7 +97,9 @@ export const authMiddleware = new Elysia({ name: 'auth' })
 				name: payload.name,
 				provider: payload.provider,
 				// the sign-in, in seconds: a new Wiederherstellungscode needs a recent one (#718)
-				authTime: payload.auth_time ?? payload.iat
+				authTime: payload.auth_time ?? payload.iat,
+				sid: payload.sid,
+				lifetime: payload.exp - payload.iat // the session's, as the BFF set it (JWT_EXPIRY)
 			}
 		};
 	});

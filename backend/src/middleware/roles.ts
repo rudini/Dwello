@@ -30,7 +30,8 @@ const ADMINISTRATOR_ONLY = [
 
 // #1528: the requests a Betrachter may make: those that read, also the two that are no GET (a login's entry in the log, a
 // report's PDF); every other one they may not (viewer.pg lists the routes)
-const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/logins|reports\/pdf)\/?$)/;
+// a Betrachter signs out too (#1701)
+const READS_OF_A_VIEWER = /^((GET|HEAD|OPTIONS) |POST \/api\/v1\/(audit-log\/logins|reports\/pdf|auth\/logout)\/?$)/;
 
 /** The person's row, created at the first request. The operator's ALLOWED_EMAILS (frontend) stays the outer limit; an
  * account it lets in without a row gets one: in the public demo (ALLOWED_EMAILS=*) as Verwalter, a Konto mit Passwort

@@ -438,6 +438,7 @@ describe('Auth Routes Integration Tests', () => {
 				email: 'test@example.com',
 				name: 'Test User',
 				provider: 'google',
+				sid: '7d0c4a3e-2f1b-4c8e-9a6d-5b3e1f0a9c72',
 				// a token issued before #82 still carries the profile picture
 				picture: 'https://example.com/photo.jpg',
 				iss: 'dwello',
@@ -464,6 +465,7 @@ describe('Auth Routes Integration Tests', () => {
 			expect(authModule.setSessionCookie).toHaveBeenCalled();
 			expect(authModule.setXsrfToken).toHaveBeenCalled();
 			expect(mockGenerateJwt.mock.calls[0][0]).not.toHaveProperty('picture');
+			expect(mockGenerateJwt.mock.calls[0][0].sid).toBe('7d0c4a3e-2f1b-4c8e-9a6d-5b3e1f0a9c72'); // #1701
 		});
 
 		it('should return 400 for invalid XSRF token', async () => {
@@ -543,14 +545,37 @@ describe('Auth Routes Integration Tests', () => {
 				url: 'http://localhost:3000/auth/logout',
 				method: 'POST',
 				headers: { 'X-XSRF-TOKEN': 'valid-xsrf-token' }
-			});
+			}) as { fetch: ReturnType<typeof vi.fn> };
+			event.fetch.mockResolvedValue(new Response('{"ended":true}'));
 
-			const response = await POST(event);
+			const response = await POST(event as never);
 			expect(response.status).toBe(200);
 
 			const data = await response.json();
 			expect(data.success).toBe(true);
 			expect(authModule.clearAuthCookies).toHaveBeenCalled();
+		});
+
+		// #1701 (decided by the product owner): the backend ends this session, so a copy of its cookie no longer works
+		it('beendet die Sitzung auch im Backend, bevor es die Cookies löscht', async () => {
+			vi.mocked(authModule.validateXsrfToken).mockReturnValue(true);
+			vi.mocked(authModule.getJwtFromCookie).mockReturnValue('valid-jwt-token');
+			const order: string[] = [];
+			vi.mocked(authModule.clearAuthCookies).mockImplementation(() => void order.push('cookies'));
+			const event = createMockRequestEvent({
+				url: 'http://localhost:3000/auth/logout',
+				method: 'POST',
+				headers: { 'X-XSRF-TOKEN': 'valid-xsrf-token' }
+			}) as { fetch: ReturnType<typeof vi.fn> };
+			event.fetch.mockImplementation(async (url: string, init: RequestInit) => {
+				order.push(`${init.method} ${new URL(url).pathname}`);
+				return new Response('{"ended":true}');
+			});
+
+			const { POST } = await import('$lib/../routes/auth/logout/+server');
+			expect((await POST(event as never)).status).toBe(200);
+
+			expect(order).toEqual(['POST /api/v1/auth/logout', 'cookies']);
 		});
 
 		it('lehnt die Abmeldung ohne gültiges XSRF-Token mit 403 ab und lässt die Sitzung bestehen (#1434)', async () => {

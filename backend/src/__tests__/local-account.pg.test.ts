@@ -20,14 +20,16 @@ const newEmail = () => {
 };
 
 // the public check: no session, as the sign-in page sends it
-const signIn = (email: string, password: string) =>
+const signIn = (email: string, password: string, browser?: string) =>
 	app.handle(
 		new Request('http://localhost/api/v1/auth/password', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ email, password })
+			body: JSON.stringify({ email, password, ...(browser && { browser }) })
 		})
 	);
+// #1701: the browser a right password signed in from
+const browserOf = async (response: Response) => ((await response.json()) as { browser: string }).browser;
 
 // a session as the BFF issues it after a sign-in with password, issued now (Bun's clock)
 const sessionOf = async (sub: string, email: string, signedInAt?: number) =>
@@ -62,7 +64,13 @@ describe('lokales Konto', () => {
 		const response = await signIn(email, 'richtiges-Passwort');
 
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ sub: expect.stringMatching(/^local:/), email, name: email, passwordVersion: expect.any(Number) });
+		expect(await response.json()).toEqual({
+			sub: expect.stringMatching(/^local:/),
+			email,
+			name: email,
+			passwordVersion: expect.any(Number),
+			browser: expect.any(String)
+		});
 	});
 
 	it('findet das Konto unabhängig von Gross- und Kleinschreibung und Leerzeichen der E-Mail-Adresse', async () => {
@@ -85,14 +93,64 @@ describe('lokales Konto', () => {
 		expect(await codeOf(unknown)).toBe('INVALID_CREDENTIALS');
 	});
 
-	it('sperrt eine unbekannte Adresse nie, auch nach vielen Fehlversuchen', async () => {
-		const email = `unbekannt-${crypto.randomUUID()}@dwello.test`;
-		for (let attempt = 0; attempt < 6; attempt++) await signIn(email, 'falsch');
+	// #1701 (decided by the product owner): an unknown address answers like a known one, so the answer tells no one
+	// which addresses have an account
+	it('sperrt eine unbekannte Adresse wie eine bekannte', async () => {
+		const [email, known] = [`unbekannt-${crypto.randomUUID()}@dwello.test`, newEmail()];
+		await account(known);
+		const answers = async (address: string) => {
+			const statuses = [];
+			for (let attempt = 0; attempt < 6; attempt++) statuses.push((await signIn(address, 'falsch')).status);
+			return statuses;
+		};
 
-		const response = await signIn(email, 'falsch');
+		expect(await answers(email)).toEqual([401, 401, 401, 401, 423, 423]);
+		expect(await answers(known)).toEqual([401, 401, 401, 401, 423, 423]);
+	});
 
-		expect(response.status).toBe(401);
-		expect(await codeOf(response)).toBe('INVALID_CREDENTIALS');
+	// #1701 (decided by the product owner): a browser that signed in with the right password before is known; wrong
+	// passwords from other browsers do not keep it out, its own lock only itself
+	describe('bekannter Browser', () => {
+		it('meldet trotz einer Sperre durch andere Browser an', async () => {
+			const email = newEmail();
+			await account(email);
+			const browser = await browserOf(await signIn(email, 'richtiges-Passwort'));
+			for (let attempt = 0; attempt < 5; attempt++) await signIn(email, 'falsch');
+			expect((await signIn(email, 'richtiges-Passwort')).status).toBe(423);
+
+			expect((await signIn(email, 'richtiges-Passwort', browser)).status).toBe(200);
+		});
+
+		it('sperrt nach seinen eigenen 5 Fehlversuchen nur sich, nicht das Konto', async () => {
+			const email = newEmail();
+			await account(email);
+			const browser = await browserOf(await signIn(email, 'richtiges-Passwort'));
+			for (let attempt = 0; attempt < 5; attempt++) await signIn(email, 'falsch', browser);
+
+			expect((await signIn(email, 'richtiges-Passwort', browser)).status).toBe(423);
+			expect((await signIn(email, 'richtiges-Passwort')).status).toBe(200);
+		});
+
+		it('nimmt die Kennung eines anderen Kontos oder eine erfundene nicht', async () => {
+			const [email, other] = [newEmail(), newEmail()];
+			await account(email);
+			await account(other);
+			const foreign = await browserOf(await signIn(other, 'richtiges-Passwort'));
+			for (let attempt = 0; attempt < 5; attempt++) await signIn(email, 'falsch');
+
+			for (const browser of [foreign, `${crypto.randomUUID()}.erfunden`])
+				expect((await signIn(email, 'richtiges-Passwort', browser)).status).toBe(423);
+		});
+
+		it('ist nach einem neuen Passwort nicht mehr bekannt', async () => {
+			const email = newEmail();
+			await account(email);
+			const browser = await browserOf(await signIn(email, 'richtiges-Passwort'));
+			await account(email, 'neues-Passwort');
+			for (let attempt = 0; attempt < 5; attempt++) await signIn(email, 'falsch');
+
+			expect((await signIn(email, 'neues-Passwort', browser)).status).toBe(423);
+		});
 	});
 
 	it('nimmt eine Anmeldung mit Passwort ins Protokoll unter «Einstellungen» auf', async () => {

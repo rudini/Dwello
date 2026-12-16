@@ -31,7 +31,8 @@ const send = async (as: string, method: string, path: string, body: object | nul
 const WITHOUT_SESSION = ['POST /api/v1/auth/password/', 'POST /api/v1/setup/', 'POST /api/v1/invitations/:token/', 'POST /mcp'];
 const READS = [
 	'POST /api/v1/audit-log/logins', // every sign-in is recorded
-	'POST /api/v1/reports/pdf' // the Jahresbericht as PDF, made from what the page shows
+	'POST /api/v1/reports/pdf', // the Jahresbericht as PDF, made from what the page shows
+	'POST /api/v1/auth/logout/' // #1701: «Abmelden» ends the session on the server for every role
 ];
 const READ = ['GET', 'HEAD', 'OPTIONS'];
 const changes = app.routes

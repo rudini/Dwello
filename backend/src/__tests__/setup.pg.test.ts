@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { app } from '../app';
 import { sql } from 'drizzle-orm';
 import { llmConfig } from '../config/llm';
-import { newSetupCode, resetSetupAttempts } from '../services/setup.service';
+import { newSetupCode } from '../services/setup.service';
 import { callApi } from './helpers/auth';
 import { expectRejection } from './helpers/records';
 import { db } from '../db/connection';
@@ -30,7 +30,6 @@ const account = { email: 'verwalterin@dwello.test', password: 'ein-langes-Passwo
 // test files run one after another and each removes its accounts: here the database starts without one
 beforeEach(async () => {
 	process.env.SETUP_CODE = CODE;
-	resetSetupAttempts();
 	await db.delete(localAccounts);
 });
 afterEach(async () => {
@@ -129,16 +128,31 @@ describe('Einrichtung', () => {
 		expect(new Set(codes).size).toBe(20);
 	});
 
-	it('sperrt die Einrichtung nach 5 falschen Einrichtungscodes für 15 Minuten, auch für den richtigen', async () => {
-		for (let attempt = 0; attempt < 5; attempt++) await setUp({ code: 'FALS-CHER', ...account });
+	// #1701 (decided by the product owner): wrong codes of others never keep the operator out; each one waits instead
+	it('sperrt die Einrichtung nach falschen Einrichtungscodes nicht, der richtige Code geht weiter', async () => {
+		const wrong = Promise.all(Array.from({ length: 3 }, () => setUp({ code: 'FALS-CHER', ...account })));
+		const start = performance.now();
 
-		const locked = await setUp({ code: CODE, ...account });
+		expect((await setUp({ code: CODE, ...account })).status).toBe(201);
+		expect(performance.now() - start).toBeLessThan(1000);
+		expect((await wrong).map((response) => response.status)).toEqual(Array(3).fill(403));
+	}, 10_000);
 
-		expect(locked.status).toBe(423);
-		const body = (await locked.json()) as { code: string; params: { until: string } };
-		expect(body.code).toBe('SETUP_LOCKED');
-		expect(new Date(body.params.until).getTime()).toBeGreaterThan(Date.now() + 14 * 60_000);
-		expect(await db.select().from(localAccounts)).toEqual([]);
+	// security review 1701: parallel wrong codes wait one after another, so guessing in parallel is no faster
+	it('beantwortet gleichzeitige falsche Einrichtungscodes nacheinander', async () => {
+		const start = performance.now();
+
+		await Promise.all(Array.from({ length: 3 }, () => setUp({ code: 'FALS-CHER', ...account })));
+
+		expect(performance.now() - start).toBeGreaterThanOrEqual(3000);
+	}, 10_000);
+
+	it('antwortet auf einen falschen Einrichtungscode erst nach einer Sekunde', async () => {
+		const start = performance.now();
+
+		await setUp({ code: 'FALS-CHER', ...account });
+
+		expect(performance.now() - start).toBeGreaterThanOrEqual(1000);
 	});
 
 	it('gibt den Einrichtungscode nie heraus', async () => {

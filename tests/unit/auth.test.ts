@@ -16,6 +16,7 @@ import {
 	setOAuthStateCookie,
 	validateOAuthState,
 	generateOAuthState,
+	endBackendSession,
 	type JwtPayload
 } from '$lib/server/auth';
 
@@ -91,6 +92,18 @@ describe('JWT Generation and Verification', () => {
 			expect(decoded.auth_time).toBe(0);
 			expect(decoded.signed_in_at).toBeGreaterThanOrEqual(now);
 			expect((await verifyJwt(await generateJwt({ ...testUser, signed_in_at: 42 }))).signed_in_at).toBe(42);
+		});
+	});
+
+	// #1701: «Abmelden» ends one session on the server, named by its identifier, which every renewal keeps
+	describe('Sitzungskennung', () => {
+		it('gibt jeder Anmeldung eine eigene Kennung und behält sie bei der Verlängerung', async () => {
+			const first = (await verifyJwt(await generateJwt(testUser))).sid;
+			const second = (await verifyJwt(await generateJwt(testUser))).sid;
+
+			expect(first).toMatch(/^[0-9a-f-]{36}$/);
+			expect(second).not.toBe(first);
+			expect((await verifyJwt(await generateJwt({ ...testUser, sid: first }))).sid).toBe(first);
 		});
 	});
 
@@ -399,5 +412,22 @@ describe('OAuth State Management', () => {
 
 			expect(result).toBe(false);
 		});
+	});
+});
+
+// security review 1701: a failed call to end the session in the backend is tried once more
+describe('endBackendSession', () => {
+	it('versucht es nach einem Fehler noch einmal', async () => {
+		const fetch = vi.fn().mockRejectedValueOnce(new Error('reset')).mockResolvedValueOnce(new Response('{"ended":true}'));
+
+		expect(await endBackendSession(fetch)).toBe(true);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it('meldet false, wenn auch der zweite Versuch scheitert', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('', { status: 503 }));
+
+		expect(await endBackendSession(fetch)).toBe(false);
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });

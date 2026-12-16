@@ -128,7 +128,9 @@
 						]
 					: []),
 				...data.providers.flatMap((provider) => signIn[provider]?.() ?? []),
-				{ text: m.privacy_login_log() }
+				{ text: m.privacy_login_log() },
+				// #1701: what «Abmelden» stores on the server (fach review 1701 R-2, R-3)
+				{ text: m.privacy_login_signout({ lifetime: lifetime(data.sessionSeconds) }) }
 			]
 		},
 		{
@@ -167,6 +169,8 @@
 				m.privacy_cookies_4(),
 				// #1453: «Später» of the notice of a new version (Fachreview update-1 R-2)
 				...(data.updates ? [m.privacy_cookies_6({ lifetime: lifetime(data.sessionSeconds) })] : []),
+				// #1701: the cookie of a known browser, only with a Konto mit Passwort (fach review 1701 R-1)
+				...(data.password ? [m.privacy_cookies_7()] : []),
 				m.privacy_cookies_5()
 			].map((text) => ({ text }))
 		}

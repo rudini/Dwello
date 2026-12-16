@@ -16,7 +16,6 @@ import { createApartment, deleteApartment } from '../services/apartment.service'
 import { deleteConfig, getConfig, setConfig } from '../services/config.service';
 import { createContract, deleteContract } from '../services/contract.service';
 import { loadModel } from '../services/ki-model.service';
-import { resetSetupAttempts } from '../services/setup.service';
 import { generateStatement } from '../services/statement-generation.service';
 import { recordStatementCorrection } from '../services/audit-log.service';
 import { createTenant, deleteTenant } from '../services/tenant.service';
@@ -1506,11 +1505,7 @@ describe('API-Verträge der Berichtigung', () => {
 			expect(drift(await sample('setup-text-too-long'), await long.json())).toEqual([]);
 			expect(drift(await sample('setup'), await (await post('VERT-RAG1')).json())).toEqual([]);
 			expect(drift(await sample('setup-done'), await (await post('VERT-RAG1')).json())).toEqual([]);
-			await db.delete(localAccounts);
-			for (let attempt = 0; attempt < 4; attempt++) await post('FALS-CHER');
-			expect(drift(await sample('setup-locked'), await (await post('VERT-RAG1')).json())).toEqual([]);
 		} finally {
-			resetSetupAttempts();
 			delete process.env.SETUP_CODE;
 			await db.delete(localAccounts);
 		}
