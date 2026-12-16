@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import { backendMessage } from '$lib/backend-error';
 import { otherPeriodText, overlapText, periodQuery, type AccountingPeriodType } from '$lib/accounting-period';
 import { m } from '$lib/paraglide/messages';
@@ -19,6 +20,15 @@ type Contract = {
 	managementFeePercent?: string | null; // its own rate, before the run's (#89)
 	oldAddress?: boolean; // A-5 (#114): moved out, still with the building's address
 };
+
+/** An installation has fewer than 50 apartments, so no more buildings */
+const MAX_BUILDINGS = 50;
+/** The buildings of a run from the form or address, each once: every one is a backend call, so no more than that */
+export function runBuildings(ids: unknown) {
+	const unique = new Set(String(ids ?? '').split(',').filter(Boolean));
+	if (unique.size > MAX_BUILDINGS) error(400, 'Too many buildings');
+	return [...unique];
+}
 
 export interface GenerationRequest {
 	buildingIds: string[];

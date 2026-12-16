@@ -264,3 +264,22 @@ describe('Vorgaben des Assistenten aus dem Backend', () => {
 	});
 });
 
+// A run covers the buildings of one installation (fewer than 50 apartments): each id is one backend call
+describe('Gebäude eines Laufs', () => {
+	for (const action of ['preview', 'generate'] as const)
+		it(`lehnt bei «${action}» mehr als 50 Gebäude ab, ohne das Backend zu fragen`, async () => {
+			const form = new FormData();
+			for (const [name, value] of Object.entries(run)) form.append(name, value);
+			form.set('buildingIds', Array.from({ length: 51 }, (_, i) => `b${i}`).join(','));
+			const urls: string[] = [];
+			const fetch = async (url: string) => (urls.push(url), Response.json({}));
+			const request = new Request('http://localhost:3000', { method: 'POST', body: form });
+			const result = await Promise.resolve(
+				(actions[action] as (event: unknown) => Promise<unknown>)({ fetch, request })
+			).catch((refused: { status: number }) => refused);
+			expect({ status: (result as { status: number }).status, urls }).toEqual({
+				status: 400,
+				urls: []
+			});
+		});
+});
