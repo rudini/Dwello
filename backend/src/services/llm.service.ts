@@ -81,9 +81,9 @@ type Content = string | ({ type: 'text'; text: string } | { type: 'image_url'; i
 // Over http the request goes to the address checked, the name as Host: a name answering otherwise a moment later reaches
 // no other address; over https the certificate binds the name. The operator's KI is the operator's own
 export async function kiTarget(ki: Ki, path: string, lookup: Lookup = dns): Promise<{ url: URL; host?: string } | null> {
+	if (!ki.byOperator && addressProblem(ki.baseUrl)) return null;
 	const url = new URL(path, `${ki.baseUrl}/`);
 	if (ki.byOperator) return { url };
-	if (addressProblem(ki.baseUrl)) return null;
 	const answers = await lookup(url.hostname.replace(/^\[|\]$/g, '')).catch(() => []);
 	if (!answers.length || answers.some(({ address }) => isLinkLocal(address))) return null;
 	if (url.protocol === 'https:') return { url };

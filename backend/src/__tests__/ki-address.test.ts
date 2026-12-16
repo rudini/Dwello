@@ -37,6 +37,11 @@ describe('Anfrage an die gespeicherte KI', () => {
 		expect(await to(kiTarget(own, 'models', resolving('fd00::5')))).toEqual({ url: 'http://[fd00::5]:8080/v1/models', host: 'ki-server:8080' });
 	});
 
+	// Gemini review on the pull request: an address saved before the rule that is no URL at all counts as not answering
+	it('geht an keine gespeicherte Adresse, die keine URL ist', async () => {
+		expect(await kiTarget({ ...ki, baseUrl: 'ki server' }, 'models', resolving('93.184.216.34'))).toBeNull();
+	});
+
 	it('geht an die KI des Betreibers ohne Prüfung', async () => {
 		expect(await to(kiTarget({ ...ki, byOperator: true, baseUrl: 'http://ki-intern:8080/v1' }, 'models', resolving('169.254.1.1')))).toEqual({
 			url: 'http://ki-intern:8080/v1/models',

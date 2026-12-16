@@ -225,8 +225,8 @@ export function buildAllocabilityPrompt(
 const MAX_ANSWER = 100_000;
 /** The JSON object in the KI's answer, from its first «{» to its last «}» ('' when there is none) */
 const jsonIn = (response: string) => {
-	if (response.length > MAX_ANSWER) return '';
-	return response.slice(response.indexOf('{'), response.lastIndexOf('}') + 1);
+	const start = response.indexOf('{');
+	return response.length > MAX_ANSWER || start < 0 ? '' : response.slice(start, response.lastIndexOf('}') + 1);
 };
 
 /** The KI's answer for a new category, or null when it is not JSON of that shape */
