@@ -13,12 +13,16 @@ import { recordAudit } from '../services/audit-log.service';
  * only as the demo's Verwalter, or as the first Administrator of an installation that has no active one (security audit,
  * decided 16.12.2026): otherwise an Administrator adds it under «Benutzer» first (none) */
 export async function enterAtSignIn(email: string, role: Role, provider: string) {
-	const { rows: [entered] } = await db.execute(
-		sql`insert into users (email, role) select ${email}, ${role}
-			where case when ${provider} = 'local' then exists (select 1 from local_accounts where email = ${email})
-				else ${role} <> 'administrator' or not exists (select 1 from users where role = 'administrator' and active) end
-			on conflict do nothing returning id`
-	);
+	// the users' lock (as user-change.service.ts): of first sign-ins at the same time only one finds no Administrator
+	const { rows: [entered] } = await db.transaction(async (tx) => {
+		await tx.execute(sql`select pg_advisory_xact_lock(hashtext('dwello.users'))`);
+		return tx.execute(
+			sql`insert into users (email, role) select ${email}, ${role}
+				where case when ${provider} = 'local' then exists (select 1 from local_accounts where email = ${email})
+					else ${role} <> 'administrator' or not exists (select 1 from users where role = 'administrator' and active) end
+				on conflict do nothing returning id`
+		);
+	});
 	if (entered) await recordAudit('user_added_sign_in', { email, role });
 	const [user] = await db.select({ role: users.role, active: users.active }).from(users).where(eq(users.email, email));
 	return user;

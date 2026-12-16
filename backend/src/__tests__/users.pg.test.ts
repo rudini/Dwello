@@ -8,6 +8,7 @@ import { db } from '../db/connection';
 import { auditLog, localAccounts, users } from '../db/schema';
 import { setLocalAccount } from '../services/local-account.service';
 import { leavesNoAdministrator } from '../services/user-change.service';
+import pg from 'pg';
 import { callApiAs, callPublic } from './helpers/auth';
 
 const created: string[] = [];
@@ -58,6 +59,27 @@ describe('Rolle bei der ersten Anmeldung', () => {
 		const email = address('einrichtung');
 		await withoutActiveAdministrators(async () => {
 			expect(await me(email)).toEqual({ email, role: 'administrator' });
+		});
+	});
+
+	// code review 1688-1 C-1, security review 1688-1: a first sign-in waits for one under way (the users' lock, as
+	// user-change.service.ts), so of two at the same time only the first becomes Administrator
+	it('macht eine erste Anmeldung nicht zum Administrator, während eine andere gerade Administrator wird', async () => {
+		const [first, second] = [address('zuerst'), address('gleichzeitig')];
+		await withoutActiveAdministrators(async () => {
+			const other = new pg.Client({ connectionString: process.env.DATABASE_URL });
+			await other.connect();
+			try {
+				await other.query('begin');
+				await other.query(`select pg_advisory_xact_lock(hashtext('dwello.users'))`);
+				await other.query(`insert into users (email, role) values ($1, 'administrator')`, [first]);
+				const answer = callApiAs(second, '/api/v1/users/me');
+				await Bun.sleep(200);
+				await other.query('commit');
+				expect((await answer).status).toBe(401);
+			} finally {
+				await other.end();
+			}
 		});
 	});
 
