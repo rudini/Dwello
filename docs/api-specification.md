@@ -290,11 +290,12 @@ Every session belongs to a row of `users` with a role, `administrator`, `manager
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/api/v1/auth/password` | → `{ available }`: whether a Konto mit Passwort exists |
-| POST | `/api/v1/auth/password` | Body: `{ email, password }` → `{ sub, email, name }`. 401 `INVALID_CREDENTIALS` (wrong password or unknown address); 423 `ACCOUNT_LOCKED` with `params.until` (ISO time): 5 failed attempts lock for 15 minutes; 403 `USER_DEACTIVATED` after the right password of a deactivated user (#1527) |
+| POST | `/api/v1/auth/password` | Body: `{ email, password, browser? }` → `{ sub, email, name, passwordVersion, browser }`; `browser` is the token of a known browser, which the BFF keeps in the cookie `dwello_device` and sends again (#1701). 401 `INVALID_CREDENTIALS` (wrong password or unknown address); 423 `ACCOUNT_LOCKED` with `params.until` (ISO time): 5 failed attempts lock for 15 minutes, those of a known browser only that browser, an unknown address like a known one (#1701); 403 `USER_DEACTIVATED` after the right password of a deactivated user (#1527) |
+| POST | `/api/v1/auth/logout` | Session required, a Betrachter too (#1701). Ends the session of this JWT (its `sid`) until it would have expired → `{ ended }`; false for a JWT without `sid` |
 | PUT | `/api/v1/local-accounts` | Administrator only (#1527). Body: `{ email, password }`: creates the account or sets a new password (lifts a Sperre, ends older sessions) → `{ email }`; 400 `PASSWORD_TOO_SHORT` (`params.min`) |
 | DELETE | `/api/v1/local-accounts/:email` | Administrator only (#1527). 204. 404 |
 | GET | `/api/v1/setup` | Public (#577). → `{ needed, kiChoice }`: needed is true while no Konto mit Passwort exists; kiChoice (#620) is false when the operator set the KI (`LLM_*`); the code is never in an answer |
-| POST | `/api/v1/setup` | Public (#577). Body: `{ code, email, password, ki? }`: `ki` is `local` (default) or `none` (#620; ignored when the operator set the KI); creates the first Konto mit Passwort with the Einrichtungscode from the server log → 201 `{ sub, email, name }`. 403 `SETUP_CODE_INVALID`; 409 `SETUP_DONE` once an account exists; 423 `SETUP_LOCKED` with `params.until` after 5 wrong codes, for 15 minutes; 400 `PASSWORD_TOO_SHORT` |
+| POST | `/api/v1/setup` | Public (#577). Body: `{ code, email, password, ki? }`: `ki` is `local` (default) or `none` (#620; ignored when the operator set the KI); creates the first Konto mit Passwort with the Einrichtungscode from the server log → 201 `{ sub, email, name }`. 403 `SETUP_CODE_INVALID`, answered after a second, wrong codes one after another (#1701); 409 `SETUP_DONE` once an account exists; 400 `PASSWORD_TOO_SHORT` |
 | GET | `/api/v1/ki/model` | Session required (#577). → `{ state }`: `ready`, `loading` with `percent`, `failed`, or `unknown` (a KI outside the server, or Ollama does not answer) |
 | POST | `/api/v1/ki/model` | Session required (#580). Downloads the local KI's model again → 202 `{ state }` once Ollama answered (at most 5 s); 409 `KI_NOT_LOCAL` while another KI is chosen |
 | GET | `/api/v1/ki-settings` | Session required (#580). → `{ mode, baseUrl, model, provider, providerCountry, apiKeyStored, byOperator }`: `local`, `provider` or `none`; never the API key |
@@ -402,7 +403,7 @@ Document fields: `id, tenantId, statementId, type ("reminder" | "statement" | "u
 | GET | `/auth/callback?code&state` | Validates `state`, exchanges the code, issues the JWT, sets session and XSRF cookies, 303 to `redirectTo` (default the dashboard). Any failure: 303 to `/login?error=failed` (or `cancelled`) |
 | GET | `/auth/me` | → `{ user: { sub, email, name, provider } }`. 401 |
 | POST | `/auth/refresh` | Requires `X-XSRF-TOKEN`. Issues a new JWT and XSRF token. → `{ success: true, xsrfToken }`. 400 bad XSRF; 401 |
-| POST | `/auth/logout` | Requires `X-XSRF-TOKEN`. Clears the auth cookies. → `{ success: true }`. 403 `XSRF_ERROR` without a valid token: the cookies stay (#1434) |
+| POST | `/auth/logout` | Requires `X-XSRF-TOKEN`. Ends the session in the backend (`POST /api/v1/auth/logout`, tried twice, #1701), then clears the auth cookies. → `{ success: true }`. 403 `XSRF_ERROR` without a valid token: the cookies stay (#1434) |
 
 The root layout (`src/routes/+layout.svelte`) calls `/auth/refresh` every 50 minutes while signed in and sends the user to `/login` if it fails.
 

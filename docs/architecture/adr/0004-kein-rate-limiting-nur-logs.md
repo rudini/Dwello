@@ -10,7 +10,7 @@ Weder die Web-App (`src/hooks.server.ts`) noch das Backend (`backend/src/app.ts`
 Eine Installation hat einen Vermieter (Einzelnutzer-MVP, unter 50 Wohnungen). Das Erraten von Zugangsdaten ist schon begrenzt:
 
 - 5 falsche Passwörter sperren das Konto für 15 Minuten (`backend/src/services/local-account.service.ts`), seit #1701 ausser in bekannten Browsern (siehe Ergänzung).
-- Ein falscher Einrichtungscode wartet seit #1701 eine Sekunde auf die Antwort (`backend/src/services/setup.service.ts`); bis dahin sperrten 5 falsche Codes die Einrichtung für 15 Minuten.
+- Falsche Einrichtungscodes werden seit #1701 nacheinander beantwortet, einer pro Sekunde (`backend/src/services/setup.service.ts`); bis dahin sperrten 5 falsche Codes die Einrichtung für 15 Minuten.
 - Die Anmeldung mit Google begrenzt Google selbst.
 - Seit #719/#753 ist nur die Web-App von aussen erreichbar.
 
@@ -36,9 +36,9 @@ Eine Installation hat einen Vermieter (Einzelnutzer-MVP, unter 50 Wohnungen). Da
 
 Mit mehreren Konten (#1527) konnte ein Fremder, der eine Adresse kennt, deren Konto mit 5 Anfragen alle 15 Minuten dauerhaft sperren, und die Einrichtung blockieren. Weiterhin gibt es keine Begrenzung pro IP-Adresse (Punkt 1 gilt); stattdessen:
 
-- **Bekannter Browser:** Ein Browser, der sich schon einmal mit dem richtigen Passwort angemeldet hat, trägt das Cookie «dwello_device» (Zufallswert und Prüfwert, an das Konto gebunden). Seine Fehlversuche zählen nur für ihn, im Arbeitsspeicher; die Sperre des Kontos hält ihn nicht auf. Unbekannte Browser teilen sich die Sperre des Kontos wie bisher, so bleibt Erraten auf 5 Versuche je 15 Minuten und Konto begrenzt (`backend/src/services/known-browser.service.ts`).
+- **Bekannter Browser:** Ein Browser, der sich schon einmal mit dem richtigen Passwort angemeldet hat, trägt das Cookie «dwello_device» (Zufallswert und Prüfwert, an das Konto gebunden). Er gilt nur bis zum nächsten neuen Passwort. Seine Fehlversuche zählen nur für ihn, im Arbeitsspeicher und getrennt von denen unbekannter Adressen; die Sperre des Kontos hält ihn nicht auf. Unbekannte Browser teilen sich die Sperre des Kontos wie bisher, so bleibt Erraten auf 5 Versuche je 15 Minuten und Konto begrenzt (`backend/src/services/known-browser.service.ts`).
 - **Unbekannte Adressen** zählen und sperren gleich wie bekannte, damit die Antwort nicht verrät, welche Adresse ein Konto hat.
-- **Einrichtungscode:** Ein falscher Code wartet eine Sekunde statt die Einrichtung zu sperren; der Code mit 40 Bit bleibt unerratbar.
+- **Einrichtungscode:** Falsche Codes werden nacheinander beantwortet, einer pro Sekunde, statt die Einrichtung zu sperren; gleichzeitige Versuche sind nicht schneller, der Code mit 40 Bit bleibt unerratbar. Der richtige Code wartet nie.
 - **Verworfen: Sperre pro IP-Adresse.** Hinter Caddy sähe Dwello nur Caddy als Absender, ohne Caddy könnte ein Absender seine Adresse selbst angeben, und wer viele Adressen hat, bekäme je Adresse 5 Versuche.
 
 Verbleibendes Risiko: Ein neuer Browser des Besitzers ist während einer Sperre durch Fremde ebenfalls gesperrt. An einem Computer, den mehrere benutzen, bleibt der Browser auch nach «Abmelden» bekannt.
