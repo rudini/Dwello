@@ -200,7 +200,7 @@ Usually it is enough to deactivate the person under «Einstellungen» › «Benu
 
 ### Failed sign-ins and errors
 
-Dwello locks an account for 15 minutes after 5 wrong passwords, and the setup after 5 wrong codes; it limits nothing else (ADR 0004). An operator who wants more can let the reverse proxy throttle requests (Caddy: the `rate_limit` plugin, which needs a custom Caddy build). Errors are written only to the log of each container, nowhere else:
+Dwello locks an account for 15 minutes after 5 wrong passwords, except in a browser that signed in with the right password before (its own 5 count for it alone); a wrong setup code waits a second for its answer; it limits nothing else (ADR 0004). An operator who wants more can let the reverse proxy throttle requests (Caddy: the `rate_limit` plugin, which needs a custom Caddy build). Errors are written only to the log of each container, nowhere else:
 
 ```bash
 docker logs dwello-backend
