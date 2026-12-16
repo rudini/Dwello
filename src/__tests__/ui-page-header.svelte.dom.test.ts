@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mount, unmount } from 'svelte';
+import { createRawSnippet, flushSync, getAllContexts, mount, unmount } from 'svelte';
 import Button from '$lib/ui/Button.svelte';
 import PageHeader from '$lib/ui/PageHeader.svelte';
 import { show } from './helpers/dom';
@@ -65,18 +65,35 @@ describe('Seitenkopf', () => {
 });
 
 describe('Knopf im Seitenkopf', () => {
-	let button: ReturnType<typeof mount> | undefined;
-	afterEach(() => {
-		if (button) unmount(button);
-		button = undefined;
-	});
-	const render = (variant: 'primary' | 'secondary' | 'danger-ghost', inHeader = true) => {
+	type Variant = 'primary' | 'secondary' | 'danger-ghost';
+	let shown: ReturnType<typeof mount>[] = [];
+	const clear = () => {
+		for (const component of shown.reverse()) unmount(component);
+		shown = [];
 		document.body.innerHTML = '';
-		button = mount(Button, {
-			target: document.body,
-			props: { variant, children: markup('Aktion') },
-			context: new Map(inHeader ? [['page-header', true]] : [])
-		});
+	};
+	afterEach(clear);
+	const button = (variant: Variant, target: Element, context: Map<unknown, unknown>) =>
+		shown.push(mount(Button, { target, props: { variant, children: markup('Aktion') }, context }));
+	/** The classes of a button of that variant; each call unmounts what the one before mounted (#1633) */
+	const render = (variant: Variant, inHeader = true) => {
+		clear();
+		if (inHeader)
+			// the button is a child of the real header: the context is the one PageHeader sets
+			shown.push(
+				mount(PageHeader, {
+					target: document.body,
+					props: {
+						title: 'Anna Keller',
+						action: createRawSnippet(() => ({
+							render: () => '<span></span>',
+							setup: (slot) => void button(variant, slot, getAllContexts())
+						}))
+					}
+				})
+			);
+		else button(variant, document.body, new Map());
+		flushSync();
 		return classes(document.querySelector('button')!);
 	};
 
