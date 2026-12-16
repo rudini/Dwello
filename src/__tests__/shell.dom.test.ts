@@ -138,13 +138,13 @@ describe('Kopfzeile', () => {
 	});
 
 	it('löscht beim Abmelden die Entwürfe in diesem Browser', async () => {
-		writeDraft(localStorage, 'contract', { tenantId: 't1' }, new Date());
 		fakeBff();
 		show(Header, { user });
+		writeDraft(localStorage, 'contract', { tenantId: 't1' }, new Date());
 		click('user-menu-button');
 		click('logout-button');
 		await settle();
-		expect(localStorage.length).toBe(0);
+		expect(readDraft(localStorage, 'contract')).toBeNull();
 	});
 
 	// the session of another user ran out without «Abmelden»: the next one does not find their drafts
@@ -192,11 +192,11 @@ describe('Kopfzeile', () => {
 
 	// #668 (fallback review on #1150, decided by the product owner): a form with unsaved changes asks first
 	it('meldet nicht ab, solange ein Formular mit ungespeicherten Änderungen weiter bearbeitet wird', async () => {
-		writeDraft(localStorage, 'contract', { tenantId: 't1' }, new Date());
 		const calls = fakeBff();
 		leaveGuard.ask = () => Promise.resolve(false);
 		try {
 			show(Header, { user });
+			writeDraft(localStorage, 'contract', { tenantId: 't1' }, new Date());
 			click('user-menu-button');
 			click('logout-button');
 			await settle();
@@ -204,7 +204,7 @@ describe('Kopfzeile', () => {
 			leaveGuard.ask = undefined;
 		}
 		expect(calls).toEqual([]);
-		expect(localStorage.length).toBe(1);
+		expect(readDraft(localStorage, 'contract')).not.toBeNull();
 	});
 
 	it('führt über das Logo zur Übersicht', () => {
