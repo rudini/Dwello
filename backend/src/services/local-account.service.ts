@@ -80,11 +80,13 @@ export async function checkPassword(email: string, password: string): Promise<Si
 		.where(and(eq(localAccounts.id, account.id), or(isNull(localAccounts.lockedUntil), lte(localAccounts.lockedUntil, at))))
 		.returning({ failedAttempts: localAccounts.failedAttempts, lockedUntil: localAccounts.lockedUntil });
 	if (!attempt) {
-		const [{ lockedUntil }] = await db
+		const [row] = await db
 			.select({ lockedUntil: localAccounts.lockedUntil })
 			.from(localAccounts)
 			.where(eq(localAccounts.id, account.id));
-		throw locked(lockedUntil ?? until, address);
+		// a correct password lifted the lock in between, or the account is gone (code review C-2): asked anew
+		if (!row?.lockedUntil || row.lockedUntil.getTime() <= now) return checkPassword(email, password);
+		throw locked(row.lockedUntil, address);
 	}
 	if (await Bun.password.verify(password, account.passwordHash)) {
 		await db.update(localAccounts).set({ failedAttempts: 0, lockedUntil: null }).where(eq(localAccounts.id, account.id));
