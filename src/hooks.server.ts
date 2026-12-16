@@ -122,7 +122,7 @@ export const handle: Handle = ({ event, resolve }) =>
 			event,
 			resolve: async (event) => {
 				const response =
-					event.url.pathname.startsWith('/api/') && foreignId(event.params)
+					event.route?.id?.startsWith('/api/') && foreignId(event.params)
 						? json(NOT_FOUND, { status: 404 })
 						: await resolve(event, {
 								transformPageChunk: ({ html }) => html.replace('%lang%', locale)

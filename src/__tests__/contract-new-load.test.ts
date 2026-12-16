@@ -4,6 +4,8 @@ import allowed from '../../tests/contracts/categories-allowed.json';
 import contract from '../../tests/contracts/contract.json';
 import apartmentList from '../../tests/contracts/apartments.json';
 
+const OLD = '3f2a7c1e-9b4d-4e8a-a1c2-5d6e7f809a1b';
+
 describe('Neuer Mietvertrag laden', () => {
 	// A tenant just created must be in the list, however many tenants exist (the backend sends 50 by default)
 	it('lädt alle Mieter und Wohnungen zur Auswahl', async () => {
@@ -25,7 +27,7 @@ describe('Neuer Mietvertrag laden', () => {
 		const urls: string[] = [];
 		const fetch = (async (url: string) => {
 			urls.push(url);
-			if (url.endsWith('/contracts/c1')) return Response.json(contract);
+			if (url.endsWith(`/contracts/${OLD}`)) return Response.json(contract);
 			return Response.json(url.includes('categories') ? [] : { tenants: [], apartments: [] });
 		}) as typeof globalThis.fetch;
 		const from = (query: string) =>
@@ -33,9 +35,15 @@ describe('Neuer Mietvertrag laden', () => {
 				agreed: string[] | null;
 			}>;
 
-		expect((await from('?tenant=t1&start=2099-04-01&from=c1')).agreed).toEqual(contract.agreedCategoryIds);
-		expect(urls).toContain('http://localhost:3001/api/v1/contracts/c1');
+		expect((await from(`?tenant=t1&start=2099-04-01&from=${OLD}`)).agreed).toEqual(
+			contract.agreedCategoryIds
+		);
+		expect(urls).toContain(`http://localhost:3001/api/v1/contracts/${OLD}`);
 		expect((await from('?tenant=t1')).agreed).toBeNull();
+		// the id goes into the backend address: anything but a UUID asks for nothing
+		urls.length = 0;
+		expect((await from('?tenant=t1&from=..%2Fbuildings')).agreed).toBeNull();
+		expect(urls.filter((url) => /\/(contracts|buildings)\b/.test(url))).toEqual([]);
 	});
 
 	// #522: the form lists every umlagefähige category; a limit counting all categories hid some

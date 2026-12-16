@@ -4,6 +4,7 @@ import { error } from '@sveltejs/kit';
 import { roomsLabel, statusLabels } from '$lib/apartment';
 import type { ApartmentStatus } from '$lib/types';
 import { toTenantChoice } from '$lib/server/tenant';
+import { isUuid } from '$lib/server/uuid';
 import { agreeableCategories } from '$lib/server/category';
 
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
@@ -23,7 +24,7 @@ interface Apartment {
 
 // #368 (#407 point 3): a new contract from the old one of the same tenant starts with its agreed Nebenkosten
 async function agreedOf(fetch: typeof globalThis.fetch, contractId: string | null | undefined) {
-	if (!contractId) return null;
+	if (!isUuid(contractId)) return null; // it goes into the backend address
 	const response = await fetch(`${BACKEND_URL}/api/v1/contracts/${contractId}`);
 	return response.ok ? ((await response.json()).agreedCategoryIds as string[]) : null;
 }

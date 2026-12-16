@@ -310,31 +310,34 @@ describe('Adresse mit einer ID, die keine ist', () => {
 		expect(await fetched({ id })).toEqual({ sent: true, status: 200 });
 	});
 
-	it('beantwortet einen API-Aufruf mit 404, ohne ihn weiterzugeben', async () => {
-		const jwt = await generateJwt({
-			sub: 's-1',
-			email: 'verwalter@example.com',
-			name: 'Vera',
-			provider: 'google'
-		});
-		const url = new URL('http://localhost/api/tenants/x%2Fexport');
-		let resolved = false;
-		const response = await handle({
-			event: {
-				url,
-				params: { id: 'x/export' },
-				request: new Request(url),
-				cookies: { get: () => jwt },
-				locals: {}
-			},
-			resolve: async () => {
-				resolved = true;
-				return new Response('{}');
-			}
-		} as never);
+	// the router matches the decoded path: «/%61pi/» is an API call as well
+	for (const path of ['/api/tenants/x%2Fexport', '/%61pi/tenants/x%2Fexport'])
+		it(`beantwortet einen API-Aufruf mit 404, ohne ihn weiterzugeben (${path})`, async () => {
+			const jwt = await generateJwt({
+				sub: 's-1',
+				email: 'verwalter@example.com',
+				name: 'Vera',
+				provider: 'google'
+			});
+			const url = new URL(`http://localhost${path}`);
+			let resolved = false;
+			const response = await handle({
+				event: {
+					url,
+					route: { id: '/api/tenants/[id]' },
+					params: { id: 'x/export' },
+					request: new Request(url),
+					cookies: { get: () => jwt },
+					locals: {}
+				},
+				resolve: async () => {
+					resolved = true;
+					return new Response('{}');
+				}
+			} as never);
 
-		expect({ resolved, status: response.status }).toEqual({ resolved: false, status: 404 });
-	});
+			expect({ resolved, status: response.status }).toEqual({ resolved: false, status: 404 });
+		});
 });
 
 describe('Sicherheits-Header auf jeder Antwort (#1506)', () => {
