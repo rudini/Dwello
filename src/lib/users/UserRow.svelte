@@ -53,6 +53,10 @@
 		<div>
 			<dt class="text-ink-muted">{m.users_col_email()}</dt>
 			<dd class="break-all font-semibold text-ink" data-testid="user-email">{user.email}</dd>
+			<!-- #1688: the signed-in person finds their row (persona Helga) -->
+			{#if self}
+				<dd class="text-ink" data-testid="user-self">{m.users_self()}</dd>
+			{/if}
 		</div>
 		<div>
 			<dt class="text-ink-muted">{m.users_col_role()}</dt>

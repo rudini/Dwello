@@ -1422,6 +1422,13 @@ describe('API-Verträge der Berichtigung', () => {
 		}
 	});
 
+	// security audit (decided 16.12.2026): a Google address no Administrator added is refused
+	it('/users/me lehnt eine nicht hinzugefügte Adresse mit den Feldern von user-not-added.json ab', async () => {
+		const refused = await callApiAs(`nicht-hinzugefuegt-${crypto.randomUUID().slice(0, 8)}@example.com`, '/api/v1/users/me');
+		expect(refused.status).toBe(401);
+		expect(drift(await sample('user-not-added'), await refused.json())).toEqual([]);
+	});
+
 	// #1528: every change of a Betrachter
 	it('eine Änderung eines Betrachters liefert die Felder von viewer-read-only.json', async () => {
 		const email = `vertrag-${crypto.randomUUID().slice(0, 8)}@example.com`;

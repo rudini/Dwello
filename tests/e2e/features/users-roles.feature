@@ -6,12 +6,23 @@ Funktionalität: Benutzer und Rollen
 
   # #1527: der angemeldete Liegenschaftsverwalter ist Administrator (seine Adresse steht in ALLOWED_EMAILS).
   # Ein hinzugefügter Benutzer meldet sich mit dem Passwort an, das er über den Einladungslink festlegt, oder über
-  # Google, wenn der Betreiber seine Adresse in ALLOWED_EMAILS zugelassen hat.
+  # Google, wenn der Betreiber seine Adresse in ALLOWED_EMAILS zugelassen hat; nicht hinzugefügt lehnt Dwello ihn ab (#1688).
 
   Szenario: Benutzer öffnen
     Angenommen der Liegenschaftsverwalter ist auf den Einstellungen
     Wenn der Liegenschaftsverwalter die Benutzer öffnet
     Dann ist der Liegenschaftsverwalter auf der Seite "Benutzer"
+
+  # #1688: Persona Helga fand sich in der Liste nicht; die Kopfzeile zeigt den Namen, die Liste nur Adressen
+  Szenario: Die Benutzer zeigen dem Liegenschaftsverwalter, welche Zeile seine ist
+    Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Dann kennzeichnen die Benutzer die Zeile des Liegenschaftsverwalters mit "Das sind Sie"
+
+  # #1688: der erste Satz gilt immer; der Teil über Google nur, wo Dwello die Anmeldung mit Google anbietet, wie hier
+  # (ohne Google: users-page.dom.test.ts)
+  Szenario: Die Hilfe zur E-Mail-Adresse erklärt die Anmeldung mit Google, weil Dwello sie anbietet
+    Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"
+    Dann erklärt die Hilfe zur E-Mail-Adresse "Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt. Mit Google kann sie sich erst anmelden, wenn sie hier hinzugefügt ist. Ausserdem muss der Betreiber Ihrer Dwello-Installation ihre Adresse dafür zugelassen haben. Fehlt diese Zulassung, meldet sie sich mit dem Passwort an."
 
   Szenario: Benutzer hinzufügen
     Angenommen der Liegenschaftsverwalter ist auf der Seite "Benutzer"

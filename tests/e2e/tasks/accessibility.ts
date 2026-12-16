@@ -300,6 +300,7 @@ const states: Record<string, (example: Example, viewport: Viewport) => Activity>
 	'login-not-allowed': () => Wait.until(on.loginError),
 	// #1527: the users page, a Verwalter's look (signed in by leaveSessionFor) and the page of an Einladungslink
 	'login-deactivated': () => Wait.until(on.loginError),
+	'login-not-added': () => Wait.until(on.loginError),
 	'users-link': (example) => (actor) => actor.attemptsTo(createInvitation(example.user!.email), Wait.until(on.shown('users-link-value'))),
 	'users-confirm': (example) => (actor) => actor.attemptsTo(giveRole(example.user!.email, 'Verwalter'), Wait.until(confirmQuestion)),
 	'users-remove': (example) => (actor) => actor.attemptsTo(startRemoving(example.user!.email), Wait.until(confirmQuestion)),

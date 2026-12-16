@@ -23,6 +23,9 @@ export const LOGIN_ERRORS = {
 	},
 	get deactivated() {
 		return m.login_error_deactivated(); // #1527: by an Administrator
+	},
+	get not_added() {
+		return m.login_error_not_added(); // #1688: a Google address no Administrator added under «Benutzer»
 	}
 };
 

@@ -66,8 +66,8 @@ const page: Handle = async ({ event, resolve }) => {
 		// thrown: SvelteKit sends the deleted cookies with it, a Response built here would go without them
 		redirect(
 			303,
-			session.deactivated
-				? loginPage('deactivated')
+			session.reason
+				? loginPage(session.reason)
 				: `/login?redirectTo=${encodeURIComponent(pathname + search)}`
 		);
 	}

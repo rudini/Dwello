@@ -14,4 +14,7 @@ await client.connect();
 await client.query(
 	`INSERT INTO configuration (key, value) VALUES ('company_name', 'Muster Immobilien AG'), ('company_postal_code', '8001'), ('company_city', 'Zürich')`
 );
+// the tests' signed-in Administrator (helpers/auth.ts): a Google address with no row is refused while an installation has
+// an active Administrator (middleware/first-sign-in.ts), so the first test that adds one would lock it out
+await client.query(`INSERT INTO users (email, role) VALUES ('verwalter@example.com', 'administrator')`);
 await client.end();

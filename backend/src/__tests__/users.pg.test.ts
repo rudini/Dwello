@@ -8,6 +8,7 @@ import { db } from '../db/connection';
 import { auditLog, localAccounts, users } from '../db/schema';
 import { setLocalAccount } from '../services/local-account.service';
 import { leavesNoAdministrator } from '../services/user-change.service';
+import pg from 'pg';
 import { callApiAs, callPublic } from './helpers/auth';
 
 const created: string[] = [];
@@ -26,16 +27,60 @@ afterAll(async () => {
 	await db.delete(localAccounts).where(inArray(localAccounts.email, created));
 });
 
+// security audit (decided 16.12.2026): an address with no row is refused until an Administrator adds it, so it never
+// takes a role nobody gave it; only an installation without an active Administrator gets its first one this way
+const refusedAsNotAdded = async (email: string) => {
+	const response = await callApiAs(email, '/api/v1/users/me');
+	expect(response.status).toBe(401);
+	expect(((await response.json()) as { code: string }).code).toBe('USER_NOT_ADDED');
+	expect(await db.select().from(users).where(eq(users.email, email))).toEqual([]);
+};
+const withoutActiveAdministrators = async (run: () => Promise<void>) => {
+	const paused = await db.update(users).set({ active: false }).where(and(eq(users.role, 'administrator'), eq(users.active, true))).returning({ id: users.id });
+	try {
+		await run();
+	} finally {
+		if (paused.length) await db.update(users).set({ active: true }).where(inArray(users.id, paused.map(({ id }) => id)));
+	}
+};
+
 describe('Rolle bei der ersten Anmeldung', () => {
-	it('macht eine Adresse aus ALLOWED_EMAILS zum Administrator', async () => {
+	it('weist eine Adresse aus ALLOWED_EMAILS ab, die kein Administrator hinzugefügt hat', async () => {
 		const email = address('liste');
 		process.env.ALLOWED_EMAILS = `andere@example.com, ${email}`;
-		expect(await me(email)).toEqual({ email, role: 'administrator' });
+		await refusedAsNotAdded(email);
 	});
 
-	it('macht in der Entwicklung ohne ALLOWED_EMAILS jede Adresse zum Administrator', async () => {
-		const email = address('entwicklung');
-		expect(await me(email)).toEqual({ email, role: 'administrator' });
+	it('weist auch in der Entwicklung ohne ALLOWED_EMAILS eine Adresse ab, die kein Administrator hinzugefügt hat', async () => {
+		await refusedAsNotAdded(address('entwicklung'));
+	});
+
+	it('macht die erste Adresse einer Installation ohne aktiven Administrator zum Administrator', async () => {
+		const email = address('einrichtung');
+		await withoutActiveAdministrators(async () => {
+			expect(await me(email)).toEqual({ email, role: 'administrator' });
+		});
+	});
+
+	// code review 1688-1 C-1, security review 1688-1: a first sign-in waits for one under way (the users' lock, as
+	// user-change.service.ts), so of two at the same time only the first becomes Administrator
+	it('macht eine erste Anmeldung nicht zum Administrator, während eine andere gerade Administrator wird', async () => {
+		const [first, second] = [address('zuerst'), address('gleichzeitig')];
+		await withoutActiveAdministrators(async () => {
+			const other = new pg.Client({ connectionString: process.env.DATABASE_URL });
+			await other.connect();
+			try {
+				await other.query('begin');
+				await other.query(`select pg_advisory_xact_lock(hashtext('dwello.users'))`);
+				await other.query(`insert into users (email, role) values ($1, 'administrator')`, [first]);
+				const answer = callApiAs(second, '/api/v1/users/me');
+				await Bun.sleep(200);
+				await other.query('commit');
+				expect((await answer).status).toBe(401);
+			} finally {
+				await other.end();
+			}
+		});
 	});
 
 	// code review 1527-1 C-2: ALLOWED_EMAILS limits only Google; a Konto mit Passwort is the operator's

@@ -3,7 +3,7 @@
  * reactivating and removing a user are entries of their own (real PostgreSQL database)
  */
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/connection';
 import { auditLog, categories, localAccounts, users } from '../db/schema';
@@ -13,7 +13,8 @@ import { callApiAs, callPublic } from './helpers/auth';
 type Entry = { id: string; action: string; user: string | null; details: Record<string, unknown> };
 
 const token = crypto.randomUUID().slice(0, 8);
-// no ALLOWED_EMAILS in the tests: an address signing in for the first time is an Administrator (middleware/roles.ts)
+// the signed-in Administrator has a row; an address without one is entered only in the demo, or as an installation's
+// first Administrator (middleware/first-sign-in.ts)
 const admin = `admin-${token}@example.com`;
 const verwalter = `verwalter-${token}@example.com`;
 const added = `neu-${token}@example.com`;
@@ -23,6 +24,9 @@ const send = (email: string, method: string, path: string, body?: object) =>
 const entries = async (): Promise<Entry[]> => ((await (await send(admin, 'GET', '/api/v1/audit-log')).json()) as { data: Entry[] }).data;
 const naming = async (text: string) => (await entries()).filter((entry) => JSON.stringify(entry.details).includes(text));
 
+beforeAll(async () => {
+	await db.insert(users).values({ email: admin, role: 'administrator' });
+});
 afterAll(async () => {
 	await db.delete(auditLog).where(sql`${auditLog.details}::text like ${`%${token}%`} or ${auditLog.userEmail}::text like ${`%${token}%`}`);
 	await db.delete(categories).where(eq(categories.name, `Gartenpflege ${token}`));
@@ -98,13 +102,18 @@ describe('Einträge der Benutzerverwaltung', () => {
 
 // Fachprüfung 1529-1 V-1 (product owner 2026-12-08): a user Dwello enters itself gets an entry naming that person
 describe('Benutzer, die Dwello selbst einträgt', () => {
-	it('hält die erste Anmeldung einer zugelassenen Adresse fest, mit der Person als Benutzer', async () => {
+	it('hält die erste Anmeldung eines Besuchers der Demo fest, mit der Person als Benutzer', async () => {
 		const first = `erste-${token}@example.com`;
-		await send(first, 'GET', '/api/v1/users/me');
-		await send(first, 'GET', '/api/v1/users/me');
+		process.env.ALLOWED_EMAILS = '*';
+		try {
+			await send(first, 'GET', '/api/v1/users/me');
+			await send(first, 'GET', '/api/v1/users/me');
+		} finally {
+			delete process.env.ALLOWED_EMAILS;
+		}
 
 		expect((await naming(first)).map(({ action, user, details }) => ({ action, user, details }))).toEqual([
-			{ action: 'user_added_sign_in', user: first, details: { email: first, role: 'administrator' } }
+			{ action: 'user_added_sign_in', user: first, details: { email: first, role: 'manager' } }
 		]);
 		await db.delete(users).where(eq(users.email, first));
 	});
