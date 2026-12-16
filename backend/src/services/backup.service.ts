@@ -48,6 +48,8 @@ async function withClient<T>(url: string, work: (client: Queryable) => Promise<T
 	}
 }
 
+type ConfirmedCode = { public_key: string; salt: string; mac_key: string | null; confirmed_at: Date };
+
 /** The newest confirmed code; none before 0038 or before the landlord confirmed one */
 const confirmedCode = (client: Queryable) =>
 	client
@@ -60,9 +62,7 @@ const confirmedCode = (client: Queryable) =>
 							`SELECT public_key, salt, to_jsonb(b) ->> 'mac_key' AS mac_key, confirmed_at FROM backup_codes b
 								WHERE confirmed_at IS NOT NULL ORDER BY confirmed_at DESC LIMIT 1`
 						)
-					).rows[0] as
-						| { public_key: string; salt: string; mac_key: string | null; confirmed_at: Date }
-						| undefined)
+					).rows[0] as ConfirmedCode | undefined)
 				: undefined
 		);
 
@@ -144,7 +144,11 @@ async function backUp(url: string, dir: string, secrets: Secrets, now: Date) {
 		try {
 			// a run that was cut off (a restart, a full disk) leaves its half file; gone before it fills the disk again
 			for (const half of await readdir(dir)) if (half.endsWith('.backup.part')) await unlink(join(dir, half));
-			const dump = spawn('pg_dump', ['--format=custom', '--no-owner', '--no-acl'], { env: pgEnv(url) });
+			// without the rows of the codes: a new code waiting for its confirmation would be in it in plain text (the head
+			// carries the code the Sicherung is made with instead)
+			const dump = spawn('pg_dump', ['--format=custom', '--no-owner', '--no-acl', '--exclude-table-data=backup_codes'], {
+				env: pgEnv(url)
+			});
 			let stderr = '';
 			dump.stderr.on('data', (chunk) => (stderr += chunk));
 			const exited = new Promise<number>((resolve, reject) =>
@@ -153,7 +157,7 @@ async function backUp(url: string, dir: string, secrets: Secrets, now: Date) {
 			// its end, also a missing pg_dump, is then no longer the cause (718b review 2, C-14)
 			stopDump = () => (dump.kill(), exited.then(() => {}, () => {}));
 			const head = Buffer.from(
-				JSON.stringify({ version: 1, createdAt: now.toISOString(), secrets })
+				JSON.stringify({ version: 1, createdAt: now.toISOString(), secrets, code })
 			);
 			const length = Buffer.alloc(4);
 			length.writeUInt32BE(head.length);
@@ -207,7 +211,7 @@ export async function restoreBackup(
 		await decryptFile(join(work, 'backup'), code, join(work, 'plain'), confirmUnsigned);
 		await rm(join(work, 'backup'));
 		const head = await readHead(join(work, 'plain'));
-		const { secrets } = JSON.parse(head.toString()) as { secrets: Secrets };
+		const { secrets, code: madeWith } = JSON.parse(head.toString()) as { secrets: Secrets; code?: ConfirmedCode };
 		// the code in force stays in force: the landlord's newest Notfallblatt opens the Sicherungen that follow (#953)
 		const inForce = await withClient(url, confirmedCode);
 		await withClient(url, (client) =>
@@ -240,13 +244,15 @@ export async function restoreBackup(
 			await chmod(path, 0o400);
 		}
 		await migrate(url, migrations);
-		if (inForce)
-			await withClient(url, (client) =>
-				client.query(
-					'INSERT INTO backup_codes (public_key, salt, mac_key, confirmed_at) SELECT $1, $2, $3, $4 WHERE NOT EXISTS (SELECT 1 FROM backup_codes WHERE confirmed_at >= $4)',
-					[inForce.public_key, inForce.salt, inForce.mac_key, inForce.confirmed_at]
-				)
-			);
+		// the code the Sicherung was made with (an older one has it in its table), then the one in force if newer
+		for (const kept of [madeWith, inForce])
+			if (kept)
+				await withClient(url, (client) =>
+					client.query(
+						'INSERT INTO backup_codes (public_key, salt, mac_key, confirmed_at) SELECT $1, $2, $3, $4 WHERE NOT EXISTS (SELECT 1 FROM backup_codes WHERE confirmed_at >= $4)',
+						[kept.public_key, kept.salt, kept.mac_key, kept.confirmed_at]
+					)
+				);
 	} finally {
 		await rm(work, { recursive: true, force: true });
 	}

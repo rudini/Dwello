@@ -101,6 +101,28 @@ describe('Sicherung', () => {
 		if (process.getuid!() === 0) for (const name of ['encryption_key', 'jwt_secret']) expect((await stat(join(keys, name))).uid).toBe(1000);
 	}, 60_000);
 
+	// a Sicherung made while a new code waits for its confirmation opens with the old one: the new one is not in it
+	it('nimmt einen noch nicht bestätigten neuen Wiederherstellungscode nicht in die Sicherung auf', async () => {
+		const { name, code } = await secured();
+		const pending = generateCode();
+		const { publicKey, salt } = await recipientOf(pending);
+		await query(name, 'INSERT INTO backup_codes (public_key, salt, pending_code) VALUES ($1, $2, $3)', [
+			publicKey.toString('base64'),
+			salt.toString('base64'),
+			pending
+		]);
+		const file = await createBackup(`${server}/${name}`, await folder(), secrets);
+
+		const empty = await database();
+		await restoreBackup(file, code, `${server}/${empty}`, await folder(), migrations);
+		expect(await query(empty, 'SELECT pending_code FROM backup_codes WHERE pending_code IS NOT NULL')).toEqual([]);
+		// restored into a new installation, it keeps the code it was made with: the next Sicherung opens with it
+		const next = await createBackup(`${server}/${empty}`, await folder(), secrets);
+		const again = await database();
+		await restoreBackup(next, code, `${server}/${again}`, await folder(), migrations);
+		expect(await query(again, 'SELECT name FROM buildings')).toEqual([{ name: 'Lindenhof' }]);
+	}, 60_000);
+
 	it('ersetzt bei der Wiederherstellung den neueren Stand und zieht spätere Migrationen nach', async () => {
 		// a Sicherung of the release before 0037, restored by this one
 		const older = await mkdtemp(join(tmpdir(), 'dwello-migrations-'));
