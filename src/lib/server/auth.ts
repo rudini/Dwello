@@ -61,11 +61,15 @@ export async function generateJwt(user: JwtPayload): Promise<string> {
 }
 
 /** #1701: the backend ends this session, so a copy of its cookie no longer works; false when it could not */
-export const endBackendSession = (fetch: typeof globalThis.fetch) =>
-	fetch(`${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/auth/logout`, { method: 'POST' }).then(
-		(response) => response.ok,
-		() => false
-	);
+export async function endBackendSession(fetch: typeof globalThis.fetch): Promise<boolean> {
+	const once = () =>
+		fetch(`${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/auth/logout`, { method: 'POST' }).then(
+			(response) => response.ok,
+			() => false
+		);
+	// a failed call is tried once more (security review 1701)
+	return (await once()) || once();
+}
 
 /**
  * Verify and decode a JWT token

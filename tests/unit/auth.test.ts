@@ -16,6 +16,7 @@ import {
 	setOAuthStateCookie,
 	validateOAuthState,
 	generateOAuthState,
+	endBackendSession,
 	type JwtPayload
 } from '$lib/server/auth';
 
@@ -411,5 +412,22 @@ describe('OAuth State Management', () => {
 
 			expect(result).toBe(false);
 		});
+	});
+});
+
+// security review 1701: a failed call to end the session in the backend is tried once more
+describe('endBackendSession', () => {
+	it('versucht es nach einem Fehler noch einmal', async () => {
+		const fetch = vi.fn().mockRejectedValueOnce(new Error('reset')).mockResolvedValueOnce(new Response('{"ended":true}'));
+
+		expect(await endBackendSession(fetch)).toBe(true);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it('meldet false, wenn auch der zweite Versuch scheitert', async () => {
+		const fetch = vi.fn().mockResolvedValue(new Response('', { status: 503 }));
+
+		expect(await endBackendSession(fetch)).toBe(false);
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });
