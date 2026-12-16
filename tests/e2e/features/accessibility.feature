@@ -21,6 +21,7 @@ Funktionalität: Barrierefreiheit
       | login                  | login-error         |
       | login                  | login-not-allowed   |
       | login                  | login-deactivated   |
+      | login                  | login-not-added     |
       | login                  | login-password      |
       | login                  | login-password-error |
       | login                  | login-locked        |
