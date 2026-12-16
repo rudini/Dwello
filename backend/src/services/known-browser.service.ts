@@ -3,7 +3,7 @@
  * known: its failed attempts count for it alone, and the lock of the account after wrong passwords from unknown
  * browsers does not stop it. Its token (cookie «dwello_device») is a random value and a check value bound to the
  * account and its password version. The counts of known browsers, and of addresses without an account, stay in memory only.
- * TODO(fachlich prüfen, #1702): the terms «Bekannter Browser», «Sitzung» and the row «Sperre (Anmeldung)».
+ * Terms: «Bekannter Browser», «Sitzung», «Sperre (Anmeldung)» in UBIQUITOUS_LANGUAGE.md (#1702).
  */
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { JWT_SECRET } from '../middleware/auth';
