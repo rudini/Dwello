@@ -1,7 +1,8 @@
 /**
  * Konto mit Passwort (#576): the account the Betreiber creates with `bun run account`, and the check of a sign-in.
  * The password is kept only as Argon2id hash (Bun.password); after 5 failed attempts sign-in is locked for 15
- * minutes (Sperre). An unknown address is refused like a wrong password and never locked (decided in #576).
+ * minutes (Sperre). An unknown address is refused and locked like a wrong password (#1701), a known browser counts
+ * for itself (known-browser.service.ts).
  */
 
 import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
@@ -9,10 +10,8 @@ import { z } from 'zod';
 import { db } from '../db/connection';
 import { localAccounts, users } from '../db/schema';
 import { CodedError } from './coded-error';
-import { browserToken, checkCounted, knownBrowser } from './known-browser.service';
+import { browserToken, checkCounted, knownBrowser, LOCK_MS, MAX_FAILED_ATTEMPTS } from './known-browser.service';
 
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCK_MS = 15 * 60_000;
 export const MIN_PASSWORD_LENGTH = 8;
 
 // a hash to check unknown addresses against, so they take as long as a known one
@@ -71,7 +70,7 @@ export async function checkPassword(email: string, password: string, browser?: s
 			},
 			refusal(address)
 		);
-	const nonce = knownBrowser(account.id, browser);
+	const nonce = knownBrowser(passwordOf(account), browser);
 	if (nonce)
 		return checkCounted(`browser:${nonce}`, async () => (await Bun.password.verify(password, account.passwordHash)) && signedIn(account, nonce), refusal(address));
 	// the attempt is counted, and the account locked at the limit, in one statement before the password is checked:
@@ -108,6 +107,10 @@ export async function checkPassword(email: string, password: string, browser?: s
 	throw invalid();
 }
 
+/** The account and its password version a browser token is bound to: a new password makes every browser unknown
+ * (security review 1701) */
+const passwordOf = (account: typeof localAccounts.$inferSelect) => `${account.id}:${account.passwordChangedAt.getTime()}`;
+
 const invalid = () => new CodedError('INVALID_CREDENTIALS', 'E-Mail-Adresse oder Passwort stimmen nicht.');
 
 /** #1701: the refusal of an attempt counted in memory (known-browser.service.ts), with the end of a lock */
@@ -127,7 +130,7 @@ async function signedIn(account: typeof localAccounts.$inferSelect, nonce?: stri
 		email: account.email,
 		name: account.email,
 		passwordVersion: account.passwordChangedAt.getTime(),
-		browser: browserToken(account.id, nonce)
+		browser: browserToken(passwordOf(account), nonce)
 	};
 }
 

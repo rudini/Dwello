@@ -141,6 +141,16 @@ describe('lokales Konto', () => {
 			for (const browser of [foreign, `${crypto.randomUUID()}.erfunden`])
 				expect((await signIn(email, 'richtiges-Passwort', browser)).status).toBe(423);
 		});
+
+		it('ist nach einem neuen Passwort nicht mehr bekannt', async () => {
+			const email = newEmail();
+			await account(email);
+			const browser = await browserOf(await signIn(email, 'richtiges-Passwort'));
+			await account(email, 'neues-Passwort');
+			for (let attempt = 0; attempt < 5; attempt++) await signIn(email, 'falsch');
+
+			expect((await signIn(email, 'neues-Passwort', browser)).status).toBe(423);
+		});
 	});
 
 	it('nimmt eine Anmeldung mit Passwort ins Protokoll unter «Einstellungen» auf', async () => {
