@@ -4,7 +4,7 @@ import Header from '$lib/ui/Header.svelte';
 import MobileNav from '$lib/ui/MobileNav.svelte';
 import Footer from '$lib/ui/Footer.svelte';
 import { closeMobileNav, mobileNavOpen } from '$lib/stores/navigation';
-import { leaveGuard, writeDraft } from '$lib/wizard-draft';
+import { leaveGuard, readDraft, writeDraft } from '$lib/wizard-draft';
 import { byTestId, click, fakeBff, settle, show } from './helpers/dom';
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
 
@@ -145,6 +145,15 @@ describe('Kopfzeile', () => {
 		click('logout-button');
 		await settle();
 		expect(localStorage.length).toBe(0);
+	});
+
+	// the session of another user ran out without «Abmelden»: the next one does not find their drafts
+	it('verwirft die Entwürfe eines anderen Benutzers, bevor eine Seite sie liest', () => {
+		localStorage.clear();
+		show(Header, { user: { ...user, sub: 'u2' } });
+		writeDraft(localStorage, 'contract', { tenantId: 't1' }, new Date());
+		show(Header, { user });
+		expect(readDraft(localStorage, 'contract')).toBeNull();
 	});
 
 	// #1434 (decided by the product owner): a refused sign-out does not pretend the landlord is signed out
