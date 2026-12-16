@@ -19,6 +19,7 @@ export interface JwtPayload {
 	auth_time?: number; // the sign-in, kept by every refresh: a new password ends the sessions from before (code review 576 C-2)
 	pwv?: number; // a Konto mit Passwort: the version of the password the sign-in checked, kept by every refresh
 	signed_in_at?: number; // when Dwello began the session, kept by every refresh: it ends with a deactivation (backend roles.ts)
+	sid?: string; // #1701: the session, kept by every refresh: «Abmelden» ends it in the backend
 }
 
 /**
@@ -46,6 +47,7 @@ export async function generateJwt(user: JwtPayload): Promise<string> {
 		provider: user.provider,
 		auth_time: user.auth_time ?? Math.floor(Date.now() / 1000),
 		signed_in_at: user.signed_in_at ?? Math.floor(Date.now() / 1000),
+		sid: user.sid ?? crypto.randomUUID(),
 		...(user.pwv === undefined ? {} : { pwv: user.pwv })
 	})
 		.setProtectedHeader({ alg: jwtConfig.algorithm })
@@ -57,6 +59,13 @@ export async function generateJwt(user: JwtPayload): Promise<string> {
 
 	return jwt;
 }
+
+/** #1701: the backend ends this session, so a copy of its cookie no longer works; false when it could not */
+export const endBackendSession = (fetch: typeof globalThis.fetch) =>
+	fetch(`${process.env.BACKEND_URL || 'http://localhost:3001'}/api/v1/auth/logout`, { method: 'POST' }).then(
+		(response) => response.ok,
+		() => false
+	);
 
 /**
  * Verify and decode a JWT token

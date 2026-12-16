@@ -94,6 +94,18 @@ describe('JWT Generation and Verification', () => {
 		});
 	});
 
+	// #1701: «Abmelden» ends one session on the server, named by its identifier, which every renewal keeps
+	describe('Sitzungskennung', () => {
+		it('gibt jeder Anmeldung eine eigene Kennung und behält sie bei der Verlängerung', async () => {
+			const first = (await verifyJwt(await generateJwt(testUser))).sid;
+			const second = (await verifyJwt(await generateJwt(testUser))).sid;
+
+			expect(first).toMatch(/^[0-9a-f-]{36}$/);
+			expect(second).not.toBe(first);
+			expect((await verifyJwt(await generateJwt({ ...testUser, sid: first }))).sid).toBe(first);
+		});
+	});
+
 	describe('verifyJwt', () => {
 		it('should verify a valid token', async () => {
 			const token = await generateJwt(testUser);

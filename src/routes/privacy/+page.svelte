@@ -128,7 +128,9 @@
 						]
 					: []),
 				...data.providers.flatMap((provider) => signIn[provider]?.() ?? []),
-				{ text: m.privacy_login_log() }
+				{ text: m.privacy_login_log() },
+				// #1701: what «Abmelden» stores on the server (fach review 1701 R-2, R-3)
+				{ text: m.privacy_login_signout({ lifetime: lifetime(data.sessionSeconds) }) }
 			]
 		},
 		{

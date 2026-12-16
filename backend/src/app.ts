@@ -29,6 +29,7 @@ import { dataExportRoutes } from './routes/data-export';
 import { accessKeyRoutes } from './routes/access-keys';
 import { callApiWith, mcpRoutes } from './routes/mcp';
 import { localAccountRoutes, passwordSignInRoutes, setupRoutes } from './routes/local-accounts';
+import { sessionRoutes } from './routes/session';
 import { authMiddleware } from './middleware/auth';
 import { mailTransportName } from './mail';
 import { refusal } from './services/coded-error';
@@ -122,6 +123,7 @@ export const app = new Elysia()
 	// Everything below requires a valid JWT
 	.use(authMiddleware)
 	.use(localAccountRoutes)
+	.use(sessionRoutes)
 	.use(userRoutes)
 	.use(backupRoutes)
 	.use(updateRoutes)

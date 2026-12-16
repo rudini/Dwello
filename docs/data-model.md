@@ -594,6 +594,16 @@ demo (`ALLOWED_EMAILS=*`). There is always one active Administrator: a change th
 (`local_accounts`) with the same address. Migration `0051_users.sql`: every Konto mit Passwort of an existing
 installation becomes an active Administrator. `sessions_from`: migration `0055_users_sessions_from.sql`; `invited_by`: `0056_grant_creators.sql`, its link ends once that Administrator is deactivated or gets another role (#1685).
 
+### ended_sessions (abgemeldete Sitzungen, #1701)
+
+```sql
+sid         UUID PRIMARY KEY                     -- the session (JWT claim sid, kept by every renewal)
+ended_at    TIMESTAMPTZ NOT NULL DEFAULT now()   -- when «Abmelden» ended it
+expires_at  TIMESTAMPTZ NOT NULL                 -- the sign-out plus the session's lifetime (JWT_EXPIRY)
+```
+
+The backend refuses a session whose identifier is here, also its renewal (`middleware/auth.ts`); the table is declared in `services/session.service.ts`, its only reader and writer. A row is deleted once it expires: no session renewed before the sign-out lasts longer. Migration `0057_ended_sessions.sql`.
+
 ### ki_settings (KI-Einstellung, #580)
 
 ```sql

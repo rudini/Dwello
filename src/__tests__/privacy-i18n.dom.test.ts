@@ -102,3 +102,22 @@ describe('Datenschutzerklärung zur Anmeldung und zu den Benutzern', () => {
 		expect(m.privacy_users_2({}, { locale })).toContain(users[locale]);
 	});
 });
+
+// #1701: the texts the domain review gave word for word (fach review 1701 R-2, R-3)
+describe('Datenschutzerklärung zum Abmelden', () => {
+	const signOut = {
+		de: "«Abmelden» beendet die Sitzung dieses Browsers; in anderen Browsern und auf anderen Geräten bleiben Sie angemeldet. Damit niemand eine beendete Sitzung weiterverwendet, etwa mit einem kopierten Cookie, speichert Dwello die zufällige Kennung der Sitzung und den Zeitpunkt der Abmeldung, ohne E-Mail-Adresse und ohne Kennung des Kontos, und löscht beides {lifetime} nach der Abmeldung.",
+		fr: "«\u00a0Se déconnecter\u00a0» met fin à la session de ce navigateur\u00a0; dans les autres navigateurs et sur les autres appareils, vous restez connecté. Pour que personne ne réutilise une session terminée, par exemple avec un cookie copié, Dwello enregistre l’identifiant aléatoire de la session et le moment de la déconnexion, sans adresse e-mail ni identifiant du compte, et efface les deux {lifetime} après la déconnexion.",
+		it: "«Disconnettersi» termina la sessione di questo browser; negli altri browser e sugli altri dispositivi resta connesso. Affinché nessuno riutilizzi una sessione terminata, per esempio con un cookie copiato, Dwello salva l’identificativo casuale della sessione e il momento della disconnessione, senza indirizzo e-mail e senza identificativo dell’account, e cancella entrambi {lifetime} dopo la disconnessione.",
+		en: "«Sign out» ends the session of this browser; in other browsers and on other devices you stay signed in. So that nobody keeps using an ended session, for example with a copied cookie, Dwello stores the session’s random identifier and the time of the sign-out, without the email address and without the account’s identifier, and deletes both {lifetime} after the sign-out."
+	};
+
+	it.each(['de', 'fr', 'it', 'en'] as const)('sagt auf %s, was Dwello vom Abmelden speichert und wie lange', (locale) => {
+		expect(m.privacy_login_signout({ lifetime: '{lifetime}' }, { locale })).toBe(signOut[locale]);
+	});
+
+	it('nennt die Dauer der Sitzung auf der Seite', () => {
+		show(PrivacyPage, { data: { recipient: null, providers: [], sessionSeconds: 604800 } } as never);
+		expect(document.body.textContent).toContain('und löscht beides 7 Tage nach der Abmeldung.');
+	});
+});
