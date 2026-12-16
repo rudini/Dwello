@@ -2,6 +2,7 @@ import { m } from '$lib/paraglide/messages';
 import { getLocale } from '$lib/paraglide/runtime';
 import { fail, redirect, type Cookies } from '@sveltejs/kit';
 import { generateJwt, setSessionCookie, setXsrfToken } from './auth';
+import { cookieConfig } from './jwt-config';
 import { logOAuthEvent } from './error-handler';
 import { recordLogin, safeTarget } from './login-flow';
 import { getConfiguredProviders } from './oauth';
@@ -42,7 +43,7 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 	const response = await fetch(API, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ email, password })
+		body: JSON.stringify({ email, password, browser: cookies.get(BROWSER) })
 	}).catch(() => null);
 	if (response?.status === 401) return fail(400, { email, error: m.login_error_invalid() });
 	if (response?.status === 423) {
@@ -57,9 +58,16 @@ export async function signInWithPassword(fetch: Fetch, cookies: Cookies, form: F
 		});
 	// a failing backend is neither a wrong password nor a Sperre, and the backend counted no failed attempt
 	if (!response?.ok) return fail(502, { email, error: m.login_error_failed() });
-	await startSession(await response.json(), fetch, cookies);
+	const account = await response.json();
+	// #1701: this browser is known from now on, 365 days from its last right password; only the sign-in reads it
+	cookies.set(BROWSER, account.browser, { ...BROWSER_COOKIE, secure: cookieConfig.secure });
+	await startSession(account, fetch, cookies);
 	redirect(303, safeTarget(form.get('redirectTo') as string | null));
 }
+
+/** #1701: the cookie of a known browser (fach review 1701 R-1: privacy statement, privacy_cookies_7) */
+const BROWSER = 'dwello_device';
+const BROWSER_COOKIE = { path: '/login', httpOnly: true, sameSite: 'strict', maxAge: 365 * 24 * 60 * 60 } as const;
 
 /** The session of a Konto mit Passwort, as after OAuth, in the Protokoll des Servers too (fach review 576 R-8, 577 R-4) */
 export async function startSession(

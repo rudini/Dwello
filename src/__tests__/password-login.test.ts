@@ -15,10 +15,12 @@ type Backend = (url: string, init?: RequestInit) => Response;
 
 const cookieJar = () => {
 	const jar = new Map<string, string>();
+	const options = new Map<string, object>();
 	return {
 		jar,
+		options,
 		cookies: {
-			set: (name: string, value: string) => jar.set(name, value),
+			set: (name: string, value: string, set: object = {}) => (jar.set(name, value), options.set(name, set)),
 			get: (name: string) => jar.get(name),
 			delete: (name: string) => jar.delete(name)
 		}
@@ -31,8 +33,9 @@ const open = (page: string, backend: Backend = () => Response.json(available)) =
 		fetch: async (url: string, init?: RequestInit) => backend(url, init)
 	} as never) as Promise<Record<string, unknown>>;
 
-async function signIn(backend: Backend, redirectTo = '') {
-	const { jar, cookies } = cookieJar();
+async function signIn(backend: Backend, redirectTo = '', device?: string) {
+	const { jar, options, cookies } = cookieJar();
+	if (device) jar.set('dwello_device', device);
 	const body = new FormData();
 	body.set('email', 'helga@example.ch');
 	body.set('password', 'ein-Passwort');
@@ -52,7 +55,7 @@ async function signIn(backend: Backend, redirectTo = '') {
 	} catch (thrown) {
 		result = thrown;
 	}
-	return { result, jar, calls };
+	return { result, jar, options, calls };
 }
 
 const answering =
@@ -243,6 +246,23 @@ describe('Anmeldung mit Passwort', () => {
 			status: 502,
 			data: { error: 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' }
 		});
+	});
+});
+
+// #1701 (decided by the product owner): the browser of a right password is known from then on (cookie «dwello_device»)
+describe('Bekannter Browser', () => {
+	it('merkt sich den Browser nach der richtigen Anmeldung, nur für die Anmeldeseite, 365 Tage', async () => {
+		const { jar, options } = await signIn(answering(200, account));
+
+		expect(jar.get('dwello_device')).toBe(account.browser);
+		expect(options.get('dwello_device')).toMatchObject({ path: '/login', httpOnly: true, maxAge: 365 * 24 * 60 * 60 });
+		expect(await verifyJwt(jar.get('dwello_session')!)).not.toHaveProperty('browser');
+	});
+
+	it('nennt dem Backend den bekannten Browser', async () => {
+		const { calls } = await signIn(answering(200, account), '', 'bekannter-browser');
+
+		expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({ browser: 'bekannter-browser' });
 	});
 });
 

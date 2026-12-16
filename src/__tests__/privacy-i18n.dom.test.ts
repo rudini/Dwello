@@ -121,3 +121,24 @@ describe('Datenschutzerklärung zum Abmelden', () => {
 		expect(document.body.textContent).toContain('und löscht beides 7 Tage nach der Abmeldung.');
 	});
 });
+
+// #1701: the cookie of a known browser, word for word as the domain review gave it (fach review 1701 R-1)
+describe('Datenschutzerklärung zum bekannten Browser', () => {
+	const cookie = {
+		de: "Melden Sie sich mit einem Konto mit Passwort an, setzt Dwello «dwello_device»; JavaScript kann es nicht lesen. Es enthält einen Zufallswert und einen Prüfwert, der es an Ihr Konto bindet, aber weder Namen noch E-Mail-Adresse. Damit erkennt Dwello diesen Browser wieder: Fehlversuche von hier zählen nur für diesen Browser, und eine Sperre nach Fehlversuchen aus anderen Browsern hindert Sie hier nicht an der Anmeldung. Diese Fehlversuche hält Dwello nur im Arbeitsspeicher des Servers, nicht in der Datenbank. Das Cookie gilt 365 Tage ab der letzten Anmeldung mit Passwort in diesem Browser und bleibt auch nach «Abmelden». Lehnen Sie es ab oder löschen Sie es, können Sie sich trotzdem anmelden; Dwello kennt diesen Browser dann nicht: Fehlversuche zählen für Ihr Konto, und eine Sperre gilt auch hier. Löschen Sie es an einem Computer, den auch andere benutzen.",
+		fr: "Si vous vous connectez avec un compte avec mot de passe, Dwello place «\u00a0dwello_device\u00a0»\u00a0; JavaScript ne peut pas le lire. Il contient une valeur aléatoire et une valeur de contrôle qui le lie à votre compte, mais ni nom ni adresse e-mail. Dwello reconnaît ainsi ce navigateur\u00a0: les tentatives échouées faites ici ne comptent que pour ce navigateur, et un blocage dû à des tentatives échouées depuis d’autres navigateurs ne vous empêche pas de vous connecter ici. Dwello garde ces tentatives échouées uniquement dans la mémoire vive du serveur, pas dans la base de données. Le cookie est valable 365 jours à compter de la dernière connexion avec mot de passe dans ce navigateur et reste aussi après «\u00a0Se déconnecter\u00a0». Si vous le refusez ou le supprimez, vous pouvez quand même vous connecter\u00a0; Dwello ne connaît alors pas ce navigateur\u00a0: les tentatives échouées comptent pour votre compte, et un blocage s’applique aussi ici. Supprimez-le sur un ordinateur que d’autres utilisent aussi.",
+		it: "Se accede con un account con password, Dwello imposta «dwello_device»; JavaScript non può leggerlo. Contiene un valore casuale e un valore di controllo che lo lega al suo account, ma né nome né indirizzo e-mail. Così Dwello riconosce questo browser: i tentativi falliti fatti da qui contano solo per questo browser, e un blocco dovuto a tentativi falliti da altri browser non le impedisce di accedere da qui. Dwello tiene questi tentativi falliti solo nella memoria di lavoro del server, non nella banca dati. Il cookie vale 365 giorni dall’ultimo accesso con password in questo browser e rimane anche dopo «Disconnettersi». Se lo rifiuta o lo cancella, può comunque accedere; Dwello non conosce allora questo browser: i tentativi falliti contano per il suo account, e un blocco vale anche qui. Lo cancelli su un computer che usano anche altri.",
+		en: "If you sign in with a password account, Dwello sets «dwello_device»; JavaScript cannot read it. It holds a random value and a check value that ties it to your account, but no name and no email address. With it Dwello recognises this browser: failed attempts from here count for this browser only, and a lock after failed attempts from other browsers does not stop you from signing in here. Dwello keeps these failed attempts only in the server’s memory, not in the database. The cookie lasts 365 days from the last sign-in with a password in this browser and stays after «Sign out» too. If you refuse or delete it, you can still sign in; Dwello then does not know this browser: failed attempts count for your account, and a lock applies here too. Delete it on a computer that others also use."
+	};
+
+	it.each(['de', 'fr', 'it', 'en'] as const)('nennt auf %s das Cookie «dwello_device»', (locale) => {
+		expect(m.privacy_cookies_7({}, { locale })).toBe(cookie[locale]);
+	});
+
+	it('nennt es nur, wo es ein Konto mit Passwort gibt', () => {
+		show(PrivacyPage, { data: { recipient: null, providers: ['Google'], password: false } } as never);
+		expect(document.body.textContent).not.toContain('dwello_device');
+		show(PrivacyPage, { data: { recipient: null, providers: [], password: true } } as never);
+		expect(document.body.textContent).toContain(cookie.de);
+	});
+});

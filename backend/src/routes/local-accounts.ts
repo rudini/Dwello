@@ -23,7 +23,12 @@ const STATUS: Record<string, number> = {
 
 const refused = refusedWith(STATUS);
 
-const credentials = t.Object({ email: t.String({ minLength: 1, maxLength: 255 }), password: t.String({ maxLength: 1024 }) });
+// #1701: `browser`, the token of a known browser (cookie «dwello_device»)
+const credentials = t.Object({
+	email: t.String({ minLength: 1, maxLength: 255 }),
+	password: t.String({ maxLength: 1024 }),
+	browser: t.Optional(t.String({ maxLength: 200 }))
+});
 
 /** Before the auth middleware: no session yet */
 export const passwordSignInRoutes = new Elysia({ prefix: '/api/v1/auth/password' })
@@ -32,7 +37,7 @@ export const passwordSignInRoutes = new Elysia({ prefix: '/api/v1/auth/password'
 		'/',
 		async ({ body, set }) => {
 			try {
-				return await checkPassword(body.email, body.password);
+				return await checkPassword(body.email, body.password, body.browser);
 			} catch (error) {
 				return refused(error, set);
 			}
