@@ -57,7 +57,10 @@ describe('Seite «Benutzer» (DOM)', () => {
 	// only here: the invitation page's tests below mount their page alone (code review 1527-6 C-19)
 	beforeEach(() => {
 		submits.clear();
-		props = reactiveProps({ data: { users, self: SELF, lastAdministrator: false }, form: null });
+		props = reactiveProps({
+			data: { users, self: SELF, lastAdministrator: false, google: true },
+			form: null
+		});
 		show(UsersPage, props as never);
 	});
 
@@ -65,6 +68,28 @@ describe('Seite «Benutzer» (DOM)', () => {
 		expect(inRow('anna@example.ch', 'user-role')!.textContent).toBe('Verwalter');
 		expect(inRow('alt@example.ch', 'user-status')!.textContent).toBe('deaktiviert');
 		expect(inRow(SELF, 'user-role')!.textContent).toBe('Administrator');
+	});
+
+	// #1688 (Fachreview 1688-1, -2): the signed-in person finds their row; the help names Google only where it is offered
+	it('kennzeichnet nur die eigene Zeile mit «Das sind Sie»', () => {
+		expect(inRow(SELF, 'user-self')!.textContent).toBe('Das sind Sie');
+		expect(
+			users.filter(({ email }) => email !== SELF).map(({ email }) => inRow(email, 'user-self'))
+		).toEqual([null, null, null]);
+	});
+
+	it('erklärt bei der E-Mail-Adresse die Anmeldung mit Google, wenn Dwello sie anbietet', () => {
+		expect(byTestId('users-email-help').textContent!.trim()).toBe(
+			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt. Mit Google kann sie sich erst anmelden, wenn sie hier hinzugefügt ist. Ausserdem muss der Betreiber Ihrer Dwello-Installation ihre Adresse dafür zugelassen haben. Fehlt diese Zulassung, meldet sie sich mit dem Passwort an.'
+		);
+	});
+
+	it('nennt bei der E-Mail-Adresse ohne Google nur die Anmeldung mit dem Passwort', () => {
+		props.data = { ...props.data, google: false };
+		flushSync();
+		expect(byTestId('users-email-help').textContent!.trim()).toBe(
+			'Die Person meldet sich unter dieser Adresse mit dem Passwort an, das sie über den Einladungslink festlegt.'
+		);
 	});
 
 	it('bietet einen neuen Einladungslink nur aktiven Benutzern an, das Entfernen nur deaktivierten', () => {

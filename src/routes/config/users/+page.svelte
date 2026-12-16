@@ -114,7 +114,10 @@
 				name="email"
 				type="email"
 				label={m.users_email_label()}
-				help={m.users_email_help()}
+				help={data.google
+					? `${m.users_email_help()} ${m.users_email_help_google()}`
+					: m.users_email_help()}
+				helpTestid="users-email-help"
 				bind:value={email}
 				testid="users-email-input"
 			/>

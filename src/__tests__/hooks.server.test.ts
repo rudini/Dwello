@@ -186,6 +186,11 @@ describe('Rolle und Zugang der Sitzung (#1527)', () => {
 		const options = { path: cookieConfig.path, domain: cookieConfig.domain };
 		expect(deleted).toEqual(expect.arrayContaining([['dwello_session', options], ['dwello_xsrf', options]]));
 	});
+
+	it('beendet die Sitzung einer Adresse, die kein Administrator hinzugefügt hat, und sagt es auf der Anmeldeseite', async () => {
+		const { response } = await open('/dashboard', sample('user-not-added', 401));
+		expect(response).toMatchObject({ status: 303, location: '/login?error=not_added' });
+	});
 });
 
 describe('Suchmaschinen', () => {

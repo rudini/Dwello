@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { env } from '../../tests/mocks/env'; // what vitest provides as $env/dynamic/private
 import { addUser, changeUser, loadUsers, newInvitation, removeUser } from '$lib/server/users';
 import users from '../../tests/contracts/users.json';
 import added from '../../tests/contracts/user-added.json';
@@ -35,6 +36,22 @@ describe('Benutzer (#1527)', () => {
 		expect(
 			(await loadUsers(answering(200, users).fetch, 'anna@example.ch')).lastAdministrator
 		).toBe(false);
+	});
+
+	// #1688: the help of «E-Mail-Adresse» names Google only where this installation offers it
+	it('sagt der Seite, ob Dwello die Anmeldung mit Google anbietet', async () => {
+		expect((await loadUsers(answering(200, users).fetch, 'verwalter@example.com')).google).toBe(
+			true
+		);
+		const clientId = env.OAUTH_GOOGLE_CLIENT_ID;
+		env.OAUTH_GOOGLE_CLIENT_ID = '';
+		try {
+			expect((await loadUsers(answering(200, users).fetch, 'verwalter@example.com')).google).toBe(
+				false
+			);
+		} finally {
+			env.OAUTH_GOOGLE_CLIENT_ID = clientId;
+		}
 	});
 
 	it('gibt nach dem Hinzufügen den Einladungslink dieser Installation', async () => {

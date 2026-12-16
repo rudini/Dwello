@@ -3,6 +3,7 @@ import { m } from '$lib/paraglide/messages';
 import { backendMessage } from '$lib/backend-error';
 import { roleName } from '$lib/roles';
 import { clearAuthCookies } from '$lib/server/auth';
+import { getConfiguredProviders } from '$lib/server/oauth';
 import { JWTError } from '$lib/server/error-handler';
 import type { Role } from '../../../backend/src/api/user';
 
@@ -25,6 +26,7 @@ export async function loadUsers(fetch: Fetch, self: string) {
 	return {
 		users,
 		self,
+		google: getConfiguredProviders().includes('google'), // #1688: the help names Google only where it is offered
 		lastAdministrator: administrators.length === 1 && administrators[0].email === self
 	};
 }
@@ -100,11 +102,18 @@ export async function removeUser(fetch: Fetch, form: FormData) {
 }
 
 
+// #1527, #1688: the refusals the page «Anmelden» explains (login-flow.ts)
+const ENDED: Record<string, 'deactivated' | 'not_added'> = {
+	USER_DEACTIVATED: 'deactivated',
+	USER_NOT_ADDED: 'not_added'
+};
+
 /** The signed-in person's role, asked of the backend on every page; `ended`: the backend no longer takes the session
- * (`deactivated`: by an Administrator). A backend that does not answer gives the fewest rights, and the page says it */
+ * (`reason`: deactivated by an Administrator, or not added by one). A backend that does not answer gives the fewest
+ * rights, and the page says it */
 export async function sessionRole(
 	fetch: typeof globalThis.fetch
-): Promise<{ role: Role } | { ended: true; deactivated: boolean }> {
+): Promise<{ role: Role } | { ended: true; reason?: 'deactivated' | 'not_added' }> {
 	let response: Response | null;
 	try {
 		response = await fetch(`${API()}/me`);
@@ -114,7 +123,7 @@ export async function sessionRole(
 	if (response?.status === 401)
 		return {
 			ended: true,
-			deactivated: ((await response.json()) as { code?: string }).code === 'USER_DEACTIVATED'
+			reason: ENDED[((await response.json()) as { code?: string }).code ?? '']
 		};
 	return { role: response?.ok ? ((await response.json()) as { role: Role }).role : 'manager' };
 }
