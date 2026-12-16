@@ -56,6 +56,38 @@ describe('Versand über SMTP', () => {
 	});
 });
 
+// A mail server elsewhere gets the password and the mails only over TLS; one on this machine may go without
+describe('Versand über SMTP ohne TLS', () => {
+	let server: SMTPServer;
+	let delivered = 0;
+
+	beforeAll(async () => {
+		server = new SMTPServer({
+			authOptional: true,
+			disabledCommands: ['STARTTLS'],
+			onData(stream, _session, callback) {
+				stream.resume().on('end', () => (delivered++, callback()));
+			}
+		});
+		// another address of this machine, standing for a server elsewhere
+		await new Promise<void>((resolve) => server.listen(0, '127.0.0.2', resolve));
+	});
+
+	afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+	it('stellt nichts zu, wenn der Server kein TLS anbietet', async () => {
+		const transport = createMailTransport({
+			MAIL_TRANSPORT: 'smtp',
+			MAIL_FROM: 'verwaltung@dwello.ch',
+			SMTP_HOST: '127.0.0.2',
+			SMTP_PORT: String((server.server.address() as AddressInfo).port)
+		});
+
+		await expect(transport.send(message)).rejects.toThrow();
+		expect(delivered).toBe(0);
+	});
+});
+
 describe('Versand über Resend', () => {
 	const requests: { authorization: string | null; body: Record<string, unknown> }[] = [];
 	let api: ReturnType<typeof Bun.serve>;
