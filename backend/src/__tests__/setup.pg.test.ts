@@ -130,11 +130,22 @@ describe('Einrichtung', () => {
 
 	// #1701 (decided by the product owner): wrong codes of others never keep the operator out; each one waits instead
 	it('sperrt die Einrichtung nach falschen Einrichtungscodes nicht, der richtige Code geht weiter', async () => {
-		const wrong = await Promise.all(Array.from({ length: 10 }, () => setUp({ code: 'FALS-CHER', ...account })));
+		const wrong = Promise.all(Array.from({ length: 3 }, () => setUp({ code: 'FALS-CHER', ...account })));
+		const start = performance.now();
 
-		expect(wrong.map((response) => response.status)).toEqual(Array(10).fill(403));
 		expect((await setUp({ code: CODE, ...account })).status).toBe(201);
-	});
+		expect(performance.now() - start).toBeLessThan(1000);
+		expect((await wrong).map((response) => response.status)).toEqual(Array(3).fill(403));
+	}, 10_000);
+
+	// security review 1701: parallel wrong codes wait one after another, so guessing in parallel is no faster
+	it('beantwortet gleichzeitige falsche Einrichtungscodes nacheinander', async () => {
+		const start = performance.now();
+
+		await Promise.all(Array.from({ length: 3 }, () => setUp({ code: 'FALS-CHER', ...account })));
+
+		expect(performance.now() - start).toBeGreaterThanOrEqual(3000);
+	}, 10_000);
 
 	it('antwortet auf einen falschen Einrichtungscode erst nach einer Sekunde', async () => {
 		const start = performance.now();
