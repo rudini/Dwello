@@ -70,7 +70,7 @@ export async function checkPassword(email: string, password: string, browser?: s
 			},
 			refusal(address)
 		);
-	const nonce = knownBrowser(passwordOf(account), browser);
+	const nonce = knownBrowser(versionOf(account), browser);
 	if (nonce)
 		return checkCounted(`browser:${nonce}`, async () => (await Bun.password.verify(password, account.passwordHash)) && signedIn(account, nonce), refusal(address));
 	// the attempt is counted, and the account locked at the limit, in one statement before the password is checked:
@@ -109,7 +109,7 @@ export async function checkPassword(email: string, password: string, browser?: s
 
 /** The account and its password version a browser token is bound to: a new password makes every browser unknown
  * (security review 1701) */
-const passwordOf = (account: typeof localAccounts.$inferSelect) => `${account.id}:${account.passwordChangedAt.getTime()}`;
+const versionOf = (account: typeof localAccounts.$inferSelect) => `${account.id}:${account.passwordChangedAt.getTime()}`;
 
 const invalid = () => new CodedError('INVALID_CREDENTIALS', 'E-Mail-Adresse oder Passwort stimmen nicht.');
 
@@ -130,7 +130,7 @@ async function signedIn(account: typeof localAccounts.$inferSelect, nonce?: stri
 		email: account.email,
 		name: account.email,
 		passwordVersion: account.passwordChangedAt.getTime(),
-		browser: browserToken(passwordOf(account), nonce)
+		browser: browserToken(versionOf(account), nonce)
 	};
 }
 
