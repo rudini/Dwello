@@ -13,6 +13,11 @@
 	# browser's own request, so Apache's internal DirectoryIndex lookup of / does not match and cannot loop
 	RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
 	RewriteRule ^(.*/)?index\.html$ https://dwello.ch/$1 [R=301,L]
+
+	# /fr to /fr/ on https. Apache's own slash redirect (DirectorySlash) sends http://, because HTTPS ends in front
+	# of Apache; this rule runs first, and DirectorySlash stays as the fallback
+	RewriteCond %{REQUEST_FILENAME} -d
+	RewriteRule ^(.*[^/])$ https://dwello.ch/$1/ [R=301,L]
 </IfModule>
 
 # The build tools and notes are not part of the site
