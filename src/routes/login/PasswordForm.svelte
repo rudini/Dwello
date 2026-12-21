@@ -25,7 +25,7 @@
 		return async ({ result, update }) => {
 			busy = false;
 			if (result.type === 'error') onfailed(true);
-			else await update({ reset: false });
+			else await update({ navigate: false, reset: false });
 			if (result.type === 'redirect') return;
 			// a refused sign-in: the wrong password goes, the hint above the form gets the focus and is in view (persona Helga 576 P-1)
 			formElement.querySelector<HTMLInputElement>('[name=password]')!.value = '';

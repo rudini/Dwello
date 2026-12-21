@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stayOnPage } from '$lib/ui/dialog-submit';
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -42,7 +43,7 @@
 	</Alert>
 {/if}
 
-<form bind:this={deleteForm} method="POST" action="?/deleteFuelStock" use:enhance>
+<form bind:this={deleteForm} method="POST" action="?/deleteFuelStock" use:enhance={stayOnPage}>
 	<input type="hidden" name="stockId" value={deleting?.id ?? ''} />
 </form>
 

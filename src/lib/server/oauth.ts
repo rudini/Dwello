@@ -3,7 +3,7 @@
  * Handles the OAuth 2.0 flow for Google (#1686: no Microsoft, whose address Dwello cannot rely on)
  */
 
-import { env } from '$env/dynamic/private';
+import { env } from '$lib/server/env';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey, type CryptoKey, type KeyObject } from 'jose';
 import type { JwtPayload } from './auth';
 

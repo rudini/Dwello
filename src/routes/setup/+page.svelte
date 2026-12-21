@@ -50,7 +50,7 @@
 				return async ({ result, update }) => {
 					busy = false;
 					if (result.type === 'error') failed = true;
-					else await update({ reset: false });
+					else await update({ navigate: false, reset: false });
 					if (result.type === 'redirect') return;
 					// a refused setup: the hint above the form gets the focus; the passwords stay, so after a wrong code only
 					// the code is entered again (persona Sven 577 P-1)

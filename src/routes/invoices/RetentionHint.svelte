@@ -20,7 +20,7 @@
 		keeping = true;
 		return async ({ result, update }) => {
 			if (result.type === 'success') addToast('success', m.dashboard_task_retention_kept(names));
-			await update();
+			await update({ navigate: false });
 			keeping = false;
 		};
 	};

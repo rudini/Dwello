@@ -16,7 +16,7 @@
 		use:enhance={() => {
 			creating = true;
 			return async ({ update }) => {
-				await update();
+				await update({ navigate: false });
 				creating = false;
 			};
 		}}

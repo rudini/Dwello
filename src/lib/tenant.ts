@@ -35,8 +35,8 @@ export function confirmSaved(formData: FormData) {
 	const field = (key: string) => String(formData.get(key) ?? '').trim();
 	const name = `${field('firstName')} ${field('lastName')}`;
 	const quiet = field('for') === 'contract';
-	return async ({ result, update }: { result: ActionResult; update: () => Promise<void> }) => {
+	return async ({ result, update }: { result: ActionResult; update: (options: { navigate: boolean }) => Promise<void> }) => {
 		if (result.type === 'redirect' && !quiet) addToast('success', m.tenants_saved_toast({ name }));
-		await update();
+		await update({ navigate: false });
 	};
 }

@@ -53,7 +53,7 @@
 	const check: SubmitFunction = () => {
 		checking = true;
 		return async ({ update }) => {
-			await update();
+			await update({ navigate: false });
 			checking = false;
 			// the button the focus was on goes away; the notice now says the day or the error (code review C-1)
 			await tick();

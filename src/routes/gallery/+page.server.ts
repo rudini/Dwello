@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
+import { env } from '$lib/server/env';
 
 // Every design-system component in every state, for the axe check (tests/a11y); off unless UI_GALLERY=on
 export const load = () => {

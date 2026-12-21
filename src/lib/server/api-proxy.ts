@@ -3,7 +3,7 @@
  * Forwards requests from SvelteKit BFF to ElysiaJS backend
  */
 
-import { env } from '$env/dynamic/private';
+import { env } from '$lib/server/env';
 import { getJwtFromCookie, validateXsrfToken } from './auth';
 import { JWTError, ValidationError, AppError, logger } from './error-handler';
 import type { Cookies } from '@sveltejs/kit';

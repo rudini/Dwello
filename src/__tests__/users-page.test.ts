@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { env } from '../../tests/mocks/env'; // what vitest provides as $env/dynamic/private
+import { env } from '../../tests/mocks/env'; // what vitest provides as $lib/server/env
 import { addUser, changeUser, loadUsers, newInvitation, removeUser } from '$lib/server/users';
 import users from '../../tests/contracts/users.json';
 import added from '../../tests/contracts/user-added.json';

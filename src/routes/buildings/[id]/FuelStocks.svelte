@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { stayOnPage } from '$lib/ui/dialog-submit';
 	import { readOnly } from '$lib/ui/read-only';
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
@@ -63,7 +64,7 @@
 	{/if}
 
 	{#if !viewer()}
-		<form method="POST" action="?/addFuelStock" use:enhance class="flex flex-col gap-4">
+		<form method="POST" action="?/addFuelStock" use:enhance={stayOnPage} class="flex flex-col gap-4">
 			<div class="grid gap-4 sm:grid-cols-2">
 				<DateInput
 					id="fuelStockDate"

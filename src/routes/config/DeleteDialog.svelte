@@ -71,7 +71,7 @@
 				new URL(result.location, location.href).pathname === location.pathname
 			)
 				await goto(result.location, { refreshAll: true, reset: false });
-			else await update();
+			else await update({ navigate: false });
 			deleting = false;
 		};
 	}}

@@ -46,7 +46,7 @@
 	const afterAdd: SubmitFunction =
 		() =>
 		async ({ update, result }) => {
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type !== 'success') return;
 			email = '';
 			role = 'manager';

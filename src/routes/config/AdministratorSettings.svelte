@@ -81,7 +81,7 @@
 			use:enhance={() => {
 				saving = true;
 				return async ({ update, result, formElement }) => {
-					await update({ reset: false });
+					await update({ navigate: false, reset: false });
 					saving = false;
 					if (result.type !== 'success') updateCheck = stored();
 					// switched again meanwhile: the last position is what gets stored (Fallback review of #1460)

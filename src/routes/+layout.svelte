@@ -85,7 +85,7 @@
 		// a filter select, or a link that keeps the focus (the status tiles, #1162), stays where it is
 		const keep =
 			document.activeElement instanceof HTMLSelectElement ||
-			document.activeElement?.closest('[data-sveltekit-keepfocus]');
+			document.activeElement?.closest('[data-sveltekit-reset="false"]');
 		if (!isListNavigation(navigation)) return;
 		const results = document.querySelector<HTMLElement>('main [data-results]');
 		if (!keep) return results?.focus();

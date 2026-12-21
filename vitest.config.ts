@@ -15,10 +15,10 @@ export default defineConfig({
 	test: {
 		globals: true,
 		alias: {
+			// before $lib, which would match it too
+			'$lib/server/env': resolve('./tests/mocks/env.ts'),
 			'$lib': resolve('./src/lib'),
-			'$app/state': resolve('./tests/mocks/app-state.svelte.ts'),
-			'$env/dynamic/private': resolve('./tests/mocks/env.ts'),
-			'$env/dynamic/public': resolve('./tests/mocks/env.ts')
+			'$app/state': resolve('./tests/mocks/app-state.svelte.ts')
 		},
 		projects: [
 			{

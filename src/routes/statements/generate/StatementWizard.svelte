@@ -270,7 +270,7 @@
 	onchange={edited}
 	use:enhance={() =>
 		async ({ update, result }) => {
-			await update({ reset: false, invalidateAll: false });
+			await update({ navigate: false, reset: false, invalidateAll: false });
 			await answered(result as { type: string; data?: Record<string, unknown> });
 		}}
 	novalidate

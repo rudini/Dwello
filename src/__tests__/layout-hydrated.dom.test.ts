@@ -31,12 +31,12 @@ describe('Fokus nach der Suche in einer Liste', () => {
 		const { default: Layout } = await import('../routes/+layout.svelte');
 		const children = createRawSnippet(() => ({
 			render: () =>
-				'<div><select><option>Alle</option></select><a href="?status=draft" data-sveltekit-keepfocus>Entwurf</a><p data-results tabindex="-1">2 Ergebnisse</p></div>'
+				'<div><select><option>Alle</option></select><a href="?status=draft" data-sveltekit-reset="false">Entwurf</a><p data-results tabindex="-1">2 Ergebnisse</p></div>'
 		}));
 		show(Layout, { data: { user: null }, children } as never);
 		const [callback] = vi.mocked(afterNavigate).mock.lastCall!;
 		if (focused === 'select') document.querySelector('select')!.focus();
-		if (focused === 'tile') document.querySelector<HTMLElement>('[data-sveltekit-keepfocus]')!.focus();
+		if (focused === 'tile') document.querySelector<HTMLElement>('[data-sveltekit-reset="false"]')!.focus();
 		const url = new URL('http://localhost/buildings');
 		callback({ type: 'form', from: { url }, to: { url } } as never);
 	}
@@ -49,7 +49,7 @@ describe('Fokus nach der Suche in einer Liste', () => {
 	// #1162: the chosen status tile keeps the focus, so the page does not scroll it out of view
 	it('behält den Fokus auf einem Filter, der ihn behalten will', async () => {
 		await navigate('tile');
-		expect(document.activeElement).toBe(document.querySelector('[data-sveltekit-keepfocus]'));
+		expect(document.activeElement).toBe(document.querySelector('[data-sveltekit-reset="false"]'));
 	});
 
 	// #662 (persona Sven S-1): with the focus in the filter, the result is read out in a polite status

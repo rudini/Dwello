@@ -91,7 +91,7 @@ describe('Seite KI', () => {
 		await tick();
 		await new Promise((resolve) => setTimeout(resolve, 10));
 
-		expect(update).toHaveBeenCalledWith({ reset: false, invalidateAll: false });
+		expect(update).toHaveBeenCalledWith({ navigate: false, reset: false, invalidateAll: false });
 		expect(document.activeElement).toBe(button);
 	});
 

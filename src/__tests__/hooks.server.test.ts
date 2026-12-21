@@ -3,7 +3,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { generateJwt } from '$lib/server/auth';
 import { cookieConfig, jwtConfig } from '$lib/server/jwt-config';
 import { handle, handleFetch, init } from '../hooks.server';
-import { env as mockEnv } from '../../tests/mocks/env'; // what vitest provides as $env/dynamic/private
+import { env as mockEnv } from '../../tests/mocks/env'; // what vitest provides as $lib/server/env
 
 async function forwarded(url: string, session?: string) {
 	let sent: Request | undefined;

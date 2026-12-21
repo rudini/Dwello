@@ -44,7 +44,7 @@
 			generating = true;
 			return async ({ result, update }) => {
 				if (result.type === 'success') {
-					await update(); // the statement loaded again offers the PDF for download
+					await update({ navigate: false }); // the statement loaded again offers the PDF for download
 					addToast('success', m.statements_pdf_created());
 				}
 				generating = false; // after the reload: a click meanwhile would send the action again (code review 686-1 C-2)

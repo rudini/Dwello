@@ -60,7 +60,7 @@
 		isSubmitting = true;
 		return async ({ result, update, formElement }) => {
 			if (result.type === 'redirect') addToast('success', m.buildings_saved_toast({ name }));
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			isSubmitting = false;
 			focusFirstError(formElement);
 		};

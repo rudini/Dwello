@@ -44,7 +44,7 @@
 			unanswered = result.type === 'error';
 			if (unanswered) return tick().then(focusCreate);
 			if (result.type === 'redirect') addToast('success', m.handover_created_toast());
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			focusFirstError(formElement);
 		};
 	};
