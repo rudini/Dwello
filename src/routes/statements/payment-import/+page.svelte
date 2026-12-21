@@ -2,7 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import type { ActionResult, SubmitFunction } from '@sveltejs/kit';
+	import type { ActionResult, SubmitFunction } from '$app/forms';
 	import { tick } from 'svelte';
 	import { addToast } from '$lib/stores';
 	import type { PaymentImportReview } from '../../../../backend/src/api/payment-import';

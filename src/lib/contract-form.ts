@@ -8,6 +8,7 @@ import {
 	type AvailabilityInfo,
 	type ContractForAvailability
 } from './utils/contract-availability';
+import type { ReadonlyURLSearchParams } from '$app/state';
 
 /** Input of the contract form; amounts stay as typed, the backend takes decimals as strings */
 export interface ContractFormValues {
@@ -64,7 +65,7 @@ const advanceChanged = (values: ContractFormValues) =>
 /** Values of the contract being edited, or of a new contract for the tenant and apartment given in the URL */
 export function initialContractValues(
 	contract: RentalContract | undefined,
-	params: URLSearchParams
+	params: ReadonlyURLSearchParams
 ): ContractFormValues {
 	if (!contract) {
 		const start = params.get('start') || '';

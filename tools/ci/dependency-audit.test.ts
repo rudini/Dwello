@@ -7,14 +7,14 @@ const ci = read('.github/workflows/ci.yml');
 
 // #1534: Dependabot security updates cannot write bun.lock, so CI reports an advisory itself
 describe('Sicherheitsmeldungen zu Abhängigkeiten', () => {
-	it('prüft Frontend und Backend mit bun audit ab hoher Schwere und nimmt nur den Fund zu SvelteKit 3 (#1493) aus', () => {
+	it('prüft Frontend und Backend mit bun audit ab hoher Schwere, ohne Ausnahme seit SvelteKit 3 (#1493)', () => {
 		const steps = ci.slice(ci.indexOf('- name: Dependency advisories'));
 		const frontend = steps.slice(0, steps.indexOf('\n      - name: Dependency advisories (backend)'));
 		const backend = steps.slice(frontend.length, steps.indexOf('\n      - ', frontend.length + 10));
-		expect(frontend).toContain('run: bun audit --audit-level=high --ignore GHSA-3r8g-jcqq-3p5j');
+		expect(frontend).toMatch(/run: bun audit --audit-level=high$/);
 		expect(backend).toContain('run: bun audit --audit-level=high\n');
 		expect(backend).toContain('working-directory: backend');
-		expect(ci.match(/bun audit [^\n]*--ignore/g)).toHaveLength(1);
+		expect(ci.match(/bun audit [^\n]*--ignore/g)).toBeNull(); // GHSA-3r8g-jcqq-3p5j is fixed in SvelteKit 3 (#1493)
 	});
 
 	it('nennt in dependabot.yml, warum Sicherheitsmeldungen über CI laufen', () => {

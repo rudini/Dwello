@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { readOnly } from '$lib/ui/read-only';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
 	import { addToast } from '$lib/stores';
 	import { formatDate } from '$lib/utils/format';
@@ -20,7 +20,7 @@
 		keeping = true;
 		return async ({ result, update }) => {
 			if (result.type === 'success') addToast('success', m.dashboard_task_retention_kept(names));
-			await update();
+			await update({ navigate: false });
 			keeping = false;
 		};
 	};

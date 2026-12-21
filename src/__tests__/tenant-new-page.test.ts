@@ -1,12 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { page as current } from '$app/state';
 import { render } from 'svelte/server';
 import { get } from 'svelte/store';
 
-const location = vi.hoisted(() => ({ url: new URL('http://localhost/tenants/new') }));
+current.url = new URL('http://localhost/tenants/new');
 vi.mock('$app/forms', () => ({ enhance: () => ({}) }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => (run({ url: location.url }), () => {}) }
-}));
 
 import NewTenantPage from '../routes/tenants/new/+page.svelte';
 import EditTenantPage from '../routes/tenants/[id]/edit/+page.svelte';
@@ -15,7 +13,7 @@ import { toasts } from '$lib/stores';
 import { withoutComments } from './helpers/markup';
 
 const page = (url = 'http://localhost/tenants/new') => {
-	location.url = new URL(url);
+	current.url = new URL(url);
 	return withoutComments(render(NewTenantPage, { props: { form: null } as never }).body).replace(
 		/\s+/g,
 		' '

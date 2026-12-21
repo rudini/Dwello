@@ -109,7 +109,7 @@ Dwello is a full-stack TypeScript application: a SvelteKit frontend that doubles
 - **Full-Stack:** Server routes serve as the BFF
 - **Adapter:** `@sveltejs/adapter-node`
 
-**Version:** SvelteKit 2, Svelte 5
+**Version:** SvelteKit 3, Svelte 5
 
 ### UI Framework: Tailwind CSS
 
@@ -404,7 +404,7 @@ dwello/
 ├── docs/
 ├── docker-compose.yml / .dev.yml / .prod.yml
 ├── Dockerfile
-├── svelte.config.js
+├── kit.config.ts
 ├── vite.config.ts
 ├── tailwind.config.js
 ├── tsconfig.json

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import type { ApartmentsListData } from '$lib/types';
 	import Button from '$lib/ui/Button.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -13,9 +13,9 @@
 	let { data }: { data: ApartmentsListData } = $props();
 
 	const filtered = $derived(
-		['search', 'building', 'status'].some((key) => $page.url.searchParams.get(key))
+		['search', 'building', 'status'].some((key) => page.url.searchParams.get(key))
 	);
-	const search = $derived($page.url.searchParams.get('search')?.trim());
+	const search = $derived(page.url.searchParams.get('search')?.trim());
 </script>
 
 <svelte:head>
@@ -69,7 +69,7 @@
 				pageMany: m.apartments_count_page_many
 			}}
 			shown={data.apartments.length}
-			url={$page.url}
+			url={page.url}
 			page={data.page}
 			pageSize={data.pageSize}
 			total={data.total}

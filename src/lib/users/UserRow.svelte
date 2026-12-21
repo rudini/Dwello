@@ -38,8 +38,8 @@
 	// or to the new Einladungslink at the top of the page; no reset, which showed the former role in the choice
 	const refocus =
 		(to: () => HTMLElement | null | undefined) =>
-		async ({ update }: { update: (options: { reset: boolean }) => Promise<void> }) => {
-			await update({ reset: false });
+		async ({ update }: { update: (options: { navigate: boolean; reset: boolean }) => Promise<void> }) => {
+			await update({ navigate: false, reset: false });
 			to()?.focus();
 		};
 	const linkTitle = () => document.querySelector<HTMLElement>('[data-testid="users-link-title"]');

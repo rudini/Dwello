@@ -33,7 +33,7 @@
 					use:enhance={() => {
 						downloading = true;
 						return async ({ update }) => {
-							await update();
+							await update({ navigate: false });
 							downloading = false;
 						};
 					}}

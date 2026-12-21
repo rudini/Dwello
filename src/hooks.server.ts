@@ -1,4 +1,5 @@
-import { json, redirect, type Handle, type HandleFetch, type ServerInit } from '@sveltejs/kit';
+import { json, redirect } from '@sveltejs/kit';
+import type { Handle, HandleFetch, ServerInit } from '@sveltejs/kit/hooks';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import { decodeJwt } from 'jose';
 import { clearAuthCookies, getJwtFromCookie, setXsrfToken, verifyJwt } from '$lib/server/auth';
@@ -116,8 +117,8 @@ const session: Handle = async ({ event, resolve }) => {
 
 // UI language from the cookie, else the browser's, else German, around the session check; <html lang> follows it
 export const handle: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, async ({ request, locale }) => {
-		event.request = request;
+	// no URL strategy (paraglide.config.ts): the request comes back as it was, and SvelteKit 3 keeps event.request read-only
+	paraglideMiddleware(event.request, async ({ locale }) => {
 		const response = await session({
 			event,
 			resolve: async (event) => {

@@ -2,7 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { addToast } from '$lib/stores';
 	import { apiCall } from '$lib/api';
 	import AddressSearch from './AddressSearch.svelte';
@@ -60,7 +60,7 @@
 		isSubmitting = true;
 		return async ({ result, update, formElement }) => {
 			if (result.type === 'redirect') addToast('success', m.buildings_saved_toast({ name }));
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			isSubmitting = false;
 			focusFirstError(formElement);
 		};

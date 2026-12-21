@@ -1,18 +1,15 @@
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
+import { page } from '$app/state';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { readable } from 'svelte/store';
 import { flushSync } from 'svelte';
 
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	invalidateAll: vi.fn(),
 	afterNavigate: vi.fn()
 }));
-let url = new URL('http://localhost/invoices?search=Hauswart');
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => readable({ url }).subscribe(run) }
-}));
+page.url = new URL('http://localhost/invoices?search=Hauswart');
 
 import { goto, invalidateAll } from '$app/navigation';
 import { get } from 'svelte/store';
@@ -95,7 +92,7 @@ const badgeOf = (element: Element, label: string) =>
 	[...element.querySelectorAll('span')].find((one) => one.textContent?.trim() === label)!;
 
 beforeEach(() => {
-	url = new URL('http://localhost/invoices?search=Hauswart');
+	page.url = new URL('http://localhost/invoices?search=Hauswart');
 	vi.mocked(goto).mockClear();
 	vi.mocked(invalidateAll).mockClear();
 });
@@ -175,7 +172,7 @@ describe('Rechnungsliste', () => {
 
 	// the Übersicht's «Rechnungen hochladen» leads here (persona Anna)
 	it('öffnet «Rechnungen hochladen» gleich, wenn die Adresse es verlangt', () => {
-		url = new URL('http://localhost/invoices?upload');
+		page.url = new URL('http://localhost/invoices?upload');
 		list([]);
 		expect(byTestId('invoice-upload-building-select')).not.toBeNull();
 	});
@@ -281,18 +278,18 @@ describe('Rechnungsliste', () => {
 
 	// #682 (Sven): a choice counts only with «Suchen»; until then there is nothing to reset
 	it('bietet das Zurücksetzen erst für einen Filter der Adresse an', () => {
-		url = new URL('http://localhost/invoices');
+		page.url = new URL('http://localhost/invoices');
 		list([invoice()]);
 		fireEvent(byTestId<HTMLSelectElement>('invoice-building-filter')!, 'change', 'b1');
 		expect(text()).not.toContain('Filter zurücksetzen');
 
-		url = new URL('http://localhost/invoices?building=b1');
+		page.url = new URL('http://localhost/invoices?building=b1');
 		list([invoice()]);
 		expect(text()).toContain('Filter zurücksetzen');
 	});
 
 	it('filtert nach dem Gebäude aus der Adresse und behält es in der Suche', () => {
-		url = new URL('http://localhost/invoices?building=b1');
+		page.url = new URL('http://localhost/invoices?building=b1');
 		list([invoice()]);
 		expect(byTestId<HTMLSelectElement>('invoice-building-filter')!.value).toBe('b1');
 
@@ -301,7 +298,7 @@ describe('Rechnungsliste', () => {
 	});
 
 	it('zeigt die Rechnungen eines Jahres, damit eine Abrechnungsperiode geprüft werden kann', () => {
-		url = new URL('http://localhost/invoices?year=2025');
+		page.url = new URL('http://localhost/invoices?year=2025');
 		list([invoice()]);
 		const year = byTestId<HTMLSelectElement>('invoice-year-filter')!;
 		expect(year.value).toBe('2025');
@@ -313,7 +310,7 @@ describe('Rechnungsliste', () => {
 
 	// #454 (#408 point 1): the list filtered by an Abrechnungsperiode names the filter and the rule
 	it('nennt den Filter «Abrechnungsperiode» mit Gebäude und Tagen', () => {
-		url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
+		page.url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
 		list([invoice()]);
 		expect(byTestId('invoice-period-filter')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
 			'Rechnungen von Seeblick, die in die Abrechnungsperiode 01.10.2025 – 31.12.2025 fallen (nach Leistungszeitraum, sonst Rechnungsdatum)'
@@ -322,7 +319,7 @@ describe('Rechnungsliste', () => {
 
 	// PO 2026-10-20 (Fachreview 454-1 E-1): also the non-allocable ones, apart
 	it('trennt in der Abrechnungsperiode die umlagefähigen von den nicht umlagefähigen Rechnungen', () => {
-		url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
+		page.url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
 		list([invoice(), invoice({ id: 'i2', description: 'Dachreparatur', isValidUtilityCost: false })]);
 		const group = (testid: string) => byTestId(testid)!.textContent!.replace(/\s+/g, ' ');
 		expect(byTestId('invoice-group-allocable')!.querySelector('[data-testid="invoice-group-title"]')!.textContent).toBe(
@@ -335,7 +332,7 @@ describe('Rechnungsliste', () => {
 
 	// Fachreview 454-1 V-11: a Leistungszeitraum beyond the period counts with its days in it
 	it('nennt in der Abrechnungsperiode den Teil einer Rechnung, der in sie fällt', () => {
-		url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
+		page.url = new URL('http://localhost/invoices?building=b1&periodStart=2025-10-01&periodEnd=2025-12-31');
 		list([invoice({ amount: 1200, inPeriodAmount: 413.33 }), invoice({ id: 'i2', description: 'Ganz', inPeriodAmount: 450 })]);
 		expect(byTestId('invoice-row-i1')!.querySelector('[data-testid="invoice-in-period"]')!.textContent!.replace(/\s/g, ' ').trim()).toBe(
 			'davon CHF 413.33 in der Abrechnungsperiode'
@@ -345,19 +342,19 @@ describe('Rechnungsliste', () => {
 
 	// code review 454-1 C-5: only the filter the loader sends
 	it('nennt keinen Filter «Abrechnungsperiode» bei einem ungültigen Datum', () => {
-		url = new URL('http://localhost/invoices?building=b1&periodStart=2025-13&periodEnd=2025-12-31');
+		page.url = new URL('http://localhost/invoices?building=b1&periodStart=2025-13&periodEnd=2025-12-31');
 		list([invoice()]);
 		expect(byTestId('invoice-period-filter')).toBeNull();
 	});
 
 	it('trennt ohne Abrechnungsperiode nicht nach Umlagefähigkeit', () => {
-		url = new URL('http://localhost/invoices?building=b1');
+		page.url = new URL('http://localhost/invoices?building=b1');
 		list([invoice(), invoice({ id: 'i2', description: 'Dachreparatur', isValidUtilityCost: false })]);
 		expect(byTestId('invoice-group-not-allocable')).toBeNull();
 	});
 
 	it('nennt den Filter «Abrechnungsperiode» ohne Gebäude', () => {
-		url = new URL('http://localhost/invoices?periodStart=2024-07-01&periodEnd=2025-06-30');
+		page.url = new URL('http://localhost/invoices?periodStart=2024-07-01&periodEnd=2025-06-30');
 		list([]);
 		expect(byTestId('invoice-period-filter')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
 			'Rechnungen, die in die Abrechnungsperiode 01.07.2024 – 30.06.2025 fallen (nach Leistungszeitraum, sonst Rechnungsdatum)'
@@ -365,7 +362,7 @@ describe('Rechnungsliste', () => {
 	});
 
 	it('sagt bei einem Jahr ohne Rechnungen, dass noch keine erfasst sind, statt einen Filterfehler zu vermuten', () => {
-		url = new URL('http://localhost/invoices?year=2025');
+		page.url = new URL('http://localhost/invoices?year=2025');
 		list([]);
 		expect(text()).toContain('Für 2025 sind noch keine Rechnungen erfasst');
 		expect(text()).not.toContain('Versuchen Sie es mit anderen Filtern.');

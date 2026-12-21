@@ -18,6 +18,7 @@ import { formatCurrency, formatDateLong, plainAmount } from './utils/format';
 import { apiCall } from './api';
 import { isDay } from './contract-status';
 import { browserStorage, readDraft } from './wizard-draft';
+import type { ReadonlyURLSearchParams } from '$app/state';
 
 type Field = keyof ContractFormValues;
 
@@ -253,7 +254,7 @@ export function contractSummary(
  * address win (e.g. back from "Neuen Mieter erfassen"). Tenants and apartments deleted meanwhile are dropped.
  */
 export function startValues(
-	params: URLSearchParams,
+	params: ReadonlyURLSearchParams,
 	draft: ContractFormValues | null,
 	known: { tenantIds: string[]; apartmentIds: string[] }
 ) {
@@ -273,14 +274,14 @@ export function startValues(
 /** The draft saved under `key`, its values checked against the address and the records; null without one */
 export function restoredDraft(
 	key: string,
-	params: URLSearchParams,
+	params: ReadonlyURLSearchParams,
 	tenantId: string,
 	records: { tenants: { id: string }[]; apartments: { id: string }[] }
 ) {
 	const draft = readDraft<ContractFormValues>(browserStorage(), key);
 	if (!draft) return null;
 	// a tenant chosen before the page was live counts like one in the address
-	const given = new URLSearchParams(params);
+	const given = new URLSearchParams(params.toString());
 	if (tenantId) given.set('tenant', tenantId);
 	const start = startValues(given, draft.values, {
 		tenantIds: records.tenants.map((t) => t.id),

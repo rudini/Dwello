@@ -1,4 +1,4 @@
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 import { goto } from '$app/navigation';
 
 type Result = Parameters<Exclude<Awaited<ReturnType<SubmitFunction>>, void>>[0]['result'];
@@ -22,7 +22,7 @@ export function dialogSubmit(
 			// browser back then leads to the page before the deleted record's, not to a page that no longer exists (#1047)
 			if (result.type === 'redirect' && deletes)
 				await goto(result.location, { replaceState: true, invalidateAll: true });
-			else await update();
+			else await update({ navigate: false });
 			busy(false);
 			await answered(result);
 		};

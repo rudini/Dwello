@@ -63,7 +63,7 @@
 	{/if}
 
 	{#if !viewer()}
-		<form method="POST" action="?/addFuelStock" use:enhance class="flex flex-col gap-4">
+		<form method="POST" action="?/addFuelStock" use:enhance={() => ({ update }) => update({ navigate: false })} class="flex flex-col gap-4">
 			<div class="grid gap-4 sm:grid-cols-2">
 				<DateInput
 					id="fuelStockDate"

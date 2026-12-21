@@ -1,24 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
+import { page } from '$app/state';
 import { createRawSnippet, flushSync } from 'svelte';
 import { byTestId, show } from './helpers/dom';
 
-// The address the layout reads, set per test
-// every subscriber hears it: the layout and, since #656, the footer
-const page = vi.hoisted(() => {
-	const runs = new Set<(value: { url: URL }) => void>();
-	const store = {
-		subscribe(run: (value: { url: URL }) => void) {
-			runs.add(run);
-			run({ url: new URL('http://localhost/terms') });
-			return () => runs.delete(run);
-		}
-	};
-	return {
-		store,
-		go: (path: string) => runs.forEach((run) => run({ url: new URL(`http://localhost${path}`) }))
-	};
-});
-vi.mock('$app/stores', () => ({ page: page.store }));
+// The address the layout reads, set per test; the layout and, since #656, the footer hear it
+page.url = new URL('http://localhost/terms');
+const go = (path: string) => (page.url = new URL(`http://localhost${path}`));
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	afterNavigate: vi.fn(),
@@ -29,7 +16,7 @@ async function signedOut(path: string) {
 	const { default: Layout } = await import('../routes/+layout.svelte');
 	const children = createRawSnippet(() => ({ render: () => '<h1>Seite</h1>' }));
 	show(Layout, { data: { user: null }, children } as never);
-	page.go(path);
+	go(path);
 	flushSync();
 	return document.querySelector('main')!;
 }
@@ -80,7 +67,7 @@ async function shown(path: string, data: { user: object | null; demo: boolean })
 	const { default: Layout } = await import('../routes/+layout.svelte');
 	const children = createRawSnippet(() => ({ render: () => '<h1>Seite</h1>' }));
 	show(Layout, { data, children } as never);
-	page.go(path);
+	go(path);
 	flushSync();
 	return document.querySelector('[data-testid="demo-notice"]');
 }

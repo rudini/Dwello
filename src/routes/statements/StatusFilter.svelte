@@ -57,8 +57,7 @@
 				<a
 					href={href(active === status ? '' : status)}
 					aria-current={active === status ? 'true' : undefined}
-					data-sveltekit-keepfocus
-					data-sveltekit-noscroll
+					data-sveltekit-reset="false"
 					onclick={(event) => event.currentTarget.focus()}
 					class="flex min-h-12 flex-col rounded-panel border-2 p-4 {active === status
 						? 'border-accent bg-accent-soft'

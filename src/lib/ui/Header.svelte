@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { getXsrfTokenFromCookie } from '$lib/api';
 	import { mobileNavOpen, openMobileNav } from '$lib/stores/navigation';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -24,7 +24,7 @@
 	// #1434: the session stays, so the landlord must not land on the sign-in page; the message belongs to its page
 	let logoutRefusedOn = $state<string>();
 	$effect(() => {
-		if ($page.url.pathname !== logoutRefusedOn) logoutRefusedOn = undefined;
+		if (page.url.pathname !== logoutRefusedOn) logoutRefusedOn = undefined;
 	});
 	let menuButton = $state<HTMLButtonElement>();
 	const displayName = $derived(user?.name || user?.email || '');
@@ -58,7 +58,7 @@
 			});
 			if (response.status === 403) {
 				closeMenu();
-				logoutRefusedOn = $page.url.pathname;
+				logoutRefusedOn = page.url.pathname;
 				return;
 			}
 			await goto('/login');

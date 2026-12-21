@@ -3,7 +3,7 @@
  * Exports JWT secret and configuration for token handling
  */
 
-import { env } from '$env/dynamic/private';
+import { env } from '$lib/server/env';
 
 const MIN_SECRET_LENGTH = 32;
 

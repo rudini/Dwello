@@ -3,7 +3,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { numberedUploads } from '$lib/document-status';
 	import { addToast } from '$lib/stores';
 	import type { StatementDocument } from '$lib/types';
@@ -53,7 +53,7 @@
 	const check: SubmitFunction = () => {
 		checking = true;
 		return async ({ update }) => {
-			await update();
+			await update({ navigate: false });
 			checking = false;
 			// the button the focus was on goes away; the notice now says the day or the error (code review C-1)
 			await tick();

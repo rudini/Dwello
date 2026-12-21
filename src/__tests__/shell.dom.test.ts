@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { page } from '$app/state';
 import { flushSync } from 'svelte';
 import Header from '$lib/ui/Header.svelte';
 import MobileNav from '$lib/ui/MobileNav.svelte';
@@ -9,20 +10,10 @@ import { byTestId, click, fakeBff, settle, show } from './helpers/dom';
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
 
 // the page the shell is on; the footer marks a legal page (#656)
-const at = vi.hoisted(() => ({ path: '/tenants', shells: new Set<(value: unknown) => void>() }));
-vi.mock('$app/stores', () => ({
-	page: {
-		subscribe: (run: (value: unknown) => void) => (
-			run({ url: new URL(at.path, 'http://localhost') }),
-			at.shells.add(run),
-			() => at.shells.delete(run)
-		)
-	}
-}));
+page.url = new URL('http://localhost/tenants');
 /** The landlord opens another page, the shell stays (a client-side navigation) */
 function navigateTo(path: string) {
-	at.path = path;
-	at.shells.forEach((run) => run({ url: new URL(path, 'http://localhost') }));
+	page.url = new URL(path, 'http://localhost');
 	flushSync();
 }
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
@@ -173,7 +164,7 @@ describe('Kopfzeile', () => {
 
 	// persona review of #1434 (Marco, P-1): the message belongs to the page it was refused on
 	it('nimmt den Hinweis auf die abgelehnte Abmeldung weg, sobald eine andere Seite offen ist', async () => {
-		at.path = '/dashboard';
+		page.url = new URL('/dashboard', 'http://localhost');
 		fakeBff(() => [403, { error: { code: 'XSRF_ERROR', message: 'Invalid XSRF token' } }]);
 		try {
 			show(Header, { user });
@@ -186,7 +177,7 @@ describe('Kopfzeile', () => {
 			navigateTo('/dashboard'); // back again: the refusal is over, the next «Abmelden» gets a new token
 			expect(byTestId('logout-error')).toBeNull();
 		} finally {
-			at.path = '/tenants';
+			page.url = new URL('/tenants', 'http://localhost');
 		}
 	});
 
@@ -308,7 +299,7 @@ describe('Fusszeile', () => {
 	});
 
 	it.each(['/privacy', '/terms'])('markiert %s als aktuelle Seite, wenn sie offen ist', (path) => {
-		at.path = path;
+		page.url = new URL(path, 'http://localhost');
 		try {
 			show(Footer, {});
 			const marked = [
@@ -316,7 +307,7 @@ describe('Fusszeile', () => {
 			];
 			expect(marked.map((link) => link.getAttribute('href'))).toEqual([path]);
 		} finally {
-			at.path = '/tenants';
+			page.url = new URL('/tenants', 'http://localhost');
 		}
 	});
 

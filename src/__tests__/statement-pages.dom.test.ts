@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { readable } from 'svelte/store';
+import { page } from '$app/state';
 import { flushSync } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
-let url = new URL('http://localhost/statements');
-vi.mock('$app/environment', () => ({ browser: true }));
+page.url = new URL('http://localhost/statements');
+vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	invalidateAll: vi.fn(),
@@ -17,9 +17,6 @@ vi.mock('$app/forms', () => ({
 		if (submit) actions.set(form.getAttribute('action')!, submit);
 		return { destroy() {} };
 	}
-}));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => readable({ url }).subscribe(run) }
 }));
 
 import { afterNavigate, goto, invalidateAll } from '$app/navigation';
@@ -45,7 +42,7 @@ const text = () => document.body.textContent ?? '';
 const counts = { draft: 3, sent: 2, paid: 5, settled: 4, overdue: 1 };
 
 beforeEach(() => {
-	url = new URL('http://localhost/statements');
+	page.url = new URL('http://localhost/statements');
 	vi.mocked(invalidateAll).mockClear();
 });
 
@@ -101,7 +98,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('sagt über der Liste, wessen Abrechnungen sie zeigt, mit einem Link zu allen', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([statement()], 1, 1, contractScope);
 
 		expect(byTestId('statements-scope')?.textContent).toContain(contractScope);
@@ -112,7 +109,7 @@ describe('Abrechnungsliste', () => {
 
 	// on a phone the sentence must be on the first screen, before the tabs and the search
 	it('sagt vor den Statusfiltern, wessen Abrechnungen die Liste zeigt', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([statement()], 1, 1, contractScope);
 
 		const scope = byTestId('statements-scope')!;
@@ -121,7 +118,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('behält den Mietvertrag in den Statuslinks und in der Suche', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([statement()], 1, 1, contractScope);
 
 		const statusLinks = [
@@ -135,7 +132,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('behält die Abrechnungsperiode in der Suche und zählt sie als Filter', () => {
-		url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
+		page.url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
 		list([], 0, 1, 'Sie sehen die Abrechnungen der Abrechnungsperiode 01.01.2024 – 31.12.2024.');
 
 		expect(document.querySelector<HTMLInputElement>('form input[name="periodStart"]')?.value).toBe(
@@ -148,7 +145,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('zählt auch ein Periodenende allein als Filter', () => {
-		url = new URL('http://localhost/statements?periodEnd=2024-12-31');
+		page.url = new URL('http://localhost/statements?periodEnd=2024-12-31');
 		list([], 0, 1);
 
 		expect(text()).toContain('Keine Abrechnungen gefunden');
@@ -156,7 +153,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (Marco P-4): nur nach dem Mietvertrag gefiltert führt der Satz darüber zu allen; ein Zurücksetzen täte dasselbe
 	it('bietet bei einem Mietvertrag ohne Abrechnungen kein «Filter zurücksetzen» an', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([], 0, 1, contractScope);
 
 		const reset = [...document.querySelectorAll('a')].filter(
@@ -169,7 +166,7 @@ describe('Abrechnungsliste', () => {
 	// fallback review on #1164: a contract that is gone has no sentence with «Alle Abrechnungen anzeigen», so the empty
 	// state keeps a way out
 	it('führt bei einem nicht gefundenen Mietvertrag aus der leeren Liste zu allen Abrechnungen', () => {
-		url = new URL('http://localhost/statements?contract=gone');
+		page.url = new URL('http://localhost/statements?contract=gone');
 		list([], 0, 1, null);
 
 		expect(byTestId('statements-scope')).toBeNull();
@@ -178,7 +175,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (fach-review V-1): im leeren Zustand hebt «Filter zurücksetzen» wie in der Suche nur Suche, Gebäude und Status auf
 	it('setzt im leeren Zustand die Suche zurück und behält den Mietvertrag', () => {
-		url = new URL('http://localhost/statements?contract=c1&search=Huber&status=draft');
+		page.url = new URL('http://localhost/statements?contract=c1&search=Huber&status=draft');
 		list([], 0, 1, contractScope);
 
 		const reset = [...document.querySelectorAll('a')].filter(
@@ -192,7 +189,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (fach-review V-2): die Abrechnungsperiode bleibt beim Zurücksetzen, allein gibt sie kein Zurücksetzen
 	it('behält beim Zurücksetzen die Abrechnungsperiode', () => {
-		url = new URL(
+		page.url = new URL(
 			'http://localhost/statements?status=draft&building=b1&periodStart=2024-01-01&periodEnd=2024-12-31'
 		);
 		list([statement()], 1, 1, periodScope);
@@ -203,7 +200,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('bietet nur mit einer Abrechnungsperiode kein «Filter zurücksetzen» an', () => {
-		url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
+		page.url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
 		list([statement()], 1, 1, periodScope);
 
 		expect(byTestId('statement-filter-reset')).toBeNull();
@@ -211,7 +208,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (Marco P-5): die Abrechnungen eines Mietvertrags gehören zu einem Gebäude
 	it('bietet beim Mietvertrag keine Wahl des Gebäudes an', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([statement()], 1, 1, contractScope);
 
 		expect(byTestId('statement-building-filter')).toBeNull();
@@ -219,7 +216,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (Helga P-3): vom Satz über der Liste zurück zum Mietvertrag
 	it('führt vom Satz über der Liste zum Mietvertrag', () => {
-		url = new URL('http://localhost/statements?contract=c1');
+		page.url = new URL('http://localhost/statements?contract=c1');
 		list([statement()], 1, 1, contractScope);
 
 		const link = byTestId('statements-scope-contract-link');
@@ -228,7 +225,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('führt ohne Mietvertrag nicht zu einem Mietvertrag', () => {
-		url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
+		page.url = new URL('http://localhost/statements?periodStart=2024-01-01&periodEnd=2024-12-31');
 		list([statement()], 1, 1, periodScope);
 
 		expect(byTestId('statements-scope')).not.toBeNull();
@@ -237,7 +234,7 @@ describe('Abrechnungsliste', () => {
 
 	// #673 (Marco P-7): der gewählte Status ist nicht nur an der Farbe zu erkennen und sagt, was ein zweites Antippen tut
 	it('sagt beim gewählten Status, dass ein Antippen den Filter aufhebt', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list([statement()]);
 
 		expect(byTestId('filter-draft')?.textContent).toContain('Filter aufheben');
@@ -248,7 +245,7 @@ describe('Abrechnungsliste', () => {
 
 	// #1186 (Marco P-1, Helga P-2): under the tiles, still in view after a tap, a line says what the list below shows
 	it('sagt unter den Statusfiltern, wie viele Abrechnungen mit dem gewählten Status die Liste zeigt', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list([statement(), statement({ id: 's2' }), statement({ id: 's3' })]);
 		expect(byTestId('status-filter-result')?.textContent?.trim()).toBe(
 			'Die Liste unten zeigt 3 Abrechnungen mit dem Status «Entwurf».'
@@ -257,7 +254,7 @@ describe('Abrechnungsliste', () => {
 
 	// fach-review 1186-1 V-1: the list, not all statements: the other filters still apply
 	it('sagt unter den Statusfiltern, dass die Liste keine Abrechnung mit dem gewählten Status zeigt', () => {
-		url = new URL('http://localhost/statements?status=overdue');
+		page.url = new URL('http://localhost/statements?status=overdue');
 		show(StatementsPage, {
 			data: {
 				statements: [],
@@ -283,26 +280,26 @@ describe('Abrechnungsliste', () => {
 	// #1186 (Marco P-2, Helga P-1): at the list, where the tiles are out of view, the heading names the status
 	const heading = () => document.querySelector('[data-results]')!.textContent!.trim();
 	it('nennt den gewählten Status in der Überschrift der Liste', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list([statement()]);
 		expect(heading()).toBe('1 Abrechnung mit dem Status «Entwurf»');
 	});
 
 	// code review 1186-1 C-2: the other two heading texts
 	it('nennt den gewählten Status bei mehreren Abrechnungen auf einer Seite in der Überschrift', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list([statement(), statement({ id: 's2' })]);
 		expect(heading()).toBe('2 Abrechnungen mit dem Status «Entwurf»');
 	});
 
 	it('nennt den gewählten Status auf einer letzten Seite mit einer Abrechnung in der Überschrift', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list([statement()], 11, 2);
 		expect(heading()).toBe('Abrechnung 11 von 11 mit dem Status «Entwurf», Seite 2 von 2');
 	});
 
 	it('nennt den gewählten Status auch über mehreren Seiten in der Überschrift', () => {
-		url = new URL('http://localhost/statements?status=draft');
+		page.url = new URL('http://localhost/statements?status=draft');
 		list(
 			Array.from({ length: 10 }, (_, i) => statement({ id: `s${i}` })),
 			11
@@ -311,7 +308,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('nennt in der leeren Liste nach einem Status diesen Status statt «Filter anpassen»', () => {
-		url = new URL('http://localhost/statements?status=overdue');
+		page.url = new URL('http://localhost/statements?status=overdue');
 		list([]);
 		expect(byTestId('statements-empty')?.textContent).toContain(
 			'Die Liste enthält keine Abrechnung mit dem Status «Überfällig». Wählen Sie einen anderen Status oder setzen Sie die Filter zurück.'
@@ -403,7 +400,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('behält Gebäude und Status aus der Adresse in der Suche', () => {
-		url = new URL('http://localhost/statements?building=b1&status=sent');
+		page.url = new URL('http://localhost/statements?building=b1&status=sent');
 		list([statement()]);
 
 		expect(byTestId<HTMLSelectElement>('statement-building-filter')!.value).toBe('b1');
@@ -726,7 +723,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('schaltet einen Statusfilter ein und wieder aus, und behält die übrigen Filter', () => {
-		url = new URL('http://localhost/statements?search=Keller&status=draft&page=2');
+		page.url = new URL('http://localhost/statements?search=Keller&status=draft&page=2');
 		list([statement()]);
 
 		expect(byTestId('filter-draft')!.getAttribute('href')).toBe('/statements?search=Keller');
@@ -736,7 +733,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('blättert und behält dabei die Filter', () => {
-		url = new URL('http://localhost/statements?status=sent&page=2');
+		page.url = new URL('http://localhost/statements?status=sent&page=2');
 		list([statement()], 25, 2);
 
 		expect(byTestId('pagination-next')!.getAttribute('href')).toBe(
@@ -751,7 +748,7 @@ describe('Abrechnungsliste', () => {
 	});
 
 	it('rät bei einer leeren Suche, die Filter anzupassen', () => {
-		url = new URL('http://localhost/statements?search=Niemand');
+		page.url = new URL('http://localhost/statements?search=Niemand');
 		list([]);
 		expect(text()).toContain('Versuchen Sie, Ihre Filter anzupassen.');
 		expect(text()).not.toContain('Erstellen Sie Ihre erste Nebenkostenabrechnung.');

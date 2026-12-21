@@ -46,7 +46,9 @@ describe('Seiten zum Erfassen und Ändern (#1528)', () => {
 		expect(() => requireChanging(locals('viewer'), url('buildings/new'))).toThrow(
 			expect.objectContaining({
 				status: 403,
+				// SvelteKit 3: an error's body always carries its status
 				body: {
+					status: 403,
 					message:
 						'Diese Seite dient dazu, Daten zu erfassen oder zu ändern; das können nur Benutzer mit der Rolle «Administrator» oder «Verwalter». Brauchen Sie hier etwas, wenden Sie sich an die Person, die Ihnen den Zugang zu Dwello gegeben hat.'
 				}

@@ -1,12 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { kitConfig } from './kit.config.ts';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { paraglideOptions } from './paraglide.config.ts';
 import { resolve } from 'path';
 
 export default defineConfig({
 	plugins: [
-		sveltekit(),
+		sveltekit(kitConfig),
 		paraglideVitePlugin(paraglideOptions)
 	],
 	// The version the build bakes in (vite.config.ts); tests see a fixed one
@@ -14,9 +15,10 @@ export default defineConfig({
 	test: {
 		globals: true,
 		alias: {
+			// before $lib, which would match it too
+			'$lib/server/env': resolve('./tests/mocks/env.ts'),
 			'$lib': resolve('./src/lib'),
-			'$env/dynamic/private': resolve('./tests/mocks/env.ts'),
-			'$env/dynamic/public': resolve('./tests/mocks/env.ts')
+			'$app/state': resolve('./tests/mocks/app-state.svelte.ts')
 		},
 		projects: [
 			{

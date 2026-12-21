@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { flushSync } from 'svelte';
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 
 let submit: SubmitFunction;
 vi.mock('$app/forms', () => ({

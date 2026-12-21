@@ -1,12 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
-import { readable } from 'svelte/store';
+import { describe, it, expect } from 'vitest';
+import { page } from '$app/state';
 import Navigation from '$lib/ui/Navigation.svelte';
 import { activeHref, mobileNavGroups, navGroups } from '$lib/ui/navigation';
 import { show } from './helpers/dom';
 
-vi.mock('$app/stores', () => ({
-	page: readable({ url: new URL('http://localhost/config/heating-profiles/42/edit') })
-}));
+page.url = new URL('http://localhost/config/heating-profiles/42/edit');
 
 describe('Hauptnavigation', () => {
 	it('gruppiert die Bereiche nach Arbeitsablauf, in einer Ebene', () => {

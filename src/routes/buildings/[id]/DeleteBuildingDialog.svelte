@@ -25,7 +25,7 @@
 		deleting = true;
 		return async ({ result, update }) => {
 			if (result.type === 'redirect') addToast('success', m.buildings_deleted_toast({ name }));
-			await update();
+			await update({ navigate: false });
 			deleting = false;
 		};
 	}}

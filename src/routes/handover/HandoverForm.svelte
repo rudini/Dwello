@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { tick } from 'svelte';
 	import { addToast } from '$lib/stores';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -44,7 +44,7 @@
 			unanswered = result.type === 'error';
 			if (unanswered) return tick().then(focusCreate);
 			if (result.type === 'redirect') addToast('success', m.handover_created_toast());
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			focusFirstError(formElement);
 		};
 	};

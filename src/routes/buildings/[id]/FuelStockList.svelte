@@ -42,7 +42,7 @@
 	</Alert>
 {/if}
 
-<form bind:this={deleteForm} method="POST" action="?/deleteFuelStock" use:enhance>
+<form bind:this={deleteForm} method="POST" action="?/deleteFuelStock" use:enhance={() => ({ update }) => update({ navigate: false })}>
 	<input type="hidden" name="stockId" value={deleting?.id ?? ''} />
 </form>
 

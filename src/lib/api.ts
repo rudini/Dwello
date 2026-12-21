@@ -3,7 +3,7 @@
  * Provides type-safe API calls with automatic XSRF token handling
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$lib/paraglide/messages';
 
@@ -48,7 +48,7 @@ interface ApiCallOptions {
 /**
  * Pagination info from response headers
  */
-export interface PaginationInfo {
+interface PaginationInfo {
 	totalCount: number;
 	page: number;
 	pageSize: number;
@@ -58,7 +58,7 @@ export interface PaginationInfo {
 /**
  * Paginated response wrapper
  */
-export interface PaginatedResponse<T> {
+interface PaginatedResponse<T> {
 	data: T;
 	pagination: PaginationInfo;
 }

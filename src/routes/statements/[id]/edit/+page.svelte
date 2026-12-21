@@ -49,7 +49,7 @@
 	use:enhance={() => {
 		saving = true;
 		return async ({ update, formElement }) => {
-			await update();
+			await update({ navigate: false });
 			saving = false;
 			focusFirstError(formElement);
 		};

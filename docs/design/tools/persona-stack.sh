@@ -25,7 +25,7 @@ case " $* " in *" --keep-db "*) KEEP_DB=1 ;; esac
 [ -n "$KEEP_DB" ] || { su postgres -c "dropdb --if-exists $NAME" && su postgres -c "createdb -O dwello $NAME"; }
 (cd backend && DATABASE_URL=$DB bun scripts/migrate.ts > /tmp/persona-migrate.log 2>&1)
 [ -n "$KEEP_DB$FRESH" ] || (cd backend && DATABASE_URL=$DB bun scripts/demo-data.ts) > /tmp/persona-demo.log 2>&1
-# its own build directories (svelte.config.js, BUILD_DIR), so an E2E build cannot change the pages under a running persona;
+# its own build directories (kit.config.ts, BUILD_DIR), so an E2E build cannot change the pages under a running persona;
 # the build gets package.json (ES modules) and a link to node_modules; --no-build serves the last one again. A fresh
 # container has neither src/lib/paraglide/ nor .svelte-kit/tsconfig.json, so both are generated before the build
 case " $* " in *" --no-build "* | *" --second "*) ;; *)

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Snippet } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { addToast } from '$lib/stores';
@@ -63,7 +63,7 @@
 			const formPage = location.pathname;
 			// #678: the confirmation names the record as the list does
 			if (result.type === 'redirect') addToast('success', text.saved({ name: localName(names) }));
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			// #1124, #1128: back on the list, the saved record's row has the focus, which the confirmation keeps clear of
 			if (result.type === 'redirect') focusSavedRow(formPage, names);
 			if (check) checking = false;

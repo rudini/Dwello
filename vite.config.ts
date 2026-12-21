@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { kitConfig } from './kit.config.ts';
 import tailwindcss from '@tailwindcss/vite';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { paraglideOptions } from './paraglide.config.ts';
@@ -27,7 +28,7 @@ export default defineConfig(({ mode }) => {
 		define: { __APP_VERSION__: JSON.stringify(versionFrom(describeVersion()) ?? null) },
 		plugins: [
 			tailwindcss(),
-			sveltekit(),
+			sveltekit(kitConfig),
 			// UI language from the cookie, else the browser's (de, fr, it, en), else German; no URL prefix
 			paraglideVitePlugin(paraglideOptions)
 		],

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { tick, untrack } from 'svelte';
 	import { addToast } from '$lib/stores';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -93,7 +93,7 @@
 			if (result.type === 'error') return notAnswered();
 			// before the refreshed uploads hold the new document: its own file is no earlier one (code review C-6)
 			if (result.type === 'success') chosenName = '';
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type === 'success') uploaded(String(result.data?.uploaded));
 			// a refusal is read out at its field; after saving the focus stays at the form, below the new document
 			else focusFirstError(uploadForm);

@@ -50,7 +50,7 @@
 				busy = true;
 				return async ({ result, update }) => {
 					busy = false;
-					await update({ reset: false });
+					await update({ navigate: false, reset: false });
 					if (result.type !== 'redirect') await focusFirstError(formElement);
 				};
 			}}

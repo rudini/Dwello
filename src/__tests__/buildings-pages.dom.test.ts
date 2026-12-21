@@ -1,12 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { readable } from 'svelte/store';
+import { page } from '$app/state';
 
-let url = new URL('http://localhost/buildings');
+page.url = new URL('http://localhost/buildings');
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), afterNavigate: vi.fn() }));
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => readable({ url }).subscribe(run) }
-}));
 
 import { goto } from '$app/navigation';
 import BuildingsPage from '../routes/buildings/+page.svelte';
@@ -39,7 +36,7 @@ const list = (buildings: ReturnType<typeof building>[], total = buildings.length
 	show(BuildingsPage, { data: { buildings, total, page, pageSize: 10 } } as never);
 
 beforeEach(() => {
-	url = new URL('http://localhost/buildings');
+	page.url = new URL('http://localhost/buildings');
 	vi.mocked(goto).mockClear();
 });
 
@@ -156,7 +153,7 @@ describe('Gebäudeliste', () => {
 		fireEvent(byTestId<HTMLInputElement>('building-search-input')!, 'input', 'Linden');
 		expect(document.body.textContent).not.toContain('Filter zurücksetzen');
 
-		url = new URL('http://localhost/buildings?search=Linden');
+		page.url = new URL('http://localhost/buildings?search=Linden');
 		list([building()]);
 		expect(document.body.textContent).toContain('Filter zurücksetzen');
 	});
@@ -169,7 +166,7 @@ describe('Gebäudeliste', () => {
 	});
 
 	it('meldet eine Suche ohne Treffer und setzt die Filter zurück', () => {
-		url = new URL('http://localhost/buildings?search=Gibt%20es%20nicht');
+		page.url = new URL('http://localhost/buildings?search=Gibt%20es%20nicht');
 		list([]);
 		const empty = byTestId('buildings-empty')!;
 		expect(empty.textContent).toContain('Keine Gebäude gefunden');
@@ -177,7 +174,7 @@ describe('Gebäudeliste', () => {
 	});
 
 	it('blättert mit der Suche zur nächsten Seite', () => {
-		url = new URL('http://localhost/buildings?city=Winterthur');
+		page.url = new URL('http://localhost/buildings?city=Winterthur');
 		list([building()], 25);
 		expect(byTestId('pagination-next')!.getAttribute('href')).toBe(
 			'/buildings?city=Winterthur&page=2'

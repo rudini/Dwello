@@ -72,7 +72,7 @@
 		return async ({ result, update, formElement }) => {
 			if (result.type === 'redirect')
 				addToast('success', m.apartments_saved_toast({ number: number.trim() }));
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			saving = false;
 			focusFirstError(formElement);
 		};

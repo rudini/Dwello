@@ -31,7 +31,7 @@
 		{#if form?.error}
 			<Alert tone="critical" title={form.error} testid="invite-error" />
 		{/if}
-		<form method="POST" class="flex flex-col gap-4" use:enhance>
+		<form method="POST" class="flex flex-col gap-4" use:enhance={() => ({ update }) => update({ navigate: false })}>
 			<!-- the address for the browser's password manager -->
 			<input type="hidden" name="username" autocomplete="username" value={data.email} />
 			<TextInput

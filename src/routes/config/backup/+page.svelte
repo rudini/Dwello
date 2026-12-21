@@ -21,10 +21,10 @@
 			update
 		}: {
 			result: { type: string };
-			update: (options: { reset: boolean }) => Promise<void>;
+			update: (options: { navigate: boolean; reset: boolean }) => Promise<void>;
 		}) => {
 			busy = false;
-			await update({ reset: false });
+			await update({ navigate: false, reset: false });
 			if (result.type !== 'redirect') return focusFirstError(formElement);
 			// the new code, or the confirmation, is read out next (persona sven-718c P-1, P-2); after SvelteKit's own
 			// focus reset, as focusFirstError waits for it

@@ -68,7 +68,7 @@
 				// 580 P-1)
 				const checking = action.search === '?/check';
 				return async ({ update, formElement }) => {
-					await update({ reset: false, invalidateAll: !checking });
+					await update({ navigate: false, reset: false, invalidateAll: !checking });
 					busy = '';
 					if (checking) await keepFocus(submitter);
 					else focusFirstError(formElement);

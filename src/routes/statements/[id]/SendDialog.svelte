@@ -67,7 +67,7 @@
 	use:enhance={() => {
 		sending = true;
 		return async ({ update, result }) => {
-			await update();
+			await update({ navigate: false });
 			sending = false;
 			open = false;
 			if (result.type === 'success') {

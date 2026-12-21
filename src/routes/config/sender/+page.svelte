@@ -77,7 +77,7 @@
 		use:enhance={() => {
 			saving = true;
 			return async ({ update, formElement, result }) => {
-				await update({ reset: false });
+				await update({ navigate: false, reset: false });
 				// #1202 (code review 1202-1 C-2): once saved, the Kontoinhaber is what is stored
 				if (result.type === 'success') Object.assign(holder, data.settings);
 				saving = false;

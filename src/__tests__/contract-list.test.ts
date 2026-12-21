@@ -1,10 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
+import { page as current } from '$app/state';
 import { render } from 'svelte/server';
 
-const location = vi.hoisted(() => ({ url: new URL('http://localhost/contracts') }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => (run({ url: location.url }), () => {}) }
-}));
+current.url = new URL('http://localhost/contracts');
 
 import ContractsPage from '../routes/contracts/+page.svelte';
 import { withoutComments } from './helpers/markup';
@@ -39,7 +37,7 @@ const list = (
 	today = '2026-10-10',
 	{ total = contracts.length, page = 1 } = {}
 ) => {
-	location.url = new URL(url);
+	current.url = new URL(url);
 	const data = {
 		today,
 		contracts,

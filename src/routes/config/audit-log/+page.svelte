@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { m } from '$lib/paraglide/messages';
 	import Button from '$lib/ui/Button.svelte';
 	import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -58,7 +58,7 @@
 			{/each}
 		</ul>
 		<!-- #746: the newest entries first, the older ones on the next pages -->
-		<Pagination url={$page.url} page={data.page} pageSize={data.pageSize} total={data.total} />
+		<Pagination url={page.url} page={data.page} pageSize={data.pageSize} total={data.total} />
 	{/if}
 </div>
 
