@@ -48,7 +48,7 @@ interface ApiCallOptions {
 /**
  * Pagination info from response headers
  */
-export interface PaginationInfo {
+interface PaginationInfo {
 	totalCount: number;
 	page: number;
 	pageSize: number;
@@ -58,7 +58,7 @@ export interface PaginationInfo {
 /**
  * Paginated response wrapper
  */
-export interface PaginatedResponse<T> {
+interface PaginatedResponse<T> {
 	data: T;
 	pagination: PaginationInfo;
 }
