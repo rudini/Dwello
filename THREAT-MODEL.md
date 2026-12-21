@@ -51,7 +51,7 @@ Web app for Swiss private landlords (under 50 apartments): buildings, tenants, c
 - sinks: SQL through Drizzle, files, outgoing requests, e-mail.
 
 ### S2 BFF: sign-in, session, proxy
-- paths: `src/hooks.server.ts`, `src/routes/auth/**`, `src/routes/api/**`, `src/lib/server/auth.ts`, `src/lib/server/oauth.ts`, `src/lib/server/password-login.ts`, `src/lib/server/login-flow.ts`, `src/lib/server/api-proxy.ts`, `src/lib/server/jwt-config.ts`, `src/lib/server/allowed-emails.ts`
+- paths: `src/hooks.server.ts`, `src/routes/auth/**`, `src/routes/api/**`, `src/lib/server/auth.ts`, `src/lib/server/oauth.ts`, `src/lib/server/password-login.ts`, `src/lib/server/login-flow.ts`, `src/lib/server/api-proxy.ts`, `src/lib/server/jwt-config.ts`, `src/lib/server/allowed-emails.ts`, `src/lib/server/env.ts` (the BFF's secrets from `process.env`, #1493), `kit.config.ts` (the CSP, #721)
 - reached by: P1, P2, P3, P4
 - input: cookies, OAuth callback, redirect target, form posts
 - invariants:
