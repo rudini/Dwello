@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { stayOnPage } from '$lib/ui/dialog-submit';
 	import { enhance } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -32,7 +31,7 @@
 		{#if form?.error}
 			<Alert tone="critical" title={form.error} testid="invite-error" />
 		{/if}
-		<form method="POST" class="flex flex-col gap-4" use:enhance={stayOnPage}>
+		<form method="POST" class="flex flex-col gap-4" use:enhance={() => ({ update }) => update({ navigate: false })}>
 			<!-- the address for the browser's password manager -->
 			<input type="hidden" name="username" autocomplete="username" value={data.email} />
 			<TextInput

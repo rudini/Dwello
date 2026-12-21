@@ -1,12 +1,6 @@
 import type { SubmitFunction } from '$app/forms';
 import { goto } from '$app/navigation';
 
-/**
- * A form that stays on its page after a result that is not a redirect, as before SvelteKit 3: from 3 on, an enhanced
- * form navigates to its action's address, and `?/name` drops the page's query (#1493). Every `update` takes the same
- */
-export const stayOnPage: SubmitFunction = () => ({ update }) => update({ navigate: false });
-
 type Result = Parameters<Exclude<Awaited<ReturnType<SubmitFunction>>, void>>[0]['result'];
 
 /**
