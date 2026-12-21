@@ -66,7 +66,7 @@ jobs:
             filter=$(node tools/ci/e2e-areas.mjs < changed.txt)
             [ -n "$filter" ] && e2e=2 && echo "::notice::E2E tests of the changed areas only: $filter"
             # What the axe check sees: frontend code (not its unit tests), texts, styles, build config, dependencies, the check itself
-            ui_files=$(grep -vE '(^|/)__tests__/|\.(test|spec)\.ts$|\.md$|^tests/e2e/features/' changed.txt | grep -E '^(src|messages|static|project\.inlang|tests/a11y|tests/e2e)/|^(tailwind|postcss|svelte|vite|playwright)\.config\.(js|ts)$|^(package\.json|bun\.lock|tsconfig\.json|\.github/workflows/ci\.yml)$' || true)
+            ui_files=$(grep -vE '(^|/)__tests__/|\.(test|spec)\.ts$|\.md$|^tests/e2e/features/' changed.txt | grep -E '^(src|messages|static|project\.inlang|tests/a11y|tests/e2e)/|^(tailwind|postcss|kit|vite|playwright)\.config\.(js|ts)$|^(package\.json|bun\.lock|tsconfig\.json|\.github/workflows/ci\.yml)$' || true)
             ui=$([ -n "$ui_files" ] || grep -qx tests/e2e/features/accessibility.feature changed.txt && echo true || echo false)
           fi
           # Without such a change no runner starts for the axe shards, and "Accessibility (axe)" expects none (#1252)
@@ -252,12 +252,11 @@ jobs:
         run: bun run type-check
         working-directory: backend
       # Dependabot security updates cannot write bun.lock (#1534, .github/dependabot.yml): an advisory of high or critical
-      # severity in the installed packages fails here. GHSA-3r8g-jcqq-3p5j (SvelteKit remote functions, which Dwello does
-      # not use) is fixed only in SvelteKit 3 (#1493): remove the ignore with that upgrade
+      # severity in the installed packages fails here
       - name: Dependency advisories
         id: audit
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: bun audit --audit-level=high --ignore GHSA-3r8g-jcqq-3p5j
+        run: bun audit --audit-level=high
       - name: Dependency advisories (backend)
         id: audit-backend
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
