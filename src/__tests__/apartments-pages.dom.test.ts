@@ -1,11 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { readable } from 'svelte/store';
+import { page } from '$app/state';
 
-let url = new URL('http://localhost/apartments');
+page.url = new URL('http://localhost/apartments');
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), afterNavigate: vi.fn() }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => readable({ url }).subscribe(run) }
-}));
 
 import { goto } from '$app/navigation';
 import ApartmentsPage from '../routes/apartments/+page.svelte';
@@ -39,7 +36,7 @@ const list = (apartments: ReturnType<typeof apartment>[], total = apartments.len
 	} as never);
 
 beforeEach(() => {
-	url = new URL('http://localhost/apartments');
+	page.url = new URL('http://localhost/apartments');
 	vi.mocked(goto).mockClear();
 });
 
@@ -195,7 +192,7 @@ describe('Wohnungsliste', () => {
 		fireEvent(byTestId<HTMLSelectElement>('apartments-status-filter')!, 'change', 'vacant');
 		expect(document.body.textContent).not.toContain('Filter zurücksetzen');
 
-		url = new URL('http://localhost/apartments?status=vacant');
+		page.url = new URL('http://localhost/apartments?status=vacant');
 		list([apartment()]);
 		expect(document.body.textContent).toContain('Filter zurücksetzen');
 	});
@@ -208,7 +205,7 @@ describe('Wohnungsliste', () => {
 	});
 
 	it('bietet ohne Treffer an, die Filter zurückzusetzen', () => {
-		url = new URL('http://localhost/apartments?building=b1');
+		page.url = new URL('http://localhost/apartments?building=b1');
 		list([]);
 		const empty = byTestId('apartments-empty')!;
 		expect(empty.textContent).toContain('Keine Wohnungen gefunden');
@@ -230,7 +227,7 @@ describe('Wohnungsliste', () => {
 	});
 
 	it('nennt ohne Treffer den Suchbegriff und wonach gesucht wird', () => {
-		url = new URL('http://localhost/apartments?search=Seepark%20B9');
+		page.url = new URL('http://localhost/apartments?search=Seepark%20B9');
 		list([]);
 		expect(byTestId('apartments-empty')!.textContent).toContain(
 			'Keine Wohnung passt zu «Seepark B9». Gesucht wird in Wohnungsnummer, Gebäudename, Strasse und Ort.'
@@ -238,7 +235,7 @@ describe('Wohnungsliste', () => {
 	});
 
 	it('blättert mit den Filtern zur nächsten Seite', () => {
-		url = new URL('http://localhost/apartments?building=b1');
+		page.url = new URL('http://localhost/apartments?building=b1');
 		list([apartment()], 30);
 		expect(byTestId('pagination-next')!.getAttribute('href')).toBe(
 			'/apartments?building=b1&page=2'

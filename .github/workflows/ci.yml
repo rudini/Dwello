@@ -95,7 +95,7 @@ jobs:
           # the dependencies, the frontend's build config (the image builds without install scripts, so Paraglide compiles
           # only in its Vite plugin, #945), the compose files, the migrations and the start that applies them after a
           # Sicherung, the update check; app code the Build and test jobs cover
-          echo "docker=$(grep -qE '^(Dockerfile[^/]*|\.dockerignore|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml|package\.json|bun\.lock|vite\.config\.ts|svelte\.config\.js|paraglide\.config\.ts|tsconfig\.json|src/lib/version\.ts|\.github/workflows/ci\.yml)$|^project\.inlang/|^backend/(Dockerfile[^/]*|\.dockerignore|package\.json|bun\.lock|scripts/migrate\.ts|src/db/migrate\.ts|src/services/backup\.service\.ts)$|^(backend/migrations|docker)/|^tools/fitness/(compose-update-check|data-totals)\.sh$' changed.txt && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "docker=$(grep -qE '^(Dockerfile[^/]*|\.dockerignore|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml|package\.json|bun\.lock|vite\.config\.ts|kit\.config\.ts|paraglide\.config\.ts|tsconfig\.json|src/lib/version\.ts|\.github/workflows/ci\.yml)$|^project\.inlang/|^backend/(Dockerfile[^/]*|\.dockerignore|package\.json|bun\.lock|scripts/migrate\.ts|src/db/migrate\.ts|src/services/backup\.service\.ts)$|^(backend/migrations|docker)/|^tools/fitness/(compose-update-check|data-totals)\.sh$' changed.txt && echo true || echo false)" >> "$GITHUB_OUTPUT"
           # The install scripts (#579) and the file the Linux one downloads
           echo "installer=$(grep -qE '^install/|^compose\.yaml$|^\.github/workflows/ci\.yml$' changed.txt && echo true || echo false)" >> "$GITHUB_OUTPUT"
           # Anything but documentation can change what the app does
@@ -233,7 +233,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun install --frozen-lockfile
         working-directory: backend
-      # tsconfig.json extends .svelte-kit/tsconfig.json: without it Fallow cannot resolve $lib imports and the deepcheck
+      # tsconfig.json extends $app/tsconfig, which svelte-kit sync writes: without it Fallow cannot resolve $lib imports and the deepcheck
       # import graph misses most imports
       - id: deps
         run: bunx svelte-kit sync

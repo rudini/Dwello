@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { baseLocale, overwriteGetLocale } from '$lib/paraglide/runtime';
 import { flushSync } from 'svelte';
 import { get } from 'svelte/store';
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 
 let submit: SubmitFunction;
 vi.mock('$app/forms', () => ({

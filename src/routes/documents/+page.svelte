@@ -40,8 +40,7 @@
 	// applies on change (#662), keeping the focus on the filter
 	const chooseTenant = (event: Event) =>
 		goto(listHref(data.status, (event.currentTarget as HTMLSelectElement).value || null), {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 
 	const filters = $derived(

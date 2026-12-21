@@ -3,7 +3,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { numberedUploads } from '$lib/document-status';
 	import { addToast } from '$lib/stores';
 	import type { StatementDocument } from '$lib/types';

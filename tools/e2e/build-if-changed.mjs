@@ -14,7 +14,7 @@ const INPUTS = [
 	'messages',
 	'static',
 	'project.inlang',
-	'svelte.config.js',
+	'kit.config.ts',
 	'vite.config.ts',
 	'tailwind.config.js',
 	'tsconfig.json',

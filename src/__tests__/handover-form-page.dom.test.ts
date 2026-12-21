@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 import { flushSync } from 'svelte';
 import moveOut from '../../tests/contracts/handover-start.json';
 import moveIn from '../../tests/contracts/handover-start-move-in.json';

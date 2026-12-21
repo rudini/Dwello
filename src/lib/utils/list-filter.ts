@@ -50,8 +50,7 @@ export function applyFilterChoice(event: Event & { currentTarget: HTMLFormElemen
 		[...new FormData(form)].map(([key, value]) => [key, String(value)])
 	);
 	goto(listSearchUrl(new URL(form.action).pathname, values), {
-		keepFocus: true,
-		noScroll: true,
-		replaceState: true
+		reset: false,
+		replace: true
 	});
 }

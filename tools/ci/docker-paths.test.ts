@@ -39,7 +39,7 @@ describe('Docker-Images bei Pull Requests (#1241)', () => {
 		'docker-compose.prod.yml',
 		'docker/init-secrets.sh',
 		'vite.config.ts',
-		'svelte.config.js',
+		'kit.config.ts',
 		'paraglide.config.ts',
 		'tsconfig.json',
 		'project.inlang/settings.json',

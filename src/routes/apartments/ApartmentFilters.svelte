@@ -2,7 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { statusLabels } from '$lib/apartment';
 	import { listSearchUrl } from '$lib/list-url';
@@ -20,13 +20,13 @@
 	} = $props();
 
 	const fromUrl = () => ({
-		search: $page.url.searchParams.get('search') ?? '',
-		building: $page.url.searchParams.get('building') ?? '',
-		status: $page.url.searchParams.get('status') ?? ''
+		search: page.url.searchParams.get('search') ?? '',
+		building: page.url.searchParams.get('building') ?? '',
+		status: page.url.searchParams.get('status') ?? ''
 	});
 	let filters = $state(untrack(fromUrl));
 	// a new address (a link, back or forward) shows its filters (#159), in the same form: a filter keeps the focus (#662)
-	const address = $derived($page.url.search);
+	const address = $derived(page.url.search);
 	$effect.pre(() => {
 		void address;
 		filters = untrack(fromUrl);

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readable } from 'svelte/store';
+import { page } from '$app/state';
 import { flushSync } from 'svelte';
 import LanguageSwitcher from '$lib/ui/LanguageSwitcher.svelte';
 import Header from '$lib/ui/Header.svelte';
@@ -8,7 +8,7 @@ import { allByTestId, byTestId, click, show } from './helpers/dom';
 import { get } from 'svelte/store';
 import { toasts } from '$lib/stores';
 
-vi.mock('$app/stores', () => ({ page: readable({ url: new URL('http://localhost/tenants') }) }));
+page.url = new URL('http://localhost/tenants');
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
 	afterNavigate: vi.fn(),

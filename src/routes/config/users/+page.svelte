@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
 	import ActionDialog from '$lib/ui/ActionDialog.svelte';
 	import Alert from '$lib/ui/Alert.svelte';

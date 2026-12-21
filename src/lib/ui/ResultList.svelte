@@ -23,6 +23,7 @@
 </script>
 
 <script lang="ts">
+	import type { ReadonlyURL } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import Pagination from './Pagination.svelte';
 
@@ -52,7 +53,7 @@
 		counts: { one: Count; many: Count; pageOne: PageCount; pageMany: PageCount };
 		shown: number; // records on this page
 		listClass?: string;
-		url: URL;
+		url: ReadonlyURL;
 		page: number;
 		pageSize: number;
 		total: number;

@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 const withParams = (path: string, params: URLSearchParams) =>
 	params.size ? `${path}?${params}` : path;
 
@@ -10,8 +11,8 @@ export function listSearchUrl(path: string, filters: Record<string, string>): st
 }
 
 /** URL of another page of the current list, keeping its filters; the first page without «page» (#682) */
-export function listPageUrl(url: URL, page: number): string {
-	const params = new URLSearchParams(url.searchParams);
+export function listPageUrl(url: ReadonlyURL, page: number): string {
+	const params = new URLSearchParams(url.searchParams.toString());
 	if (page > 1) params.set('page', String(page));
 	else params.delete('page');
 	return withParams(url.pathname, params);

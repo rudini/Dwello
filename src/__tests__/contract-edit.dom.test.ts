@@ -1,14 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { page } from '$app/state';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), beforeNavigate: vi.fn() }));
-vi.mock('$app/stores', () => ({
-	page: {
-		subscribe: (run: (value: unknown) => void) => (
-			run({ url: new URL('http://localhost/contracts/c1/edit') }),
-			() => {}
-		)
-	}
-}));
+page.url = new URL('http://localhost/contracts/c1/edit');
 
 import { beforeNavigate, goto } from '$app/navigation';
 import { flushSync } from 'svelte';

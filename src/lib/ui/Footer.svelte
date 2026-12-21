@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { appVersion } from '$lib/app-version';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	// the legal page that is open is marked, like the area in the main navigation (#656)
-	const current = (path: string) => ($page.url.pathname === path ? 'page' : undefined);
+	const current = (path: string) => (page.url.pathname === path ? 'page' : undefined);
 </script>
 
 <footer class="border-t border-line bg-surface">

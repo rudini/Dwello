@@ -46,8 +46,8 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		// Generate OAuth URL and redirect
 		const authUrl = generateOAuthUrl(provider, state, { again: reauth });
 
-		// Redirect to OAuth provider
-		throw redirect(302, authUrl);
+		// Redirect to OAuth provider; SvelteKit 3 refuses another origin unless it is named external (#1493)
+		throw redirect(302, authUrl, { external: true });
 	} catch (error) {
 		// Re-throw redirects
 		if (error instanceof Response || (error && typeof error === 'object' && 'status' in error)) {

@@ -1,14 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { page } from '$app/state';
 
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
-vi.mock('$app/stores', () => ({
-	page: {
-		subscribe: (run: (value: unknown) => void) => (
-			run({ url: new URL('http://localhost/config/audit-log') }),
-			() => {}
-		)
-	}
-}));
+page.url = new URL('http://localhost/config/audit-log');
 
 import AuditLogPage from '../routes/config/audit-log/+page.svelte';
 import { allByTestId, byTestId, click, show } from './helpers/dom';

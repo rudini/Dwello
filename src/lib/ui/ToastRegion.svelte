@@ -2,7 +2,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
 	import { on } from 'svelte/events';
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 	import { dismissToast, toasts, type Toast } from '$lib/stores';
 	import IconButton from './IconButton.svelte';
 	import Icon from './Icon.svelte';
@@ -42,7 +42,7 @@
 	};
 	$effect(() => {
 		const newest = $toasts.filter((toast) => toast.type !== 'error').at(-1)?.id ?? 0;
-		if (newest <= shownUpTo || $navigating) return;
+		if (newest <= shownUpTo || navigating.to) return;
 		const timer = setTimeout(() => {
 			// the action removed the focused control, or the page changed (#1096)
 			refocus();

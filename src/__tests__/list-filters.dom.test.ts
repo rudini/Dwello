@@ -1,9 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { flushSync } from 'svelte';
-import type { Writable } from 'svelte/store';
 
 // The address changes while the list stays mounted, as after a link, back or forward within the list
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 // #680: the lists' callbacks after a navigation, called by the tests
 const navigated = vi.hoisted(() => [] as ((navigation: { type: string }) => void)[]);
 vi.mock('$app/navigation', () => ({
@@ -11,10 +10,6 @@ vi.mock('$app/navigation', () => ({
 	invalidateAll: vi.fn(),
 	afterNavigate: (callback: (navigation: { type: string }) => void) => navigated.push(callback)
 }));
-vi.mock('$app/stores', async () => {
-	const { writable } = await import('svelte/store');
-	return { page: writable({ url: new URL('http://localhost/') }) };
-});
 
 import ApartmentsPage from '../routes/apartments/+page.svelte';
 import BuildingsPage from '../routes/buildings/+page.svelte';
@@ -22,7 +17,7 @@ import TenantsPage from '../routes/tenants/+page.svelte';
 import ContractsPage from '../routes/contracts/+page.svelte';
 import InvoicesPage from '../routes/invoices/+page.svelte';
 import StatementsPage from '../routes/statements/+page.svelte';
-import { page } from '$app/stores';
+import { page } from '$app/state';
 import { goto } from '$app/navigation';
 import { byTestId, fireEvent, show } from './helpers/dom';
 
@@ -51,7 +46,7 @@ const lists = [
 ];
 
 const goTo = (address: string) => {
-	(page as unknown as Writable<{ url: URL }>).set({ url: new URL(address, 'http://localhost') });
+	page.url = new URL(address, 'http://localhost');
 	flushSync();
 };
 const valueOf = (testid: string) => byTestId<HTMLInputElement>(testid)!.value;
@@ -197,9 +192,8 @@ describe.each([
 		fireEvent(byTestId<HTMLSelectElement>(select)!, 'change', choice.split('=')[1]);
 
 		expect(goto).toHaveBeenCalledWith(`${list.path}?search=Linde&${choice}`, {
-			keepFocus: true,
-			noScroll: true,
-			replaceState: true
+			reset: false,
+			replace: true
 		});
 		expect(valueOf(list.search)).toBe('Linde');
 	});

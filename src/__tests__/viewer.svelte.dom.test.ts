@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readable } from 'svelte/store';
+import { page } from '$app/state';
 
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(),
@@ -7,12 +7,7 @@ vi.mock('$app/navigation', () => ({
 	invalidateAll: vi.fn()
 }));
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
-vi.mock('$app/stores', () => ({
-	page: {
-		subscribe: (run: (value: unknown) => void) =>
-			readable({ url: new URL('http://localhost/') }).subscribe(run)
-	}
-}));
+page.url = new URL('http://localhost/');
 
 import { flushSync, mount, unmount, type Component } from 'svelte';
 import { READ_ONLY } from '$lib/ui/read-only';

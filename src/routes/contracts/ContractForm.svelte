@@ -3,7 +3,7 @@
 	import { backendMessage, refusedFields } from '$lib/backend-error';
 	import { periodName } from '$lib/accounting-period';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { tick, untrack } from 'svelte';
 	import { apiCall } from '$lib/api';
 	import {
@@ -64,7 +64,7 @@
 
 	let values = $state(
 		untrack(() => ({
-			...initialContractValues(contract, $page.url.searchParams),
+			...initialContractValues(contract, page.url.searchParams),
 			rentBasis: rentBasisValues(contract)
 		}))
 	);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ReadonlyURLSearchParams } from '$app/state';
 	import { m } from '$lib/paraglide/messages';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -17,7 +18,7 @@
 		years,
 		reset
 	}: {
-		params: URLSearchParams;
+		params: ReadonlyURLSearchParams;
 		buildings: InvoicesListData['buildings'];
 		categories: InvoicesListData['categories'];
 		years: string[];

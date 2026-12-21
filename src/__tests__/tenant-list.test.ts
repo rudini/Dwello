@@ -1,10 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
+import { page as current } from '$app/state';
 import { render } from 'svelte/server';
 
-const location = vi.hoisted(() => ({ url: new URL('http://localhost/tenants') }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => (run({ url: location.url }), () => {}) }
-}));
+current.url = new URL('http://localhost/tenants');
 
 import TenantsPage from '../routes/tenants/+page.svelte';
 import { withoutComments } from './helpers/markup';
@@ -31,7 +29,7 @@ const list = (
 	url = 'http://localhost/tenants',
 	{ total = tenants.length, page = 1 } = {}
 ) => {
-	location.url = new URL(url);
+	current.url = new URL(url);
 	const data = { tenants, total, page, pageSize: 12 };
 	return withoutComments(render(TenantsPage, { props: { data } as never }).body).replace(
 		/\s+/g,

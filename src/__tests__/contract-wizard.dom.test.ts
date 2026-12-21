@@ -1,12 +1,10 @@
 import { flushSync } from 'svelte';
+import { page } from '$app/state';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const location = vi.hoisted(() => ({ url: new URL('http://localhost/contracts/new') }));
-vi.mock('$app/environment', () => ({ browser: true }));
+page.url = new URL('http://localhost/contracts/new');
+vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
-vi.mock('$app/stores', () => ({
-	page: { subscribe: (run: (value: unknown) => void) => (run({ url: location.url }), () => {}) }
-}));
 
 import { goto } from '$app/navigation';
 import { get } from 'svelte/store';
@@ -103,7 +101,7 @@ beforeEach(() => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(new Date('2026-06-15T10:00:00Z'));
 	localStorage.clear();
-	location.url = new URL('http://localhost/contracts/new');
+	page.url = new URL('http://localhost/contracts/new');
 	vi.mocked(goto).mockClear();
 	toasts.set([]);
 	backend();
@@ -891,7 +889,7 @@ describe('Prüfungen im Mietvertrag', () => {
 			await loaded;
 			return Response.json({ contracts: contractsOf[String(url).split('=')[1]] ?? [] });
 		}) as typeof fetch;
-		location.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
+		page.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
 		await open();
 		next();
 		const button = byTestId<HTMLButtonElement>('wizard-next')!;
@@ -912,7 +910,7 @@ describe('Prüfungen im Mietvertrag', () => {
 			await loaded;
 			return Response.json({ contracts: contractsOf[String(url).split('=')[1]] ?? [] });
 		}) as typeof fetch;
-		location.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a3'); // from the apartment's page
+		page.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a3'); // from the apartment's page
 		await open();
 		next();
 		next();
@@ -1070,7 +1068,7 @@ describe('Mieter mit einem anderen Mietvertrag', () => {
 // P-17 (#144): die vorgewählte Wohnung bleibt auf dem Umweg, die Beträge des letzten Mietvertrags sind vorgeschlagen
 describe('Vorgewählte Wohnung', () => {
 	it('nimmt die vorgewählte Wohnung auf den Umweg zum neuen Mieter mit', async () => {
-		location.url = new URL('http://localhost/contracts/new?apartment=a1');
+		page.url = new URL('http://localhost/contracts/new?apartment=a1');
 		await open();
 		expect(byTestId('contract-new-tenant')!.getAttribute('href')).toBe(
 			'/tenants/new?for=contract&apartment=a1'
@@ -1083,7 +1081,7 @@ describe('Vorgewählte Wohnung', () => {
 			200,
 			{ contracts: path.endsWith('=a1') ? [{ ...last, endDate: '2019-12-31' }] : [] }
 		]);
-		location.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
+		page.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
 		await open();
 		next();
 		next();
@@ -1114,7 +1112,7 @@ describe('Vorgewählte Wohnung', () => {
 					: []
 			}
 		]);
-		location.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
+		page.url = new URL('http://localhost/contracts/new?tenant=t1&apartment=a1');
 		await open();
 		next();
 		next();
@@ -1140,7 +1138,7 @@ it('nennt in der Mieterauswahl den Ort neben dem Namen', async () => {
 
 describe('Entwurf des Mietvertrags', () => {
 	it('legt erst einen Entwurf an, wenn der Benutzer etwas eingibt', async () => {
-		location.url = new URL('http://localhost/contracts/new?tenant=t2');
+		page.url = new URL('http://localhost/contracts/new?tenant=t2');
 		await open();
 		await settle();
 		expect(localStorage.length).toBe(0);
@@ -1199,7 +1197,7 @@ describe('Entwurf des Mietvertrags', () => {
 	});
 
 	it('übernimmt einen eben erfassten Mieter und bestätigt ihn', async () => {
-		location.url = new URL('http://localhost/contracts/new?tenant=t2&created=1');
+		page.url = new URL('http://localhost/contracts/new?tenant=t2&created=1');
 		await open();
 		expect(byTestId<HTMLSelectElement>('contract-tenant-select')!.value).toBe('t2');
 		expect(byTestId('tenant-created')!.textContent).toContain('Bruno Meier');

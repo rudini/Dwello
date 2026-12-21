@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { readOnly } from '$lib/ui/read-only';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { m } from '$lib/paraglide/messages';
 	import { addToast } from '$lib/stores';
 	import { formatDate } from '$lib/utils/format';

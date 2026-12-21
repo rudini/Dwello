@@ -292,8 +292,7 @@ describe('Dokumente', () => {
 		documents([], 'to_send');
 		fireEvent(byTestId<HTMLSelectElement>('documents-tenant-filter')!, 'change', 't2');
 		expect(goto).toHaveBeenCalledWith('/documents?status=to_send&tenant=t2', {
-			keepFocus: true,
-			noScroll: true
+			reset: false
 		});
 	});
 

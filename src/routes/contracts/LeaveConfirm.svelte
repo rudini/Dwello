@@ -23,11 +23,11 @@
 	let leaving = $state<{ url?: URL; delta?: number; answer?: (discard: boolean) => void } | null>(
 		null
 	);
-	beforeNavigate(({ cancel, to, type, delta }) => {
+	beforeNavigate(({ cancel, to, type, ...navigation }) => {
 		const done = (saving && type === 'goto') || to?.url.pathname === '/login';
 		if (done || discarded || body() === saved) return;
 		cancel(); // for 'leave' SvelteKit shows the browser's prompt
-		if (type !== 'leave' && to) leaving = { url: to.url, delta };
+		if (type !== 'leave' && to) leaving = { url: to.url, delta: 'delta' in navigation ? navigation.delta : undefined };
 	});
 	leaveGuard.ask = () =>
 		discarded || body() === saved
