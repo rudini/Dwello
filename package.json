@@ -53,7 +53,7 @@
 		"@inlang/paraglide-js": "3.5.1",
 		"@inlang/plugin-message-format": "4.6.4",
 		"@playwright/test": "^1.66.0",
-		"@sveltejs/adapter-node": "^5.2.11",
+		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26.6.12",
