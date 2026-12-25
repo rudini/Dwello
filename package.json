@@ -69,7 +69,7 @@
 		"fflate": "^0.8.4",
 		"globals": "^17.15.1",
 		"jsdom": "~31.2.0",
-		"playwright-bdd": "^9.2.1",
+		"playwright-bdd": "^10.0.0",
 		"pngjs": "^7.0.0",
 		"postcss": "^8.5.35",
 		"prettier": "^3.10.3",
