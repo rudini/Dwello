@@ -225,7 +225,7 @@ Then(
 
 // no row of that title for the tenant on «Dokumente», or only among those to send
 const listsNo =
-	(open: typeof openDocuments): Extract<Parameters<typeof Then>[1], (...args: never[]) => unknown> =>
+	(open: typeof openDocuments): Extract<Parameters<typeof Then>[number], (...args: never[]) => unknown> =>
 	async ({ verwalter, names }, title: string, tenant: string) => {
 		await verwalter.attemptsTo(open);
 		await verwalter.sees(pageTitleText).toBe('Dokumente');

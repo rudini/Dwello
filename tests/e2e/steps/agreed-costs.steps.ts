@@ -34,7 +34,7 @@ Given(
 );
 
 // the same activity, as a precondition and as an action
-const openSettings: Parameters<typeof When>[1] = async ({ verwalter, seed }, year: number, building: string, fee: number) => {
+const openSettings: Extract<Parameters<typeof When>[number], (...args: never[]) => unknown> = async ({ verwalter, seed }, year: number, building: string, fee: number) => {
 	await verwalter.attemptsTo(openSettingsFor(year, seed.idOf(building)!, fee));
 };
 Given(
