@@ -7,9 +7,11 @@
 	RewriteCond %{HTTP_HOST} ^www\.dwello\.ch\.?(:\d+)?$ [NC]
 	RewriteRule ^ https://dwello.ch%{REQUEST_URI} [R=301,L]
 
-	# http to https (#1708). HTTPS ends in front of Apache, so %{HTTPS} is never on and a rule on it looped (#544);
-	# only the proxy's X-Forwarded-Proto tells. Redirects only when it says http: without the header nothing happens
-	RewriteCond %{HTTP:X-Forwarded-Proto} =http [NC]
+	# http to https (#1708). HTTPS ends in front of Apache, so %{HTTPS} is never on and a rule on it looped (#544).
+	# "X-Forwarded-Proto = http" never matched, so the rule asks for "not https", as Infomaniak's guide does
+	# (faq.infomaniak.com/482); it relies on the proxy sending "https" for https, else it loops. After a change check
+	# http and https from an ordinary connection: a cloud session's proxy may add the header itself
+	RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]
 	RewriteRule ^ https://dwello.ch%{REQUEST_URI} [R=301,L]
 
 	# /index.html and /fr/index.html … to the clean addresses the canonicals name (#1683). THE_REQUEST is the
